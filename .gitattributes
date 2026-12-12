@@ -1,0 +1,4 @@
+# Keep line endings as LF on every machine, so files match inside Linux containers.
+* text=auto eol=lf
+*.fits binary
+*.png binary

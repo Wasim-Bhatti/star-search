@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets and local settings: never commit these
+.env
+.env.*
+!.env.example
+*.pem
+.aws/
+
+# Data and outputs: keep large files out of git
+data/
+*.fits
+plots/
+!tests/data/
+!tests/data/*.fits
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
