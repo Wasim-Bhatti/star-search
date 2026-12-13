@@ -1,1 +1,4 @@
-"""Algorithms written by hand. No network or file access in this package."""
+"""The algorithms the matching engine stands on. No network or file access here.
+
+Study tier: PLUMBING
+"""

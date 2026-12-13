@@ -3,6 +3,10 @@
 Each choice has a reason. Change one by editing its row and adding a line to the log
 in `PROGRESS.md`.
 
+This table was decided on 2026-12-12, before the sky map became the front end and before
+the open data catalogue was written. Two rows are now open questions, noted under the
+table. Data sources are chosen in `docs/data/SOURCES.md`, not here.
+
 ## Decided
 
 | Area | Choice | Why |
@@ -30,6 +34,23 @@ in `PROGRESS.md`.
 | Batch jobs | Tool 2 | SQS with Lambda, or Step Functions |
 | Similarity index | Tool 3 | Our own k-d tree and hashing first; a library only for comparison |
 | Monitoring | Tool 4 | CloudWatch metrics and alarms |
+
+## Open since 2026-12-13
+
+- **Front end.** Next.js was chosen for Tool 5 as a site to browse and compare. The
+  Explorer is now an interactive sky map. Whether Next.js stays, and which sky
+  rendering library it uses (for example Aladin Lite, licence LGPL-3.0-or-later, see
+  `docs/data/sources/sky-imagery.md`), waits for the map concept in `docs/design/` and
+  Wasim's choice in `docs/plan/FOCUS_OPTIONS.md`.
+- **Data access libraries.** Decided 2026-12-13 for the first data client: **boto3**
+  (already a dependency) with unsigned requests for the TESS bucket, and **astropy** to
+  read the FITS file. Reason: no new dependency, full control over which flux column
+  and which flags are used, and easy to test with a fake client. The connectivity check
+  uses only the Python standard library so that it runs before anything is installed.
+  `astroquery`, `lightkurve`/`lksearch` and `pyvo` remain candidates for the TIC and
+  Gaia clients; each addition is recorded here with its reason.
+- **Agent access.** A Model Context Protocol server, designed in `AGENT_ACCESS.md`. No
+  SDK chosen yet.
 
 ## Cost rules
 

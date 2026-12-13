@@ -1,9 +1,16 @@
 """The specification for rolling_median (Tool 1, Exercise 3).
 
+Study tier: SUPPORTING
+
+Approach and trade-offs:
+    Every case is checked against a slow, obviously correct reference that sorts each
+    window from scratch. The fast version must agree with it on fixed and random
+    inputs; one slow test sets the speed bar. Read this file before the function.
+
 Until the function is written, every test here is expected to fail with
 NotImplementedError, and pytest reports them as "xfailed".
 
-When your implementation is correct, pytest will report these tests as FAILED with
+When an implementation is correct, pytest will report these tests as FAILED with
 "XPASS(strict)". That means they now pass. Delete the ``pytestmark`` line below and
 they become ordinary tests.
 """

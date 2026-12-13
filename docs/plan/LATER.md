@@ -13,8 +13,16 @@ the current tool meets its "done when".
 
 ## Visualization
 - Fold a light curve on its period and animate it
-- A sky map showing where each star is
+- A sky map showing where each star is *(2026-12-13: now in scope as the Explorer; see
+  `docs/design/` and `FOCUS_OPTIONS.md`)*
 - A 3D view of a sector
+
+## Data (added 2026-12-13, from `docs/data/SOURCES.md`)
+- Gaia DR4 epoch photometry as a second, whole-sky light-curve source
+- ZTF light curves for fainter stars and long periods
+- Kepler's four-year light curves as a long-baseline comparison set
+- JWST images or spectra on a star's page, where they exist
+- Rubin Observatory data once it is public
 
 ## Scale
 - More than one sector

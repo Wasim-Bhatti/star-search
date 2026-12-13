@@ -1,0 +1,74 @@
+# Connectivity record
+
+Every live query made against a data provider, with the exact command and what came
+back. Newest run first. The automated check is `python -m starsearch.data.connectivity`
+(`src/starsearch/data/connectivity.py`); the other rows below were one-off probes made
+while verifying `SOURCES.md`.
+
+## 2026-12-13, 22:52 to 23:10 UTC, from the Phase 2 build machine
+
+Machine: the shared agent sandbox, through its HTTPS egress proxy. All requests were
+anonymous, read-only and made one at a time. Total downloaded: about 17 MB, all in a
+temporary folder that was deleted afterwards, except the 52 KB test sample.
+
+### Automated check
+
+```
+$ python -m starsearch.data.connectivity
+star-search connectivity check 2026-12-13T23:08:04Z
+OK   tess-s3         12 keys; expected _lc.fits present=True
+OK   tic-mast        rows=1 Gaia=4666498154837086208
+OK   gaia-tap        available=True
+OK   vsx-vizier      mirror=https://vizier.cfa.harvard.edu WASP-126 found=True
+OK   athyg-codeberg  HYGLike v4.0 size=14096722 bytes
+OK   hips-dss2       obs_copyright='Digitized Sky Survey - STScI/NASA, Colored & Healpixed by CDS'
+exit=0
+```
+
+`python -m pytest -m network`: 2 passed (the check above, and a real load of TIC
+25155310 sector 1 through `load_light_curve`, which returned 18,278 good points).
+
+### One-off probes
+
+| Source | Request (abridged) | Result |
+| --- | --- | --- |
+| TESS bucket, one star | `GET https://stpubdata.s3.amazonaws.com/?list-type=2&prefix=tess/public/tid/s0001/0000/0000/2515/5310/` | 200. 12 objects, including `tess2018206045859-s0001-0000000025155310-0120-s_lc.fits` (2,039,040 bytes), `..._tp.fits` (49,184,640 bytes) and data-validation reports (`_dvr.pdf`, `_dvt.fits`, ...). **The layout in `tess.py` is correct.** |
+| TESS bucket, the light curve | `GET` of that `_lc.fits` key | 200, 2,039,040 bytes. HDU 1 `LIGHTCURVE`, 20,076 rows, 20 columns (TIME, TIMECORR, CADENCENO, SAP_FLUX, SAP_FLUX_ERR, SAP_BKG, SAP_BKG_ERR, PDCSAP_FLUX, PDCSAP_FLUX_ERR, QUALITY, PSF_CENTR1/2, MOM_CENTR1/2 with errors, POS_CORR1/2). Median step 2.000 minutes; span 27.88 days (2018-07-25 to 2018-08-22). 1,798 rows have a non-zero quality flag (all of them also lack PDCSAP flux); 815 lack a time; 18,278 are usable. Header: TICID 25155310, SECTOR 1, TESSMAG 10.61, TEFF 5675.5, RADIUS 1.24, DATA_REL 42, PROCVER spoc-5.0.10-20200904 |
+| TESS bucket, top level | `GET https://stpubdata.s3.amazonaws.com/?list-type=2&delimiter=/` | 200. Prefixes: `gaia/`, `galex/`, `hst/`, `jwst/`, `k2/`, `kepler/`, `mast/`, `panstarrs/`, `roman/`, `sdss/`, `tess/` |
+| TESS sectors in the cloud | `...&delimiter=/&prefix=tess/public/tid/` | 200. Sectors `s0001` to `s0109` (109 sectors) plus `s1751` (a special comet observation). `tess/public/` also holds `ffi/`, `hats/`, `staged_cutouts/` and others |
+| TIC via MAST | `POST https://mast.stsci.edu/api/v0/invoke`, `request={"service":"Mast.Catalogs.Filtered.Tic","format":"json","params":{"columns":"*","filters":[{"paramName":"ID","values":["25155310"]}]}}` | 200, one row, 125 columns, no account. `version` 20190415; RA 63.37394, Dec −69.22682; Tmag 10.6103; GAIA 4666498154837086208; TYC 9153-00833-1; TWOMASS 04132972-6913365; HIP empty; d 216.526 pc, e_d 0.932; plx 4.58952; Teff 5675.54; rad 1.24175; pmRA 63.13, pmDEC 53.43 |
+| Gaia TAP availability | `GET https://gea.esac.esa.int/tap-server/tap/availability` | 200, `available` true, "service is accepting queries" |
+| Gaia DR3 row | `POST .../tap-server/tap/sync`, `SELECT source_id, ra, dec, parallax, parallax_error, phot_g_mean_mag, bp_rp, pmra, pmdec, radial_velocity, phot_variable_flag FROM gaiadr3.gaia_source WHERE source_id = 4666498154837086208` | 200. parallax 4.5933 ± 0.0100 mas; G 11.066; BP−RP 0.858; RV 29.51 km/s; variable flag NOT_AVAILABLE |
+| Gaia schemas | `SELECT schema_name FROM tap_schema.schemas WHERE schema_name LIKE 'gaia%'` | 200: gaiadr1, gaiadr2, gaiaedr3, gaiadr3, gaiafpr, **gaiadr4** |
+| Gaia DR4 tables | `SELECT table_name, size FROM tap_schema.tables WHERE schema_name = 'gaiadr4'` | First try **503** ("maximum number of synchronous queued jobs (150) reached"); retry 200, 120 tables. Sizes: `gaia_source` 2,000,033,276 rows; `all_source_photometry` 2,793,009,568; `vari_summary` 403,061,676; `vari_classifier_result` 315,099,329; `vari_eclipsing_binary` 2,392,500; `vari_rotation_modulation` 18,237,848; `vari_flaring_star` 89,355; `vari_planetary_transit` 1,007; `ap_xp` 999,939,280; `dr3_neighbourhood` 2,448,832,159; `nearest_stars_dynamics` 1,077. **No `epoch_photometry` table is exposed through TAP** |
+| Gaia DR4 row | `SELECT ... FROM gaiadr4.gaia_source WHERE 1 = CONTAINS(POINT(ra, dec), CIRCLE(63.37473, -69.22659, 0.001))` | 200, one row: source_id **4666498154837086208 (same as DR3)**; parallax 4.5704 ± 0.0047 mas (error half of DR3's); distance_gspphot 216.09 pc; G 11.079; Teff 5816; `phot_variable_flag` VARIABLE; `phot_variable_best_class` **EP** (exoplanet transit); `phot_g_n_obs` 584 |
+| Gaia DR4 column check | `SELECT table_name, column_name, unit FROM tap_schema.columns WHERE table_name IN ('gaiadr4.ap_xp', ...)` | 200. `ap_xp` has `radius_flame`, `radius_gspphot`, `lum_flame` with lower and upper bounds, and `distance_gspphot` with bounds; `vari_summary` has `num_selected_g_fov` and `time_duration_g_fov` |
+| Gaia epoch photometry | `GET https://gea.esac.esa.int/data-server/data?RETRIEVAL_TYPE=EPOCH_PHOTOMETRY&ID=4666498154837086208&RELEASE=Gaia+DR4&FORMAT=csv&DATA_STRUCTURE=INDIVIDUAL`, and the same for DR3; also `/data-server/datalink/links?ID=Gaia+DR4+...` | **500** each time: "Could not retrieve data from table dl_auxiliary_schema.join_tap_aux ... Unable to create connection to database". The per-star light-curve service was down during this check |
+| Gaia counts by distance | one sync and one async ADQL count over `gaiadr4.gaia_source` | Sync 503 (overloaded); async job ended in ERROR within 15 s. **Not obtained** |
+| SIMBAD (CDS) | `POST https://simbad.cds.unistra.fr/simbad/sim-tap/sync`, an `ident` join for 'TIC 25155310' | **404**, a CDS page "This page is currently unavailable". `https://simbad.cds.unistra.fr/simbad/` also 404 |
+| SIMBAD (Harvard mirror) | same query at `https://simbad.harvard.edu/simbad/sim-tap/sync` | 200: TIC 25155310 is **WASP-126** (also TOI-114, TYC 9153-833-1, 2MASS J04132972-6913365, Gaia DR3 4666498154837086208, GALAH, RAVE and SuperWASP names) |
+| VizieR TAP (CDS) | `POST https://tapvizier.cds.unistra.fr/TAPVizieR/tap/sync`, ADQL on `"B/vsx/vsx"` | Connection reset twice (the proxy reported the tunnel closed mid-exchange). Not reached |
+| VizieR (CfA mirror), VSX | `GET https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=B/vsx/vsx&-out=OID,Name,Type,Period,max,min,RAJ2000,DEJ2000&-c=63.37394+-69.22682&-c.rs=60&-out.max=5` | 200: OID 1547387, **WASP-126, type EP, period 3.28883 d**, max 10.990 mag |
+| ZTF light curves | `GET https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE%20298.0025%2029.87147%200.0014&BANDNAME=g&FORMAT=csv` | First try timed out after 90 s; retry **200 after 151 s**, 444,947 bytes: 1,733 g-band points in 3 light curves (fields 686 and 1684), MJD 58204.5 to 60948.3 (2018-03-27 to 2025-09) |
+| NASA Exoplanet Archive | `GET https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+pl_name,hostname,tic_id,gaia_dr3_id,sy_pnum,ra,dec,sy_dist+from+pscomppars+where+hostname='WASP-126'&format=csv` | 200: WASP-126 b, `tic_id` "TIC 25155310", `gaia_dr3_id` "Gaia DR3 4666498154837086208", distance 216.526 pc. `select count(*) from pscomppars`: **6,477** planets |
+| AT-HYG on GitHub | `git clone --depth 1 --filter=blob:none https://github.com/astronexus/ATHYG-Database` (metadata only) | The README now says: "This repository is now hosted at https://codeberg.org/astronexus/athyg. The version here is no longer being updated." Latest there: v3.2. (The GitHub API itself returned 403 to this sandbox) |
+| AT-HYG on Codeberg | same blobless clone of `https://codeberg.org/astronexus/athyg`; `HEAD` of files under `/media/branch/main/` | Last commit 2026-07-26. **Version 4.0.** Data files are in Git LFS: full `athyg_40.csv.gz` 199,688,001 bytes; subsets `reduced_m10` 27,587,896 (332,178 stars), `reduced_m11` 70,059,104 (875,292), `classic_ids` 27,006,878 (317,175), `hyglike_from_athyg_v40` 14,096,722 (119,671) |
+| AT-HYG HYGLike subset | `GET https://codeberg.org/astronexus/athyg/media/branch/main/data/subsets/hyglike_from_athyg_v40.csv.gz` | 200, 14,096,722 bytes; profiled for `MAP_DATA.md`, then deleted |
+| AT-HYG full file header | the same URL for `athyg_40.csv.gz` with `Range: bytes=0-65535` | 206. Columns: id, tyc, gaia, hyg, hip, hd, hr, gl, bayer, flam, con, proper, ra, dec, pos_src, dist, x0, y0, z0, dist_src, mag, absmag, ci, mag_src, rv, rv_src, pmra, pmdec, pm_src, vx, vy, vz, spect, spect_src |
+| HiPS DSS2 colour | `GET https://alasky.cds.unistra.fr/DSS/DSSColor/properties` | 200. `obs_copyright = Digitized Sky Survey - STScI/NASA, Colored & Healpixed by CDS`; `obs_copyright_url = http://archive.stsci.edu/dss/copyright.html`; `hips_copyright = CNRS/Unistra`; `hips_order = 9`; JPEG tiles; a long `obs_ack` acknowledgement |
+| HiPS Mellinger colour | `GET https://alasky.cds.unistra.fr/MellingerRGB/properties` | 200. `obs_copyright = Copyright 2000-2017 Axel Mellinger. All rights reserved.` |
+| HiPS Gaia colour | `GET https://alasky.cds.unistra.fr/ancillary/GaiaEDR3/color/properties` | 404 (wrong path guessed; not pursued) |
+| Aladin Lite script | `HEAD https://aladin.cds.unistra.fr/AladinLite/api/v3/latest/aladin.js` | 200, 1,838,798 bytes |
+
+### What this settles, and what it does not
+
+- Settled: the TESS key layout, the light-curve file format and size, how many sectors
+  the cloud copy holds today, that the TIC answers through the MAST API with no
+  account, that Gaia DR4 is queryable through TAP, the DR4 table list, AT-HYG's
+  current home, version, sizes and columns, and the DSS2 and Mellinger copyrights.
+- Not settled: Gaia DR4 epoch photometry retrieval (service down), Gaia counts by
+  distance (service overloaded), the CDS SIMBAD and TAPVizieR endpoints (down or
+  unreachable from here; the Harvard and CfA mirrors worked), ASAS-SN (not tried: it
+  needs its own client installed).
+- Reliability: of nine providers, four had a failure or a delay on first try today.
+  Code must time out, retry politely and fall back to mirrors.

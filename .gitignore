@@ -17,7 +17,7 @@ venv/
 .aws/
 
 # Data and outputs: keep large files out of git
-data/
+/data/
 *.fits
 plots/
 !tests/data/

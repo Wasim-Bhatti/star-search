@@ -1,5 +1,10 @@
 # Project overview
 
+Updated 2026-12-13 for the new authorship rule and the sky map direction, and again the
+same day for Wasim's decided focus (`FOCUS.md`): amateur astronomers and students first,
+an Earth-centred map with filters, and agent access. The sentences the first update
+replaced are quoted in `docs/archive/README.md`.
+
 ## The idea
 
 Stars change in brightness. Some pulse, some flare, some are eclipsed by a companion,
@@ -12,7 +17,8 @@ like it. It also ranks the strangest stars in each new batch of data.
 ## Why build it
 
 - **Learning.** Each tool teaches a set of algorithms and one or two AWS services, in
-  Python, written by hand.
+  Python. Agents write the code; the ideas Wasim must master are marked CORE and
+  arrive in small changes with a walkthrough (see `CLAUDE.md`).
 - **Evidence.** It is a research prototype taken to a monitored, self-updating service,
   which is the work an AI developer does.
 - **Astronomy.** It is a first step toward studying physics, and it may be useful to
@@ -32,7 +38,9 @@ like it. It also ranks the strangest stars in each new batch of data.
 
 1. **Small and finished beats large and started.** One tool at a time.
 2. **Start with 1,000 stars from one sector.** Scale comes after the tool works.
-3. **Algorithms by hand.** Wasim writes them; see `CLAUDE.md`.
+3. **Understood, not just shipped.** Agents write all the code. CORE code is marked,
+   explained and reviewed by Wasim before more CORE code piles up; see `CLAUDE.md` and
+   `docs/learning/LEARNING_MAP.md`.
 4. **Slow and correct first, then fast.** Every algorithm has a reference version in
    its tests.
 5. **Cheap to run.** Nothing bills while idle.
@@ -43,6 +51,20 @@ like it. It also ranks the strangest stars in each new batch of data.
 NASA's TESS mission, read from the public S3 bucket `stpubdata` in `us-east-1`. No AWS
 account is needed to read it. Terms used in this project are in `GLOSSARY.md`.
 
+Every other open source we might use (Gaia, ZTF, Kepler, JWST, variable star
+catalogues, whole-sky catalogues for the map, sky imagery) is catalogued, with access
+rules and licences, in `docs/data/SOURCES.md`.
+
+## The sky map
+
+Since 2026-12-13 the fifth tool, the Explorer, is the product's face: one map with Earth
+at the centre, zooming outward through ever more distant stars, with filters on
+brightness, colour, motion, size, distance and variability, and panels that open over
+it. Its concept is in `docs/design/` (owned by the map design work); what the data can
+support is in `docs/data/MAP_DATA.md`. The matching engine appears in it as "stars like
+this one". Agents reach the same data through tools designed in
+`docs/architecture/AGENT_ACCESS.md`. The decision is in `FOCUS.md`.
+
 ## Not in scope
 
 - Discovering or confirming planets. Other projects do that well.
@@ -51,4 +73,5 @@ account is needed to read it. Terms used in this project are in `GLOSSARY.md`.
 
 ## Who
 
-Built by Wasim Bhatti. Claude reviews, explains and writes the plumbing.
+Built by Wasim Bhatti. AI agents write the code, explain it and mark what he must
+study; Wasim directs the work and reviews the CORE code.

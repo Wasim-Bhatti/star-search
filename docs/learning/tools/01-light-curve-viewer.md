@@ -8,6 +8,16 @@ S3, removes the slow drift, and returns clean data and a plot.
 **You will learn.** Reading science files, the sliding-window median, S3, and a first
 API on Lambda.
 
+**How to read this document since 2026-12-13.** Agents now write all the code (see
+`CLAUDE.md`). Each exercise below is done by an agent as one small change. Wasim's part
+is the study step: read the change in the order its walkthrough gives, answer the
+"check yourself" questions, and fill in the "reviewed" date in
+`docs/learning/LEARNING_MAP.md`. Study tiers: the rolling median (Exercise 3) and the
+drift removal (Exercise 4) are CORE; the loader (Exercise 2) is SUPPORTING; the API and
+the deployment (Exercises 5 and 6) are PLUMBING. Where an exercise says "you", read it
+as the steps the change must cover. If Wasim chooses to write a CORE piece himself, the
+original steps still apply as written.
+
 ## The shape of it
 
 ```
@@ -15,14 +25,14 @@ star ID, sector
    -> find the file in S3        (data/tess.py)
    -> read time, flux, quality   (data/tess.py)
    -> drop bad points
-   -> rolling median             (algorithms/rolling_median.py)   <- yours, by hand
+   -> rolling median             (algorithms/rolling_median.py)   <- CORE: study line by line
    -> flux / median = clean flux
    -> JSON and a plot            (API, week 3)
 ```
 
 ## Exercises
 
-Tick each one in `docs/PROGRESS.md` as you finish it.
+Tick each one in `docs/plan/PROGRESS.md` as you finish it.
 
 ### Week 1: see the data
 
@@ -45,7 +55,7 @@ Confirm it against the real bucket. With the AWS CLI installed:
 aws s3 ls --no-sign-request s3://stpubdata/tess/public/tid/s0001/0000/0000/2515/5310/
 ```
 
-Write down what you see in the log in `PROGRESS.md`. If the layout differs, fix
+Write down what you see in the log in `docs/plan/PROGRESS.md`. If the layout differs, fix
 `light_curve_prefix` and its tests first.
 
 **Exercise 2. Load one light curve.** Implement `load_light_curve` in
@@ -65,8 +75,11 @@ you notice?
 
 ### Week 2: clean the data
 
-**Exercise 3. Rolling median, by hand.** Implement `rolling_median` in
-`src/starsearch/algorithms/rolling_median.py`. No coding agent for this one.
+**Exercise 3. Rolling median (CORE).** Implement `rolling_median` in
+`src/starsearch/algorithms/rolling_median.py`. An agent writes it in two small CORE
+changes, each with a walkthrough: first the simplest correct version, then the faster
+one. Wasim studies each before the next CORE change lands. If he chooses to write it
+himself instead, the agent gives hints and reviews, and these are his steps:
 
 1. Read the docstring and the tests in `tests/test_rolling_median.py`.
 2. Write the simplest version that could work. Run `python -m pytest`.
@@ -85,11 +98,12 @@ Save a before and after plot. Which window did you choose, and why?
 
 **Exercise 5. An API on your machine.** Add FastAPI. One route:
 `GET /stars/{tic_id}?sector=1` returns the times, clean flux and a link to the plot.
-Claude may scaffold the routing; you write what happens inside.
+PLUMBING: an agent writes the routing and the handler; the handler only calls the
+loader and the CORE functions, so there is nothing new to study here.
 
 **Exercise 6. Deploy.** Set an AWS billing alarm first. Then package the API as a
 container image, run it on Lambda, and put it behind an HTTPS address, all defined in
-Terraform. Record the adapter choice in `STACK.md`.
+Terraform. Record the adapter choice in `docs/architecture/STACK.md`.
 
 ### Week 4: finish it
 

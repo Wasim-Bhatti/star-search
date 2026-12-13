@@ -1,3 +1,8 @@
+"""Checks the S3 key prefix built for a TESS light curve.
+
+Study tier: PLUMBING
+"""
+
 import pytest
 
 from starsearch.data.tess import light_curve_prefix

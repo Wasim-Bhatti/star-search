@@ -1,3 +1,8 @@
+"""Smoke test: the package imports and has a version.
+
+Study tier: PLUMBING
+"""
+
 import starsearch
 
 

@@ -1,7 +1,28 @@
-"""Rolling median: Tool 1, Exercise 3.
+"""Rolling median of a light curve, used to remove slow drift (Tool 1, Exercise 3).
 
-This file is Wasim's to write by hand. The tests in tests/test_rolling_median.py are
-the specification.
+Study tier: CORE
+Learning map: docs/learning/LEARNING_MAP.md (row: rolling_median)
+
+What to understand:
+    - A median is a baseline that a single spike, flare or transit dip barely moves.
+    - Sliding the window one step changes only two values, so recomputing every
+      window from scratch wastes work.
+
+Why it is written this way:
+    - Not written yet. The change that writes the function fills this in. The tests in
+      tests/test_rolling_median.py are the specification.
+
+Alternatives considered:
+    - Rolling mean: faster, but dragged by spikes and by the dips we look for.
+    - Sorting each window from scratch: simple, O(n w log w); too slow at 200,000
+      points and a window of 1,001.
+    - A sorted window kept with bisect, or two heaps: faster; the change records
+      which was chosen and why.
+
+Check yourself:
+    1. Why a median and not a mean for a light curve's baseline?
+    2. What does the window look like at the first and last points?
+    3. What is the time complexity of each version, and where does it come from?
 """
 
 from __future__ import annotations

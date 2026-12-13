@@ -26,9 +26,10 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra -m \"not slow\""
+addopts = "-ra -m \"not slow and not network\""
 markers = [
     "slow: performance checks; run with `python -m pytest -m slow`",
+    "network: calls live public data services; run with `python -m pytest -m network`",
 ]
 
 [tool.ruff]
