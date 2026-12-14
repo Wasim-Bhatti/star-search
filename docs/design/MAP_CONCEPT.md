@@ -10,10 +10,74 @@ absolutely love the design choices"). Version 1 is kept unchanged in
 - **Source:** `docs/design/concept/project/V2-*.dc.html`, written by
   `docs/design/concept/source/build-concept-v2.mjs`.
 
-Every star, number and curve on the boards is **illustrative**. The population is
-generated from a seed; named stars use rounded textbook values. `docs/data/MAP_DATA.md`
-did not exist when this was written, so the data needs below are stated as
-assumptions.
+Every star, number and curve on the boards is **illustrative**. The drawn stars are
+generated from a seed, but since 2026-12-14 each distance shell holds the real base
+catalogue's count and its real mix of sure, rough and unknown distances
+(`docs/data/MAP_DATA.md`, observed). Named stars use rounded textbook values. The
+pictures Wasim accepted on 2026-12-13 are kept in `concept/screens/v2.0-accepted/`.
+
+**The front end is built from `BUILD_NOTES.md`**, which turns this concept into
+packages.
+
+## Decided
+
+| Date | Question | Decision |
+| --- | --- | --- |
+| 2026-12-13 | Version 2 | Accepted by Wasim |
+| 2026-12-13 | Near first or bright first | Near stars first, as drawn |
+| 2026-12-13 | Portraits | Drawn by the fixed rule below, not by a model |
+| 2026-12-13 | First three arrangements | Around us; Colour and brightness; How light changes |
+| 2026-12-13 | Distance classes | Sure when the parallax is at least 10 times its error; rough at 3 to 10; unknown below 3. Replaces this concept's 10% and 50% cut-offs |
+| 2026-12-13 | Agent access | After the first public map |
+| 2026-12-13 | Commercial | Never; Satoshi cleared for use |
+| 2026-12-14 | First "How light changes" view | Each star's period against the size of its brightness change; no 2-D projection |
+| 2026-12-14 | Hosting | Vercel, as static files; first public map planned for early January 2027 |
+| 2026-12-14 | Unknown distances (designer's decision) | Never placed at a distance: shown as faint dots on an outer "direction only" ring, and listed |
+| 2026-12-14 | Size and Motion (designer's decision) | Left out of the first release's arrangement bar, not shown greyed out (see "The first release") |
+
+## The first release
+
+Planned for early January 2027. The boards in the canvas section were revised on
+2026-12-14 to show exactly this.
+
+**In it:**
+
+- **Around us**, over the base catalogue's 11,756 stars: every star within 100 light
+  years, and every star brighter than magnitude 6.5 beyond. Zoom steps at 12, 50,
+  1,000 and 10,000 light years. The 100-light-year ring is labelled as the
+  catalogue's edge ("every catalogued star inside; beyond, only stars you can see by
+  eye"), because the map visibly thins there.
+- **Distance classes**, three marks: sure is a filled dot; rough is a hollow mark, with
+  its likely range drawn along the line of sight on a labelled or pointed-at star;
+  unknown (392 stars) is a faint dot on the outer ring, by direction only, and in the
+  list.
+- **Colour and brightness**: temperature across, **absolute magnitude** up (the data
+  has absolute magnitude, not luminosity). Rough stars are hollow. The chart says what
+  it leaves out: 392 stars without a reliable distance and 586 without a temperature.
+- **How light changes**: period across, amplitude up, both measured from each star's
+  TESS light curve; only stars with a light curve appear, and the chart says how many.
+  Region names come from VSX labels. Periods longer than about 13.5 days are shaded
+  "too slow to measure in one 27-day sector".
+- **One star's panel**, with a portrait by the rule (an outline where the width is not
+  yet known, which is most stars), the light curve if there is one, and a source beside
+  every figure. A star with no light curve says so plainly and offers no matching.
+- **Find stars like this**, among stars with a light curve, with threads around us.
+- **Credits and data**, as `MAP_DATA.md` requires.
+
+**Not in it**, and why:
+
+- **Size and Motion.** There is no radius or luminosity in the base catalogue, and
+  Motion is not in the first three. They are **removed from the bar, not shown greyed
+  out**. A disabled control promises something the data cannot yet keep, adds weight to
+  the one bar every visitor uses, and is awkward for keyboard and screen-reader users
+  (focusable or not, it must be explained). The phone's arrangement sheet and "How it
+  works" each say in one line that more arrangements arrive as the data allows.
+- **In our sky.** Not in the first three.
+- **The deeper zoom.** Beyond 100 light years only naked-eye stars, so the 10,000-light-
+  year view holds only giants, and says so.
+- **Portrait glow and disc size** for most stars, until radius and luminosity are added.
+- **Agent tools and the model-written description.** Agent access comes after the first
+  public map; the description waits for the same review.
 
 ## What changed, and why
 
@@ -48,8 +112,8 @@ student can measure it with the scale bar.
 
 **"The brightest being the closest" is not true, and the map shows it.** How bright a
 star looks depends on both its true brightness and its distance. Sirius is near and
-bright. Rigel and Betelgeuse look about as bright, yet they are roughly a hundred times
-farther away. The design keeps the feeling Wasim wants (start with what is familiar
+bright. Rigel and Betelgeuse look about as bright, yet they are 60 to 100 times
+farther away (Rigel 863 light years, Betelgeuse 498, from the base catalogue). The design keeps the feeling Wasim wants (start with what is familiar
 and near, then travel out) and lets the truth be the discovery:
 
 - **Arriving (board 1):** the nearest dozen stars, mostly small red ones too faint to
@@ -75,12 +139,14 @@ moves between frames by powers of ten. Three things keep a student oriented:
 3. **Light-travel wording** in the step notes and the star panel (a star 1,000 light
    years away is seen by light that left it 1,000 years ago).
 
-**Uncertainty, without clutter.** One rule, stated in the legend: a **filled** mark
-means the distance is known to within 10%; a **hollow** mark means it is less sure. A
-star that is labelled or chosen also shows a dotted line along its line of sight,
-covering its range ("1,400 to 2,600 light years" for Deneb). Stars whose distance is
-uncertain by more than half, or have no parallax, are not placed on this map; they
-appear in the list view as "no reliable distance". The same marks carry into every
+**Uncertainty, without clutter** (revised 2026-12-14 for Wasim's classes). The legend
+names three marks. **Sure** (parallax at least 10 times its error) is a filled dot.
+**Rough** (3 to 10 times) is a hollow mark; a labelled or pointed-at rough star also
+shows its likely range as a line along its line of sight ("1,100 to 1,900 light years"
+for Deneb). Drawing every rough range at once was tried and rejected: at ±30% the
+lines turned the far views into a starburst. **Unknown** (below 3) is never given a
+false depth: it is a faint dot on an outer "direction only" ring and an entry in the
+list. The same marks carry into every
 arrangement that depends on distance: true brightness inherits distance's uncertainty,
 so Betelgeuse is hollow on the colour-and-brightness chart too. Very bright stars are
 often less sure than fainter ones (Gaia saturates on them), and the map shows that
@@ -95,10 +161,10 @@ place to the other (a cross-fade under reduced motion).
 | --- | --- | --- |
 | **Around us** (home) | True distance and direction | Parallax-based distance, position |
 | **In our sky** | Where it appears at night (version 1's Sky) | Position |
-| **Colour and brightness** | Temperature across, true brightness up: the Hertzsprung–Russell diagram | Temperature, luminosity |
+| **Colour and brightness** | Temperature across, true brightness up: the Hertzsprung–Russell diagram. In the first release, true brightness is absolute magnitude | Temperature, absolute magnitude |
 | **Size** | Calculated width, from smallest to largest | Radius (derived) |
 | **Motion** | Where each star is heading, shown as a short trail of the next 10,000 years | Proper motion, radial velocity where known |
-| **How light changes** | Star Search's own: stars that behave alike sit together | Light curve, fingerprint |
+| **How light changes** | Star Search's own. First release: period across, amplitude up. Later: a projection of the whole fingerprint | Light curve, fingerprint |
 
 **How light changes stays first among equals.** It sits after a divider with its own
 mark, and it is the only arrangement where "Find stars like this" is born, although
@@ -253,7 +319,7 @@ them.
    stable when new data arrives, and whose distortion is explained on screen (version
    1's honesty note). It is CORE work under `CLAUDE.md`.
 
-## Questions for Wasim
+## Questions for Wasim (all answered 2026-12-13; see "Decided")
 
 1. **Near first, or bright first?** The concept starts with the nearest stars and lets
    the bright ones appear on the way out. Is that the feeling you meant, or do you also
