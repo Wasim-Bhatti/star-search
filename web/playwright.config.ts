@@ -1,0 +1,25 @@
+// Study tier: PLUMBING
+//
+// Browser tests run against the built site in `dist/`, served locally by
+// `scripts/serve-dist.mjs` with the headers from `vercel.json`. Run `npm run build`
+// first. Set CHROMIUM_PATH to use a Chromium that is already installed.
+import { defineConfig } from "@playwright/test";
+
+const port = 4173;
+
+export default defineConfig({
+  testDir: "./e2e",
+  fullyParallel: false,
+  workers: 1,
+  reporter: "list",
+  use: {
+    baseURL: `http://127.0.0.1:${port}`,
+    launchOptions: process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {},
+  },
+  webServer: {
+    command: `node scripts/serve-dist.mjs ${port}`,
+    url: `http://127.0.0.1:${port}/`,
+    reuseExistingServer: false,
+    timeout: 20_000,
+  },
+});

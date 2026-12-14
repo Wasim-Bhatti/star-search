@@ -1,0 +1,94 @@
+// Study tier: PLUMBING
+//
+// Measures the JavaScript a built page loads: every module script in the page, every
+// file those import (eagerly or lazily, from Vite's manifest), and any inline script.
+// Each file is compressed alone, with gzip level 9 and brotli quality 11. Exits with an
+// error when the gzip total is over 150 kB (1 kB = 1000 bytes, as in docs/architecture/STACK.md).
+import { readFileSync, existsSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { brotliCompressSync, constants, gzipSync } from "node:zlib";
+
+export const LIMIT_BYTES = 150_000;
+
+/**
+ * @param {string} distDir
+ * @param {string} page path of the page inside distDir
+ */
+export function measure(distDir, page = "index.html") {
+  const html = readFileSync(join(distDir, page), "utf8");
+  const manifestPath = join(distDir, ".vite", "manifest.json");
+  const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, "utf8")) : {};
+  const byFile = new Map(Object.values(manifest).map((e) => [e.file, e]));
+  const byKey = new Map(Object.entries(manifest));
+
+  /** @type {string[]} */
+  const queue = [];
+  for (const m of html.matchAll(/<(?:script|link)\b[^>]*>/gi)) {
+    const tag = m[0];
+    const isModule = /<script\b/i.test(tag) && /\ssrc=/i.test(tag);
+    const isPreload = /<link\b/i.test(tag) && /rel=["']?modulepreload/i.test(tag);
+    if (!isModule && !isPreload) continue;
+    const url = /(?:src|href)=["']?([^"'\s>]+)/i.exec(tag)?.[1];
+    if (url) queue.push(url.replace(/^\//, ""));
+  }
+
+  const seen = new Set();
+  while (queue.length) {
+    const file = queue.shift();
+    if (seen.has(file)) continue;
+    seen.add(file);
+    const entry = byFile.get(file);
+    for (const key of [...(entry?.imports ?? []), ...(entry?.dynamicImports ?? [])]) {
+      const next = byKey.get(key);
+      if (next) queue.push(next.file);
+    }
+  }
+
+  const rows = [];
+  for (const file of [...seen].sort()) {
+    const body = readFileSync(join(distDir, file));
+    rows.push({
+      name: file,
+      raw: body.length,
+      gzip: gzipSync(body, { level: 9 }).length,
+      brotli: brotliCompressSync(body, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length,
+    });
+  }
+  let inline = 0;
+  for (const m of html.replace(/<!--[\s\S]*?-->/g, "").matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    if (/\ssrc=/i.test(m[1]) || !m[2].trim()) continue;
+    const body = Buffer.from(m[2]);
+    inline += 1;
+    rows.push({
+      name: `(inline script ${inline})`,
+      raw: body.length,
+      gzip: gzipSync(body, { level: 9 }).length,
+      brotli: brotliCompressSync(body, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length,
+    });
+  }
+  const total = rows.reduce(
+    (t, r) => ({ raw: t.raw + r.raw, gzip: t.gzip + r.gzip, brotli: t.brotli + r.brotli }),
+    { raw: 0, gzip: 0, brotli: 0 },
+  );
+  return { rows, total, files: seen.size, inline };
+}
+
+const kb = (n) => (n / 1000).toFixed(1).padStart(7);
+
+function main() {
+  const dist = resolve(process.argv[2] ?? "dist");
+  const page = process.argv[3] ?? "index.html";
+  const { rows, total } = measure(dist, page);
+  console.log(`JavaScript loaded by ${page} (kB = 1000 bytes)`);
+  console.log("     raw    gzip-9  brotli-11  file");
+  for (const r of rows) console.log(`${kb(r.raw)} ${kb(r.gzip)}  ${kb(r.brotli)}    ${r.name}`);
+  console.log(`${kb(total.raw)} ${kb(total.gzip)}  ${kb(total.brotli)}    TOTAL (${rows.length} files)`);
+  console.log(`Budget: ${LIMIT_BYTES / 1000} kB gzip. Used: ${((total.gzip / LIMIT_BYTES) * 100).toFixed(1)}%.`);
+  if (total.gzip > LIMIT_BYTES) {
+    console.error("Over budget.");
+    process.exit(1);
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

@@ -1,0 +1,35 @@
+/* Study tier: PLUMBING
+ *
+ * Satoshi (interface) and Newsreader (names and sentences), served from this site.
+ * Satoshi is preloaded in index.html; Newsreader is not. The two "Fallback" faces are
+ * local system fonts stretched to roughly the same size, so the page does not jump when
+ * the real font arrives.
+ */
+
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/Satoshi-Variable.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Newsreader";
+  src: url("/fonts/Newsreader-Variable.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Satoshi Fallback";
+  src: local("Arial");
+  size-adjust: 100%;
+}
+
+@font-face {
+  font-family: "Newsreader Fallback";
+  src: local("Georgia");
+  size-adjust: 96%;
+}

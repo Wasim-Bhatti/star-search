@@ -46,6 +46,7 @@ Not started. Each gets its own document in `docs/learning/tools/` when the one b
 
 Newest first. One or two lines per session.
 
+- **2026-12-14 (F0, done on Vite and Preact)** Frame built: tokens, fonts, top bar, bottom slots, panel and sheet, buttons, tag, skeleton folders, three pages, `vercel.json` headers. Empty frame JavaScript 5.4 kB gzip (1 file, no inline script); CSS 2.4 kB. Typecheck, 33 unit tests, 25 browser tests (axe, CSP) pass; `npm audit` 0; ruff clean, 226 pytest passed.
 - **2026-12-14 (stack decision)** The data lead rebuilt F0's empty Next.js route in a
   scratch folder and got the same 136.7 kB gzip; Vite with Preact and hooks measured
   5.9 kB gzip with no inline script. Decision: no Next.js; Vite, TypeScript and Preact on
