@@ -131,6 +131,54 @@ sector catch?
 One or two, depending on when the first one falls.
 </details>
 
+### Parallax, and how sure a distance is
+
+**In one line.** A nearby star seems to shift against the far background as the Earth
+goes round the Sun; the smaller the shift, the farther the star, and a tiny shift is hard
+to measure well.
+
+**Picture it.** Hold a finger at arm's length and close one eye, then the other: the
+finger jumps against the wall. A finger held far away jumps less. Distance in parsecs is
+1 divided by the parallax in arcseconds (1 parsec = 3.26156 light years). What matters
+for trust is the shift divided by its error: a shift you can barely tell from noise gives
+a distance you cannot trust.
+
+**Here.** `dist_class` in the star files. Wasim's rule: "sure" when the parallax is at
+least 10 times its error, "rough" from 3 to 10, "unknown" below 3. `derive.ts` turns
+`dist_pc` into light years and refuses to place an "unknown" star at any depth.
+
+**Check yourself.** A star has parallax 2 mas with an error of 0.5 mas. Which class is
+it, and about how far away is it?
+
+<details><summary>Answer</summary>
+2 / 0.5 = 4, so "rough". Distance is 1 / 0.002 arcseconds = 500 parsecs, about 1,630 light
+years, give or take about a quarter of that.
+</details>
+
+### Galactic longitude, and the "Around us" map
+
+**In one line.** Galactic longitude is a star's direction around the Milky Way's disc,
+measured from the direction of the Galaxy's centre; the map draws each star at its true
+distance in that direction.
+
+**Picture it.** Stand in the middle of a round room and point at the door that leads
+towards the Galaxy's centre: that is longitude 0, drawn straight up. Turning to the left
+(counter-clockwise, seen from above the disc) raises the longitude: 90 degrees is the
+direction the Sun travels in, drawn to the left, 180 is straight down. A star's height
+above or below the disc is "folded in", so its distance from the middle of the screen is
+its real distance. On screen, x = -d sin(l) and y = -d cos(l), with y counted downward.
+
+**Here.** `web/src/lib/data/derive.ts`; checked in `derive.test.ts` against positions
+worked out from RA and Dec.
+
+**Check yourself.** Sirius is 8.6 light years away at longitude 227 degrees. Is it above
+or below the Earth on the map, and to which side?
+
+<details><summary>Answer</summary>
+Below and to the right: 227 degrees is 47 past 180 (straight down) on the way to 270 (right).
+x = +6.3 light years, y = +5.8 light years downward.
+</details>
+
 ---
 
 ## Algorithms
@@ -212,6 +260,51 @@ a binary search need to find where a new value goes?
 <details><summary>Answer</summary>
 Ten: 2^10 = 1,024 is the first power of two above 1,001, and each comparison halves what
 is left.
+</details>
+
+### Columns of typed arrays, not a list of objects
+
+**In one line.** Store each field of the catalogue as one block of plain numbers, so
+11,756 stars are 37 blocks, not 11,756 little records.
+
+**Picture it.** A spreadsheet kept as one long strip of numbers per column, against a
+filing cabinet with one folder per star. To colour every star you read one strip from
+start to end, and the strip can be handed to the graphics card as it is. A folder per star
+means opening 11,756 folders, and the computer has to keep track of each one.
+
+**Here.** `web/src/lib/data/catalogue.ts`. Measured at 4 times CPU slowdown (`e2e/F1`):
+the same stars as objects used about 3.5 MB of JavaScript memory, against about 0.09 MB for
+the columns (plus the 1.4 MB of file bytes, kept once). Only the five first-view columns
+(about 0.2 MB) are fetched at the start.
+
+**Check yourself.** Why must the loader check the byte length of a column file before
+making a typed array of it?
+
+<details><summary>Answer</summary>
+A file that is too short or too long no longer matches the row count. The array would
+read the wrong rows, or the browser would throw, so the file is refused first and the
+error names the file.
+</details>
+
+### Check input at the boundary
+
+**In one line.** Treat every file that comes in as untrusted until it has passed explicit
+checks, and refuse (never repair) one that fails.
+
+**Picture it.** A door with a person who checks tickets: the check happens once, at the
+door, so nobody inside has to wonder. Checking only inside means one forged ticket can get
+as far as the stage.
+
+**Here.** `web/src/lib/data/schema.ts`: expected column names, types and byte lengths,
+no infinite numbers, NaN only where a value may be missing, category codes that have a
+label. A 19-digit Gaia ID is checked as text and never turned into a number (a
+JavaScript number keeps 15 to 16 digits).
+
+**Check yourself.** Why is a Gaia ID written as a JSON number refused, not repaired?
+
+<details><summary>Answer</summary>
+By the time JSON has been read into a number, the last digits are already rounded off,
+and nothing can bring them back. Only a string can carry all 19 digits.
 </details>
 
 ---
@@ -338,6 +431,7 @@ Questions that are not answered yet. Move each one into an entry when it is.
 | --- | --- | --- |
 | 2026-12-12 | File created with 12 entries | Nothing reviewed yet |
 | 2026-12-14 | Entry added: "Binary search and a sorted window" (with CORE C2) | Not yet reviewed |
+| 2026-12-14 | Entries added with F1: "Parallax, and how sure a distance is", "Galactic longitude, and the Around us map", "Columns of typed arrays, not a list of objects", "Check input at the boundary" | Not yet reviewed |
 
 ## Entry template
 

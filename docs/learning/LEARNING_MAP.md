@@ -44,6 +44,10 @@ empty, or `docs/plan/PROGRESS.md` says which unreviewed CORE code a public page 
 | 2d | `src/starsearch/mapdata/spectral_type.py` | SUPPORTING | 2026-12-14 | Its docstring | | Why an estimate from the dwarf sequence is acceptable as a last resort, and why it is always labelled as an estimate |
 | 2e | `src/starsearch/mapdata/pack.py` | SUPPORTING | 2026-12-14 | Its docstring; `docs/data/MAP_DATA.md` ("Files for the browser") | | Why one file per column, why NaN and 0 mean "none", why Gaia IDs travel as text |
 | 2f | `src/starsearch/mapdata/lightcurve_files.py` | SUPPORTING | 2026-12-14 | Its docstring | | What the display copy keeps and loses (events shorter than one group are smoothed) |
+| 2g | `web/src/lib/data/derive.test.ts` | SUPPORTING (raised from the default, PLUMBING, by the F1 worker: it holds the hand-worked numbers that say what the map's formulas must give) | 2026-12-14 | Its own header; STUDY: "Parallax, and how sure a distance is", "Galactic longitude, and the Around us map" | | Read before row 2h: Sirius, Proxima Centauri and an unknown-distance star worked out by hand, and the check that does not reuse the formula (RA and Dec to Galactic coordinates, seen from above) |
+| 2h | `web/src/lib/data/derive.ts` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" and cost header | | The choices to defend: parsecs x 3.26156; position (-d sin l, -d cos l) with y down and height folded in; "unknown" never gets a depth even when the file holds a number; the colour ramp and the dot size rule |
+| 2i | `web/src/lib/data/schema.ts` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" and cost header; STUDY: "Check input at the boundary" | | Why every file is checked and refused rather than repaired; why category codes are read through `categories` and never by number; why a Gaia ID is text |
+| 2j | `web/src/lib/data/catalogue.ts` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" and cost header; STUDY: "Columns of typed arrays, not a list of objects" | | Why columns, why only five are fetched first, why views and not copies; the measured difference from a list of objects is in `web/e2e/F1/data.spec.ts` |
 | 3 | `src/starsearch/algorithms/rolling_median.py`: C1, `rolling_median_by_sorting` | CORE | 2026-12-14 | [Walkthrough C1](walkthroughs/2026-12-14-rolling_median_by_sorting.md); STUDY: "Median and mean", "Sliding window", "Counting the work" | | 17 lines of code. Read before C2 |
 | 4 | `src/starsearch/algorithms/rolling_median.py`: C2, `rolling_median` | CORE | 2026-12-14 | [Walkthrough C2](walkthroughs/2026-12-14-rolling_median.md); STUDY: "Binary search and a sorted window" | | 15 lines of code. Uses C1's helpers |
 
@@ -88,12 +92,22 @@ above.
 | `tests/test_tess_load.py` | PLUMBING | Tests the loader with a saved 52 KB sample |
 | `tests/test_connectivity.py` | PLUMBING | Offline parsing tests, plus the live check (skipped by default) |
 | `tests/test_study_tiers.py` | PLUMBING | Keeps this convention true |
+| `web/src/lib/data/derive.ts`, `schema.ts`, `catalogue.ts` | SUPPORTING | The map's formulas (distance, position, colour, dot size), the checks on the star files, and how the catalogue is loaded: what visitors see (F1, 2026-12-14) |
+| `web/src/lib/data/derive.test.ts` | SUPPORTING | Raised from the default by the F1 worker: the hand-worked numbers are the specification of `derive.ts` |
+| `web/src/lib/data/types.ts`, `source.ts`, `sidefiles.ts`, `index.ts`, `testing.ts` | PLUMBING | Shared types and the error class; the same-origin fetcher with a byte cap; readers for `light_features.json`, `matches.json` and `lightcurves/index.json`; re-exports; test helpers (F1) |
+| `web/src/lib/data/*.test.ts` (other than `derive.test.ts`), `web/e2e/F1/data.spec.ts` | PLUMBING | Boundary checks with malformed, truncated and oversized files; the browser, policy and speed tests (F1) |
 | `pyproject.toml`, `.github/workflows/ci.yml`, `.gitignore`, `.gitattributes` | PLUMBING | Build and CI configuration; no tier line needed |
 
 ## Tier changes
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-14** Front-end package F1 (data adapter), new files. `derive.ts`, `schema.ts` and
+  `catalogue.ts`: SUPPORTING (package tier, and each changes what a visitor sees).
+  `derive.test.ts`: SUPPORTING, **raised** from the default PLUMBING because its hand-worked
+  numbers are what Wasim should read to learn the formulas. The rest: PLUMBING. No CORE
+  code. Proposed by the F1 worker; Wasim to confirm or raise. The "reviewed by Wasim"
+  column is left empty.
 - **2026-12-14** New files given their first tier as in the table above;
   `tess_coverage.py` is in `data/` (default SUPPORTING) but only asks and parses, so
   PLUMBING. Proposed by the Phase 2 foundations lead; Wasim to confirm or raise.
