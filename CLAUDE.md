@@ -133,11 +133,17 @@ that believes something has been reviewed asks him to fill it in.
   changing to see what breaks. Link it from `LEARNING_MAP.md` in the same change.
 - **Tests first.** A slow, obviously correct reference implementation lives in the
   tests, and the fast version is checked against it.
-- **The review queue limit.** At any time there may be at most **two** CORE changes,
-  and at most **300 lines** of CORE code, that are written but not yet reviewed by
-  Wasim, whichever limit is reached first. When the queue is full, agents stop adding
-  CORE code and work on SUPPORTING or PLUMBING packages, or stop. The queue is read off
-  `LEARNING_MAP.md`: rows with a "written" date and an empty "reviewed" column.
+- **Written ahead, merged after review.** Changed on 2026-12-13 at Wasim's request
+  ("Let it be written ahead - but remember, mark the core things I have to review by
+  myself at a later date"). CORE code may be written ahead of his review on the
+  `phase-2` branch, each change still small and with its walkthrough. **No CORE code is
+  merged to `main` until he has reviewed it.** The earlier limit of two changes or 300
+  lines awaiting review no longer applies.
+- **Marked for review.** Every CORE change that he has not yet reviewed is a row in
+  `docs/learning/LEARNING_MAP.md` with a "written" date and an empty "reviewed" column,
+  in the order he should study them. The top of that file states how many changes and
+  how many lines are waiting. Any public page built on unreviewed CORE code says so in
+  `docs/plan/PROGRESS.md`.
 
 ## How we work
 
