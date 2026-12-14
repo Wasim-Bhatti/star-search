@@ -48,6 +48,10 @@ empty, or `docs/plan/PROGRESS.md` says which unreviewed CORE code a public page 
 | 2h | `web/src/lib/data/derive.ts` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" and cost header | | The choices to defend: parsecs x 3.26156; position (-d sin l, -d cos l) with y down and height folded in; "unknown" never gets a depth even when the file holds a number; the colour ramp and the dot size rule |
 | 2i | `web/src/lib/data/schema.ts` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" and cost header; STUDY: "Check input at the boundary" | | Why every file is checked and refused rather than repaired; why category codes are read through `categories` and never by number; why a Gaia ID is text |
 | 2j | `web/src/lib/data/catalogue.ts` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" and cost header; STUDY: "Columns of typed arrays, not a list of objects" | | Why columns, why only five are fetched first, why views and not copies; the measured difference from a list of objects is in `web/e2e/F1/data.spec.ts` |
+| 2k | `web/src/lib/render/lod.ts` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" header; STUDY: "Level of detail: dust near the centre" | | Why a star closer than 24 px to the centre becomes dust unless it carries a label or is the chosen star, and why unknown-distance stars are exempt |
+| 2l | `web/src/lib/render/marks.ts` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" header; STUDY: "One draw call for thousands of stars" | | Sure is a filled dot, rough a hollow ring, unknown a faint dot on the outer ring; the glow rule; `placeOnScreen`, the one-line CPU rule the shader copies |
+| 2m | `web/src/lib/render/scale.ts` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" header; STUDY: "A scale bar and a ladder that agree with the camera" | | 1-2-5 "nice" lengths, the 60 to 150 px bar, the rings, and the log ladder from 1 to 10,000 light years |
+| 2n | `web/src/lib/render/labels.ts` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" header; STUDY: "Placing labels so none overlap" | | The stated rule: brightness first, then name; greedy placement right then left; skip on any overlap; the caps 12, 18 and 24 |
 | 3 | `src/starsearch/algorithms/rolling_median.py`: C1, `rolling_median_by_sorting` | CORE | 2026-12-14 | [Walkthrough C1](walkthroughs/2026-12-14-rolling_median_by_sorting.md); STUDY: "Median and mean", "Sliding window", "Counting the work" | | 17 lines of code. Read before C2 |
 | 4 | `src/starsearch/algorithms/rolling_median.py`: C2, `rolling_median` | CORE | 2026-12-14 | [Walkthrough C2](walkthroughs/2026-12-14-rolling_median.md); STUDY: "Binary search and a sorted window" | | 15 lines of code. Uses C1's helpers |
 
@@ -96,12 +100,21 @@ above.
 | `web/src/lib/data/derive.test.ts` | SUPPORTING | Raised from the default by the F1 worker: the hand-worked numbers are the specification of `derive.ts` |
 | `web/src/lib/data/types.ts`, `source.ts`, `sidefiles.ts`, `index.ts`, `testing.ts` | PLUMBING | Shared types and the error class; the same-origin fetcher with a byte cap; readers for `light_features.json`, `matches.json` and `lightcurves/index.json`; re-exports; test helpers (F1) |
 | `web/src/lib/data/*.test.ts` (other than `derive.test.ts`), `web/e2e/F1/data.spec.ts` | PLUMBING | Boundary checks with malformed, truncated and oversized files; the browser, policy and speed tests (F1) |
+| `web/src/lib/render/lod.ts`, `marks.ts`, `scale.ts`, `labels.ts` | SUPPORTING | The rules that decide what a visitor sees: dust near the centre, the three marks and the glow, the scale bar and ladder, and which labels are drawn (F2, 2026-12-14) |
+| `web/src/lib/render/camera.ts`, `buffers.ts`, `shaders.ts`, `gl.ts`, `fallback2d.ts`, `index.ts` and `web/src/components/map/*` | PLUMBING | The camera, the graphics-card buffers and shaders, the Canvas 2D fallback, and the page parts (F2) |
+| `web/src/lib/render/*.test.ts`, `web/e2e/F2/*` | PLUMBING | Unit and browser tests for the renderer (F2). They hold hand-worked numbers for Sirius and Proxima; Wasim may raise them |
 | `pyproject.toml`, `.github/workflows/ci.yml`, `.gitignore`, `.gitattributes` | PLUMBING | Build and CI configuration; no tier line needed |
 
 ## Tier changes
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-14** Front-end package F2 (renderer, camera, scale ladder), new files. `lod.ts`,
+  `marks.ts` and `labels.ts`: SUPPORTING (each changes what a visitor sees). `scale.ts`:
+  SUPPORTING, **raised** by the F2 worker from the default because it decides the numbers a
+  visitor reads. Camera, buffers, shaders, GL wrapper, fallback and page parts: PLUMBING.
+  No CORE code. Proposed by the F2 worker; Wasim to confirm or raise. The "reviewed by
+  Wasim" column is left empty.
 - **2026-12-14** Front-end package F1 (data adapter), new files. `derive.ts`, `schema.ts` and
   `catalogue.ts`: SUPPORTING (package tier, and each changes what a visitor sees).
   `derive.test.ts`: SUPPORTING, **raised** from the default PLUMBING because its hand-worked

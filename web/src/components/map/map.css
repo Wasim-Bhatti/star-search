@@ -1,0 +1,492 @@
+/* Study tier: PLUMBING
+ *
+ * The map: the picture's layers, the rings and their words, the star labels, the ladder, the
+ * scale bar, the legend and the Travel outward button. Positions that change with the camera
+ * arrive as custom properties (--w, --t) and a `transform` set from script through the CSSOM, because
+ * the site's security policy forbids inline style attributes. Colours and sizes come from the
+ * tokens (`styles/tokens.css`); nothing here has a glow, a shadow or a gradient.
+ */
+
+.map {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none; /* we handle pinch and wheel ourselves */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.map__canvas,
+.map__svg,
+.map__words {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.map__canvas {
+  pointer-events: auto;
+}
+
+.map__canvas-el {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.is-off {
+  display: none !important;
+}
+
+/* Rings and the Earth */
+
+.ring {
+  fill: none;
+  stroke: var(--faint);
+  stroke-width: 1;
+  stroke-dasharray: 1 5;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.ring--edge {
+  stroke-dasharray: 3 5;
+  opacity: 0.9;
+}
+
+.ring--outer {
+  stroke-dasharray: 1 6;
+  opacity: 0.6;
+}
+
+.ring--dust {
+  stroke-dasharray: none;
+  stroke: var(--muted);
+  opacity: 0.8;
+}
+
+.map__earth {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1;
+}
+
+.range {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  opacity: 0.8;
+}
+
+/* Words over the picture. Each is placed by script with a transform (CSS pixels from the map's top left). */
+
+.map__caption,
+.ring-label,
+.map__earth-label,
+.label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.map__caption {
+  translate: -50% 0;
+  font-family: var(--font-serif);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.map__arrow {
+  letter-spacing: 0;
+}
+
+.ring-label {
+  translate: -50% 0;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  color: var(--faint);
+}
+
+.ring-label--left {
+  translate: -100% -50%;
+}
+
+.map__earth-label {
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.map__earth-name {
+  color: var(--text);
+}
+
+.label {
+  width: var(--w, auto);
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  transition: opacity var(--quick) linear;
+}
+
+.label--left {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.label__name {
+  font-family: var(--font-serif);
+  font-size: 0.9375rem;
+  color: var(--text);
+}
+
+.label__sub {
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+/* Notes at the top left, under the name: the outer ring's note, and on narrow screens the
+ * one line that says how far the view reaches. */
+
+.map__top-notes {
+  position: absolute;
+  left: var(--gutter);
+  top: calc(var(--bar-h) - 0.5rem);
+  width: min(17rem, calc(100% - 2 * var(--gutter)));
+  pointer-events: none;
+}
+
+.view-line,
+.map__outer-note {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--faint);
+}
+
+.view-line {
+  display: none;
+  margin-bottom: 0.25rem;
+}
+
+@media (max-width: 899px) {
+  .view-line {
+    display: block;
+  }
+  .map__top-notes {
+    width: calc(100% - 2 * var(--gutter));
+  }
+}
+
+/* The ladder, at the right of wide screens: 1 to 10,000 light years, one dot for this view. */
+
+.ladder {
+  position: absolute;
+  right: var(--gutter);
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.75rem;
+  width: 8.5rem;
+  pointer-events: none;
+}
+
+.ladder__readout {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.ladder__this {
+  color: var(--text);
+}
+
+.ladder__track {
+  position: relative;
+  width: 100%;
+  height: min(22rem, 40vh);
+  border-right: var(--hairline) solid var(--faint);
+}
+
+.ladder__ticks {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: right;
+  font-size: 0.75rem;
+  line-height: 1;
+  color: var(--faint);
+}
+
+.ladder__ticks li {
+  position: absolute;
+  right: 0;
+  padding-right: 0.5rem;
+  translate: 0 50%; /* centre each label on its tick */
+}
+
+.ladder__ticks li:nth-child(1) { bottom: 100%; }
+.ladder__ticks li:nth-child(2) { bottom: 75%; }
+.ladder__ticks li:nth-child(3) { bottom: 50%; }
+.ladder__ticks li:nth-child(4) { bottom: 25%; }
+.ladder__ticks li:nth-child(5) { bottom: 0; }
+
+.ladder__dot {
+  position: absolute;
+  right: -0.3125rem;
+  bottom: calc(var(--t, 0) * 100%);
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-bottom: -0.3125rem;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+.ladder__each {
+  margin: 0;
+  max-width: 7rem;
+  text-align: right;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--faint);
+}
+
+@media (max-width: 899px) {
+  .ladder {
+    /* Narrow screens say it in one line at the top (.view-line) instead. */
+    display: none;
+  }
+}
+
+/* Scale bar: its length in pixels is the true length of the distance it names. */
+
+.scale-bar {
+  position: absolute;
+  right: var(--gutter);
+  bottom: calc(var(--gutter) + var(--tap) + 1.25rem);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+  pointer-events: none;
+}
+
+.scale-bar__line {
+  width: var(--w, 100px);
+  height: 6px;
+  border: var(--hairline) solid var(--muted);
+  border-top: 0;
+}
+
+.scale-bar__label {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* Legend: wide screens only; narrower screens keep it on the "How it works" page. */
+
+.legend {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .legend {
+    position: absolute;
+    left: var(--gutter);
+    bottom: calc(var(--gutter) + var(--tap) + 1.25rem);
+    display: block;
+    width: 19rem;
+    pointer-events: none;
+  }
+}
+
+.legend__list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.legend__row {
+  display: grid;
+  grid-template-columns: 3.75rem 1fr;
+  gap: 0.75rem;
+}
+
+.legend__mark-line {
+  display: grid;
+  grid-template-columns: 1rem 1fr;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.legend__term {
+  color: var(--faint);
+}
+
+.legend__text {
+  margin: 0;
+}
+
+.legend__mark {
+  position: relative;
+  top: 0.45rem;
+  justify-self: center;
+  border-radius: 50%;
+}
+
+.legend__mark--sure {
+  width: 7px;
+  height: 7px;
+  background: var(--text);
+}
+
+.legend__mark--rough {
+  width: 9px;
+  height: 9px;
+  border: var(--hairline) solid var(--text);
+}
+
+.legend__mark--unknown {
+  width: 3px;
+  height: 3px;
+  background: var(--muted);
+  opacity: 0.7;
+}
+
+/* Travel outward: above the bottom bar's row on narrow screens, in its row, centred, on wide ones. */
+
+/* Looks like the frame's pill, but has its own class so the frame's own tests can find theirs. */
+.travel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  padding: 0 1.25rem;
+  border: var(--hairline) solid var(--faint);
+  border-radius: var(--radius-pill);
+  background: var(--sky);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--size-body);
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--quick);
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  bottom: calc(var(--gutter) + var(--tap) + 0.75rem);
+}
+
+.travel:hover {
+  background: var(--raised);
+}
+
+@media (max-width: 899px) {
+  /* The scale bar goes above the Travel outward button, which sits above the bottom bar's row. */
+  .scale-bar {
+    right: 50%;
+    translate: 50% 0;
+    align-items: center;
+    bottom: calc(var(--gutter) + 2 * var(--tap) + 1.75rem);
+  }
+}
+
+@media (min-width: 900px) {
+  .travel {
+    bottom: var(--gutter);
+  }
+}
+
+/* A message in place of the map (data failed, or nothing can draw it). */
+
+.map--failed {
+  display: grid;
+  place-items: center;
+  padding: var(--gutter);
+}
+
+.map__message {
+  max-width: 28rem;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: var(--size-lead);
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.map > .map__message {
+  position: absolute;
+  inset: 40% var(--gutter) auto var(--gutter);
+  margin: 0 auto;
+}
+
+/* Small screens: the ring labels, apart from the biggest, are dropped (the outer ring only). */
+
+@media (max-width: 360px) {
+  .ring-label:not(:first-of-type) {
+    display: none;
+  }
+  .map__top-notes {
+    top: calc(var(--bar-h) + 1rem);
+  }
+  .view-line__b {
+    display: none;
+  }
+  .map__caption {
+    font-size: 0.625rem;
+    letter-spacing: 0.06em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .label {
+    transition: none;
+  }
+}
+
+/* The zoom buttons: the same look as the frame's round buttons, under their own class. */
+.zoom {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  min-height: var(--tap);
+  padding: 0;
+  border: var(--hairline) solid var(--faint);
+  border-radius: 50%;
+  background: var(--sky);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color var(--quick);
+}
+
+.zoom:hover {
+  background: var(--raised);
+}

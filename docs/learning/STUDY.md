@@ -404,6 +404,76 @@ the first request over it but not the second.
 A cold start: the first request has to load the container and the libraries.
 </details>
 
+### One draw call for thousands of stars
+
+**In one line.** The graphics card draws every star in one go, from lists it already holds.
+
+**Picture it.** A stamp and an inkpad: you do not describe each star to the card one at a time. You hand it a sheet listing where every star goes, then say "stamp this shape once for each line".
+
+**Here.** `web/src/lib/render/gl.ts`: one `drawArraysInstanced` call. Each star's place, colour and size sit in buffers on the card. The camera is just a few numbers (the centre and pixels per light year) sent before the call, so zooming moves no stars on the CPU.
+
+**Check yourself.** Why does zooming cost almost nothing per star?
+
+<details><summary>Answer</summary>
+Only the camera numbers change. The star lists stay on the card and the card does the sums for every star at once.
+</details>
+
+### Level of detail: dust near the centre
+
+**In one line.** Things too close together to tell apart are drawn as faint dust.
+
+**Picture it.** A crowd seen from a plane is a smudge, not people.
+
+**Here.** `lod.ts`: a star within 24 px of the Earth is dust unless it is labelled or chosen.
+
+**Check yourself.** Why are unknown-distance stars never dust?
+
+<details><summary>Answer</summary>
+They sit on the outer ring, never near the centre, so they cannot crowd it.
+</details>
+
+### A scale bar and a ladder that agree with the camera
+
+**In one line.** Every length on screen comes from one number: pixels per light year.
+
+**Picture it.** A map ruler cut to the map's own scale.
+
+**Here.** `scale.ts`: bar lengths are 1, 2 or 5 times a power of ten, between 60 and 150 px. The ladder is a log scale from 1 to 10,000 light years.
+
+**Check yourself.** If you zoom in twice as far, what happens to the bar?
+
+<details><summary>Answer</summary>
+Its light-year number halves (to the next nice number) while its pixel length stays between 60 and 150.
+</details>
+
+### Placing labels so none overlap
+
+**In one line.** Go down a ranked list; keep a label only if it fits.
+
+**Picture it.** Seating guests in order of importance, skipping anyone whose chair is taken.
+
+**Here.** `labels.ts`: brightest first, then name. Try right of the star, then left. Skip on any overlap, control or screen edge.
+
+**Check yourself.** Why does the same catalogue always give the same labels?
+
+<details><summary>Answer</summary>
+The ranking is fixed (brightness, name, row) and the placement has no randomness.
+</details>
+
+### Losing the graphics context
+
+**In one line.** The browser can take the graphics card away; the map must rebuild itself.
+
+**Picture it.** A painter whose easel is removed mid-picture: keep the paint list so you can start again.
+
+**Here.** `gl.ts` keeps the star arrays, prevents the default on `webglcontextlost`, and rebuilds on `webglcontextrestored`.
+
+**Check yourself.** What must be kept on the CPU for this to work?
+
+<details><summary>Answer</summary>
+The arrays the buffers were filled from, so they can be uploaded again.
+</details>
+
 ### Still to add, as we reach them
 
 - API Gateway: the front door with an address
@@ -431,6 +501,7 @@ Questions that are not answered yet. Move each one into an entry when it is.
 | --- | --- | --- |
 | 2026-12-12 | File created with 12 entries | Nothing reviewed yet |
 | 2026-12-14 | Entry added: "Binary search and a sorted window" (with CORE C2) | Not yet reviewed |
+| 2026-12-14 | Entries added with F2: "One draw call for thousands of stars", "Level of detail: dust near the centre", "A scale bar and a ladder that agree with the camera", "Placing labels so none overlap", "Losing the graphics context" | Not yet reviewed |
 | 2026-12-14 | Entries added with F1: "Parallax, and how sure a distance is", "Galactic longitude, and the Around us map", "Columns of typed arrays, not a list of objects", "Check input at the boundary" | Not yet reviewed |
 
 ## Entry template

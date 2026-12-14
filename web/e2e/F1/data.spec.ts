@@ -94,8 +94,12 @@ test.describe("the adapter in the browser", () => {
     // Every request went to this site, and the adapter asked for the index, five columns and the text.
     const mine = w.requests.filter((u) => u.includes("/fixtures/map/"));
     expect(w.requests.every((u) => new URL(u).hostname === "127.0.0.1" || u.startsWith("data:"))).toBe(true);
-    expect(mine.map((u) => new URL(u).pathname.replace("/fixtures/map/stars/", "")).sort()).toEqual(
-      ["columns.json", "dist_class.bin", "dist_pc.bin", "glon_deg.bin", "mag.bin", "teff_k.bin", "text.json"].sort(),
+    // why: since F2 the map on this page loads the catalogue itself, and two more columns (the low
+    // and high ends of a rough distance). So the same files are asked for twice. The check stays
+    // exact on WHICH files are read: these nine and no others.
+    const files = [...new Set(mine.map((u) => new URL(u).pathname.replace("/fixtures/map/stars/", "")))].sort();
+    expect(files).toEqual(
+      ["columns.json", "dist_class.bin", "dist_hi_pc.bin", "dist_lo_pc.bin", "dist_pc.bin", "glon_deg.bin", "mag.bin", "teff_k.bin", "text.json"].sort(),
     );
   });
 
