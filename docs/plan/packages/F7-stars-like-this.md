@@ -1,7 +1,8 @@
 # F7. Stars like this
 
-Brief written 2026-12-14 for a worker starting cold. Read
-`docs/plan/packages/README.md` first (layout, ownership, common acceptance).
+Brief written 2026-12-14 for a worker starting cold; revised the same day for the
+stack change (Vite, TypeScript and Preact; no Next.js; `docs/architecture/STACK.md`).
+Read `docs/plan/packages/README.md` first (layout, ownership, common acceptance).
 
 | | |
 | --- | --- |
@@ -12,7 +13,7 @@ Brief written 2026-12-14 for a worker starting cold. Read
 
 ## Files you own (and no one else edits)
 
-`web/lib/matches/**`, `web/components/matches/**`, `web/e2e/F7/**`
+`web/src/lib/matches/**`, `web/src/components/matches/**`, `web/e2e/F7/**`
 
 ## What to build
 

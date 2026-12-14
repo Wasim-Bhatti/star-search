@@ -1,7 +1,8 @@
 # F2. Star renderer, camera and the scale ladder
 
-Brief written 2026-12-14 for a worker starting cold. Read
-`docs/plan/packages/README.md` first (layout, ownership, common acceptance).
+Brief written 2026-12-14 for a worker starting cold; revised the same day for the
+stack change (Vite, TypeScript and Preact; no Next.js; `docs/architecture/STACK.md`).
+Read `docs/plan/packages/README.md` first (layout, ownership, common acceptance).
 
 | | |
 | --- | --- |
@@ -12,7 +13,7 @@ Brief written 2026-12-14 for a worker starting cold. Read
 
 ## Files you own (and no one else edits)
 
-`web/lib/render/**`, `web/components/map/**`, `web/e2e/F2/**`
+`web/src/lib/render/**`, `web/src/components/map/**`, `web/e2e/F2/**`
 
 ## What to build
 

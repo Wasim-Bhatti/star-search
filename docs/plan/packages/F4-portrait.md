@@ -1,7 +1,8 @@
 # F4. Portrait generator
 
-Brief written 2026-12-14 for a worker starting cold. Read
-`docs/plan/packages/README.md` first (layout, ownership, common acceptance).
+Brief written 2026-12-14 for a worker starting cold; revised the same day for the
+stack change (Vite, TypeScript and Preact; no Next.js; `docs/architecture/STACK.md`).
+Read `docs/plan/packages/README.md` first (layout, ownership, common acceptance).
 
 | | |
 | --- | --- |
@@ -12,7 +13,7 @@ Brief written 2026-12-14 for a worker starting cold. Read
 
 ## Files you own (and no one else edits)
 
-`web/lib/portrait/**`, `web/components/portrait/**`, `web/e2e/F4/**`
+`web/src/lib/portrait/**`, `web/src/components/portrait/**`, `web/e2e/F4/**`
 
 ## What to build
 

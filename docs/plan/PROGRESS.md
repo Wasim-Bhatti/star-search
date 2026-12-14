@@ -7,10 +7,14 @@ end's packages F0 to F10 (`docs/plan/packages/`) in parallel.
 lines; `docs/learning/LEARNING_MAP.md`). No public page uses them yet.
 **Tool 1, Light curve viewer:** Exercises 0 to 2 done; Exercise 3 (rolling median) written
 as CORE C1 and C2, awaiting review; Exercise 4 (drift removal, C3) next.
-**Target (re-planned 2026-12-14):** the first public map on **Tuesday 5 January 2027**
-under the current review rule at two CORE reviews a week; as early as 24 to 28 December
-2026 if Wasim adopts the proposed rule and can review four to six CORE changes that
-week. Assumptions and the full table: `WORK_PLAN.md`. (The February 2027 target set on
+**Front-end stack (2026-12-14):** Vite, TypeScript and Preact on Vercel, not Next.js
+(`docs/architecture/STACK.md`). F0 resumes from its rewritten brief.
+**Target (2026-12-14, after the review rule changed):** release candidate 23 December;
+public on 24 December if Wasim reviews C1 to C6 in one sitting, otherwise 4 January 2027
+(`WORK_PLAN.md`). Earlier wording, kept: "the first public map on **Tuesday 5 January
+2027** under the current review rule at two CORE reviews a week; as early as 24 to 28
+December 2026 if Wasim adopts the proposed rule and can review four to six CORE changes that
+week." Assumptions and the full table: `WORK_PLAN.md`. (The February 2027 target set on
 2026-12-12 is withdrawn: "Push deadlines way earlier.")
 
 ## Tool 1: Light curve viewer
@@ -42,6 +46,13 @@ Not started. Each gets its own document in `docs/learning/tools/` when the one b
 
 Newest first. One or two lines per session.
 
+- **2026-12-14 (stack decision)** The data lead rebuilt F0's empty Next.js route in a
+  scratch folder and got the same 136.7 kB gzip; Vite with Preact and hooks measured
+  5.9 kB gzip with no inline script. Decision: no Next.js; Vite, TypeScript and Preact on
+  Vercel, a strict security policy with no `'unsafe-inline'`, and the budget defined as
+  150 kB gzip level 9 of all JavaScript the map page can load. Briefs F0 to F10 and the
+  README revised. No dates move.
+- **2026-12-14 (F0, stopped at the measurement)** Front-end package F0 installed Next.js 16.5.1 and measured the empty frame: 136.7 KB gzipped JavaScript (116.3 KB brotli), more than half of the map's 150 KB, so F0 stopped before building the frame and reported to the orchestrator (`STACK.md`, caution 4). `npm audit`: 0 vulnerabilities. Nothing else built yet.
 - **2026-12-14 (later)** Review rule changed by Wasim: CORE written ahead, merged to
   `main` only after his review. Wrote CORE C1 and C2 (rolling median) with walkthroughs.
   Front end unblocked: file formats and field names in `MAP_DATA.md`, 50-star fixtures

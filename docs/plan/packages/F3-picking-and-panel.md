@@ -1,7 +1,8 @@
 # F3. Picking and the star panel
 
-Brief written 2026-12-14 for a worker starting cold. Read
-`docs/plan/packages/README.md` first (layout, ownership, common acceptance).
+Brief written 2026-12-14 for a worker starting cold; revised the same day for the
+stack change (Vite, TypeScript and Preact; no Next.js; `docs/architecture/STACK.md`).
+Read `docs/plan/packages/README.md` first (layout, ownership, common acceptance).
 
 | | |
 | --- | --- |
@@ -12,7 +13,7 @@ Brief written 2026-12-14 for a worker starting cold. Read
 
 ## Files you own (and no one else edits)
 
-`web/lib/pick/**`, `web/components/panel/**`, `web/e2e/F3/**`
+`web/src/lib/pick/**`, `web/src/components/panel/**`, `web/e2e/F3/**`
 
 ## What to build
 

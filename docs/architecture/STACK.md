@@ -23,7 +23,7 @@ table. Data sources are chosen in `docs/data/SOURCES.md`, not here.
 | API | FastAPI, on Lambda as a container image | Typed, well documented, and costs nothing while idle |
 | Storage | S3 | Cleaned light curves and plots are files |
 | Infrastructure as code | Terraform | Widely used, and named in the target employer's postings |
-| Front end (Tool 5) | Next.js | Wasim already knows it |
+| Front end (Tool 5) | ~~Next.js~~ Vite, TypeScript and Preact (changed 2026-12-14, see "The map's front end") | Next.js was chosen on 2026-12-12 because "Wasim already knows it"; measured on 2026-12-14 it used 91% of the map's JavaScript budget before any map code |
 
 ## To decide later
 
@@ -35,7 +35,103 @@ table. Data sources are chosen in `docs/data/SOURCES.md`, not here.
 | Similarity index | Tool 3 | Our own k-d tree and hashing first; a library only for comparison |
 | Monitoring | Tool 4 | CloudWatch metrics and alarms |
 
-## The map's front end (decided 2026-12-14)
+## The map's front end (decided again 2026-12-14, after measuring)
+
+**Decision: no Next.js for Star Search.** The site is a static build made with **Vite
+8.4.2** from **TypeScript 7.0.2**, with **Preact 11.3.0** for the interface over the map
+(panels, sheets, the list view, controls), the stars drawn with **plain WebGL2**, and the
+text pages as static HTML. It is hosted on **Vercel** (Wasim's choice, unchanged), with
+the security headers in `web/vercel.json`. Versions checked on the npm registry on
+2026-12-14 and pinned exactly.
+
+| Area | Choice | Why |
+| --- | --- | --- |
+| Hosting | Vercel, Wasim's Pro plan | His choice (2026-12-14: "We can use my Vercel Pro subscription and host it there") |
+| Build | Vite 8.4.2, static output in `web/dist/` | One build tool; every page is a plain file; no server |
+| Language | TypeScript 7.0.2, type-checked with `tsc --noEmit` | |
+| Interface over the map | Preact 11.3.0 with hooks | 5.9 kB gzip; the same components-and-hooks model as React, so the briefs' component structure survives |
+| Stars | Plain WebGL2, one instanced point shader | As the designer decided (`docs/design/BUILD_NOTES.md`) |
+| Text pages (How it works, About the data) | Static HTML pages in the same Vite build | No JavaScript needed to read them |
+| Tests | Vitest 5.1.2 (logic), Playwright 1.66.0 (layout, keyboard), @axe-core/playwright 4.14.1 | Vitest's peer range includes Vite 8 (checked 2026-12-14) |
+| Security headers | `web/vercel.json`, one policy for every path (below) | A static site has no server code to set them |
+
+### The measurements behind it
+
+Same machine, 2026-12-14, scratch folder `/tmp/stackbench` (nothing installed into the
+repository). Each page built for production; counted: every JavaScript file the built
+page loads in a current browser (module scripts; `noModule` polyfills excluded) plus any
+inline script, each compressed separately with gzip level 9 and brotli quality 11
+(Node's zlib).
+
+| Empty frame | JS files | Inline scripts | gzip -9 | brotli -11 | Share of 150 kB (gzip) |
+| --- | --- | --- | --- | --- | --- |
+| Next.js 16.5.1, App Router, static export (F0's stub, rebuilt) | 5 | 6 (3.6 kB raw) | **136.7 kB** | 116.3 kB | 91% |
+| Next.js 16.5.1, Pages Router (F0's measurement, not repeated) | | | 118.2 kB | 101.1 kB | 79% |
+| React 19 + react-dom through Vite (F0's rough run, not repeated) | | | 75.5 kB | 63.5 kB | 50% |
+| **Vite 8.4.2 + Preact 11.3.0 with hooks, one stateful component** | 1 | **0** | **5.9 kB** | 5.3 kB | 4% |
+| Vite 8.4.2, plain TypeScript, one DOM write | 1 | 0 | 0.4 kB | 0.4 kB | 0.3% |
+
+My rebuild of F0's Next.js stub gave exactly F0's figures (136.7 and 116.3 kB).
+
+### Why, honestly weighed
+
+- **The budget is the visitor's.** Students will open the map on phones. With Next.js the
+  frame alone takes 91% of the 150 kB before the map exists; with Preact it takes 4%,
+  leaving about 144 kB for the renderer, data adapter, portraits, light curve and matches.
+  Loosening the budget to fit a framework would put the tool before the visitor.
+- **What Next.js would buy here: nothing we use.** No server, no accounts, no data
+  fetching on a server, no routing beyond three pages. A static export uses none of its
+  strengths.
+- **Security improves.** This version's static export emits inline scripts whose hashes
+  change with every build, and `headers()` does not work with `output: "export"` (F0 read
+  this in the version's own docs), so a Content Security Policy would need
+  `'unsafe-inline'`. The Vite build emits no inline script (checked in the built
+  `index.html`), so the policy can forbid inline script outright.
+- **Two build systems (Next.js for text pages, a separate map bundle) was rejected:**
+  more to maintain and test for three text pages that need no JavaScript at all.
+- **Against it:** Wasim's other products use Next.js, and he is learning it for AI
+  engineering roles. In this repository the code he studies is the Python algorithms
+  (CORE); the front end is PLUMBING and SUPPORTING. Preact uses the same component and
+  hook ideas as React, so the front end still reads as familiar code. **Next.js was never
+  his decision for Star Search:** his direction names Vercel for hosting
+  (`WASIM_DIRECTION_2026-12-13.md`, line 112); Next.js came from the 2026-12-12 stack
+  table ("Wasim already knows it", written by an agent) and was kept by the design notes.
+  He is asked to confirm in the lead's report.
+
+### The budget, defined so it cannot be argued with
+
+**The map page may load at most 150 kB of JavaScript, measured as gzip level 9.** Counted:
+every JavaScript file the built map page can load (its module scripts and everything they
+import, eagerly or lazily, each file once) and any inline script. Not counted: fonts,
+CSS, data files, images. Measured on the production build by
+`web/scripts/measure-js.mjs` (written in F0, the same method as the table above), which
+fails when the total exceeds 150 kB. Brotli is reported beside it for information only.
+CSS has its own limit of 15 kB gzip (F0).
+
+### The security headers (every path, `web/vercel.json`)
+
+```
+Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self';
+  img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self';
+  base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none';
+  upgrade-insecure-requests
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+Cross-Origin-Opener-Policy: same-origin
+```
+
+The CSP is one line in the file. Rules that follow from it: no inline `<script>`, no
+inline `style="..."` attributes in HTML (setting `element.style` from script is allowed),
+no third-party requests of any kind, fonts and data served from the site itself. The
+`vercel.json` format (`headers` with `source: "/(.*)"`) was read in Vercel's docs on
+2026-12-14 (https://vercel.com/docs/project-configuration/vercel-json, page dated
+2026-08-14). Whether Vercel adds HSTS by itself: not confirmed; F0 checks the headers on
+the first preview deployment.
+
+### The choice made earlier the same day (kept as history)
+
+#### Superseded: Next.js static export (2026-12-14, morning)
 
 | Area | Choice | Why |
 | --- | --- | --- |

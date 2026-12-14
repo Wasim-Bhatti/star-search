@@ -1,7 +1,8 @@
 # F5. Light curve display
 
-Brief written 2026-12-14 for a worker starting cold. Read
-`docs/plan/packages/README.md` first (layout, ownership, common acceptance).
+Brief written 2026-12-14 for a worker starting cold; revised the same day for the
+stack change (Vite, TypeScript and Preact; no Next.js; `docs/architecture/STACK.md`).
+Read `docs/plan/packages/README.md` first (layout, ownership, common acceptance).
 
 | | |
 | --- | --- |
@@ -12,7 +13,7 @@ Brief written 2026-12-14 for a worker starting cold. Read
 
 ## Files you own (and no one else edits)
 
-`web/lib/lightcurve/**`, `web/components/lightcurve/**`, `web/e2e/F5/**`
+`web/src/lib/lightcurve/**`, `web/src/components/lightcurve/**`, `web/e2e/F5/**`
 
 ## What to build
 

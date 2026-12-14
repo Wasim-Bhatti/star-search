@@ -57,6 +57,7 @@ has reviewed C1 to C6.
 | C3 to C6 written | 16 to 18 December |
 | D2 light curves for 10,685 stars processed | 18 to 21 December (about 21 GB to read from the public bucket; run it on a machine with the bandwidth, not this shared sandbox) |
 | Release candidate on `phase-2`, built on unreviewed CORE code (said so in `PROGRESS.md`) | 23 December |
+| Stack change (Next.js to Vite and Preact), 14 Dec | **No date moves**: F0 lost about half a day, recovered by a simpler build; F1, F4 and F5 can start at once as before |
 | Public on Vercel | When Wasim has reviewed C1 to C6: **24 December** if he reviews in one sitting that week; **4 January 2027** at two changes a week |
 
 The original comparison of the two rules is kept below for the record.
@@ -107,8 +108,8 @@ Non-CORE packages do not wait for reviews.
 | C5 | Fingerprint (CORE): period, amplitude and a few shape numbers, each explained (fixes the definition of `amplitude`) | 17–18 Dec | CORE | Opus | C4 | Same star, two sectors, close fingerprints |
 | C6 | Similarity (CORE): ten nearest by fingerprint, brute force | 18 Dec | CORE | Opus | C5 | Known eclipsing binaries' matches are mostly eclipsing binaries (VSX labels) |
 | D5 | Matches and the How-light-changes positions, precomputed for v0.1 | after C6 | PLUMBING | Sonnet | C6, D2 | One file per star with its ten matches and provenance |
-| F0–F10 | Front end, eleven packages with exclusive files: briefs in `docs/plan/packages/` (from the designer's `docs/design/BUILD_NOTES.md`) | 15–28 Dec | PLUMBING and SUPPORTING (scales, portrait rule) | Sonnet, Opus review | D3, D4; D5 for real matches (fixtures before) | The design's performance budget on a mid-range phone; accessibility checks in the concept |
-| H1 (decided 14 Dec) | Hosting: Vercel on Wasim's Pro plan, Next.js static export | done | PLUMBING | Opus | Wasim | Recorded in `STACK.md` |
+| F0–F10 | Front end, eleven packages with exclusive files: briefs in `docs/plan/packages/` (from the designer's `docs/design/BUILD_NOTES.md`; revised 14 Dec for Vite and Preact). F0 resumes from its rewritten brief; F0, F1, F4 and F5 can start at once | 15–28 Dec | PLUMBING and SUPPORTING (scales, portrait rule) | Sonnet, Opus review | D3, D4; D5 for real matches (fixtures before) | The design's performance budget on a mid-range phone; accessibility checks in the concept |
+| H1 (decided 14 Dec; stack revised the same day) | Hosting: Vercel on Wasim's Pro plan; a static Vite build of TypeScript and Preact, **not Next.js** (measured: Next.js's empty frame used 91% of the map's JavaScript budget, Preact's 4%) | done | PLUMBING | Opus | Wasim | Recorded in `STACK.md` |
 | R1 | Release checks and checkpoint: credits and licence notices, accessibility, performance, every figure's source | 2 days before release | PLUMBING | Opus | all | Wasim approves at the checkpoint |
 
 ## After v0.1
