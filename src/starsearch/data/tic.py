@@ -29,6 +29,8 @@ SERVICE = "Mast.Catalogs.Filtered.Tic"
 BATCH = 500
 PAUSE_S = 1.0
 _MAX_TIC = 10**16 - 1
+_MAX_GAIA = 2**63 - 1
+KEYS = ("ID", "HIP", "GAIA")
 
 
 @dataclass(frozen=True)
@@ -60,11 +62,11 @@ class TicStar:
     twomass: str | None
 
 
-def _check_ids(tic_ids: Iterable[int]) -> list[int]:
+def _check_ids(tic_ids: Iterable[int], largest: int = _MAX_TIC) -> list[int]:
     ids = []
     for tic in tic_ids:
-        if not isinstance(tic, int) or isinstance(tic, bool) or not 1 <= tic <= _MAX_TIC:
-            raise ValueError(f"not a valid TIC ID: {tic!r}")
+        if not isinstance(tic, int) or isinstance(tic, bool) or not 1 <= tic <= largest:
+            raise ValueError(f"not a valid ID: {tic!r}")
         ids.append(tic)
     return sorted(set(ids))
 
@@ -114,6 +116,33 @@ def parse_response(body: bytes) -> list[TicStar]:
     return sorted(stars, key=lambda s: s.tic_id)
 
 
+def cone(
+    ra_deg: float,
+    dec_deg: float,
+    radius_deg: float,
+    post: Callable[[str, bytes], bytes] | None = None,
+) -> list[TicStar]:
+    """TIC stars within ``radius_deg`` of a position (MAST ``Mast.Catalogs.Tic.Cone``).
+
+    Used for the brightest stars, whose TIC rows often lack a HIP number (Sirius is
+    TIC 322899250 with no HIP and no V magnitude, observed 2026-12-14).
+    """
+    if not (0 <= ra_deg < 360 and -90 <= dec_deg <= 90 and 0 < radius_deg <= 0.1):
+        raise ValueError("position out of range, or radius larger than 0.1 degree")
+    if post is None:
+
+        def post(url: str, body: bytes) -> bytes:
+            return fetch(url, data=body, method="POST", retries=2)[1]
+
+    request = {
+        "service": "Mast.Catalogs.Tic.Cone",
+        "format": "json",
+        "params": {"ra": ra_deg, "dec": dec_deg, "radius": radius_deg},
+    }
+    body = urllib.parse.urlencode({"request": json.dumps(request)}).encode()
+    return parse_response(post(MAST_INVOKE, body))
+
+
 def request_body(ids: list[int], by: str = "ID") -> bytes:
     """The form body MAST expects for one batch of TIC IDs (``by="ID"``) or HIP numbers."""
     request = {
@@ -134,7 +163,8 @@ def lookup(
 ) -> list[TicStar]:
     """Return the TIC records for the given IDs. IDs the TIC does not hold are absent.
 
-    ``by="HIP"`` looks the stars up by Hipparcos number instead of TIC ID.
+    ``by="HIP"`` looks the stars up by Hipparcos number, ``by="GAIA"`` by Gaia DR2 source
+    ID (the TIC was built on DR2; most DR3 IDs are the same, not all).
 
     ``post`` sends one request and returns the body; it defaults to a polite HTTPS POST
     and exists so tests can run without the network.
@@ -143,9 +173,9 @@ def lookup(
         ValueError: If any ID is not an integer between 1 and 16 digits, or MAST reports
             an error.
     """
-    if by not in ("ID", "HIP"):
-        raise ValueError("by must be 'ID' or 'HIP'")
-    ids = _check_ids(tic_ids)
+    if by not in KEYS:
+        raise ValueError(f"by must be one of {KEYS}")
+    ids = _check_ids(tic_ids, _MAX_GAIA if by == "GAIA" else _MAX_TIC)
     if post is None:
 
         def post(url: str, body: bytes) -> bytes:

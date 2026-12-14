@@ -1,0 +1,41 @@
+{
+ "format": "star-search-lightcurves",
+ "version": 1,
+ "byte_order": "little",
+ "layout": "n float32 time_d values, then n float32 flux_rel values",
+ "curves": [
+  {
+   "tic_id": 346783960,
+   "sector": 18,
+   "file": "346783960_s0018.bin",
+   "n": 1831,
+   "cadence_s": 120,
+   "downsample_method": "median of equal consecutive groups of good points, at most 2000 points",
+   "t0_btjd": 1790.661752046098,
+   "source": "s3://stpubdata/tess/public/tid/s0018/0000/0003/4678/3960/",
+   "points_before_downsampling": 14648
+  },
+  {
+   "tic_id": 303256075,
+   "sector": 19,
+   "file": "303256075_s0019.bin",
+   "n": 1832,
+   "cadence_s": 120,
+   "downsample_method": "median of equal consecutive groups of good points, at most 2000 points",
+   "t0_btjd": 1816.087941445343,
+   "source": "s3://stpubdata/tess/public/tid/s0019/0000/0003/0325/6075/",
+   "points_before_downsampling": 16484
+  },
+  {
+   "tic_id": 388857263,
+   "sector": 11,
+   "file": "388857263_s0011.bin",
+   "n": 1949,
+   "cadence_s": 120,
+   "downsample_method": "median of equal consecutive groups of good points, at most 2000 points",
+   "t0_btjd": 1601.3480282325565,
+   "source": "s3://stpubdata/tess/public/tid/s0011/0000/0003/8885/7263/",
+   "points_before_downsampling": 11691
+  }
+ ]
+}

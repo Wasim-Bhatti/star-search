@@ -5,6 +5,23 @@ back. Newest run first. The automated check is `python -m starsearch.data.connec
 (`src/starsearch/data/connectivity.py`); the other rows below were one-off probes made
 while verifying `SOURCES.md`.
 
+## 2026-12-14, later: TIC joins, TESS coverage, fixtures
+
+All anonymous, read-only and one at a time. Disk was checked before each download
+(lowest seen: 5.4 GB free).
+
+| Source | Request | Result |
+| --- | --- | --- |
+| Gaia DR3 TAP | the same 12 batches as before | First attempt: **503** after five retries over about nine minutes (the shared queue was full). The availability endpoint then said "service is accepting queries"; the next build succeeded |
+| Gaia DR3 via VizieR (CfA) | `I/355/gaiadr3` with `Source=<id>` | 200 for one ID; a comma-separated list of IDs returned no rows, so VizieR is not a bulk fallback for Gaia by ID |
+| MAST observations | `Mast.Caom.Filtered`, `obs_collection` TESS, `dataproduct_type` timeseries, `target_name` in up to 500 TIC IDs; first a test with two IDs (saved as `tests/data/mast_caom_sample.json`), then 23 batches covering 11,302 TIC IDs | 200 each time. Both 120-second and 20-second SPOC rows come back; 10,685 base stars have at least one 120-second sector |
+| TIC by HIP and by Gaia ID | `Mast.Catalogs.Filtered.Tic`, 20 batches by `HIP`, 4 by `GAIA` | 200; the `columns` parameter is ignored (125 columns per row, about 2 MB per batch) |
+| TIC by position | `Mast.Catalogs.Tic.Cone`, radius 0.02°, for 97 naked-eye stars the joins missed, 1 s apart | 200; Sirius is TIC 322899250 with `Teff` 9711.95 and no HIP number or V magnitude |
+| TESS bucket, check | listings of the first sector's prefix for six random covered stars | All six held an `_lc.fits` file |
+| TESS light curves for the fixtures | `_lc.fits` for Algol (sector 18), Polaris (19), Proxima Centauri (11) | 200, about 2 MB each; downsampled and the originals discarded |
+| Mamajek dwarf sequence | `GET https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt` | 200, 55,680 bytes, version 2022.04.16 |
+| AT-HYG v4.0 m10 subset | as before | 200, 27,587,896 bytes |
+
 ## 2026-12-14, 00:30 to 00:50 UTC: building the base catalogue
 
 All anonymous and read-only, one request at a time. About 40 MB downloaded in total (including the fixture extracts),

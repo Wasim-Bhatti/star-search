@@ -1,0 +1,375 @@
+{
+ "format": "star-search-columns",
+ "version": 1,
+ "rows": 50,
+ "byte_order": "little",
+ "nulls": {
+  "f32": "NaN",
+  "f64": "NaN",
+  "u32": 0,
+  "cat": 255,
+  "bool": "never null (0 or 1)"
+ },
+ "columns": [
+  {
+   "name": "athyg_id",
+   "file": "athyg_id.bin",
+   "dtype": "<u4",
+   "unit": "",
+   "description": "AT-HYG v4.0 row id; 0 = none",
+   "bytes": 200
+  },
+  {
+   "name": "hip",
+   "file": "hip.bin",
+   "dtype": "<u4",
+   "unit": "",
+   "description": "Hipparcos number; 0 = none",
+   "bytes": 200
+  },
+  {
+   "name": "hd",
+   "file": "hd.bin",
+   "dtype": "<u4",
+   "unit": "",
+   "description": "Henry Draper number; 0 = none",
+   "bytes": 200
+  },
+  {
+   "name": "tic_id",
+   "file": "tic_id.bin",
+   "dtype": "<f8",
+   "unit": "",
+   "description": "TESS Input Catalog id; NaN = none",
+   "bytes": 400
+  },
+  {
+   "name": "ra_deg",
+   "file": "ra_deg.bin",
+   "dtype": "<f4",
+   "unit": "deg",
+   "description": "right ascension (ICRS)",
+   "bytes": 200
+  },
+  {
+   "name": "dec_deg",
+   "file": "dec_deg.bin",
+   "dtype": "<f4",
+   "unit": "deg",
+   "description": "declination (ICRS)",
+   "bytes": 200
+  },
+  {
+   "name": "glon_deg",
+   "file": "glon_deg.bin",
+   "dtype": "<f4",
+   "unit": "deg",
+   "description": "galactic longitude",
+   "bytes": 200
+  },
+  {
+   "name": "glat_deg",
+   "file": "glat_deg.bin",
+   "dtype": "<f4",
+   "unit": "deg",
+   "description": "galactic latitude",
+   "bytes": 200
+  },
+  {
+   "name": "dist_pc",
+   "file": "dist_pc.bin",
+   "dtype": "<f4",
+   "unit": "pc",
+   "description": "distance; 1 pc = 3.26156 light years",
+   "bytes": 200
+  },
+  {
+   "name": "dist_lo_pc",
+   "file": "dist_lo_pc.bin",
+   "dtype": "<f4",
+   "unit": "pc",
+   "description": "distance at parallax + 1 sigma",
+   "bytes": 200
+  },
+  {
+   "name": "dist_hi_pc",
+   "file": "dist_hi_pc.bin",
+   "dtype": "<f4",
+   "unit": "pc",
+   "description": "distance at parallax - 1 sigma; NaN = unbounded or none",
+   "bytes": 200
+  },
+  {
+   "name": "plx_mas",
+   "file": "plx_mas.bin",
+   "dtype": "<f4",
+   "unit": "mas",
+   "description": "parallax used",
+   "bytes": 200
+  },
+  {
+   "name": "plx_err_mas",
+   "file": "plx_err_mas.bin",
+   "dtype": "<f4",
+   "unit": "mas",
+   "description": "its standard error",
+   "bytes": 200
+  },
+  {
+   "name": "plx_over_err",
+   "file": "plx_over_err.bin",
+   "dtype": "<f4",
+   "unit": "",
+   "description": "parallax / error; decides dist_class",
+   "bytes": 200
+  },
+  {
+   "name": "mag",
+   "file": "mag.bin",
+   "dtype": "<f4",
+   "unit": "mag",
+   "description": "apparent magnitude in mag_band",
+   "bytes": 200
+  },
+  {
+   "name": "abs_mag",
+   "file": "abs_mag.bin",
+   "dtype": "<f4",
+   "unit": "mag",
+   "description": "absolute magnitude in mag_band",
+   "bytes": 200
+  },
+  {
+   "name": "abs_mag_err",
+   "file": "abs_mag_err.bin",
+   "dtype": "<f4",
+   "unit": "mag",
+   "description": "its uncertainty from the parallax",
+   "bytes": 200
+  },
+  {
+   "name": "colour_index",
+   "file": "colour_index.bin",
+   "dtype": "<f4",
+   "unit": "mag",
+   "description": "B-V or BT-VT, see colour_system",
+   "bytes": 200
+  },
+  {
+   "name": "teff_k",
+   "file": "teff_k.bin",
+   "dtype": "<f4",
+   "unit": "K",
+   "description": "effective temperature; see teff_source, teff_is_estimate",
+   "bytes": 200
+  },
+  {
+   "name": "radius_rsun",
+   "file": "radius_rsun.bin",
+   "dtype": "<f4",
+   "unit": "R_sun",
+   "description": "radius from the TIC",
+   "bytes": 200
+  },
+  {
+   "name": "lum_lsun",
+   "file": "lum_lsun.bin",
+   "dtype": "<f4",
+   "unit": "L_sun",
+   "description": "luminosity from the TIC",
+   "bytes": 200
+  },
+  {
+   "name": "pm_ra_mas_yr",
+   "file": "pm_ra_mas_yr.bin",
+   "dtype": "<f4",
+   "unit": "mas/yr",
+   "description": "proper motion in RA (times cos dec)",
+   "bytes": 200
+  },
+  {
+   "name": "pm_dec_mas_yr",
+   "file": "pm_dec_mas_yr.bin",
+   "dtype": "<f4",
+   "unit": "mas/yr",
+   "description": "proper motion in Dec",
+   "bytes": 200
+  },
+  {
+   "name": "rv_km_s",
+   "file": "rv_km_s.bin",
+   "dtype": "<f4",
+   "unit": "km/s",
+   "description": "radial velocity",
+   "bytes": 200
+  },
+  {
+   "name": "vsx_period_d",
+   "file": "vsx_period_d.bin",
+   "dtype": "<f4",
+   "unit": "d",
+   "description": "period listed in VSX",
+   "bytes": 200
+  },
+  {
+   "name": "near",
+   "file": "near.bin",
+   "dtype": "u1",
+   "unit": "",
+   "description": "within 100 light years",
+   "bytes": 50
+  },
+  {
+   "name": "naked_eye",
+   "file": "naked_eye.bin",
+   "dtype": "u1",
+   "unit": "",
+   "description": "magnitude 6.5 or brighter",
+   "bytes": 50
+  },
+  {
+   "name": "teff_is_estimate",
+   "file": "teff_is_estimate.bin",
+   "dtype": "u1",
+   "unit": "",
+   "description": "temperature estimated from spectral type",
+   "bytes": 50
+  },
+  {
+   "name": "has_light_curve",
+   "file": "has_light_curve.bin",
+   "dtype": "u1",
+   "unit": "",
+   "description": "has a TESS 2-minute SPOC light curve",
+   "bytes": 50
+  },
+  {
+   "name": "dist_class",
+   "file": "dist_class.bin",
+   "dtype": "u1",
+   "unit": "",
+   "description": "sure, rough or unknown",
+   "categories": [
+    "rough",
+    "sure",
+    "unknown"
+   ],
+   "bytes": 50
+  },
+  {
+   "name": "dist_source",
+   "file": "dist_source.bin",
+   "dtype": "u1",
+   "unit": "",
+   "description": "where the parallax came from",
+   "categories": [
+    "AT-HYG (GJ), no parallax error",
+    "AT-HYG (G_R2), no parallax error",
+    "AT-HYG (G_R3), no parallax error",
+    "AT-HYG (H), no parallax error",
+    "Gaia DR3",
+    "Hipparcos (van Leeuwen 2007)"
+   ],
+   "bytes": 50
+  },
+  {
+   "name": "teff_source",
+   "file": "teff_source.bin",
+   "dtype": "u1",
+   "unit": "",
+   "description": "where the temperature came from",
+   "categories": [
+    "Gaia DR3 GSP-Phot",
+    "TIC (version 20190415)",
+    "derived from Tycho BT-VT x 0.850 (Ballesteros 2012)",
+    "estimate from spectral type (Mamajek dwarf sequence 2022.04.16; Pecaut & Mamajek 2013)",
+    "unknown"
+   ],
+   "bytes": 50
+  },
+  {
+   "name": "mag_band",
+   "file": "mag_band.bin",
+   "dtype": "u1",
+   "unit": "",
+   "description": "V or VT",
+   "categories": [
+    "V",
+    "VT"
+   ],
+   "bytes": 50
+  },
+  {
+   "name": "colour_system",
+   "file": "colour_system.bin",
+   "dtype": "u1",
+   "unit": "",
+   "description": "B-V or BT-VT",
+   "categories": [
+    "B-V",
+    "BT-VT"
+   ],
+   "bytes": 50
+  },
+  {
+   "name": "radius_source",
+   "file": "radius_source.bin",
+   "dtype": "u1",
+   "unit": "",
+   "categories": [
+    "TIC (version 20190415)"
+   ],
+   "bytes": 50
+  },
+  {
+   "name": "lum_source",
+   "file": "lum_source.bin",
+   "dtype": "u1",
+   "unit": "",
+   "categories": [
+    "TIC (version 20190415)"
+   ],
+   "bytes": 50
+  },
+  {
+   "name": "vsx_type",
+   "file": "vsx_type.bin",
+   "dtype": "u1",
+   "unit": "",
+   "description": "VSX variability type",
+   "categories": [
+    "ACYG",
+    "BY",
+    "CST",
+    "CST:",
+    "DCEPS",
+    "DSCTC",
+    "EA",
+    "EA/SD",
+    "ELL",
+    "L",
+    "LB",
+    "LC",
+    "ROT",
+    "SPBe+BE",
+    "SR",
+    "SRC",
+    "VAR:"
+   ],
+   "bytes": 50
+  }
+ ],
+ "text": {
+  "file": "text.json",
+  "columns": [
+   "name",
+   "proper",
+   "spect",
+   "tyc",
+   "gaia_dr3",
+   "vsx_name",
+   "tess_sectors"
+  ],
+  "null": ""
+ }
+}

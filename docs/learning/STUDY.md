@@ -190,6 +190,30 @@ difference between waiting and not.
 **Your turn.** After Exercise 3, write here, in your own words, what the first version
 cost, what the improved one costs, and why.
 
+### Binary search and a sorted window
+
+**In one line.** In a list that is already in order, you can find where any value
+belongs by halving the search each time, and a sliding window only needs one value taken
+out and one put in per step.
+
+**Picture it.** A shelf of books in alphabetical order. To shelve a new one you open the
+middle, see whether it goes left or right, and halve again: about ten looks for a
+thousand books. When the window slides, one book leaves and one arrives; you never
+re-sort the shelf.
+
+**Here.** `rolling_median` (CORE change C2) keeps the window sorted with Python's
+`bisect` module: `bisect_left` finds the leaving value, `insort` places the arriving one,
+and the median is read from the middle. 200,000 points took 0.14 seconds instead of
+about 17 (measured 2026-12-14).
+
+**Check yourself.** A sorted list holds 1,001 values. At most how many comparisons does
+a binary search need to find where a new value goes?
+
+<details><summary>Answer</summary>
+Ten: 2^10 = 1,024 is the first power of two above 1,001, and each comparison halves what
+is left.
+</details>
+
 ---
 
 ## AWS
@@ -297,7 +321,8 @@ A cold start: the first request has to load the container and the libraries.
 - SQS and batch work (Tool 2)
 - SageMaker: training, endpoints, pipelines, model registry (for the exam; Tool 4)
 - Period search and phase folding (Tool 2)
-- k-d trees, hashing and heaps (Tool 3)
+- k-d trees, hashing and heaps (Tool 3); two heaps are the alternative to C2's sorted
+  window, see its walkthrough
 
 ---
 
@@ -312,6 +337,7 @@ Questions that are not answered yet. Move each one into an entry when it is.
 | Date | Reviewed | What was shaky |
 | --- | --- | --- |
 | 2026-12-12 | File created with 12 entries | Nothing reviewed yet |
+| 2026-12-14 | Entry added: "Binary search and a sorted window" (with CORE C2) | Not yet reviewed |
 
 ## Entry template
 

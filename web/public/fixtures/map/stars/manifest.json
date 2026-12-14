@@ -1,0 +1,111 @@
+{
+  "product": "Star Search base catalogue",
+  "built_at": "2026-12-14T02:33:24Z",
+  "code": {
+    "package": "starsearch",
+    "version": "0.0.1",
+    "commit": "7416ecc161504474e88a60cb9afeac8febe1eda1",
+    "dirty": true
+  },
+  "selection": "AT-HYG stars within 100 light years or brighter than magnitude 6.5",
+  "distance_classes": "sure: parallax/error >= 10; rough: 3 to 10; unknown: below 3",
+  "sources": [
+    {
+      "name": "AT-HYG",
+      "release": "4.0",
+      "url": "local file m10.csv.gz",
+      "licence": "CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)"
+    },
+    {
+      "name": "Gaia DR3 gaia_source",
+      "release": "DR3",
+      "endpoint": "https://gea.esac.esa.int/tap-server/tap/sync",
+      "query_template": "SELECT source_id, parallax, parallax_error, teff_gspphot, phot_g_mean_mag, bp_rp, ruwe, phot_variable_flag FROM gaiadr3.gaia_source WHERE source_id IN (<ids>)",
+      "batches": 12,
+      "rows": 11129,
+      "licence": "CC BY-NC 3.0 IGO"
+    },
+    {
+      "name": "Hipparcos new reduction (I/311/hip2)",
+      "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=I%2F311%2Fhip2&-out=HIP%2CPlx%2Ce_Plx&-out.max=unlimited",
+      "rows": 117955
+    },
+    {
+      "name": "AAVSO VSX (B/vsx/vsx)",
+      "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=B%2Fvsx%2Fvsx&-out=OID%2CName%2CType%2CPeriod%2Cmax%2Cn_max%2CRAJ2000%2CDEJ2000&max=%3C9.0&-out.max=unlimited",
+      "rows": 25756
+    },
+    {
+      "name": "TESS Input Catalog, by HIP number and by Gaia ID",
+      "release": "20190415",
+      "endpoint": "https://mast.stsci.edu/api/v0/invoke",
+      "requested": {
+        "hip": 9807,
+        "gaia": 1637,
+        "position": 97
+      },
+      "rows": {
+        "hip": 9886,
+        "gaia": 1419,
+        "position": 83
+      }
+    },
+    {
+      "name": "MAST TESS observations (Mast.Caom.Filtered), SPOC 120 s",
+      "endpoint": "https://mast.stsci.edu/api/v0/invoke",
+      "requested": 11302,
+      "stars_with_light_curves": 10638
+    },
+    {
+      "name": "Mamajek dwarf sequence (spectral type to temperature)",
+      "release": "2022.04.16",
+      "url": "https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt",
+      "rows": 87
+    }
+  ],
+  "counts": {
+    "stars": 11756,
+    "near_100ly": 4207,
+    "naked_eye": 8126,
+    "dist_class": {
+      "sure": 11154,
+      "rough": 210,
+      "unknown": 392
+    },
+    "dist_source": {
+      "Hipparcos (van Leeuwen 2007)": 961,
+      "Gaia DR3": 10430,
+      "AT-HYG (G_R3), no parallax error": 89,
+      "AT-HYG (GJ), no parallax error": 168,
+      "AT-HYG (G_R2), no parallax error": 55,
+      "AT-HYG (H), no parallax error": 52,
+      "AT-HYG (N), no parallax error": 1
+    },
+    "teff_source": {
+      "TIC (version 20190415)": 4420,
+      "Gaia DR3 GSP-Phot": 6043,
+      "derived from B-V (Ballesteros 2012)": 255,
+      "derived from Tycho BT-VT x 0.850 (Ballesteros 2012)": 689,
+      "estimate from spectral type (Mamajek dwarf sequence 2022.04.16; Pecaut & Mamajek 2013)": 95,
+      "unknown": 254
+    },
+    "vsx_labelled": 3482,
+    "tic_matched": 11282,
+    "with_light_curve": 10685,
+    "with_radius": 8951,
+    "with_luminosity": 5448,
+    "teff_estimates": 95
+  },
+  "outputs": {
+    "base_catalogue.csv": {
+      "rows": 11756,
+      "bytes": 5298104,
+      "sha256": "d3f029f77bd4db006ac09bc64cc8477bc8b11ceaa9f5fa82c11ce6243f6d0c44"
+    }
+  },
+  "fixture": {
+    "rows": 50,
+    "seed": 20261214,
+    "cut_from_build": "2026-12-14T02:33:24Z"
+  }
+}

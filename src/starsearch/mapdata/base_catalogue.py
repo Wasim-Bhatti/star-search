@@ -12,10 +12,13 @@ Approach and trade-offs:
     2026-12-13: "sure" at 10 or more, "rough" from 3 to 10, "unknown" below 3 or with no
     usable parallax. We do not invert parallaxes into distances more cleverly (no prior,
     no zero-point correction): simple and checkable now, and the class tells the map how
-    much to trust it. Temperature comes from Gaia DR3 GSP-Phot where it exists, otherwise
-    from the colour index through a published formula (Ballesteros 2012), otherwise from
-    the TIC (which holds the brightest stars Gaia and Tycho miss), and every value
-    records its source so a panel can show it.
+    much to trust it. Temperature comes, in order, from Gaia DR3 GSP-Phot, the TIC, the
+    colour index through a published formula (Ballesteros 2012), and last an estimate
+    from the spectral type (marked as an estimate). Each star is joined to the TIC by its
+    HIP number (choosing, when a HIP number has several TIC rows, the one whose V
+    magnitude is closest to ours) or else by its Gaia ID; the TIC gives the radius and
+    luminosity (as published there, from 2019) and the TIC ID that names its TESS light
+    curves. Every value records its source so a panel can show it.
 """
 
 from __future__ import annotations
@@ -23,10 +26,13 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable, Mapping
 from dataclasses import asdict, dataclass
+from typing import Any
 
 import numpy as np
 from astropy import units as u
 from astropy.coordinates import SkyCoord
+
+from starsearch.mapdata import spectral_type
 
 LY_PER_PC = 3.26156
 NEAR_LY = 100.0
@@ -78,6 +84,14 @@ class BaseStar:
     spect: str
     near: bool
     naked_eye: bool
+    tic_id: int | None = None
+    radius_rsun: float | None = None
+    radius_source: str = ""
+    lum_lsun: float | None = None
+    lum_source: str = ""
+    teff_is_estimate: bool = False
+    has_light_curve: bool = False
+    tess_sectors: str = ""
     vsx_oid: int | None = None
     vsx_name: str = ""
     vsx_type: str = ""
@@ -182,20 +196,62 @@ def _name(row: Mapping[str, str]) -> str:
     return f"AT-HYG {row['id']}"
 
 
+def pick_tic(candidates: Iterable[Any], mag: float | None) -> Any | None:
+    """Of the TIC rows sharing one HIP number, the one whose V magnitude is closest to ours."""
+    rows = list(candidates)
+    if not rows:
+        return None
+    if mag is None:
+        return min(rows, key=lambda t: t.tic_id)
+    return min(rows, key=lambda t: (abs((t.vmag if t.vmag is not None else 99.0) - mag), t.tic_id))
+
+
+def pick_tic_by_position(
+    candidates: Iterable[Any], ra_deg: float, dec_deg: float, mag: float | None, pm_mas_yr: float
+) -> Any | None:
+    """The nearest TIC row within 10 arcsec plus 25 years of motion whose T magnitude is
+    unknown or within 3 magnitudes of ours; None if there is none.
+
+    For the brightest stars, which the TIC lists without a HIP number.
+    """
+    limit = 10.0 + pm_mas_yr * 25.0 / 1000.0
+    best, best_sep = None, None
+    for t in candidates:
+        dra = (t.ra - ra_deg) * math.cos(math.radians(dec_deg))
+        sep = 3600.0 * math.hypot(dra, t.dec - dec_deg)
+        if sep > limit:
+            continue
+        if mag is not None and t.tmag is not None and abs(t.tmag - mag) > 3.0:
+            continue
+        if best_sep is None or sep < best_sep:
+            best, best_sep = t, sep
+    return best
+
+
 def build(
     rows: Iterable[Mapping[str, str]],
     gaia: Mapping[int, Mapping[str, str]],
     hipparcos: Mapping[int, tuple[float, float]],
-    tic_teff_by_hip: Mapping[int, float] | None = None,
+    tic_by_hip: Mapping[int, list[Any]] | None = None,
+    tic_by_gaia: Mapping[int, Any] | None = None,
+    coverage: Mapping[int, list[int]] | None = None,
+    spt_table: list[tuple[float, float]] | None = None,
+    tic_by_athyg: Mapping[int, Any] | None = None,
 ) -> list[BaseStar]:
-    """Select and assemble base stars from AT-HYG rows and the parallax sources.
+    """Select and assemble base stars from AT-HYG rows and the other sources.
 
     ``gaia`` maps a Gaia DR3 source_id to its DR3 row (parallax, parallax_error,
     teff_gspphot); ``hipparcos`` maps a HIP number to (parallax, error) in mas;
-    ``tic_teff_by_hip`` maps a HIP number to the TIC's temperature, used only when
-    neither Gaia nor a colour index gives one (the brightest stars, such as Sirius).
+    ``tic_by_hip`` maps a HIP number to its TIC rows (``data.tic.TicStar``) and
+    ``tic_by_gaia`` a Gaia ID to its TIC row; ``coverage`` maps a TIC ID to the sectors
+    with a 2-minute light curve; ``spt_table`` is the spectral-type temperature table
+    (``spectral_type.parse_table``) for the last-resort estimate; ``tic_by_athyg`` maps
+    an AT-HYG id to a TIC row found by position, used when neither join finds one.
     """
-    tic_teff_by_hip = tic_teff_by_hip or {}
+    tic_by_athyg = tic_by_athyg or {}
+    tic_by_hip = tic_by_hip or {}
+    tic_by_gaia = tic_by_gaia or {}
+    coverage = coverage or {}
     chosen = [r for r in rows if is_selected(r)]
     ras = [_f(r["ra"]) * 15.0 for r in chosen]  # AT-HYG RA is in hours
     decs = [_f(r["dec"]) for r in chosen]
@@ -227,17 +283,27 @@ def build(
             source = f"AT-HYG ({r.get('dist_src') or 'unknown source'}), no parallax error"
             abs_mag, abs_err = _f(r.get("absmag")), None
         ci, mag_src = _f(r.get("ci")), r.get("mag_src", "")
+        t_row = pick_tic(tic_by_hip.get(hip, []), mag) if hip else None
+        if t_row is None and gaia_id:
+            t_row = tic_by_gaia.get(gaia_id)
+        if t_row is None:
+            t_row = tic_by_athyg.get(int(r["id"]))
         teff_g = _f(g.get("teff_gspphot")) if g else None
+        estimate = False
         if teff_g is not None:
             teff, teff_src = teff_g, "Gaia DR3 GSP-Phot"
+        elif t_row is not None and t_row.teff is not None:
+            teff, teff_src = t_row.teff, "TIC (version 20190415)"
         elif ci is not None and (t := teff_from_bv(bv_from_colour(ci, mag_src))) is not None:
             teff = t
             system = "Tycho BT-VT x 0.850" if mag_src == "T" else "B-V"
             teff_src = f"derived from {system} (Ballesteros 2012)"
-        elif hip in tic_teff_by_hip:
-            teff, teff_src = tic_teff_by_hip[hip], "TIC (version 20190415)"
+        elif spt_table and (t := spectral_type.teff_estimate(r.get("spect", ""), spt_table)):
+            teff, teff_src, estimate = t, spectral_type.SOURCE, True
         else:
             teff, teff_src = None, "unknown"
+        tic_id = t_row.tic_id if t_row is not None else None
+        sectors = coverage.get(tic_id, []) if tic_id else []
         stars.append(
             BaseStar(
                 athyg_id=int(r["id"]),
@@ -273,6 +339,18 @@ def build(
                 spect=r.get("spect", ""),
                 near=dist is not None and 0 < dist * LY_PER_PC <= NEAR_LY,
                 naked_eye=mag is not None and mag <= NAKED_EYE_MAG,
+                tic_id=tic_id,
+                radius_rsun=t_row.radius if t_row is not None else None,
+                radius_source="TIC (version 20190415)"
+                if t_row is not None and t_row.radius is not None
+                else "",
+                lum_lsun=t_row.lum if t_row is not None else None,
+                lum_source="TIC (version 20190415)"
+                if t_row is not None and t_row.lum is not None
+                else "",
+                teff_is_estimate=estimate,
+                has_light_curve=bool(sectors),
+                tess_sectors=";".join(str(x) for x in sectors),
             )
         )
     return stars

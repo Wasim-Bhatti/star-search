@@ -13,14 +13,24 @@ Created 2026-12-13.
   write today's date in **Reviewed by Wasim**. Only you write in that column.
 - **Agents:** add a row in the same change that adds a CORE or SUPPORTING module. Fill
   in **Written** and **Explained**. Never write in **Reviewed by Wasim**.
-- **The review queue** is every CORE row with a Written date and no Reviewed date. At
-  most two such CORE changes, and at most 300 lines of CORE code, may be waiting at any
-  time. When the queue is full, no new CORE code is written.
+- **The review queue** is every CORE row with a Written date and no Reviewed date.
+  Since 2026-12-13 (Wasim: "Let it be written ahead - but remember, mark the core things
+  I have to review by myself at a later date") CORE code may be written ahead of review
+  on `phase-2`, with no limit on the queue, but **none of it merges to `main` until he
+  has reviewed it**. The count below is kept current by every change that adds CORE code.
 
-## Review queue on 2026-12-14
+## Waiting for Wasim's review on 2026-12-14
 
-Empty. No CORE code has been written yet. (The CORE header in `rolling_median.py` is
-documentation only; the function still raises `NotImplementedError`.)
+**2 CORE changes, 32 lines of CORE code** (lines of code, not counting docstrings and
+comments; 142 lines in the file with its docstrings):
+
+| Change | Function | Lines of code | Walkthrough |
+| --- | --- | --- | --- |
+| C1 | `rolling_median_by_sorting` (with `_check_window`, `_median_of_sorted`) | 17 | [C1](walkthroughs/2026-12-14-rolling_median_by_sorting.md) |
+| C2 | `rolling_median` | 15 | [C2](walkthroughs/2026-12-14-rolling_median.md) |
+
+Study them in that order. The public map will be built on them only after this table is
+empty, or `docs/plan/PROGRESS.md` says which unreviewed CORE code a public page uses.
 
 ## Study order
 
@@ -29,17 +39,19 @@ documentation only; the function still raises `NotImplementedError`.)
 | 1 | `src/starsearch/data/tess.py` | SUPPORTING | 2026-12-12 (`light_curve_prefix`); 2026-12-13 (`select_good_points`, `read_light_curve`, `find_light_curve_key`, `load_light_curve`) | Its "Approach and trade-offs" docstring; `docs/learning/tools/01-light-curve-viewer.md`, Exercises 1 and 2; STUDY: "S3: buckets, keys and prefixes"; the live check in `docs/data/CONNECTIVITY.md` | | Read in this order: `light_curve_prefix`, `select_good_points`, `read_light_curve`, `load_light_curve`. The two choices to be able to defend: PDCSAP over SAP flux, and dropping every flagged point |
 | 2 | `tests/test_rolling_median.py` | SUPPORTING | 2026-12-12 | Its own module docstring; Tool 1 doc, Exercise 3 | | Read before row 3: it says what "correct" means |
 | 2a | `src/starsearch/data/tic.py` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" docstring; `docs/data/sources/tess.md` (TIC section) | | Why TIC values (2019, Gaia DR2, Bailer-Jones distances) are for linking and labelling, not the best distances |
-| 2b | `src/starsearch/mapdata/base_catalogue.py` | SUPPORTING | 2026-12-14 | Its docstring; `docs/data/MAP_DATA.md` ("Distance uncertainty", "The base catalogue") | | The choices to defend: one best parallax (Gaia DR3 or Hipparcos, smaller relative error), the three distance classes, plain inversion with no prior, and the temperature order (Gaia, colour formula, TIC) |
+| 2b | `src/starsearch/mapdata/base_catalogue.py` | SUPPORTING | 2026-12-14 (extended the same day: TIC fields, coverage, spectral-type fallback) | Its docstring; `docs/data/MAP_DATA.md` ("Distance uncertainty", "The base catalogue") | | The choices to defend: one best parallax (Gaia DR3 or Hipparcos, smaller relative error), the three distance classes, plain inversion with no prior, the temperature order (Gaia, TIC, colour formula, spectral-type estimate), and how a star is joined to the TIC (HIP, then Gaia ID, then position for bright stars) |
 | 2c | `src/starsearch/mapdata/crossmatch.py` | SUPPORTING | 2026-12-14 | Its docstring; `docs/data/MAP_DATA.md` | | Why the radius grows with proper motion, and why the magnitude check applies only to visual bands |
-| 3 | `src/starsearch/algorithms/rolling_median.py` | CORE | | STUDY: "Median and mean", "Sliding window", "Counting the work" | | Stub only; raises `NotImplementedError`. Planned as two CORE changes: simple, then fast (packages P8 and P9 in `WORK_PLAN.md`) |
+| 2d | `src/starsearch/mapdata/spectral_type.py` | SUPPORTING | 2026-12-14 | Its docstring | | Why an estimate from the dwarf sequence is acceptable as a last resort, and why it is always labelled as an estimate |
+| 2e | `src/starsearch/mapdata/pack.py` | SUPPORTING | 2026-12-14 | Its docstring; `docs/data/MAP_DATA.md` ("Files for the browser") | | Why one file per column, why NaN and 0 mean "none", why Gaia IDs travel as text |
+| 2f | `src/starsearch/mapdata/lightcurve_files.py` | SUPPORTING | 2026-12-14 | Its docstring | | What the display copy keeps and loses (events shorter than one group are smoothed) |
+| 3 | `src/starsearch/algorithms/rolling_median.py`: C1, `rolling_median_by_sorting` | CORE | 2026-12-14 | [Walkthrough C1](walkthroughs/2026-12-14-rolling_median_by_sorting.md); STUDY: "Median and mean", "Sliding window", "Counting the work" | | 17 lines of code. Read before C2 |
+| 4 | `src/starsearch/algorithms/rolling_median.py`: C2, `rolling_median` | CORE | 2026-12-14 | [Walkthrough C2](walkthroughs/2026-12-14-rolling_median.md); STUDY: "Binary search and a sorted window" | | 15 lines of code. Uses C1's helpers |
 
-Planned modules get a row when the package that writes them starts. The expected
-order, from `docs/plan/WORK_PLAN.md`: TIC lookup (SUPPORTING), map star data build and
-its distance, brightness and colour scales (SUPPORTING), rolling median (CORE), drift
-removal (CORE), variable star labels and the cross-match rule (SUPPORTING), period
-search and the fingerprint (CORE), twin finder (CORE).
+Planned modules get a row when the package that writes them starts. Next, from
+`docs/plan/WORK_PLAN.md`: drift removal (C3), period search (C4), the fingerprint (C5)
+and stars like this one (C6), all CORE.
 
-## Every source file and its tier on 2026-12-14
+## Every source file and its tier on 2026-12-14 (updated the same day)
 
 Since package P1 (2026-12-13) every file below declares its tier on the third line of
 its module docstring, and `tests/test_study_tiers.py` fails if one does not, if a CORE
@@ -50,7 +62,7 @@ above.
 | --- | --- | --- |
 | `src/starsearch/__init__.py` | PLUMBING | Package marker and version |
 | `src/starsearch/algorithms/__init__.py` | PLUMBING | Package marker; states the "no network or file access" rule |
-| `src/starsearch/algorithms/rolling_median.py` | CORE | The first idea the engine stands on: a robust baseline that ignores spikes and dips |
+| `src/starsearch/algorithms/rolling_median.py` | CORE | The first idea the engine stands on: a robust baseline that ignores spikes and dips. Written 2026-12-14 (C1, C2) |
 | `src/starsearch/data/__init__.py` | PLUMBING | Package marker |
 | `src/starsearch/data/tess.py` | SUPPORTING | Choices that change results: which flux column, which quality flags to drop |
 | `src/starsearch/data/http.py` | PLUMBING | The polite HTTPS client every data client uses: https only, byte cap, timeouts, retries with back-off |
@@ -61,6 +73,12 @@ above.
 | `src/starsearch/mapdata/__init__.py` | PLUMBING | Package marker |
 | `src/starsearch/mapdata/base_catalogue.py` | SUPPORTING | Distance choice and classes, temperature order: what a visitor sees |
 | `src/starsearch/mapdata/crossmatch.py` | SUPPORTING | The rule that gives a star its variable-star label |
+| `src/starsearch/mapdata/spectral_type.py` | SUPPORTING | The last-resort temperature estimate |
+| `src/starsearch/mapdata/pack.py` | SUPPORTING | The browser file format (a storage format) |
+| `src/starsearch/mapdata/lightcurve_files.py` | SUPPORTING | What the light-curve display copy keeps |
+| `src/starsearch/mapdata/fixtures.py` | PLUMBING | Cuts the front end's fixtures from a real build |
+| `src/starsearch/data/tess_coverage.py` | PLUMBING | Asks MAST which stars have 2-minute light curves |
+| `tests/test_map_files.py` | PLUMBING | Offline tests for coverage, spectral types, packing and light-curve files |
 | `src/starsearch/mapdata/build.py` | PLUMBING | Runs the fetches and writes the catalogue, manifest and notice |
 | `tests/test_tic.py`, `tests/test_base_catalogue.py` | PLUMBING | Offline tests on small saved extracts of the real sources |
 | `src/starsearch/data/connectivity.py` | PLUMBING | Checks that services answer; changes no result. (The folder default is SUPPORTING; the tier questions say PLUMBING. Wasim to confirm) |
@@ -76,6 +94,9 @@ above.
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-14** New files given their first tier as in the table above;
+  `tess_coverage.py` is in `data/` (default SUPPORTING) but only asks and parses, so
+  PLUMBING. Proposed by the Phase 2 foundations lead; Wasim to confirm or raise.
 - **2026-12-14** New files given their first tier as in the table above. `gaia.py`,
   `vizier.py` and `athyg.py` sit in `data/` (default SUPPORTING) but only fetch and parse,
   so PLUMBING; the choices they feed are in SUPPORTING modules. Proposed by the Phase 2

@@ -1,5 +1,24 @@
 # Status
 
+## Update 2026-12-14 (Phase 2, third wave)
+
+`phase-2` head was `7416ecc` at the start of this wave; everything below is uncommitted.
+The orchestrator added `scipy` to the dependencies because a clean install failed 12
+tests without it; this wave's checks ran in a clean environment built only from
+`pyproject.toml` (`python3 -m venv`, `pip install -e ".[dev]"`: numpy 2.5.5, astropy
+8.0.3, scipy 1.18.1, pytest, ruff 0.17.7).
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Unit tests | `python -m pytest` | **226 passed, 4 deselected** (was 137 passed, 19 xfailed: the rolling-median specification now passes) |
+| Slow test | `python -m pytest -m slow` | **1 passed** (it was xfailed: the rolling median now exists). 200,000 points, window 1,001: 0.14 s |
+| Lint, format | `python -m ruff check .`, `python -m ruff format --check .` | clean |
+
+New: CORE C1 and C2 (awaiting Wasim's review); TESS coverage; TIC joins by HIP, Gaia
+ID and position; spectral-type estimates; the browser file format; light-curve display
+files; the 50-star fixtures in `web/public/fixtures/map/` (69,686 bytes, largest file
+15,592); F0 to F10 briefs.
+
 ## Update 2026-12-14 (Phase 2, second wave)
 
 Phase 1 and the first wave are on GitHub (`Wasim-Bhatti/star-search`, `main`); this wave

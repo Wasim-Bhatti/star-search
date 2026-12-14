@@ -19,7 +19,7 @@ Every document in this repository, one line each. Updated 2026-12-13 (Phase 2).
 - [`learning/LEARNING_MAP.md`](learning/LEARNING_MAP.md): every CORE and SUPPORTING module in study order, with review dates
 - [`learning/STUDY.md`](learning/STUDY.md): concept notes on the physics, algorithms and AWS, with "check yourself" questions
 - [`learning/tools/01-light-curve-viewer.md`](learning/tools/01-light-curve-viewer.md): Tool 1, its exercises and study tiers
-- `learning/walkthroughs/`: one walkthrough per CORE change (created with the first one)
+- [`learning/walkthroughs/`](learning/walkthroughs/): one walkthrough per CORE change; C1 and C2 (the rolling median) written 2026-12-14
 
 ## data/ (open data sources)
 
@@ -54,6 +54,7 @@ Every document in this repository, one line each. Updated 2026-12-13 (Phase 2).
 - [`plan/STATUS.md`](plan/STATUS.md): what exists and the baseline test, lint and connectivity results
 - [`plan/PROGRESS.md`](plan/PROGRESS.md): current package, checklists and the session log
 - [`plan/FOCUS_OPTIONS.md`](plan/FOCUS_OPTIONS.md): the Phase 1 options (superseded by `product/FOCUS.md`, kept as history)
+- [`plan/packages/`](plan/packages/README.md): the front end's packages F0 to F10, each with the files it alone owns
 - [`plan/WORK_PLAN.md`](plan/WORK_PLAN.md): Phase 2 packages done and next, each with its study tier and the CORE queue
 - [`plan/LATER.md`](plan/LATER.md): ideas parked until the current work is done
 

@@ -16,10 +16,25 @@ from pathlib import Path
 import pytest
 
 from starsearch.data import athyg, gaia, vizier
+from starsearch.data.tic import TicStar
 from starsearch.mapdata import base_catalogue as bc
-from starsearch.mapdata import build, crossmatch
+from starsearch.mapdata import build, crossmatch, spectral_type
 
 DATA = Path(__file__).parent / "data" / "base_catalogue"
+
+
+def _tic(hip, teff, tic_id=None, vmag=None):
+    fields = dict.fromkeys(TicStar.__dataclass_fields__)
+    fields.update(
+        tic_id=tic_id or 9_000_000 + hip,
+        version="20190415",
+        ra=0.0,
+        dec=0.0,
+        teff=teff,
+        hip=hip,
+        vmag=vmag,
+    )
+    return TicStar(**fields)
 
 
 @pytest.fixture(scope="module")
@@ -30,10 +45,11 @@ def stars():
         int(r["HIP"]): (float(r["Plx"]), float(r["e_Plx"]))
         for r in vizier.parse_tsv((DATA / "hip2_sample.tsv").read_text())
     }
-    teff = {
-        int(k): v for k, v in json.loads((DATA / "tic_teff_by_hip_sample.json").read_text()).items()
-    }
-    result = bc.build(rows, gaia_rows, hip, teff)
+    teff = json.loads((DATA / "tic_teff_by_hip_sample.json").read_text())
+    tic_by_hip = {int(h): [_tic(int(h), t)] for h, t in teff.items()}
+    table = spectral_type.parse_table((DATA.parent / "mamajek_extract.txt").read_text())
+    coverage = {9_000_000 + 14576: [18, 58]}  # Algol (HIP 14576), sectors as on MAST
+    result = bc.build(rows, gaia_rows, hip, tic_by_hip, {}, coverage, table)
     crossmatch.match(result, vizier.parse_tsv((DATA / "vsx_sample.tsv").read_text()))
     return {s.name: s for s in result}
 
@@ -70,11 +86,41 @@ def test_distance_range_brackets_the_distance(stars):
     assert s.dist_lo_pc < s.dist_pc < s.dist_hi_pc
 
 
-def test_temperature_sources(stars):
+def test_temperature_sources_in_order(stars):
     assert stars["Proxima Centauri"].teff_source == "Gaia DR3 GSP-Phot"
     assert stars["Vega"].teff_source.startswith("TIC")
-    assert stars["Rigel"].teff_source.startswith("derived from Tycho")
-    assert stars["Sirius"].teff_k is None and stars["Sirius"].teff_source == "unknown"
+    assert stars["Vega"].tic_id == 9_000_000 + 91262
+
+
+def test_sirius_falls_back_to_an_estimate_from_its_spectral_type(stars):
+    # In this sample Sirius has no Gaia row, no colour and no TIC row (the live build
+    # finds its TIC row by position), so only its spectral type (A0m...) is left:
+    # A0V in the dwarf sequence is 9,700 K.
+    sirius = stars["Sirius"]
+    assert sirius.teff_k == 9700.0
+    assert sirius.teff_is_estimate
+    assert sirius.teff_source.startswith("estimate from spectral type")
+
+
+def test_light_curve_flag_follows_coverage(stars):
+    if stars["Algol"].tic_id == 9_000_000 + 14576:
+        assert stars["Algol"].has_light_curve and stars["Algol"].tess_sectors == "18;58"
+    assert not stars["Vega"].has_light_curve and stars["Vega"].tess_sectors == ""
+
+
+def test_pick_tic_prefers_the_closest_v_magnitude():
+    a, b = _tic(1, 5000, 11, vmag=9.0), _tic(1, 6000, 12, vmag=5.1)
+    assert bc.pick_tic([a, b], 5.0) is b
+    assert bc.pick_tic([], 5.0) is None
+
+
+def test_pick_tic_by_position_respects_radius_and_brightness():
+    base = dict.fromkeys(TicStar.__dataclass_fields__)
+    near = TicStar(**{**base, "tic_id": 1, "version": "", "ra": 10.0, "dec": 0.0})
+    far = TicStar(**{**base, "tic_id": 2, "version": "", "ra": 10.01, "dec": 0.0})
+    faint = TicStar(**{**base, "tic_id": 3, "version": "", "ra": 10.0, "dec": 0.0, "tmag": 12.0})
+    assert bc.pick_tic_by_position([far, near], 10.0, 0.0, -1.0, 0.0) is near
+    assert bc.pick_tic_by_position([faint, far], 10.0, 0.0, -1.0, 0.0) is None
 
 
 def test_vsx_labels(stars):

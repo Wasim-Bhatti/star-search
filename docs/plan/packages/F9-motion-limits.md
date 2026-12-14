@@ -1,0 +1,32 @@
+# F9. Reduced motion and photosensitivity limits
+
+Brief written 2026-12-14 for a worker starting cold. Read
+`docs/plan/packages/README.md` first (layout, ownership, common acceptance).
+
+| | |
+| --- | --- |
+| Study tier | SUPPORTING (the limits protect visitors) |
+| Can start | After F2, F5 and F6 |
+| Depends on | F2, F5, F6. |
+| Design source | `docs/design/BUILD_NOTES.md`, F9; MAP_CONCEPT.md, "Accessibility". |
+
+## Files you own (and no one else edits)
+
+`web/lib/motion/**`, `web/e2e/F9/**`
+
+## What to build
+
+The shared clock and pulse scheduler. Under `prefers-reduced-motion` and "Hold still":
+no pulse, no playhead movement, no glide (150 ms cross-fade), portraits do not dim. Limits
+enforced in code: no star completes more than one cycle in two seconds (slow faster ones
+and say so in the panel); stars never pulse in step; nothing flashes saturated red.
+
+## Data you read
+
+Light curves (F5) and the time scale.
+
+## Done when
+
+Vitest: no pulse period under 2 s, phases differ; Playwright with reduced motion: `document.getAnimations()` is empty and the shader's time uniform does not advance.
+
+Plus the common acceptance in the README.

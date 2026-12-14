@@ -1,10 +1,12 @@
 # Progress
 
 **Current:** Phase 2, towards the first public map (v0.1, defined in `WORK_PLAN.md`).
-Done 2026-12-14: Ruff pinned, TIC lookup, the map's base catalogue, VSX labels. Next
-(from 15 Dec): D1 TESS coverage, D3 map files, C1 rolling median (first CORE change),
-and the front end in parallel.
-**Tool 1, Light curve viewer:** Exercises 0 to 2 done by agents; Exercise 3 (CORE) next.
+Next: CORE C3 (drift removal) to C6, D2 (light curves for 10,685 stars), and the front
+end's packages F0 to F10 (`docs/plan/packages/`) in parallel.
+**CORE code awaiting Wasim's review on `phase-2`:** C1 and C2 (the rolling median, 32
+lines; `docs/learning/LEARNING_MAP.md`). No public page uses them yet.
+**Tool 1, Light curve viewer:** Exercises 0 to 2 done; Exercise 3 (rolling median) written
+as CORE C1 and C2, awaiting review; Exercise 4 (drift removal, C3) next.
 **Target (re-planned 2026-12-14):** the first public map on **Tuesday 5 January 2027**
 under the current review rule at two CORE reviews a week; as early as 24 to 28 December
 2026 if Wasim adopts the proposed rule and can review four to six CORE changes that
@@ -21,8 +23,8 @@ Done when: any star in one TESS sector returns a plot in under five seconds.
 - [ ] Exercise 2: one light curve loaded and plotted (loaded and tested 2026-12-13; plot not made)
 
 ### Week 2: clean the data
-- [ ] Exercise 3: `rolling_median` written (CORE: walkthrough and Wasim's review), tests pass
-- [ ] Exercise 3b: performance check passes (`pytest -m slow`)
+- [x] Exercise 3: `rolling_median` written (CORE C1 and C2, 2026-12-14), tests pass; walkthroughs written; **Wasim's review pending**
+- [x] Exercise 3b: performance check passes (`pytest -m slow`: 200,000 points in 0.14 s)
 - [ ] Exercise 4: drift removed; before and after plot saved
 
 ### Week 3: serve it
@@ -40,6 +42,12 @@ Not started. Each gets its own document in `docs/learning/tools/` when the one b
 
 Newest first. One or two lines per session.
 
+- **2026-12-14 (later)** Review rule changed by Wasim: CORE written ahead, merged to
+  `main` only after his review. Wrote CORE C1 and C2 (rolling median) with walkthroughs.
+  Front end unblocked: file formats and field names in `MAP_DATA.md`, 50-star fixtures
+  with three real light curves, 10,685 of 11,756 base stars have a TESS 2-minute light
+  curve, Sirius 9,712 K from the TIC, F0 to F10 briefs. Stack recorded (Vercel, Next.js
+  static export, WebGL2). Tests in a clean environment: 226 passed; Ruff clean.
 - **2026-12-14** Wasim's decisions recorded (`docs/product/FOCUS.md`): non-commercial,
   distance classes, agent tools after the first public map, near stars first, portraits
   by rule, first three arrangements. Ruff pinned to 0.17.7. Built the TIC lookup, the

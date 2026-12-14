@@ -1,0 +1,34 @@
+# F8. Keyboard and screen-reader paths
+
+Brief written 2026-12-14 for a worker starting cold. Read
+`docs/plan/packages/README.md` first (layout, ownership, common acceptance).
+
+| | |
+| --- | --- |
+| Study tier | PLUMBING |
+| Can start | After F2 and F3 |
+| Depends on | F2, F3. |
+| Design source | `docs/design/BUILD_NOTES.md`, F8. |
+
+## Files you own (and no one else edits)
+
+`web/lib/a11y/**`, `web/components/list/**`, `web/e2e/F8/**`
+
+## What to build
+
+Tab order (search, map, arrangement bar, motion and zoom, panel); arrow keys move to
+the nearest star in that direction, Enter opens, Escape closes and returns focus, + and −
+zoom, Space holds still; no single-letter shortcuts outside the map. The List view: the
+same stars as a sortable table with the same actions. Live-region messages. Unknown
+distances announced as "distance unknown, direction only"; estimated temperatures as
+"about N kelvin, estimated".
+
+## Data you read
+
+As F1.
+
+## Done when
+
+axe-core with no violations at four widths; keyboard scripts for opening and closing Algol, switching each arrangement, and reaching a match from the list.
+
+Plus the common acceptance in the README.

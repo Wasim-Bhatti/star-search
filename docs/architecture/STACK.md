@@ -35,13 +35,44 @@ table. Data sources are chosen in `docs/data/SOURCES.md`, not here.
 | Similarity index | Tool 3 | Our own k-d tree and hashing first; a library only for comparison |
 | Monitoring | Tool 4 | CloudWatch metrics and alarms |
 
+## The map's front end (decided 2026-12-14)
+
+| Area | Choice | Why |
+| --- | --- | --- |
+| Hosting | **Vercel, on Wasim's Pro plan** (Wasim, 2026-12-14) | Static files on a CDN; no server to run or pay for by the hour |
+| Framework | **Next.js, static export** (`output: "export"`), one client-side map component | Wasim knows it; static export means no server code |
+| Drawing the stars | **Plain WebGL2**: one instanced point shader, no rendering library | Each star carries one position per arrangement and the GPU blends them, so the glide costs the same for 12,000 stars as for 500,000 (`docs/design/BUILD_NOTES.md`) |
+| Words, controls, panels, portraits | **HTML over the canvas** | Real text: selectable, readable by screen readers, in our fonts |
+| Fallback | A still Canvas 2D frame where WebGL2 is missing | Also serves reduced motion |
+| Type | Satoshi (cleared for any use by Wasim, 2026-12-13) and Newsreader, self-hosted | |
+| Front-end tests | Vitest for logic, Playwright for layout and keyboard paths, axe-core for accessibility | No network in tests |
+| Data format | Column files read straight into typed arrays (`docs/data/MAP_DATA.md`, "Files for the browser") | No parsing step; the first view loads about 0.2 MB |
+
+**My view (data lead), 2026-12-14.** I agree with the designer's choice and the reasons
+given: the arrangement glide is a GPU problem, our marks are simple, and text must stay
+text. Four cautions, none a disagreement with the direction:
+
+1. **Ten thousand light-curve files.** 10,685 base stars have a light curve. One file
+   each (as the fixtures do) would put about 10,700 small files, about 170 MB, into a
+   static deployment. Vercel's limits on files per deployment and on bandwidth for this
+   plan were not checked today (**not confirmed**). The data side will shard the release
+   files into about 100 files with an offset index (`MAP_DATA.md`), and the front end
+   must always read through `index.json`.
+2. **Gaia IDs are 19 digits.** JavaScript numbers lose them. They travel as text and must
+   never be parsed into a number; the designer's F1 test already checks this.
+3. **WebGL contexts are lost on phones.** The renderer must handle
+   `webglcontextlost` and `webglcontextrestored` and rebuild its buffers, or the map goes
+   blank after a phone sleeps. Not in the build notes; added to F2's brief.
+4. **Next.js weight.** The map route's budget is 150 KB of JavaScript, gzipped. Next.js
+   with React uses a large part of that before any map code (not measured today). F0
+   must measure the empty frame's bundle first; if it leaves too little, the map
+   component can be loaded without React's runtime on that route. Measure before
+   deciding.
+
 ## Open since 2026-12-13
 
-- **Front end.** Next.js was chosen for Tool 5 as a site to browse and compare. The
-  Explorer is now an interactive sky map. Whether Next.js stays, and which sky
-  rendering library it uses (for example Aladin Lite, licence LGPL-3.0-or-later, see
-  `docs/data/sources/sky-imagery.md`), waits for the map concept in `docs/design/` and
-  Wasim's choice in `docs/plan/FOCUS_OPTIONS.md`.
+- **Front end.** Settled on 2026-12-14: see "The map's front end" above. Aladin Lite is
+  not the renderer; it may return later as an optional photograph layer.
 - **Data access libraries.** Decided 2026-12-13 for the first data client: **boto3**
   (already a dependency) with unsigned requests for the TESS bucket, and **astropy** to
   read the FITS file. Reason: no new dependency, full control over which flux column

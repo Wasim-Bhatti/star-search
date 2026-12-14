@@ -1,0 +1,22 @@
+{
+ "method_version": "fixture-illustrative: not produced by Star Search's matching code",
+ "period_source": "VSX period where listed (not Star Search's period search)",
+ "amplitude_definition": "95th minus 5th percentile of flux_rel (provisional)",
+ "stars": {
+  "346783960": {
+   "period_d": 2.867343,
+   "amplitude": 0.23308,
+   "sector": 18
+  },
+  "303256075": {
+   "period_d": 3.97204,
+   "amplitude": 0.04275,
+   "sector": 19
+  },
+  "388857263": {
+   "period_d": null,
+   "amplitude": 0.00234,
+   "sector": 11
+  }
+ }
+}

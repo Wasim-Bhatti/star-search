@@ -9,10 +9,11 @@ Usage::
 It downloads the AT-HYG v4.0 "m10" subset (27.6 MB) into a temporary folder (or reads
 one already on disk), fetches Gaia DR3 parallaxes for the selected stars in batches of
 1,000, all Hipparcos parallaxes and the VSX entries brighter than magnitude 9 from
-VizieR, then writes three files to ``--out``: ``base_catalogue.csv``, ``manifest.json``
-(every source, its release, the exact queries, counts and the code version) and
-``NOTICE.txt`` (the licences and credits the sources require). Temporary downloads are
-deleted unless ``--keep-downloads`` is given. ``/data/`` is ignored by git.
+VizieR, TIC rows and TESS coverage from MAST, then writes to ``--out``:
+``base_catalogue.csv``, ``manifest.json`` (every source, its release, the exact queries,
+counts and the code version), ``NOTICE.txt`` (the licences and credits the sources
+require) and ``stars/``, the same catalogue packed for the browser (``pack.py``).
+Temporary downloads are deleted unless ``--keep-downloads`` is given. ``/data/`` is ignored by git.
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 import shutil
 import subprocess
 import tempfile
@@ -30,8 +32,9 @@ from dataclasses import fields
 from pathlib import Path
 
 from starsearch import __version__
-from starsearch.data import athyg, gaia, tic, vizier
-from starsearch.mapdata import base_catalogue, crossmatch
+from starsearch.data import athyg, gaia, tess_coverage, tic, vizier
+from starsearch.data.http import fetch
+from starsearch.mapdata import base_catalogue, crossmatch, pack, spectral_type
 
 VSX_MAX_MAG = 9.0
 
@@ -50,8 +53,11 @@ Sources and the credit each asks for:
   mission Gaia (https://www.cosmos.esa.int/gaia), processed by the Gaia Data Processing
   and Analysis Consortium (DPAC)." Gaia data are licensed CC BY-NC 3.0 IGO
   (https://www.cosmos.esa.int/web/gaia-users/license).
-- TESS Input Catalog (temperatures for stars with no colour): Stassun et al. 2019,
-  AJ 158, 138, via MAST (STScI). TESS and MAST data: public domain.
+- TESS Input Catalog (TIC IDs, radius, luminosity, some temperatures): Stassun et al.
+  2019, AJ 158, 138, via MAST (STScI). TESS and MAST data: public domain; attribution
+  required for refereed papers.
+- Temperatures marked as estimates: from the spectral type, using E. Mamajek's mean
+  dwarf sequence (version 2022.04.16), Pecaut & Mamajek 2013, ApJS 208, 9.
 - Hipparcos, new reduction: van Leeuwen 2007, A&A 474, 653, read from VizieR I/311
   (CDS, Strasbourg; mirror at CfA).
 - AAVSO International Variable Star Index (VSX): Watson, Henden and Price 2006,
@@ -118,19 +124,49 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Gaia DR3 rows: {len(gaia_rows)}; fetching Hipparcos and VSX")
         hip, hip_url = vizier.hipparcos_parallaxes()
         vsx_rows, vsx_url = vizier.vsx_brighter_than(VSX_MAX_MAG)
-        no_colour = sorted(
-            {
-                int(r["hip"])
-                for r in rows
-                if r.get("hip", "").isdigit()
-                and not r.get("ci")
-                and not (r.get("gaia") and gaia_rows.get(int(r["gaia"]), {}).get("teff_gspphot"))
-            }
+        hips = sorted({int(r["hip"]) for r in rows if r.get("hip", "").isdigit()})
+        print(f"fetching TIC rows for {len(hips)} HIP numbers")
+        tic_by_hip: dict[int, list] = {}
+        for t in tic.lookup(hips, by="HIP"):
+            tic_by_hip.setdefault(t.hip, []).append(t)
+        gaia_only = sorted(
+            {int(r["gaia"]) for r in rows if r.get("gaia") and not r.get("hip", "").isdigit()}
         )
-        print(f"fetching TIC temperatures for {len(no_colour)} stars with no colour")
-        tic_stars = tic.lookup(no_colour, by="HIP") if no_colour else []
-        tic_teff = {t.hip: t.teff for t in tic_stars if t.hip and t.teff}
-        stars = base_catalogue.build(rows, gaia_rows, hip, tic_teff)
+        print(f"fetching TIC rows for {len(gaia_only)} Gaia IDs")
+        tic_by_gaia = {t.gaia_dr2: t for t in tic.lookup(gaia_only, by="GAIA") if t.gaia_dr2}
+        unmatched = [
+            r
+            for r in rows
+            if base_catalogue.is_selected(r)
+            and float(r.get("mag") or 99) <= base_catalogue.NAKED_EYE_MAG
+            and not (r.get("hip", "").isdigit() and int(r["hip"]) in tic_by_hip)
+            and not (r.get("gaia") and int(r["gaia"]) in tic_by_gaia)
+        ]
+        print(f"searching the TIC by position for {len(unmatched)} naked-eye stars")
+        tic_by_athyg = {}
+        for k, r in enumerate(unmatched):
+            if k:
+                time.sleep(tic.PAUSE_S)
+            ra, dec = float(r["ra"]) * 15.0, float(r["dec"])
+            pm = math.hypot(float(r.get("pmra") or 0), float(r.get("pmdec") or 0))
+            found = base_catalogue.pick_tic_by_position(
+                tic.cone(ra, dec, 0.02), ra, dec, float(r["mag"]), pm
+            )
+            if found is not None:
+                tic_by_athyg[int(r["id"])] = found
+        tic_ids = (
+            {t.tic_id for ts in tic_by_hip.values() for t in ts}
+            | {t.tic_id for t in tic_by_gaia.values()}
+            | {t.tic_id for t in tic_by_athyg.values()}
+        )
+        print(f"asking MAST which of {len(tic_ids)} TIC stars have 2-minute light curves")
+        coverage = tess_coverage.observed(tic_ids)
+        spt_table = spectral_type.parse_table(
+            fetch(spectral_type.TABLE_URL, timeout=120, retries=1)[1].decode("utf-8")
+        )
+        stars = base_catalogue.build(
+            rows, gaia_rows, hip, tic_by_hip, tic_by_gaia, coverage, spt_table, tic_by_athyg
+        )
         labelled = crossmatch.match(stars, vsx_rows)
         manifest = {
             "product": "Star Search base catalogue",
@@ -157,11 +193,31 @@ def main(argv: list[str] | None = None) -> int:
                 {"name": "Hipparcos new reduction (I/311/hip2)", "url": hip_url, "rows": len(hip)},
                 {"name": "AAVSO VSX (B/vsx/vsx)", "url": vsx_url, "rows": len(vsx_rows)},
                 {
-                    "name": "TESS Input Catalog, temperatures by HIP",
+                    "name": "TESS Input Catalog, by HIP number and by Gaia ID",
                     "release": "20190415",
                     "endpoint": tic.MAST_INVOKE,
-                    "requested": len(no_colour),
-                    "rows": len(tic_stars),
+                    "requested": {
+                        "hip": len(hips),
+                        "gaia": len(gaia_only),
+                        "position": len(unmatched),
+                    },
+                    "rows": {
+                        "hip": sum(len(v) for v in tic_by_hip.values()),
+                        "gaia": len(tic_by_gaia),
+                        "position": len(tic_by_athyg),
+                    },
+                },
+                {
+                    "name": "MAST TESS observations (Mast.Caom.Filtered), SPOC 120 s",
+                    "endpoint": tess_coverage.MAST_INVOKE,
+                    "requested": len(tic_ids),
+                    "stars_with_light_curves": len(coverage),
+                },
+                {
+                    "name": "Mamajek dwarf sequence (spectral type to temperature)",
+                    "release": "2022.04.16",
+                    "url": spectral_type.TABLE_URL,
+                    "rows": len(spt_table),
                 },
             ],
             "counts": {
@@ -172,9 +228,15 @@ def main(argv: list[str] | None = None) -> int:
                 "dist_source": dict(Counter(s.dist_source for s in stars)),
                 "teff_source": dict(Counter(s.teff_source for s in stars)),
                 "vsx_labelled": labelled,
+                "tic_matched": sum(s.tic_id is not None for s in stars),
+                "with_light_curve": sum(s.has_light_curve for s in stars),
+                "with_radius": sum(s.radius_rsun is not None for s in stars),
+                "with_luminosity": sum(s.lum_lsun is not None for s in stars),
+                "teff_estimates": sum(s.teff_is_estimate for s in stars),
             },
         }
         write_outputs(stars, args.out, manifest)
+        pack.pack(stars, args.out / "stars", manifest, NOTICE)
         print(json.dumps(manifest["counts"], indent=2))
         return 0
     finally:

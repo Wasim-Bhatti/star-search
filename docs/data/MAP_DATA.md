@@ -185,13 +185,138 @@ Pitfalls found while building:
   its Hipparcos parallax, "sure" by its stated error, while the pair is at about 4.37.
   Stated errors understate the problem for very bright binaries; the panel should say so
   for such stars.
-- **Sirius has no temperature.** AT-HYG has no colour for it, Gaia has no row, and the
-  TIC returned none. The brightest stars need a fallback (a temperature from the
-  spectral type, with its source shown). Not built yet.
+- **Sirius had no temperature** in the first build: AT-HYG has no colour for it, Gaia has
+  no row, and its TIC row has no HIP number. Settled the same day: the build now finds
+  the brightest stars in the TIC by position, and falls back to an estimate from the
+  spectral type, labelled as such.
 - **Gaia GSP-Phot temperatures are rough for red dwarfs** (Proxima Centauri: 2,829 K;
   published values are near 3,000 K, not confirmed today).
 - **The TIC by HIP number returns more rows than asked** (95 for 93): some HIP numbers
   belong to more than one TIC star (components of a pair).
+
+## Files for the browser (decided 2026-12-14)
+
+This answers the five questions in `docs/design/BUILD_NOTES.md` ("What the front end
+needs from the data lead"). The code that writes these files is
+`src/starsearch/mapdata/pack.py` (stars), `lightcurve_files.py` (light curves) and
+`fixtures.py` (the 50-star fixtures). Format version 1.
+
+### 1. The star columns: `stars/`
+
+`python -m starsearch.mapdata.build --out DIR` writes `DIR/stars/` with:
+
+- `columns.json`: the index. `format` "star-search-columns", `version` 1, `rows`,
+  `byte_order` "little", the null rule per type, and one entry per column with `name`,
+  `file`, `dtype` (NumPy notation: `<f4` 32-bit float, `<f8` 64-bit float, `<u4`
+  unsigned 32-bit integer, `u1` one byte), `unit`, `bytes`, a `description`, and for
+  labels the `categories` list.
+- One `<name>.bin` per column: the values in row order, no header. Read it in the browser
+  with `new Float32Array(buffer)`, `Float64Array`, `Uint32Array` or `Uint8Array`.
+- `text.json`: `{column: [one string per row]}` for `name`, `proper`, `spect`, `tyc`,
+  `gaia_dr3`, `vsx_name`, `tess_sectors`. Empty string means none.
+- `manifest.json` and `NOTICE.txt`, as written by the build.
+
+**How a null is written.** 32-bit and 64-bit floats: NaN. Unsigned IDs (`athyg_id`,
+`hip`, `hd`): 0. Labels (one byte): 255. Booleans: never null, 0 or 1. Text: "".
+
+**The columns**, with units (this is also the answer to the designer's "proposed"
+names):
+
+| Name | Type | Unit | Meaning |
+| --- | --- | --- | --- |
+| `athyg_id`, `hip`, `hd` | `<u4` | | AT-HYG row, Hipparcos and HD numbers; 0 = none |
+| `tic_id` | `<f8` | | TESS Input Catalog ID, exact as a 64-bit float; NaN = none |
+| `ra_deg`, `dec_deg` | `<f4` | degrees | ICRS position (**degrees**, already converted from AT-HYG's hours) |
+| `glon_deg`, `glat_deg` | `<f4` | degrees | Galactic longitude and latitude |
+| `dist_pc`, `dist_lo_pc`, `dist_hi_pc` | `<f4` | parsecs | Distance, and at parallax plus and minus one error; `dist_hi_pc` NaN when unbounded. Light years = parsecs × 3.26156 |
+| `plx_mas`, `plx_err_mas`, `plx_over_err` | `<f4` | mas | The parallax used, its error, and their ratio |
+| `dist_class` | `u1` label | | `sure`, `rough`, `unknown` |
+| `dist_source`, `teff_source`, `mag_band`, `colour_system`, `radius_source`, `lum_source`, `vsx_type` | `u1` label | | Sources and labels; the strings are in `categories` |
+| `mag`, `abs_mag`, `abs_mag_err` | `<f4` | magnitudes | Apparent and absolute magnitude in `mag_band` (V or Tycho VT) |
+| `colour_index` | `<f4` | magnitudes | B−V or BT−VT, see `colour_system` |
+| `teff_k` | `<f4` | kelvin | Temperature |
+| `teff_is_estimate` | `u1` bool | | 1 when the temperature is estimated from the spectral type: **show it as an estimate** ("about 9,700 K, estimated from its type") |
+| `radius_rsun` | `<f4` | Sun = 1 | Radius from the TIC (version 20190415) |
+| `lum_lsun` | `<f4` | Sun = 1 | Luminosity from the TIC |
+| `pm_ra_mas_yr`, `pm_dec_mas_yr` | `<f4` | mas per year | Proper motion (RA component includes cos Dec) |
+| `rv_km_s` | `<f4` | km/s | Radial velocity |
+| `vsx_period_d` | `<f4` | days | Period listed in VSX (not Star Search's) |
+| `near`, `naked_eye`, `has_light_curve` | `u1` bool | | Within 100 ly; magnitude 6.5 or brighter; has a TESS 2-minute SPOC light curve |
+| `tess_sectors` (text) | | | Sectors with a 2-minute light curve, `;`-separated, ascending ("6;7;33") |
+| `gaia_dr3` (text) | | | 19-digit Gaia DR3 ID. **Never parse it as a number**: JavaScript numbers hold 15 to 16 digits |
+
+Sizes for the full catalogue (11,756 rows): each 32-bit column is 47,024 bytes, each
+one-byte column 11,756; the first view (`glon_deg`, `dist_pc`, `dist_class`, `mag`,
+`teff_k`) is 199,852 bytes before compression, inside the 0.25 MB budget.
+
+### 2. Period and amplitude: `light_features.json`
+
+```json
+{"method_version": "...", "period_source": "...", "amplitude_definition": "...",
+ "stars": {"<tic_id>": {"period_d": 2.867, "amplitude": 0.62, "sector": 18}}}
+```
+
+- `period_d`: days; `null` where there is no period.
+- `amplitude`: **a fraction of the star's usual brightness, peak to trough**, as the
+  design assumed. Provisional definition: the 95th minus the 5th percentile of
+  `flux_rel`. CORE change C5 fixes the final definition and its `method_version`.
+- Real values come from C4 and C5 (through D5). In the fixtures, periods are VSX's and the
+  file says so.
+
+### 3. Light curves: `lightcurves/`
+
+`index.json` lists every curve: `tic_id`, `sector`, `file`, `n`, `cadence_s` (120),
+`downsample_method`, `t0_btjd` (the first time, in BJD − 2457000), `source` (the S3 key
+of the original file) and `points_before_downsampling`. Each `<tic_id>_s<sector>.bin`
+holds `n` float32 values of `time_d` (days since the first point) and then `n` float32
+values of `flux_rel` (flux divided by the curve's median, so 1.0 is the usual brightness),
+little-endian. At most 2,000 points. Not detrended (that is CORE change C3).
+
+**For the release**, one file per curve would be about 10,700 files (the count below).
+The fixtures keep one file per curve; D2 will shard the release files (about 100 files,
+each with an offset table) so that a static host is not asked to serve ten thousand tiny
+files. That changes only `index.json`'s `file` field and adds `offset`; F5 must read
+through the index, never build file names itself.
+
+### 4. Matches: `matches.json`
+
+```json
+{"method_version": "...", "built_at": "...",
+ "stars": {"<tic_id>": {"matches": [<ten tic_ids, closest first>], "distances": [<ten numbers>]}}}
+```
+
+`distances` are distances in fingerprint space, without units, smaller is closer. Real
+ones come from C6 (through D5); the fixtures' are labelled illustrative.
+
+### 5. Fixtures: `web/public/fixtures/map/`
+
+Cut from the real build of 2026-12-14 by `python -m starsearch.mapdata.fixtures`: 50 stars
+in the format above (with Algol, Sirius, Proxima Centauri, Rigel, Betelgeuse and Deneb),
+three real light curves (Algol, Polaris, Proxima Centauri), `light_features.json`,
+`matches.json` and a `README.md`. The fixtures' periods, amplitudes and matches are marked
+`fixture-illustrative`: show the "Illustrative" tag while they are loaded, as the design
+says.
+
+### The count the design asked for
+
+**10,685 of the 11,756 base stars have a TESS 2-minute (SPOC, 120-second) light curve in
+at least one sector**, from MAST on 2026-12-14 (median four sectors per star). Six random
+stars, and Algol, Sirius, Vega, Polaris and Proxima, were checked against the public
+bucket: each listed sector had its `_lc.fits` file. This is far more than the "few
+thousand" first assumed: TESS's 2-minute targets favour exactly the bright and nearby
+stars of the base catalogue.
+
+### Temperatures, settled
+
+After the 2026-12-14 build every naked-eye star has a temperature except 9 (faint
+companions and white dwarfs). Order: Gaia DR3 GSP-Phot (6,043), the TIC (4,420), the
+colour index (944), and last an estimate from the spectral type (95). A later change
+also reads Gliese-style types ("m", "dM3") as dwarfs; it is tested offline, but the
+live rebuild that would apply it stopped on a MAST read timeout on 2026-12-14, so these
+counts are from the build before it. **Sirius: 9,712 K from the TIC** (TIC 322899250,
+found by position because its TIC row has no HIP number), a measured value, not an
+estimate. Had the TIC lacked it, the spectral-type estimate would give 9,700 K (A0V in
+Mamajek's dwarf sequence), labelled as an estimate.
 
 ## Version 2 of the map concept: what the data gives, and what it cannot
 
@@ -206,10 +331,10 @@ Read on 2026-12-14: `docs/design/MAP_CONCEPT.md` (version 2) and the twelve boar
 | Dotted line along the line of sight showing the range | `dist_lo_pc`, `dist_hi_pc` (open-ended when the error exceeds the parallax) | **Supported** |
 | Zoom steps to 1, 10, 100, 1,000 and 10,000 light years | Base catalogue: 11 stars within 10 ly, about 4,200 within 100, about 6,500 more to 1,000, about 1,070 to 10,000, 11 beyond | **Partly**: the 10,000 ly frame has only the naked-eye giants. A full frame needs stage 2 (AT-HYG to magnitude 11) or Gaia; not built |
 | "Bright is not near" (Rigel, Betelgeuse far out) | Rigel 863 ly, Betelgeuse 498 ly, both in the catalogue | **Supported** |
-| Colour and brightness (temperature across, true brightness up) | Temperature for 95%; absolute magnitude with uncertainty for 97% | **Supported in V-band magnitude, not luminosity.** True luminosity needs a bolometric correction or Gaia FLAME / TIC values; not built. Sirius has no temperature (see above) |
-| Size arrangement; the portrait's disc size and glow | Needs radius and luminosity | **Not in the base catalogue.** Available for subsets: TIC `rad` and `lum` for TIC stars, Gaia DR3/DR4 FLAME for about a billion stars. Deriving radius from luminosity and temperature is possible but SUPPORTING code not yet written. The portrait must use its "width unknown" form until then |
+| Colour and brightness (temperature across, true brightness up) | Temperature for 95%; absolute magnitude with uncertainty for 97% | **Supported in V-band magnitude.** True luminosity from the TIC for about 5,450 stars. Sirius now has 9,712 K (TIC) |
+| Size arrangement; the portrait's disc size and glow | `radius_rsun` and `lum_lsun` from the TIC (added 2026-12-14) | **Partly**: radius for about 8,950 stars and luminosity for about 5,450 (see the manifest). Others use the portrait's "unknown" forms |
 | Motion: a 10,000-year trail | Proper motion for 99.8%, radial velocity for 89% | **Supported**; trails for stars without radial velocity are on-sky only, and should say so |
-| How light changes; the light curve in the panel; "Find stars like this" | Needs a TESS light curve per star, then fingerprints and similarity (CORE) | **Not yet.** Which of the 11,756 base stars have a TESS 2-minute light curve is not counted; that is the next data package |
+| How light changes; the light curve in the panel; "Find stars like this" | 10,685 base stars have a TESS 2-minute light curve; then fingerprints and similarity (CORE C3 to C6) | **Data supported; matching waits for CORE** |
 | Variability label for region names | VSX type for 3,482 base stars | **Supported** for stars brighter than about magnitude 9; fainter stars (most red dwarfs within 100 ly, such as Proxima, a known flare star) are not labelled yet |
 | Each figure's source in the panel ("Hipparcos, TIC, derived, Star Search, AT-HYG") | `dist_source` and `teff_source` per star; position and magnitude come from AT-HYG | **Supported** for distance and temperature; per-field sources for position and magnitude are AT-HYG's `pos_src` and `mag_src`, not yet copied into the catalogue |
 | "Copy as data, with sources": value, uncertainty, unit, source, release, date | Values, uncertainties for distance and absolute magnitude, sources, and the manifest's releases and build date | **Mostly supported.** Temperature uncertainties are not carried yet |
