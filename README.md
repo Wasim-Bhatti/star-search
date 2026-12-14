@@ -12,10 +12,13 @@ they are built. The decided focus is in [docs/product/FOCUS.md](docs/product/FOC
 
 ## Status on 2026-12-13
 
-Phase 2 has started. Working today: the S3 path helper, a loader that fetches one
-TESS light curve from the public bucket and keeps its good points, and a live check
-that the chosen data services answer. Not written yet: the algorithms, the map and the
-agent tools. Details are in [docs/plan/STATUS.md](docs/plan/STATUS.md).
+Phase 2 is under way. Working on 2026-12-14: a loader for one TESS light curve, a TIC
+lookup, a live check that the chosen data services answer, and a build that makes the
+map's base catalogue (11,756 stars within 100 light years or visible to the eye, with
+honest distances, temperatures and variable-star labels). Not written yet: the
+algorithms that match stars, the map itself and the agent tools. The first public map is
+planned for late December 2026 or early January 2027 (`docs/plan/WORK_PLAN.md`).
+Star Search is non-commercial. Details are in [docs/plan/STATUS.md](docs/plan/STATUS.md).
 
 The engine is planned as five small tools, built one at a time.
 
@@ -62,7 +65,9 @@ the specification for the first CORE algorithm. See the Tool 1 document.
 
 Tests never need the network. Two tests that call live services are skipped by
 default; run them with `python -m pytest -m network`. To check that every chosen data
-service answers, run `python -m starsearch.data.connectivity`.
+service answers, run `python -m starsearch.data.connectivity`. To build the map's base
+catalogue (about two minutes, about 35 MB downloaded and then deleted), run
+`python -m starsearch.mapdata.build --out data/map`; `data/` is ignored by git.
 
 Note: Ruff 0.17 also formats Python code blocks inside Markdown files, so
 `ruff format --check .` covers the docs too.

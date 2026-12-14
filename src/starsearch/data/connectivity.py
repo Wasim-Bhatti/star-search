@@ -20,10 +20,11 @@ import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from starsearch.data.http import USER_AGENT, fetch
+
 TIMEOUT_S = 60
 PAUSE_S = 1.0
 MAX_BYTES = 2_000_000
-USER_AGENT = "star-search-connectivity-check/0.1 (+public read-only checks)"
 
 # A known star: TIC 25155310 (WASP-126), sector 1, RA 63.37394, Dec -69.22682.
 TIC_ID = 25155310
@@ -42,12 +43,8 @@ class CheckResult:
 
 
 def _get(url: str, data: bytes | None = None, method: str | None = None) -> tuple[int, bytes]:
-    """Fetch a URL and return (status, body), reading at most MAX_BYTES."""
-    if not url.startswith("https://"):
-        raise ValueError("only https URLs are allowed")
-    req = urllib.request.Request(url, data=data, method=method, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=TIMEOUT_S) as resp:  # https only
-        return resp.status, resp.read(MAX_BYTES)
+    """Fetch a URL once and return (status, body), reading at most MAX_BYTES."""
+    return fetch(url, data=data, method=method, timeout=TIMEOUT_S, max_bytes=MAX_BYTES)
 
 
 def parse_s3_keys(xml: str) -> list[str]:

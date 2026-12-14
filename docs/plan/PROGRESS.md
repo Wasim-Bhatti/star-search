@@ -1,11 +1,15 @@
 # Progress
 
-**Current:** Phase 2. Focus decided 2026-12-13 (`docs/product/FOCUS.md`). Done today:
-P0 to P3. Next: P4 (TIC lookup) and P5 (map star data), then the first CORE package
-(P8) under the review queue limit. See `WORK_PLAN.md`.
+**Current:** Phase 2, towards the first public map (v0.1, defined in `WORK_PLAN.md`).
+Done 2026-12-14: Ruff pinned, TIC lookup, the map's base catalogue, VSX labels. Next
+(from 15 Dec): D1 TESS coverage, D3 map files, C1 rolling median (first CORE change),
+and the front end in parallel.
 **Tool 1, Light curve viewer:** Exercises 0 to 2 done by agents; Exercise 3 (CORE) next.
-**Target (set 2026-12-12, to be confirmed after Phase 1):** Tools 1 to 3 published by
-the end of February 2027
+**Target (re-planned 2026-12-14):** the first public map on **Tuesday 5 January 2027**
+under the current review rule at two CORE reviews a week; as early as 24 to 28 December
+2026 if Wasim adopts the proposed rule and can review four to six CORE changes that
+week. Assumptions and the full table: `WORK_PLAN.md`. (The February 2027 target set on
+2026-12-12 is withdrawn: "Push deadlines way earlier.")
 
 ## Tool 1: Light curve viewer
 
@@ -36,6 +40,12 @@ Not started. Each gets its own document in `docs/learning/tools/` when the one b
 
 Newest first. One or two lines per session.
 
+- **2026-12-14** Wasim's decisions recorded (`docs/product/FOCUS.md`): non-commercial,
+  distance classes, agent tools after the first public map, near stars first, portraits
+  by rule, first three arrangements. Ruff pinned to 0.17.7. Built the TIC lookup, the
+  base catalogue (11,756 stars; 11,154 sure distances) and the VSX cross-match (3,482
+  labels), live. Re-planned for a first public map in late December or early January.
+  Tests: 137 passed, 19 xfailed; Ruff clean.
 - **2026-12-13** Phase 2, first wave (agents; no CORE code). P0: `.gitignore` fixed by
   the orchestrator. P1: study-tier lines in every Python file and
   `tests/test_study_tiers.py`. P2: `python -m starsearch.data.connectivity`, run live,

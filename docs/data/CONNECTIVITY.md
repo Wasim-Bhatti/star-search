@@ -5,6 +5,21 @@ back. Newest run first. The automated check is `python -m starsearch.data.connec
 (`src/starsearch/data/connectivity.py`); the other rows below were one-off probes made
 while verifying `SOURCES.md`.
 
+## 2026-12-14, 00:30 to 00:50 UTC: building the base catalogue
+
+All anonymous and read-only, one request at a time. About 40 MB downloaded in total (including the fixture extracts),
+deleted afterwards.
+
+| Source | Request | Result |
+| --- | --- | --- |
+| AT-HYG v4.0, Codeberg | `GET https://codeberg.org/astronexus/athyg/media/branch/main/data/subsets/athyg_40_reduced_m10.csv.gz` | 200, 27,587,896 bytes, 332,178 rows |
+| Gaia DR3 TAP | `POST https://gea.esac.esa.int/tap-server/tap/sync`, `SELECT source_id, parallax, parallax_error, teff_gspphot, phot_g_mean_mag, bp_rp, ruwe, phot_variable_flag FROM gaiadr3.gaia_source WHERE source_id IN (<1,000 ids>)`, 12 batches, 2 s apart (run twice: the first build had an ID-parsing bug, see `MAP_DATA.md`) | 200 every time, 11,129 rows; no 503 this time |
+| Hipparcos, VizieR CfA mirror | `GET https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=I/311/hip2&-out=HIP,Plx,e_Plx&-out.max=unlimited` (the CDS host was tried first) | 200, 117,955 rows |
+| VSX, VizieR CfA mirror | `GET .../asu-tsv?-source=B/vsx/vsx&-out=OID,Name,Type,Period,max,n_max,RAJ2000,DEJ2000&max=<9.0&-out.max=unlimited` | 200, 25,756 rows |
+| TIC by HIP, MAST | `POST https://mast.stsci.edu/api/v0/invoke`, `Mast.Catalogs.Filtered.Tic` with `paramName` HIP, 93 values | 200, 95 rows (some HIP numbers match two TIC stars) |
+| TIC by ID, MAST | the same service, IDs 25155310, 261136679 and 999999999999 (saved as `tests/data/mast_tic_sample.json`) | 200, 2 rows (the third ID is not in the TIC). The `columns` parameter was ignored: all 125 columns came back |
+| Network tests | `python -m pytest -m network` | 3 passed (TESS load, connectivity, TIC) |
+
 ## 2026-12-13, 22:52 to 23:10 UTC, from the Phase 2 build machine
 
 Machine: the shared agent sandbox, through its HTTPS egress proxy. All requests were

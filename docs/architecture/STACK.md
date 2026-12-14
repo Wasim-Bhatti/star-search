@@ -17,7 +17,7 @@ table. Data sources are chosen in `docs/data/SOURCES.md`, not here.
 | Science files | Astropy | Standard reader for the FITS files TESS uses |
 | AWS access | boto3 | The official AWS library for Python |
 | Tests | pytest | Standard; simple to read |
-| Lint and format | Ruff | One fast tool for both |
+| Lint and format | Ruff, pinned to 0.17.7 (2026-12-14) | One fast tool for both. Pinned because 0.17 also formats Python code blocks in Markdown, so the version changes what passes |
 | CI | GitHub Actions | Runs lint and tests on every push |
 | Cloud | AWS, region `us-east-1` | The TESS data is in that region, and AWS is what the target employer runs |
 | API | FastAPI, on Lambda as a container image | Typed, well documented, and costs nothing while idle |

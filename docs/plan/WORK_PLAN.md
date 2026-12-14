@@ -1,154 +1,123 @@
 # Phase 2 work plan
 
-Revised 2026-12-13 for the decided focus (`docs/product/FOCUS.md`): amateur astronomers
-and students first, an Earth-centred map with filters, and agent access. The Phase 1
-draft's packages P0 to P3 are done; the rest are re-ordered for the new focus.
+Re-planned 2026-12-14 for speed. Wasim, 2026-12-13: "Push deadlines way earlier. We can
+do much more quicker." The February 2027 target is gone. This plan aims at the
+**smallest honest first public map** and says what paces it.
 
-Each package states: outcome, scope and boundaries, acceptance checks, dependencies,
-model tier (Opus for design and cross-cutting work, Sonnet for well-specified
-implementation), **study tier** under `CLAUDE.md`, size, what protects against
-regression, and whether it needs Wasim.
+## The first public map (v0.1): what it is
 
-Rules for every package:
+It does the project's own thing, Earth-centred, and nothing more:
 
-- **The CORE review queue limit** (`CLAUDE.md`): at most two CORE changes and 300 lines
-  of CORE code written but not reviewed by Wasim. The queue is read off
-  `docs/learning/LEARNING_MAP.md`. A CORE package cannot start while the queue is full.
-- **Baseline** (`docs/plan/STATUS.md`) must hold or improve: 66 passed, 19 xfailed;
-  `ruff check` and `ruff format --check` clean; no previously passing test fails.
-- **Tests never need the network.** Live checks carry `@pytest.mark.network` and are
-  skipped by default.
-- **Upstream calls** time out, retry politely, fall back to mirrors, and cache. Every
-  result records its provenance (see `docs/architecture/AGENT_ACCESS.md`).
+1. **Around us.** The 11,756 stars of the base catalogue (within 100 light years, or
+   visible to the eye) at their true distances from Earth, seen from above the Galaxy's
+   disc, with the zoom steps of the map concept (1 to 1,000 light years; the 10,000-step
+   shows only the naked-eye giants and says so). Filled and hollow marks by distance class.
+2. **Colour and brightness.** Temperature across, absolute magnitude up, with the
+   uncertainty from the parallax.
+3. **How light changes.** For the stars that have a TESS 2-minute light curve: each
+   star placed by two measured numbers, its main period and its amplitude (both from the
+   fingerprint). No 2-D projection of fingerprints in v0.1, which removes one CORE change
+   from the critical path and keeps the arrangement explainable.
+4. **One star's panel.** Figures with their sources, the portrait drawn by the fixed rule
+   (with its "unknown" forms where radius or luminosity is missing), and the light curve
+   if it has one.
+5. **Find stars like this.** The ten nearest stars by fingerprint, among stars with a
+   light curve, shown with threads around us.
+6. **Credits and data.** The licence notices the sources require; "Copy as data, with
+   sources".
 
-## Done on 2026-12-13
+Not in v0.1: In our sky, Size and Motion arrangements; agent tools (decided: after the
+first public map); the deeper zoom data; Gaia DR4 light curves.
 
-| Package | Outcome | Evidence |
+## The critical path
+
+```
+D1 TESS coverage ─► D2 light curves ─────────────┐
+C1 ─► C2 ─► C3 drift ─► C4 period ─► C5 fingerprint ─► C6 similarity ─► D5 matches ─► R1 release
+D3 map files, D4 sizes, F1–F4 front end (in parallel) ──────────────────────────────┘
+```
+
+The six CORE changes C1 to C6 are the only sequential chain; everything else runs beside
+it. Writing them takes agents about three days. **What paces the release is how fast
+Wasim reviews CORE code**, which the review-queue rule ties to writing.
+
+### Dates under the two rules
+
+Assumptions: work starts Tuesday 15 December 2026; a front-end worker runs F1 to F4 in
+parallel from that day; each CORE change takes an agent about half a day including its
+walkthrough; Wasim reviews on Saturdays at the stated rate; integration after the last
+CORE change takes three days, release checks and his checkpoint two; hosting is decided
+by 21 December; D1 finds at least 1,000 base stars with a TESS light curve; no long
+outage at MAST or Gaia.
+
+| Wasim's review rate | Current rule: at most 2 CORE changes or 300 lines awaiting review | Proposed rule: write ahead on `phase-2`, nothing CORE merges to `main` until reviewed |
 | --- | --- | --- |
-| P0. Commit the missing data package | `.gitignore` `data/` became `/data/` (applied by the orchestrator); `src/starsearch/data/`, `docs/data/` and `tests/data/*.fits` are visible to git | `git check-ignore` prints nothing for them; tests pass on a copy of exactly the files git would commit |
-| P1. Study-tier markers and their test | Every Python file declares its tier; `tests/test_study_tiers.py` enforces the format, the CORE and SUPPORTING sections, and the learning-map listing | 66 passed |
-| P2. Connectivity check | `python -m starsearch.data.connectivity` (PLUMBING); 6 of 6 first-set sources OK on 2026-12-13; `docs/data/CONNECTIVITY.md` | Live run; `pytest -m network` 2 passed |
-| P3. First data client | `load_light_curve` and its parts in `tess.py` (SUPPORTING); 52 KB real sample in `tests/data/` | 14 offline tests; one live load of 18,278 points |
+| 2 CORE changes a week (Saturdays) | C1–C2 written 15–16 Dec, reviewed 19 Dec; C3–C4 written 20–21 Dec, reviewed 26 Dec; C5–C6 written 27–28 Dec, reviewed 2 Jan; integration 29 Dec to 1 Jan. **Public: Tuesday 5 January 2027** | All six written by 18 Dec; release candidate on `phase-2` by 23 Dec; reviews 19 Dec, 26 Dec, 2 Jan. **Public: Monday 4 January 2027** |
+| 4 CORE changes a week (holidays) | C1–C2 reviewed 17 Dec, C3–C4 by 21 Dec, C5–C6 by 25 Dec; integration 26–28 Dec. **Public: Wednesday 30 December 2026** | Reviews 19–20 Dec (four) and 23 Dec (two). **Public: Monday 28 December 2026** |
+| All six in one sitting (about 4 to 5 hours, assumption) | Not possible: only two can be waiting at once | Release candidate 23 Dec, reviewed in one sitting that day. **Public: Thursday 24 December 2026** |
 
-## Next, in order
+**What the choice costs.** At two reviews a week the rules differ by one day: the
+review rate decides. The proposed rule pays off only if Wasim can review several changes
+together, and it adds two things the current rule lacks: CORE code is exercised in the
+real pipeline before he reads it (so he reviews code that has met real data), and the
+learning map's queue may grow to six. It also needs one discipline the current rule
+does not: `main` must never receive unreviewed CORE code, which the orchestrator checks
+at each merge against the learning map. The rule in `CLAUDE.md` is unchanged until
+Wasim decides.
 
-### P4. TIC lookup (SUPPORTING)
+**The date I would defend:** Tuesday 5 January 2027 under the current rule at two
+reviews a week; Monday 4 January 2027 under the proposed rule at the same rate; 24 to 28
+December 2026 only if Wasim can review four to six CORE changes in the week before
+Christmas.
 
-- **Outcome:** given up to 500 TIC IDs, return position, Tmag, distance with its error,
-  Teff, radius, proper motion, and Gaia DR2, TYC, HIP and 2MASS IDs, from the MAST API
-  service `Mast.Catalogs.Filtered.Tic` (observed to work with no account), cached on
-  disk with provenance.
-- **Scope:** a new module under `src/starsearch/data/`, using `urllib` as the
-  connectivity check does. Batches IDs; at most one request a second; no network in
-  default tests.
-- **Acceptance:** offline tests on a saved MAST JSON response; one network test; the tier
-  test passes with an "Approach and trade-offs" paragraph (why TIC values, which date
-  from 2019 and Gaia DR2, and when Gaia DR4 should replace them).
-- **Depends on:** nothing. **Model:** Sonnet. **Size:** small. **Needs Wasim:** no.
+## Done
 
-### P5. Provenance record and a small cache (SUPPORTING)
+| Date | Package | Outcome |
+| --- | --- | --- |
+| 2026-12-13 | P0 | `.gitignore` fixed; data package and catalogue visible to git |
+| 2026-12-13 | P1 | Study-tier line in every Python file; `tests/test_study_tiers.py` |
+| 2026-12-13 | P2 | `python -m starsearch.data.connectivity`, live 6 of 6 |
+| 2026-12-13 | P3 | `load_light_curve` with a 52 KB real sample |
+| 2026-12-14 | Ruff pinned | `ruff==0.17.7` in `pyproject.toml` (decided 2026-12-13) |
+| 2026-12-14 | P4 TIC lookup | `src/starsearch/data/tic.py` (SUPPORTING), by TIC ID or HIP number, batches of 500 |
+| 2026-12-14 | P6 base catalogue | `python -m starsearch.mapdata.build`: 11,756 stars with distance and class, galactic position, absolute magnitude with uncertainty, temperature with source, motion, VSX label; `manifest.json` and `NOTICE.txt` |
+| 2026-12-14 | P11 VSX labels | `src/starsearch/mapdata/crossmatch.py` (SUPPORTING): 3,482 labelled |
 
-- **Outcome:** one provenance structure (sources with exact query and release, code
-  version, parameters, content hash), produced by `load_light_curve` and the TIC lookup,
-  and a file cache keyed by query.
-- **Scope:** a new `src/starsearch/provenance.py` and changes to the two data clients'
-  return values, keeping existing fields so no test changes meaning.
-- **Acceptance:** the same input gives the same `content_sha256`; a cached result keeps
-  its original `retrieved_at`.
-- **Depends on:** P4. **Model:** Opus (it shapes the agent tools). **Size:** small.
-- **Regression protection:** the loader tests. **Needs Wasim:** no.
+Tests: 137 passed, 19 xfailed, 4 deselected; 3 network tests passed live; Ruff clean.
 
-### P6. Map star data, first stages (SUPPORTING)
+## Next, with dates
 
-- **Outcome:** a build step that turns AT-HYG v4.0 (from Codeberg) into the stage 0 and
-  stage 1 files of `docs/data/MAP_DATA.md`: packed binary arrays (position in parsecs
-  with Earth at the origin, magnitude, colour, motion, row ID), a names file, and a
-  manifest recording source versions, build commit and the CC BY-SA 4.0 licence.
-- **Scope:** output under `/data/` (ignored by git) or uploaded later; never commits the
-  14 to 200 MB source files. The colour index is converted to one system (BT−VT to B−V)
-  or replaced by temperature, as decided in the package.
-- **Acceptance:** stage 0 is about 8,000 stars and under 0.25 MB; a test reads the packed
-  file back and checks one known star (Sirius at about 2.64 pc); the manifest validates.
-- **Depends on:** P5; the map designer's revised concept for the scales. **Model:**
-  Sonnet, with the scales reviewed by Opus. **Size:** medium.
-- **Needs Wasim:** yes, to confirm the distance classes (sure, rough, unknown) and their
-  thresholds in `MAP_DATA.md`.
+Every package: outcome; scope; acceptance; model; study tier; size; needs Wasim.
+Non-CORE packages do not wait for reviews.
 
-### P7. Gaia DR4 join for distance uncertainty, temperature and size (SUPPORTING)
+| # | Package | Dates | Tier | Model | Depends on | Acceptance |
+| --- | --- | --- | --- | --- | --- | --- |
+| D1 | TESS coverage: TIC IDs for the base stars (TIC by HIP and by Gaia ID), then which have SPOC 2-minute light curves in which sectors (MAST observation query, batched) | 15 Dec | PLUMBING | Sonnet | P4 | A count of covered stars and the sector list, recorded in `CONNECTIVITY.md`; offline tests on saved responses |
+| D2 | Light-curve batch: for covered stars, one sector each, fetch, clean (`load_light_curve`), store a display copy downsampled to about 2,000 points with provenance; stream and discard the 2 MB originals | 16–17 Dec | SUPPORTING (the downsampling) | Sonnet | D1, P3 | Files for every covered star; one test per step on the saved sample; disk use stays under 1.5 GB at any time |
+| D3 | Map files: the base catalogue packed for the browser (binary columns, names file, manifest, notice), stages 0 and 1 of `MAP_DATA.md` | 15–16 Dec | SUPPORTING | Sonnet | P6 | Read-back test of Sirius and Proxima; stage 0 under 0.25 MB |
+| D4 | Sizes and missing temperatures: radius and luminosity from the TIC and Gaia DR3 FLAME where present; temperature from spectral type for the brightest stars with none (Sirius) | 16–17 Dec | SUPPORTING | Sonnet | P4, P6 | Every naked-eye star has a temperature or an explicit "unknown"; sources recorded |
+| C1 | Rolling median, simple (CORE) | 15 Dec | CORE | Opus | none | 19 specification tests pass; walkthrough |
+| C2 | Rolling median, fast (CORE) | 16 Dec | CORE | Opus | C1 | Slow test passes; walkthrough |
+| C3 | Drift removal (CORE) | per table above | CORE | Opus | C2, P3 | Before and after plot on the sample; walkthrough |
+| C4 | Period search (CORE), using astropy's Lomb-Scargle, with the choices explained | per table | CORE | Opus | C3 | Recovers WASP-126's 3.289-day period from the live curve (network test) and a known eclipsing binary's |
+| C5 | Fingerprint (CORE): period, amplitude and a few shape numbers, each explained | per table | CORE | Opus | C4 | Same star, two sectors, close fingerprints |
+| C6 | Similarity (CORE): ten nearest by fingerprint, brute force | per table | CORE | Opus | C5 | Known eclipsing binaries' matches are mostly eclipsing binaries (VSX labels) |
+| D5 | Matches and the How-light-changes positions, precomputed for v0.1 | after C6 | PLUMBING | Sonnet | C6, D2 | One file per star with its ten matches and provenance |
+| F1–F4 | Front end (worker; design in `docs/design/`): map shell and Around us with zoom; star panel with portrait and light curve; Colour and brightness; How light changes with threads | 15–28 Dec | PLUMBING and SUPPORTING (scales, portrait rule) | Sonnet, Opus review | D3, D4; D5 for real matches (fixtures before) | The design's performance budget on a mid-range phone; accessibility checks in the concept |
+| H1 | Hosting: static files (GitHub Pages or S3) | decide by 21 Dec | PLUMBING | Opus | Wasim | Decision recorded in `STACK.md` |
+| R1 | Release checks and checkpoint: credits and licence notices, accessibility, performance, every figure's source | 2 days before release | PLUMBING | Opus | all | Wasim approves at the checkpoint |
 
-- **Outcome:** for the stage 0 and 1 stars, `parallax_over_error`, `teff`, `radius_flame`
-  or `radius_gspphot` with bounds, and variability class from Gaia DR4, joined by Gaia ID
-  through `gaiadr4.dr3_neighbourhood`.
-- **Scope:** asynchronous TAP jobs in batches; back off on 503 (seen twice on
-  2026-12-13); results cached with provenance.
-- **Acceptance:** offline tests on saved responses; every map star has a distance class.
-- **Depends on:** P5, P6. **Model:** Sonnet. **Size:** medium. **Needs Wasim:** no.
+## After v0.1
 
-### P8. Rolling median, simple version (CORE, first queue slot)
+- Agent tools, local first (P12 in the 2026-12-13 plan; design in
+  `docs/architecture/AGENT_ACCESS.md`), then hosted.
+- In our sky, Size and Motion arrangements.
+- A 2-D "light map" projection of fingerprints (CORE).
+- Deeper zoom data (AT-HYG to magnitude 11, then Gaia) and Gaia DR4 light curves once its
+  data server is reachable.
+- VSX labels for faint nearby stars (per-star queries, or an upload cross-match).
 
-- **Outcome:** the 19 specification tests pass with the simplest correct implementation;
-  the `xfail` marker is removed; the CORE header's "Why it is written this way" is filled
-  in; a walkthrough `docs/learning/walkthroughs/YYYY-MM-DD-rolling_median.md` with every
-  section `CLAUDE.md` requires; the learning-map row gets its Written date.
-- **Scope:** `rolling_median.py`, the marker in its test file, the walkthrough, the
-  learning map. At most about 50 lines of CORE code.
-- **Acceptance:** `python -m pytest` shows 85 passed (66 + 19) and 0 xfailed; the slow
-  test may still fail and is reported, not hidden.
-- **Queue after P8:** one CORE change, about 50 lines, waiting for review.
-- **Depends on:** nothing technical. **Model:** Opus. **Size:** small.
-- **Regression protection:** the existing specification and reference.
-- **Needs Wasim:** his review, recorded by him in the learning map.
+## Housekeeping
 
-### P9. Rolling median, fast version (CORE, second queue slot)
-
-- **Outcome:** `python -m pytest -m slow` passes (200,000 points, window 1,001, under 5
-  seconds); complexity in the docstring; a walkthrough comparing both versions.
-- **Scope:** at most about 120 lines of CORE code.
-- **Queue after P9:** two CORE changes, about 170 lines: **the queue is full.** No
-  further CORE package starts until Wasim reviews P8 or P9.
-- **Depends on:** P8. **Model:** Opus. **Size:** small. **Needs Wasim:** review.
-
-### P10. Drift removal (CORE, waits for the queue)
-
-- **Outcome:** flux divided by its rolling median for one star, with a before and after
-  plot and the window choice explained (Tool 1, Exercise 4).
-- **Depends on:** P3, P9, and **at least one of P8 or P9 reviewed by Wasim**.
-  **Model:** Opus. **Size:** small. **Needs Wasim:** review.
-
-### P11. Variable-star labels and the cross-match rule (SUPPORTING)
-
-- **Outcome:** VSX type and period attached to TESS and map stars by a positional match
-  whose radius, proper-motion correction and brightness check are documented, queried
-  through VizieR with a mirror fallback (CDS's TAPVizieR was unreachable on 2026-12-13).
-- **Depends on:** P5. **Model:** Sonnet. **Size:** small. **Needs Wasim:** no.
-
-### P12. Agent tools, read-only first (PLUMBING, with SUPPORTING schemas)
-
-- **Outcome:** a local MCP server (stdio) with `get_star`, `get_light_curve`,
-  `filter_stars` (over the stage 1 data) and `source_status`, each with an output schema
-  and provenance, as designed in `docs/architecture/AGENT_ACCESS.md`, built against the
-  2026-07-28 MCP revision.
-- **Scope:** read-only; no hosted endpoint; inputs validated; catalogue text returned
-  only in typed fields.
-- **Acceptance:** a test client lists the tools and calls each with a saved fixture; every
-  result validates against its schema.
-- **Depends on:** P5, P6. **Model:** Opus. **Size:** medium.
-- **Needs Wasim:** yes: whether a hosted endpoint is wanted later, and where findings
-  live.
-
-### Later (outline)
-
-- `record_finding` and the findings store (SUPPORTING), after P12.
-- Tool 2, the fingerprint (period search and shape features): CORE, split into several
-  changes, each through the queue.
-- Tool 3, stars like this one (similarity search): CORE, the same way.
-- Map stages 2 and 3 (tiled AT-HYG to magnitude 11 and in full): SUPPORTING and
-  PLUMBING, after the map prototype shows the first stages work.
-- Gaia DR4 light curves, once the archive's data server is reachable and its DR4 format
-  is confirmed.
-
-## Housekeeping that needs a decision
-
-- **Pin Ruff** in `pyproject.toml`. Ruff 0.17 formats code blocks in Markdown; CI pins
-  only `ruff>=0.5`, so CI's result depends on the version it installs.
-- **A remote for CI.** The workflow has never run.
+- CI: GitHub's billing lock is cleared, so the workflow can run on `phase-2`. Its Ruff is
+  now pinned to 0.17.7, which also formats Python code blocks in Markdown.

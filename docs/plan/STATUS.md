@@ -1,3 +1,25 @@
+# Status
+
+## Update 2026-12-14 (Phase 2, second wave)
+
+Phase 1 and the first wave are on GitHub (`Wasim-Bhatti/star-search`, `main`); this wave
+is uncommitted on `phase-2`. Added: Ruff pinned to 0.17.7; a shared polite HTTPS client
+(`src/starsearch/data/http.py`); the TIC lookup (`tic.py`); Gaia DR3, VizieR and AT-HYG
+clients; the base catalogue build (`src/starsearch/mapdata/`); the VSX cross-match. No
+CORE code.
+
+| Check | Command | Result 2026-12-14 |
+| --- | --- | --- |
+| Unit tests | `python -m pytest` | **137 passed, 19 xfailed, 4 deselected** (was 66 passed) |
+| Network tests | `python -m pytest -m network` | 3 passed |
+| Slow tests | `python -m pytest -m slow` | 1 xfailed (unchanged) |
+| Lint | `python -m ruff check .` | All checks passed |
+| Format | `python -m ruff format --check .` | All files formatted |
+| Base catalogue build | `python -m starsearch.mapdata.build --out <dir>` | 11,756 stars; 11,154 sure, 210 rough, 392 unknown; 3,482 VSX labels |
+
+Files added to the repository's test data this wave: 16,560 bytes (largest file 8,784
+bytes); all test data together: 68,400 bytes.
+
 # Status on 2026-12-13 (Phase 2, first wave)
 
 ## In short

@@ -1,6 +1,8 @@
 # What the map needs from the data
 
-Written 2026-12-13 for Wasim's direction of that day. Numbers marked **observed** come
+Written 2026-12-13 for Wasim's direction of that day; updated 2026-12-14 for his
+decisions (non-commercial, distance classes accepted, near stars first) and for the
+map designer's concept version 2 (`docs/design/MAP_CONCEPT.md`). Numbers marked **observed** come
 from live queries or from files downloaded and profiled that day (see
 [CONNECTIVITY.md](CONNECTIVITY.md)). Numbers marked **estimate** are arithmetic shown
 on the page. Anything else is marked **not confirmed**.
@@ -56,7 +58,8 @@ sometimes absurd ones. AT-HYG already removed distances whose parallax error exc
 the parallax (version 2.4 notes) but publishes no uncertainty, so the map cannot tell a
 sure distance from a shaky one using AT-HYG alone.
 
-**Proposal** (SUPPORTING code when built; thresholds for Wasim to confirm):
+**Decided** (Wasim accepted the thresholds on 2026-12-13; built in
+`src/starsearch/mapdata/base_catalogue.py` on 2026-12-14):
 
 1. Join each map star to Gaia DR4 by its Gaia ID, through `gaiadr4.dr3_neighbourhood`
    where IDs changed, and take `parallax_over_error`.
@@ -140,11 +143,83 @@ traceable, and it is the same record the agent tools return (see
 
 A "Credits and data" panel is required, not optional.
 
-## Where the data cannot support the design
+## The base catalogue, built 2026-12-14
 
-Read against `docs/design/MAP_CONCEPT.md` as it stood on 2026-12-13 (the Phase 1
-concept, with a 2D "Sky" and a "Light" arrangement; the designer is revising it for the
-Earth-centred map). Each point says what the data allows instead.
+`python -m starsearch.mapdata.build --out <folder>` built it live on 2026-12-14 in about
+two minutes. It is not stored in git (4.5 MB); the build is reproducible from its
+manifest. What it holds:
+
+- **11,756 stars**: every AT-HYG v4.0 star within 100 light years (4,207) or brighter
+  than magnitude 6.5 (8,126), the Sun excluded.
+- **Distance from the best parallax we have**: Gaia DR3 for 10,430 stars, Hipparcos
+  (new reduction) for 961 (the brightest, where Gaia saturates), and none for 365 (AT-HYG
+  gives a distance but no error). Gaia DR3 rows were fetched for 11,129 stars in 12
+  batches; all 117,955 Hipparcos parallaxes in one request.
+- **Distance classes**: 11,154 sure, 210 rough, 392 unknown. Of the 92 naked-eye stars
+  marked unknown, most are faint companions (such as "Capella B") that AT-HYG lists
+  without their own parallax.
+- **Per distance shell** (sure / rough / unknown): within 10 ly 11/0/0; 10 to 100 ly
+  3,853/11/332; 100 to 1,000 ly 6,347/82/35; 1,000 to 10,000 ly 941/114/18; beyond
+  10,000 ly 2/3/6.
+- **Galactic longitude and latitude** for every star (for the "Around us" view from above
+  the disc).
+- **Absolute magnitude with its uncertainty** from the parallax (11,391 stars).
+- **Temperature** for 11,170 stars: Gaia DR3 GSP-Phot 6,043; from the colour index by
+  the Ballesteros (2012) formula 5,083; from the TIC 44; unknown 586.
+- **Motion**: proper motion for 11,735, radial velocity for 10,410.
+- **Variable-star label** from VSX for 3,482 stars (VSX entries brighter than magnitude
+  9: 25,756 rows), by the rule in `src/starsearch/mapdata/crossmatch.py`.
+- **Every value names its source**, and the folder carries `manifest.json` (sources,
+  releases, exact queries, counts, code commit) and `NOTICE.txt` (licences and credits).
+
+Checks against known values: Rigel 863 ly (sure), Deneb 1,412 ly (rough), Betelgeuse 498
+ly (rough), Polaris 433 ly (sure), Algol 90 ly with VSX type EA/SD, Proxima Centauri
+4.2 ly (sure, from Gaia).
+
+Pitfalls found while building:
+
+- **Gaia IDs have 19 digits.** Parsing them through a floating-point number silently
+  corrupted them and lost every Gaia match on the first build. They are now parsed as
+  integers, and a test guards it.
+- **Bright close binaries.** Alpha Centauri B (Toliman) comes out at 4.1 light years from
+  its Hipparcos parallax, "sure" by its stated error, while the pair is at about 4.37.
+  Stated errors understate the problem for very bright binaries; the panel should say so
+  for such stars.
+- **Sirius has no temperature.** AT-HYG has no colour for it, Gaia has no row, and the
+  TIC returned none. The brightest stars need a fallback (a temperature from the
+  spectral type, with its source shown). Not built yet.
+- **Gaia GSP-Phot temperatures are rough for red dwarfs** (Proxima Centauri: 2,829 K;
+  published values are near 3,000 K, not confirmed today).
+- **The TIC by HIP number returns more rows than asked** (95 for 93): some HIP numbers
+  belong to more than one TIC star (components of a pair).
+
+## Version 2 of the map concept: what the data gives, and what it cannot
+
+Read on 2026-12-14: `docs/design/MAP_CONCEPT.md` (version 2) and the twelve boards in
+`docs/design/concept/screens/v2/`.
+
+| The design asks for | The data | Status |
+| --- | --- | --- |
+| Earth at the centre, seen from above the Galaxy's disc, true distances | `glon_deg`, `glat_deg`, `dist_pc` for every base star | **Supported** |
+| Filled mark when the distance is known to within 10%, hollow otherwise | `dist_class` "sure" is exactly "within 10%" | **Supported** |
+| Stars uncertain by more than half are not placed | Wasim's rule makes "unknown" anything below 3 times its error (worse than about 33%) | **Mismatch to settle**: the design's cut-off (50%) and the accepted class (33%) differ. Proposal: do not place "unknown" stars, so the decided rule wins |
+| Dotted line along the line of sight showing the range | `dist_lo_pc`, `dist_hi_pc` (open-ended when the error exceeds the parallax) | **Supported** |
+| Zoom steps to 1, 10, 100, 1,000 and 10,000 light years | Base catalogue: 11 stars within 10 ly, about 4,200 within 100, about 6,500 more to 1,000, about 1,070 to 10,000, 11 beyond | **Partly**: the 10,000 ly frame has only the naked-eye giants. A full frame needs stage 2 (AT-HYG to magnitude 11) or Gaia; not built |
+| "Bright is not near" (Rigel, Betelgeuse far out) | Rigel 863 ly, Betelgeuse 498 ly, both in the catalogue | **Supported** |
+| Colour and brightness (temperature across, true brightness up) | Temperature for 95%; absolute magnitude with uncertainty for 97% | **Supported in V-band magnitude, not luminosity.** True luminosity needs a bolometric correction or Gaia FLAME / TIC values; not built. Sirius has no temperature (see above) |
+| Size arrangement; the portrait's disc size and glow | Needs radius and luminosity | **Not in the base catalogue.** Available for subsets: TIC `rad` and `lum` for TIC stars, Gaia DR3/DR4 FLAME for about a billion stars. Deriving radius from luminosity and temperature is possible but SUPPORTING code not yet written. The portrait must use its "width unknown" form until then |
+| Motion: a 10,000-year trail | Proper motion for 99.8%, radial velocity for 89% | **Supported**; trails for stars without radial velocity are on-sky only, and should say so |
+| How light changes; the light curve in the panel; "Find stars like this" | Needs a TESS light curve per star, then fingerprints and similarity (CORE) | **Not yet.** Which of the 11,756 base stars have a TESS 2-minute light curve is not counted; that is the next data package |
+| Variability label for region names | VSX type for 3,482 base stars | **Supported** for stars brighter than about magnitude 9; fainter stars (most red dwarfs within 100 ly, such as Proxima, a known flare star) are not labelled yet |
+| Each figure's source in the panel ("Hipparcos, TIC, derived, Star Search, AT-HYG") | `dist_source` and `teff_source` per star; position and magnitude come from AT-HYG | **Supported** for distance and temperature; per-field sources for position and magnitude are AT-HYG's `pos_src` and `mag_src`, not yet copied into the catalogue |
+| "Copy as data, with sources": value, uncertainty, unit, source, release, date | Values, uncertainties for distance and absolute magnitude, sources, and the manifest's releases and build date | **Mostly supported.** Temperature uncertainties are not carried yet |
+| Name and pronunciation | Names for all; 640-odd proper names | Pronunciations have no data source: hand-written |
+| A model-written description | Not data | Optional; must use only the figures shown (the design's own rule) |
+
+## Where the data cannot support the design (version 1 of the concept)
+
+Read against version 1 of the concept (now `docs/design/MAP_CONCEPT-v1.md`). Kept as the
+record; version 2 above supersedes it. Points 1 to 3 are resolved by version 2.
 
 1. **"The brightest being the closest."** Not true of real stars (see above: Canopus,
    the second-brightest star, is about 309 light years away; 79 of the 101 nearest star
