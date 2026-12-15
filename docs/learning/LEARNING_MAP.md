@@ -19,10 +19,11 @@ Created 2026-12-13.
   on `phase-2`, with no limit on the queue, but **none of it merges to `main` until he
   has reviewed it**. The count below is kept current by every change that adds CORE code.
 
-## Waiting for Wasim's review on 2026-12-14
+## Waiting for Wasim's review on 2026-12-15
 
-**2 CORE changes, 32 lines of CORE code** (lines of code, not counting docstrings and
-comments; 142 lines in the file with its docstrings):
+**CORE: 2 changes, 32 lines of CORE code** (unchanged since 2026-12-14; lines of code,
+not counting docstrings and comments; 142 lines in the file with its docstrings). These
+must be reviewed before any CORE code reaches `main`:
 
 | Change | Function | Lines of code | Walkthrough |
 | --- | --- | --- | --- |
@@ -32,36 +33,47 @@ comments; 142 lines in the file with its docstrings):
 Study them in that order. The public map will be built on them only after this table is
 empty, or `docs/plan/PROGRESS.md` says which unreviewed CORE code a public page uses.
 
+**SUPPORTING: 24 modules not yet reviewed** (rows 1, 2 and 5 to 26 below): 8 in the
+Python data pipeline and 16 in the map's front end. For these Wasim needs the approach and
+its trade-offs, not every line. They do not block `main`.
+
+**Front-end code on `phase-2` (F0, F1, F2, F4, F5) uses no CORE code.**
+
 ## Study order
+
+Reordered on 2026-12-15: the CORE changes first (they are what Wasim must explain line
+by line), then the data pipeline that feeds the map, then the map's own SUPPORTING code
+in the order the page uses it (data, drawing, portrait, light curve). Rows were renumbered;
+nothing else changed.
 
 | # | Module | Tier | Written | Explained | Reviewed by Wasim | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `src/starsearch/data/tess.py` | SUPPORTING | 2026-12-12 (`light_curve_prefix`); 2026-12-13 (`select_good_points`, `read_light_curve`, `find_light_curve_key`, `load_light_curve`) | Its "Approach and trade-offs" docstring; `docs/learning/tools/01-light-curve-viewer.md`, Exercises 1 and 2; STUDY: "S3: buckets, keys and prefixes"; the live check in `docs/data/CONNECTIVITY.md` | | Read in this order: `light_curve_prefix`, `select_good_points`, `read_light_curve`, `load_light_curve`. The two choices to be able to defend: PDCSAP over SAP flux, and dropping every flagged point |
 | 2 | `tests/test_rolling_median.py` | SUPPORTING | 2026-12-12 | Its own module docstring; Tool 1 doc, Exercise 3 | | Read before row 3: it says what "correct" means |
-| 2a | `src/starsearch/data/tic.py` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" docstring; `docs/data/sources/tess.md` (TIC section) | | Why TIC values (2019, Gaia DR2, Bailer-Jones distances) are for linking and labelling, not the best distances |
-| 2b | `src/starsearch/mapdata/base_catalogue.py` | SUPPORTING | 2026-12-14 (extended the same day: TIC fields, coverage, spectral-type fallback) | Its docstring; `docs/data/MAP_DATA.md` ("Distance uncertainty", "The base catalogue") | | The choices to defend: one best parallax (Gaia DR3 or Hipparcos, smaller relative error), the three distance classes, plain inversion with no prior, the temperature order (Gaia, TIC, colour formula, spectral-type estimate), and how a star is joined to the TIC (HIP, then Gaia ID, then position for bright stars) |
-| 2c | `src/starsearch/mapdata/crossmatch.py` | SUPPORTING | 2026-12-14 | Its docstring; `docs/data/MAP_DATA.md` | | Why the radius grows with proper motion, and why the magnitude check applies only to visual bands |
-| 2d | `src/starsearch/mapdata/spectral_type.py` | SUPPORTING | 2026-12-14 | Its docstring | | Why an estimate from the dwarf sequence is acceptable as a last resort, and why it is always labelled as an estimate |
-| 2e | `src/starsearch/mapdata/pack.py` | SUPPORTING | 2026-12-14 | Its docstring; `docs/data/MAP_DATA.md` ("Files for the browser") | | Why one file per column, why NaN and 0 mean "none", why Gaia IDs travel as text |
-| 2f | `src/starsearch/mapdata/lightcurve_files.py` | SUPPORTING | 2026-12-14 | Its docstring | | What the display copy keeps and loses (events shorter than one group are smoothed) |
-| 2g | `web/src/lib/data/derive.test.ts` | SUPPORTING (raised from the default, PLUMBING, by the F1 worker: it holds the hand-worked numbers that say what the map's formulas must give) | 2026-12-14 | Its own header; STUDY: "Parallax, and how sure a distance is", "Galactic longitude, and the Around us map" | | Read before row 2h: Sirius, Proxima Centauri and an unknown-distance star worked out by hand, and the check that does not reuse the formula (RA and Dec to Galactic coordinates, seen from above) |
-| 2h | `web/src/lib/data/derive.ts` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" and cost header | | The choices to defend: parsecs x 3.26156; position (-d sin l, -d cos l) with y down and height folded in; "unknown" never gets a depth even when the file holds a number; the colour ramp and the dot size rule |
-| 2i | `web/src/lib/data/schema.ts` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" and cost header; STUDY: "Check input at the boundary" | | Why every file is checked and refused rather than repaired; why category codes are read through `categories` and never by number; why a Gaia ID is text |
-| 2j | `web/src/lib/data/catalogue.ts` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" and cost header; STUDY: "Columns of typed arrays, not a list of objects" | | Why columns, why only five are fetched first, why views and not copies; the measured difference from a list of objects is in `web/e2e/F1/data.spec.ts` |
-| 2k | `web/src/lib/render/lod.ts` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" header; STUDY: "Level of detail: dust near the centre" | | Why a star closer than 24 px to the centre becomes dust unless it carries a label or is the chosen star, and why unknown-distance stars are exempt |
-| 2l | `web/src/lib/render/marks.ts` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" header; STUDY: "One draw call for thousands of stars" | | Sure is a filled dot, rough a hollow ring, unknown a faint dot on the outer ring; the glow rule; `placeOnScreen`, the one-line CPU rule the shader copies |
-| 2m | `web/src/lib/render/scale.ts` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" header; STUDY: "A scale bar and a ladder that agree with the camera" | | 1-2-5 "nice" lengths, the 60 to 150 px bar, the rings, and the log ladder from 1 to 10,000 light years |
-| 2n | `web/src/lib/render/labels.ts` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" header; STUDY: "Placing labels so none overlap" | | The stated rule: brightness first, then name; greedy placement right then left; skip on any overlap; the caps 12, 18 and 24 |
-| 2o | `web/src/lib/portrait/portrait.test.ts` | SUPPORTING (raised from the default, PLUMBING, by the F4 worker: it holds the pictures worked out by hand and the comparison with the design's reference script) | 2026-12-15 | Its own header | | Read before row 2p: the outline of a star with no width worked out cell by cell, the disc size rule, and what "the same figures give the same picture" is tested against |
-| 2p | `web/src/lib/portrait/portrait.ts` | SUPPORTING | 2026-12-15 | Its header, which states the whole rule in a table, and its "Approach and trade-offs" | | The rule to be able to say aloud: colour from temperature, disc 3.8 + 1.6 x log10(radius) rows, glow 0.35 + 0.45 x log10(luminosity + 1) rows, grain from the id only. Why a missing width is an outline and never a guessed disc, and why the sine hash is a small risk across browsers |
-| 2q | `web/src/lib/portrait/words.ts` | SUPPORTING | 2026-12-15 | Its "Approach and trade-offs" | | Why every number is "about" and rounded, why a missing or estimated figure is said in words, and why a disc held at the largest size is called not to scale |
-| 2r | `web/src/lib/portrait/figures.ts` | SUPPORTING | 2026-12-15 | Its "Approach and trade-offs" | | Why NaN, zero and negative all become "unknown" in one place (the fixtures hold a luminosity of exactly 0 for Proxima Centauri) |
-| 2s | `web/src/components/portrait/Portrait.tsx` | SUPPORTING | 2026-12-15 | Its "Approach and trade-offs" | | Why the picture is text in a `<pre>` named by its alternative text, and why nothing in it moves |
-| 2t | `web/src/lib/lightcurve/scales.ts` | SUPPORTING | 2026-12-15 | Its header (the rule) and "Approach and trade-offs" | | Why the brightness axis follows the data and always includes 100%, why nothing is clipped, and how the day and percentage labels are thinned |
-| 2u | `web/src/lib/lightcurve/draw.ts` | SUPPORTING | 2026-12-15 | Its header and "Approach and trade-offs" | | The rule: one dot for every usable point, no line, no averaging; why that is the only rule that cannot hide a one-point dip |
-| 2v | `web/src/lib/lightcurve/summary.ts` | SUPPORTING | 2026-12-15 | Its header and "Approach and trade-offs" | | What a gap is (more than 3 typical steps), the nearest-rank middle 9 in 10, why no dips or periods are named, and why the source line works out the dot spacing from the file |
 | 3 | `src/starsearch/algorithms/rolling_median.py`: C1, `rolling_median_by_sorting` | CORE | 2026-12-14 | [Walkthrough C1](walkthroughs/2026-12-14-rolling_median_by_sorting.md); STUDY: "Median and mean", "Sliding window", "Counting the work" | | 17 lines of code. Read before C2 |
 | 4 | `src/starsearch/algorithms/rolling_median.py`: C2, `rolling_median` | CORE | 2026-12-14 | [Walkthrough C2](walkthroughs/2026-12-14-rolling_median.md); STUDY: "Binary search and a sorted window" | | 15 lines of code. Uses C1's helpers |
+| 5 | `src/starsearch/data/tic.py` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" docstring; `docs/data/sources/tess.md` (TIC section) | | Why TIC values (2019, Gaia DR2, Bailer-Jones distances) are for linking and labelling, not the best distances |
+| 6 | `src/starsearch/mapdata/base_catalogue.py` | SUPPORTING | 2026-12-14 (extended the same day: TIC fields, coverage, spectral-type fallback) | Its docstring; `docs/data/MAP_DATA.md` ("Distance uncertainty", "The base catalogue") | | The choices to defend: one best parallax (Gaia DR3 or Hipparcos, smaller relative error), the three distance classes, plain inversion with no prior, the temperature order (Gaia, TIC, colour formula, spectral-type estimate), and how a star is joined to the TIC (HIP, then Gaia ID, then position for bright stars) |
+| 7 | `src/starsearch/mapdata/crossmatch.py` | SUPPORTING | 2026-12-14 | Its docstring; `docs/data/MAP_DATA.md` | | Why the radius grows with proper motion, and why the magnitude check applies only to visual bands |
+| 8 | `src/starsearch/mapdata/spectral_type.py` | SUPPORTING | 2026-12-14 | Its docstring | | Why an estimate from the dwarf sequence is acceptable as a last resort, and why it is always labelled as an estimate |
+| 9 | `src/starsearch/mapdata/pack.py` | SUPPORTING | 2026-12-14 | Its docstring; `docs/data/MAP_DATA.md` ("Files for the browser") | | Why one file per column, why NaN and 0 mean "none", why Gaia IDs travel as text |
+| 10 | `src/starsearch/mapdata/lightcurve_files.py` | SUPPORTING | 2026-12-14 | Its docstring | | What the display copy keeps and loses (events shorter than one group are smoothed) |
+| 11 | `web/src/lib/data/derive.test.ts` | SUPPORTING (raised from the default, PLUMBING, by the F1 worker: it holds the hand-worked numbers that say what the map's formulas must give) | 2026-12-14 | Its own header; STUDY: "Parallax, and how sure a distance is", "Galactic longitude, and the Around us map" | | Read before row 12: Sirius, Proxima Centauri and an unknown-distance star worked out by hand, and the check that does not reuse the formula (RA and Dec to Galactic coordinates, seen from above) |
+| 12 | `web/src/lib/data/derive.ts` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" and cost header | | The choices to defend: parsecs x 3.26156; position (-d sin l, -d cos l) with y down and height folded in; "unknown" never gets a depth even when the file holds a number; the colour ramp and the dot size rule |
+| 13 | `web/src/lib/data/schema.ts` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" and cost header; STUDY: "Check input at the boundary" | | Why every file is checked and refused rather than repaired; why category codes are read through `categories` and never by number; why a Gaia ID is text |
+| 14 | `web/src/lib/data/catalogue.ts` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" and cost header; STUDY: "Columns of typed arrays, not a list of objects" | | Why columns, why only five are fetched first, why views and not copies; the measured difference from a list of objects is in `web/e2e/F1/data.spec.ts` |
+| 15 | `web/src/lib/render/lod.ts` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" header; STUDY: "Level of detail: dust near the centre" | | Why a star closer than 24 px to the centre becomes dust unless it carries a label or is the chosen star, and why unknown-distance stars are exempt |
+| 16 | `web/src/lib/render/marks.ts` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" header; STUDY: "One draw call for thousands of stars" | | Sure is a filled dot, rough a hollow ring, unknown a faint dot on the outer ring; the glow rule; `placeOnScreen`, the one-line CPU rule the shader copies |
+| 17 | `web/src/lib/render/scale.ts` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" header; STUDY: "A scale bar and a ladder that agree with the camera" | | 1-2-5 "nice" lengths, the 60 to 150 px bar, the rings, and the log ladder from 1 to 10,000 light years |
+| 18 | `web/src/lib/render/labels.ts` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" header; STUDY: "Placing labels so none overlap" | | The stated rule: brightness first, then name; greedy placement right then left; skip on any overlap; the caps 12, 18 and 24 |
+| 19 | `web/src/lib/portrait/portrait.test.ts` | SUPPORTING (raised from the default, PLUMBING, by the F4 worker: it holds the pictures worked out by hand and the comparison with the design's reference script) | 2026-12-15 | Its own header | | Read before row 20: the outline of a star with no width worked out cell by cell, the disc size rule, and what "the same figures give the same picture" is tested against |
+| 20 | `web/src/lib/portrait/portrait.ts` | SUPPORTING | 2026-12-15 | Its header, which states the whole rule in a table, and its "Approach and trade-offs" | | The rule to be able to say aloud: colour from temperature, disc 3.8 + 1.6 x log10(radius) rows, glow 0.35 + 0.45 x log10(luminosity + 1) rows, grain from the id only. Why a missing width is an outline and never a guessed disc, and why the sine hash is a small risk across browsers (to be replaced by an integer hash, package F4b) |
+| 21 | `web/src/lib/portrait/figures.ts` | SUPPORTING | 2026-12-15 | Its "Approach and trade-offs" | | Why NaN, zero and negative all become "unknown" in one place. Confirmed by the data lead on 2026-12-15: the 0 for Proxima Centauri is the TIC's own value (`lum` 0, `e_lum` 0), not a real luminosity, and no radius or luminosity can be zero or negative |
+| 22 | `web/src/lib/portrait/words.ts` | SUPPORTING | 2026-12-15 | Its "Approach and trade-offs" | | Why every number is "about" and rounded, why a missing or estimated figure is said in words, and why a disc held at the largest size is called not to scale |
+| 23 | `web/src/components/portrait/Portrait.tsx` | SUPPORTING | 2026-12-15 | Its "Approach and trade-offs" | | Why the picture is text in a `<pre>` named by its alternative text, and why nothing in it moves |
+| 24 | `web/src/lib/lightcurve/scales.ts` | SUPPORTING | 2026-12-15 | Its header (the rule) and "Approach and trade-offs" | | Why the brightness axis follows the data and always includes 100%, why nothing is clipped, and how the day and percentage labels are thinned |
+| 25 | `web/src/lib/lightcurve/draw.ts` | SUPPORTING | 2026-12-15 | Its header and "Approach and trade-offs" | | The rule: one dot for every usable point, no line, no averaging; why that is the only rule that cannot hide a one-point dip |
+| 26 | `web/src/lib/lightcurve/summary.ts` | SUPPORTING | 2026-12-15 | Its header and "Approach and trade-offs" | | What a gap is (more than 3 typical steps), the nearest-rank middle 9 in 10, why no dips or periods are named, and why the source line works out the dot spacing from the file |
 
 Planned modules get a row when the package that writes them starts. Next, from
 `docs/plan/WORK_PLAN.md`: drift removal (C3), period search (C4), the fingerprint (C5)
@@ -117,6 +129,16 @@ above.
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-15** Data lead checked the tiers the F4 and F5 workers proposed. Confirmed:
+  `web/src/lib/portrait/portrait.test.ts` raised from PLUMBING to SUPPORTING (raising is
+  allowed; it holds the hand-worked pictures); `portrait.ts`, `words.ts`, `figures.ts` and
+  `Portrait.tsx` SUPPORTING; the rest of F4 PLUMBING. F5: `scales.ts`, `draw.ts` and
+  `summary.ts` SUPPORTING, the rest PLUMBING. **One raise proposed:**
+  `web/src/lib/lightcurve/read.ts` from PLUMBING to SUPPORTING, because `isUsable`
+  decides which measurements a visitor sees (a flux of zero or below is not drawn). The
+  file's header must change with it, so it is done in package F1b-F5b, not by a docs edit.
+- **2026-12-14 (Wasim, DIRECTION 16)** F2's tiers confirmed: four SUPPORTING (including
+  `scale.ts`), the rest PLUMBING.
 - **2026-12-14** Front-end package F2 (renderer, camera, scale ladder), new files. `lod.ts`,
   `marks.ts` and `labels.ts`: SUPPORTING (each changes what a visitor sees). `scale.ts`:
   SUPPORTING, **raised** by the F2 worker from the default because it decides the numbers a

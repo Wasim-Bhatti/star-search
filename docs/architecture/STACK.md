@@ -55,6 +55,21 @@ the security headers in `web/vercel.json`. Versions checked on the npm registry 
 | Tests | Vitest 5.1.2 (logic), Playwright 1.66.0 (layout, keyboard), @axe-core/playwright 4.14.1 | Vitest's peer range includes Vite 8 (checked 2026-12-14) |
 | Security headers | `web/vercel.json`, one policy for every path (below) | A static site has no server code to set them |
 
+**Confirmed by Wasim**, 2026-12-14 about 07:25 UTC: "Sure. Do it" (to "Is it OK to move
+Star Search's front end from Next.js to the static Vite and Preact build?"; hosting stays
+on Vercel).
+
+### The Vercel project's settings (2026-12-15)
+
+| Setting | Value | Why |
+| --- | --- | --- |
+| Root Directory (set on Vercel, in Wasim's account) | `web` | The project first built from the top of the repository, found `pyproject.toml`, treated the site as a Python app and failed (`PYTHON_ENTRYPOINT_NOT_FOUND`). The site lives in `web/`. Set at Wasim's word on 2026-12-15 |
+| `"framework": "vite"` in `web/vercel.json` | `vite` | The project's own framework setting on Vercel still says Python. This line overrides it from the repository, so the setting is reviewed and versioned with the code instead of living only in a dashboard (commit `6bf64fc`) |
+| `buildCommand`, `outputDirectory`, `cleanUrls`, `headers` | `npm run build`, `dist`, `true`, the policy below | As decided on 2026-12-14 |
+
+With both, the preview builds (deployment READY on 2026-12-15, preview only, behind
+Wasim's Vercel login). Nothing is promoted to production without his approval.
+
 ### The measurements behind it
 
 Same machine, 2026-12-14, scratch folder `/tmp/stackbench` (nothing installed into the

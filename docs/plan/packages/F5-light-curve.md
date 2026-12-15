@@ -7,7 +7,7 @@ Read `docs/plan/packages/README.md` first (layout, ownership, common acceptance)
 | | |
 | --- | --- |
 | Study tier | PLUMBING |
-| Can start | 15 Dec, alone, on fixtures |
+| Can start | Done: built and pushed 2026-12-15 (`d5a8030`) |
 | Depends on | Nothing (fixtures exist). |
 | Design source | `docs/design/BUILD_NOTES.md`, F5. |
 
@@ -18,8 +18,15 @@ Read `docs/plan/packages/README.md` first (layout, ownership, common acceptance)
 ## What to build
 
 The chart: one dot per point (at most 2,000), axes at 100% and 50% of the usual
-brightness, days along the bottom, the source line ("TESS, sector [n], one dot every 2
-minutes", from the index entry) and a gold playhead in step with the star's pulse
+brightness, days along the bottom, the source line and a gold playhead
+
+**Corrected 2026-12-15 (after the build):** a point in the display file is not one
+2-minute measurement but the median of a group of them (8, 9 and 6 measurements in the
+three fixtures), so the source line must say "TESS, sector [n], each dot is [k]
+measurements together" with k from `points_before_downsampling / n`, never "one dot
+every 2 minutes". A curve is one sector, about 23 to 25 days with gaps, not "a week".
+F5 works the spacing out from the time steps for now; package F1b-F5b passes the two
+fields through and uses them. The text continues as first written: in step with the star's pulse
 (shared clock from F9; until F9 exists, a local clock behind the same interface).
 
 ## Data you read

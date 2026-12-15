@@ -272,6 +272,29 @@ holds `n` float32 values of `time_d` (days since the first point) and then `n` f
 values of `flux_rel` (flux divided by the curve's median, so 1.0 is the usual brightness),
 little-endian. At most 2,000 points. Not detrended (that is CORE change C3).
 
+**What one dot is (corrected 2026-12-15, after F5 read the files).** A dot is **not** one
+2-minute measurement. Each dot is the median of a group of consecutive good measurements
+(`downsample_method`); the group size is `points_before_downsampling / n`, rounded up. In
+the fixtures that is 8 measurements a dot for Algol (one dot about every 16 minutes), 9
+for Polaris (18 minutes) and 6 for Proxima Centauri (12 minutes). A page that names the
+spacing must take it from these two fields, never from the 120-second cadence.
+
+**How long a curve is.** One sector, as observed: the three fixture curves span 22.5 to
+24.8 days, with gaps where TESS sent its data home (up to 5.2 days, Proxima). Not "a
+week".
+
+**Values of zero or below.** `flux_rel` is a ratio of measured fluxes. For a very faint
+star, PDCSAP flux can be zero or negative where the background was over-subtracted, so
+such values are possible in principle; none occur in the fixtures or are expected for the
+bright base stars. The map treats them as not drawable and must say how many were left
+out, in words that do not call them "no measurement" (F5's choice is confirmed; its
+wording is corrected in package F1b-F5b).
+
+**File size.** The release will shard the curves (about 100 files of about 1.6 MB, never
+above 4 MB each); F5 refuses any single file above 8 MiB as a safety limit. The safety
+limit is the front end's own and is consistent with the shard size; it is not a property
+of the data.
+
 **For the release**, one file per curve would be about 10,700 files (the count below).
 The fixtures keep one file per curve; D2 will shard the release files (about 100 files,
 each with an offset table) so that a static host is not asked to serve ten thousand tiny
@@ -317,6 +340,44 @@ counts are from the build before it. **Sirius: 9,712 K from the TIC** (TIC 32289
 found by position because its TIC row has no HIP number), a measured value, not an
 estimate. Had the TIC lacked it, the spectral-type estimate would give 9,700 K (A0V in
 Mamajek's dwarf sequence), labelled as an estimate.
+
+## Radius and luminosity: what the TIC lacks (checked 2026-12-15)
+
+The F4 worker found that some of the best-known stars draw without a disc size or a glow.
+The cause is **the source catalogue itself**, not the join and not the fixture builder.
+Every one of these stars is joined to its TIC row (all have a `tic_id`), and a direct
+MAST query on 2026-12-15 for six of them returned:
+
+| Star | TIC | TIC `lumclass` | TIC `rad` | TIC `lum` | Why it is empty |
+| --- | --- | --- | --- | --- | --- |
+| Arcturus | 459832522 | GIANT | none | none | The TIC computes radius and luminosity only for dwarfs and subgiants with a usable parallax |
+| Algol | 346783960 | none | none | none | No Gaia DR2 parallax in the TIC (too bright) |
+| Betelgeuse | 269273552 | none | none | none | The same |
+| Sirius | 322899250 | DWARF | 1.614 | none | No parallax in the TIC row |
+| Vega | 157587146 | SUBGIANT | 2.460 | none | No luminosity given |
+| Proxima Centauri | 388857263 | DWARF | 0.1537 | **0** (`e_lum` 0) | A stored zero, not a measurement: the real value is about 0.0017 Suns (not confirmed today) |
+
+So the fixtures are right about the TIC, and the TIC is the wrong source for the brightest
+and largest stars, which are exactly the ones a visitor knows.
+
+**The fix (package D4b, SUPPORTING, Python):**
+
+1. Treat a TIC radius or luminosity of zero or below as missing (it can only be an
+   artefact), in `base_catalogue.py`.
+2. Add Gaia's own estimates where the star has a Gaia row: `radius_flame` and
+   `lum_flame` (with their lower and upper bounds) from Gaia DR3
+   `astrophysical_parameters`, or DR4 `ap_xp` once its rows are joined. Documented on the
+   Gaia source page (`docs/data/sources/gaia.md`); no new source page is needed.
+3. For the stars left (the very brightest, with no Gaia row), **derive** luminosity from
+   the absolute magnitude we already hold plus a bolometric correction for the star's
+   temperature (from the Mamajek table, already a cited source), and radius from
+   luminosity and temperature by the Stefan-Boltzmann law. Every derived value is
+   labelled "derived" with its source chain, and carries the distance class's
+   uncertainty.
+4. Report the coverage before and after in the manifest; re-cut the fixtures.
+
+Until D4b lands, the page must keep saying "size not yet known" and "true brightness not
+yet known" for these stars: that is honest, and F4 already does it.
 
 ## Version 2 of the map concept: what the data gives, and what it cannot
 

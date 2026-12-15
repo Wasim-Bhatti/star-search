@@ -1,8 +1,13 @@
 # Progress
 
-**Current:** Phase 2, towards the first public map (v0.1, defined in `WORK_PLAN.md`).
-Next: CORE C3 (drift removal) to C6, D2 (light curves for 10,685 stars), and the front
-end's packages F0 to F10 (`docs/plan/packages/`) in parallel.
+**Current (2026-12-15):** Phase 2, towards the first public map (v0.1, `WORK_PLAN.md`).
+Front end built and pushed on `phase-2` (head `d5a8030`): F0 frame, F1 data adapter, F2
+map, F4 portrait, F5 light curve. The Vercel preview builds (Root Directory `web`,
+`"framework": "vite"`). **Next, side by side:** F3 (picking and the star panel, where the
+portrait and the light curve first appear) and F10 (credits and the two text pages).
+Then the small follow-ups F1b-F5b and F4b part 1, and the data lead's D4b (radius and
+luminosity) and D2a. CORE C3 to C6 and D2 (light curves for 10,685 stars) still to write.
+Wasim's own try on the preview: `docs/plan/TRY_ON_DEVICES.md`.
 **CORE code awaiting Wasim's review on `phase-2`:** C1 and C2 (the rolling median, 32
 lines; `docs/learning/LEARNING_MAP.md`). No public page uses them yet.
 **Tool 1, Light curve viewer:** Exercises 0 to 2 done; Exercise 3 (rolling median) written
@@ -46,6 +51,15 @@ Not started. Each gets its own document in `docs/learning/tools/` when the one b
 
 Newest first. One or two lines per session.
 
+- **2026-12-15 (data lead, documents only)** Read the F4 and F5 reports and the code at
+  `d5a8030`. Recorded the Vercel settings in `STACK.md`. Reordered `LEARNING_MAP.md` (CORE
+  first; counts at the top: 2 CORE changes and 32 lines waiting, 24 SUPPORTING modules not
+  yet reviewed) and confirmed the workers' tiers, proposing one raise (`read.ts`). Found
+  by a MAST query that the missing radius and luminosity of Algol, Betelgeuse, Arcturus
+  and Sirius, and Proxima's luminosity of 0, are the TIC's own values: fix is D4b (Gaia
+  FLAME, then derived values, each with its source). Corrected the light-curve facts (a
+  dot is a group of 6 to 9 measurements; a curve is about 23 to 25 days). Briefs: F3 and
+  F10 ready to start now; new F1b-F5b, F4b, D4b and D2a. Device checklist written.
 - **2026-12-15 (F5, light curve display, written; numbers in `/home/claude/swarm/reports/p2-star-search-F5.md`)** `web/src/lib/lightcurve/` and `web/src/components/lightcurve/`: reads the binary light curve through the index, draws one dot for every usable point on a canvas (no line, no averaging, so gaps are empty and a one-point dip survives), SVG axes in days and percent of usual brightness, a gold playhead moved by transform from a shared-clock interface (hidden under reduced motion), and plain words for a screen reader that name range, lowest and highest dots and gaps, and nothing about dips. Redraw of 1,949 to 2,000 points 0.35 ms (0.85 ms at 4x slowdown). Adds 4.4 kB gzip of JavaScript once F3 mounts it; app still 22.4 kB gzip (14.9%). Three SUPPORTING files in `LEARNING_MAP.md` (rows 2t to 2v), reviewed column empty. No CORE code. The display files hold group medians, so the design's "one dot every 2 minutes" is replaced by a line worked out from the file. Not committed.
 - **2026-12-15 (F4, portrait generator, written; numbers in `/home/claude/swarm/reports/p2-star-search-F4.md`)** `web/src/lib/portrait/` and `web/src/components/portrait/`: one pure function draws a star from its temperature, radius and luminosity by the fixed rule (disc 3.8 + 1.6 x log10(radius) rows, glow 0.35 + 0.45 x log10(luminosity + 1) rows, grain from the AT-HYG id only), a port of the design's reference with golden strings from it; a `<pre>` component with a text alternative and a caption that names every missing or estimated figure (grey, outline, no glow, estimate, "not to scale"). Nothing moves. 21 by 11 in panels at 14, 12 and 10 px. Adds 2.8 kB gzip of JavaScript once F3 mounts it; the app is still 22.4 kB gzip (14.9% of budget) because nothing imports it yet. Five SUPPORTING files added to `docs/learning/LEARNING_MAP.md` (rows 2o to 2s) with "reviewed by Wasim" empty. No CORE code. The fixtures hold Proxima Centauri's luminosity as exactly 0, which the portrait reads as unknown. Not committed; waiting for the orchestrator.
 - **2026-12-14 (F2, renderer, camera and scale ladder, written; numbers in `/home/claude/swarm/reports/p2-star-search-F2.md`)** `web/src/lib/render/` and `web/src/components/map/`: one instanced WebGL2 draw for every star, the camera as a few numbers, sure/rough/unknown marks, dust near the centre, a scale bar and 1 to 10,000 light-year ladder that agree with the camera to the pixel, and labels that never overlap (brightness, then name). Canvas 2D still frame without WebGL2; lost graphics context is rebuilt. Four SUPPORTING files (`lod.ts`, `marks.ts`, `scale.ts`, `labels.ts`) added to `docs/learning/LEARNING_MAP.md` with "reviewed by Wasim" empty. No CORE code. One edit to F0's `src/app/App.tsx` to mount the map. Not committed; waiting for the orchestrator.

@@ -54,6 +54,7 @@ Every document in this repository, one line each. Updated 2026-12-13 (Phase 2).
 - [`plan/STATUS.md`](plan/STATUS.md): what exists and the baseline test, lint and connectivity results
 - [`plan/PROGRESS.md`](plan/PROGRESS.md): current package, checklists and the session log
 - [`plan/FOCUS_OPTIONS.md`](plan/FOCUS_OPTIONS.md): the Phase 1 options (superseded by `product/FOCUS.md`, kept as history)
+- [`plan/TRY_ON_DEVICES.md`](plan/TRY_ON_DEVICES.md): what has not been tried outside this workspace's Chromium, as a checklist for real devices
 - [`plan/packages/`](plan/packages/README.md): the front end's packages F0 to F10, each with the files it alone owns
 - [`plan/WORK_PLAN.md`](plan/WORK_PLAN.md): Phase 2 packages done and next, each with its study tier and the CORE queue
 - [`plan/LATER.md`](plan/LATER.md): ideas parked until the current work is done

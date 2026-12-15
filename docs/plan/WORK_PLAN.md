@@ -90,6 +90,13 @@ The original comparison of the two rules is kept below for the record.
 
 Tests (2026-12-14, clean environment from `pyproject.toml`): 225 passed, 4 deselected; Ruff clean.
 
+## Front end on 2026-12-15
+
+F0, F1, F2, F4 and F5 are built and pushed (`d5a8030`). Next, side by side: **F3** and
+**F10**; small follow-ups F1b-F5b and F4b; data lead's **D4b** and **D2a**. Current state of
+every package: `docs/plan/packages/README.md`. The release dates above do not move: the
+front end is ahead of the CORE chain, which is still the critical path.
+
 ## Next, with dates
 
 Every package: outcome; scope; acceptance; model; study tier; size; needs Wasim.

@@ -64,6 +64,14 @@ From live TAP queries ([CONNECTIVITY.md](../CONNECTIVITY.md)):
 - Example: WASP-126 in DR4 has parallax 4.5704 ± 0.0047 mas (DR3: ± 0.0100),
   `phot_variable_best_class` = EP (exoplanet transit) and 584 G-band observations.
 
+## Radius and luminosity from Gaia (planned for D4b, 2026-12-15)
+
+Gaia DR3's `gaiadr3.astrophysical_parameters` and DR4's `ap_xp` (observed 2026-12-13)
+hold `radius_flame`, `lum_flame` and `radius_gspphot`, each with lower and upper bounds.
+D4b uses them for base stars that have a Gaia row, before deriving values for the stars
+that have none. The DR3 table's exact column list was not re-read on 2026-12-15 (**not
+confirmed**); D4b checks it with one TAP query of `tap_schema.columns` first.
+
 ## Access and terms
 
 | Item | Value | Source |

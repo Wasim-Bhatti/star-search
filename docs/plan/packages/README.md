@@ -46,6 +46,23 @@ If you need one, say so in your report and stop.
 **Shared types** live in `web/src/lib/data/types.ts` (F1). Other packages import them and
 never redefine them.
 
+## Status on 2026-12-15 (`phase-2` at `d5a8030`)
+
+| Package | State |
+| --- | --- |
+| F0 frame, F1 data adapter, F2 map, F4 portrait, F5 light curve | **Built, verified by the orchestrator, pushed** (`cf3a271`, `68c2c48`, `a395eb9`, `d1abb58`, `d5a8030`) |
+| **F3** picking and star panel | **Start now.** Brief checked against the code; may edit `App.tsx` in this round |
+| **F10** credits and text pages | **Start now**, beside F3 (no shared file) |
+| F1b-F5b how the dots were made | Small follow-up; beside F3 and F10 or after |
+| F4b portrait hash (part 1) | Small follow-up; part 2 (size rule) waits for Wasim |
+| D4b radius and luminosity (Python, data lead) | Now; re-cuts the fixtures after F3 merges |
+| D2a more fixture curves (Python, data lead) | After D4b |
+| F6 arrangements, F8 keyboard paths | After F3 |
+| F7 stars like this, F9 motion limits | Last; F7's real data needs CORE C3 to C6 |
+
+What has not been tried outside this workspace's Chromium is listed in
+`docs/plan/TRY_ON_DEVICES.md`.
+
 ## Order and parallel work
 
 | When | Can run at once |
