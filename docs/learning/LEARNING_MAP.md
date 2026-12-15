@@ -33,11 +33,11 @@ must be reviewed before any CORE code reaches `main`:
 Study them in that order. The public map will be built on them only after this table is
 empty, or `docs/plan/PROGRESS.md` says which unreviewed CORE code a public page uses.
 
-**SUPPORTING: 24 modules not yet reviewed** (rows 1, 2 and 5 to 26 below): 8 in the
-Python data pipeline and 16 in the map's front end. For these Wasim needs the approach and
+**SUPPORTING: 26 modules not yet reviewed** (rows 1, 2 and 5 to 28 below): 8 in the
+Python data pipeline and 18 in the map's front end. For these Wasim needs the approach and
 its trade-offs, not every line. They do not block `main`.
 
-**Front-end code on `phase-2` (F0, F1, F2, F4, F5) uses no CORE code.**
+**Front-end code on `phase-2` (F0, F1, F2, F3, F4, F5) uses no CORE code.**
 
 ## Study order
 
@@ -74,6 +74,8 @@ nothing else changed.
 | 24 | `web/src/lib/lightcurve/scales.ts` | SUPPORTING | 2026-12-15 | Its header (the rule) and "Approach and trade-offs" | | Why the brightness axis follows the data and always includes 100%, why nothing is clipped, and how the day and percentage labels are thinned |
 | 25 | `web/src/lib/lightcurve/draw.ts` | SUPPORTING | 2026-12-15 | Its header and "Approach and trade-offs" | | The rule: one dot for every usable point, no line, no averaging; why that is the only rule that cannot hide a one-point dip |
 | 26 | `web/src/lib/lightcurve/summary.ts` | SUPPORTING | 2026-12-15 | Its header and "Approach and trade-offs" | | What a gap is (more than 3 typical steps), the nearest-rank middle 9 in 10, why no dips or periods are named, and why the source line works out the dot spacing from the file |
+| 27 | `web/src/components/panel/figures.test.ts` | SUPPORTING (raised from the default, PLUMBING, by the F3 worker: it pins the exact words, rounding and sources of every figure the panel shows, worked by hand on real fixture stars) | 2026-12-15 | Its own header | | Read before row 28: it says what "nothing invented is shown as measured" means, case by case: Algol, Betelgeuse, Rigel and Arcturus (no width or true brightness), Sirius (no true brightness), Proxima Centauri (a stored zero), Toliman (an estimated temperature and a close pair), a star of unknown distance |
+| 28 | `web/src/components/panel/figures.ts` | SUPPORTING | 2026-12-15 | Its "Approach and trade-offs" | | The rule: a figure is shown only if the file holds it, and as exactly what it is; missing and impossible (zero or less) are both "not yet known", with the source "none yet". Two figures for a distance word (sure within about 10%, rough up to about a third); no number at all for an unknown distance; why the close-pair warning is a two-number list until the data has a flag |
 
 Planned modules get a row when the package that writes them starts. Next, from
 `docs/plan/WORK_PLAN.md`: drift removal (C3), period search (C4), the fingerprint (C5)
@@ -122,6 +124,8 @@ above.
 | `web/src/lib/data/*.test.ts` (other than `derive.test.ts`), `web/e2e/F1/data.spec.ts` | PLUMBING | Boundary checks with malformed, truncated and oversized files; the browser, policy and speed tests (F1) |
 | `web/src/lib/render/lod.ts`, `marks.ts`, `scale.ts`, `labels.ts` | SUPPORTING | The rules that decide what a visitor sees: dust near the centre, the three marks and the glow, the scale bar and ladder, and which labels are drawn (F2, 2026-12-14) |
 | `web/src/lib/render/camera.ts`, `buffers.ts`, `shaders.ts`, `gl.ts`, `fallback2d.ts`, `index.ts` and `web/src/components/map/*` | PLUMBING | The camera, the graphics-card buffers and shaders, the Canvas 2D fallback, and the page parts (F2) |
+| `web/src/lib/pick/*`, `web/src/components/panel/*` (other than `figures.ts` and `figures.test.ts`), `web/e2e/F3/*` | PLUMBING | The picking grid and its tests against a brute-force search, the picker that ties it to the map, the star panel, the picking layer and the hover card, and the browser tests (F3, 2026-12-15). No CORE code: nothing here compares, ranks or matches stars by their light |
+| `web/src/components/panel/figures.ts`, `figures.test.ts` | SUPPORTING | The words, rounding and sources of every figure in the star panel, and the specification of them (F3, 2026-12-15) |
 | `web/src/lib/render/*.test.ts`, `web/e2e/F2/*` | PLUMBING | Unit and browser tests for the renderer (F2). They hold hand-worked numbers for Sirius and Proxima; Wasim may raise them |
 | `pyproject.toml`, `.github/workflows/ci.yml`, `.gitignore`, `.gitattributes` | PLUMBING | Build and CI configuration; no tier line needed |
 
@@ -129,6 +133,13 @@ above.
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-15** Front-end package F3 (picking and the star panel), new files, proposed by the F3
+  worker. `web/src/components/panel/figures.ts`: SUPPORTING (it decides how every figure in
+  the panel is rounded, worded and sourced, and what is said when one is missing).
+  `figures.test.ts`: SUPPORTING, **raised** from the default PLUMBING because its
+  hand-worked cases are the specification of `figures.ts`. Everything else in F3 (the
+  picking grid, the picker, the panel and its parts, the browser tests): PLUMBING. No CORE
+  code. Wasim to confirm or raise. The "reviewed by Wasim" column is left empty.
 - **2026-12-15** Data lead checked the tiers the F4 and F5 workers proposed. Confirmed:
   `web/src/lib/portrait/portrait.test.ts` raised from PLUMBING to SUPPORTING (raising is
   allowed; it holds the hand-worked pictures); `portrait.ts`, `words.ts`, `figures.ts` and

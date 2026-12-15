@@ -1,0 +1,360 @@
+// Study tier: SUPPORTING
+//
+// The figures table of the star panel: for one star, the words, the rounding and the source of
+// every figure, and the plain sentence for a figure that is missing or rough. Pure functions on
+// plain values; nothing here touches the page. `figureInput` is the one bridge from the data
+// adapter's typed arrays to those plain values.
+//
+// Approach and trade-offs:
+//   One rule governs the whole table: a figure is shown only if the file holds it, and it
+//   is shown as exactly what it is. A missing figure (NaN in the file) and an impossible one (a
+//   width or a true brightness of zero or less, which the TIC stores for Proxima Centauri) are
+//   the same thing, "not yet known", with the source "none yet"; the table never leaves a
+//   cell empty and never writes a guess, so Algol, Betelgeuse, Rigel and Arcturus, which the
+//   catalogue has no width or true brightness for, say so. Rounding says how far to trust a
+//   number: a distance and a width to two figures, a temperature to three (the same as the
+//   portrait's caption, so the two never disagree), and every one of them is "about" or
+//   carries its error. A temperature that was estimated from the spectral type says so in
+//   the same sentence as the number, and one worked out from colours says that in its note.
+//   A distance is worded by its class: "sure" (within about 10%), "rough" (could be out by a
+//   third) with the range the file holds, and for "unknown" no number at all, because the
+//   map does not place that star in depth and the panel must not contradict it; the same
+//   goes for the brightness at 33 light years, which is worked out from that distance. The
+//   source column shows a short name (Hipparcos, TIC, Gaia DR3, Derived, AT-HYG, VSX, Star
+//   Search) and keeps the catalogue's own full label beside it for the raw data and the copy.
+//   The trade-off: short names lose the edition ("TIC (version 20190415)"), so the full label
+//   travels with every row. The close-binary warning is the one place this file knows
+//   about particular stars: the data has no flag for "close pair", so the warning is
+//   given to the two Alpha Centauri catalogue numbers named in `MAP_DATA.md` (pitfalls), and
+//   nothing else; it should become a column when the data lead adds one.
+//
+// Cost: `describeStar` and `rawData` are O(1) per star (a fixed number of rows); `figureInput`
+// reads a fixed number of array cells. Nothing is allocated per star other than the result.
+import { DIST_ROUGH, DIST_UNKNOWN, LY_PER_PC, type Catalogue, type ColumnName, type LightFeatures, type TextColumns } from "../../lib/data";
+import { plainNumber } from "../../lib/portrait";
+
+/** The words for a figure that the catalogue does not have. */
+export const NOT_YET_KNOWN = "not yet known";
+const NO_SOURCE = "none yet";
+
+/** The columns to load before `figureInput` (the panel loads these when the map starts, in the background). */
+export const PANEL_COLUMNS = [
+  "athyg_id", "hip", "hd", "tic_id", "dist_pc", "dist_lo_pc", "dist_hi_pc", "dist_class", "dist_source",
+  "teff_k", "teff_source", "teff_is_estimate", "radius_rsun", "radius_source", "lum_lsun", "lum_source",
+  "abs_mag", "abs_mag_err", "vsx_type", "vsx_period_d", "mag", "mag_band", "has_light_curve",
+] as const satisfies readonly ColumnName[];
+
+export type FigureStatus = "measured" | "rough" | "estimate" | "derived" | "unknown";
+
+export type FigureInput = {
+  /** What to call the star: its proper name, else its catalogue name, else a plain sentence. */
+  name: string;
+  hip: number | null;
+  hd: number | null;
+  tic: number | null;
+  /** Distance in parsecs as the file holds it, with its class code (0 sure, 1 rough, 2 unknown) and range. */
+  distPc: number | null;
+  distLoPc: number | null;
+  distHiPc: number | null;
+  distClass: number;
+  distSource: string | null;
+  teff: number | null;
+  teffSource: string | null;
+  tempEstimated: boolean;
+  radius: number | null;
+  radiusSource: string | null;
+  luminosity: number | null;
+  luminositySource: string | null;
+  absMag: number | null;
+  absMagErr: number | null;
+  vsxType: string | null;
+  vsxPeriodD: number | null;
+  mag: number | null;
+  magBand: string | null;
+  hasLightCurve: boolean;
+  /** The light-change figures (C5; illustrative in the fixtures), or null when the file has none for this star. */
+  lightChange: { amplitude: number | null; periodD: number | null; illustrative: boolean } | null;
+  /** True while the catalogue is the 50-star preview. */
+  preview: boolean;
+};
+
+export type FigureRow = {
+  id: string;
+  label: string;
+  value: string;
+  /** One more sentence, when the figure needs it (what "sure" means, what an estimate is). */
+  note?: string;
+  status: FigureStatus;
+  /** The short source, always present: "none yet" when the figure is missing. */
+  source: string;
+  /** The catalogue's own full label of the source, when it has one. */
+  sourceFull?: string;
+  /** True for a number that is not from Star Search's own method yet (the fixtures'). */
+  illustrative?: boolean;
+};
+
+export type StarSummary = {
+  name: string;
+  /** "Variable star, 90 light years away": the panel's first line. */
+  kind: string;
+  rows: FigureRow[];
+  /** Extra lines under the table, such as the close-binary warning. */
+  warnings: string[];
+};
+
+const positive = (x: number | null | undefined): x is number => typeof x === "number" && Number.isFinite(x) && x > 0;
+
+/** The catalogue's source labels, shortened. Unknown labels are shown as they are, never invented. */
+export function shortSource(label: string | null | undefined): string {
+  if (label === null || label === undefined || label.trim() === "" || label === "unknown") return NO_SOURCE;
+  if (/^TIC\b/.test(label)) return "TIC";
+  if (/^Gaia\b/.test(label)) return "Gaia DR3";
+  if (/^Hipparcos\b/.test(label)) return "Hipparcos";
+  if (/^AT-HYG\b/.test(label)) return "AT-HYG";
+  if (/^derived from\b/i.test(label)) return /colou?r|BT-VT|B-V|Tycho/i.test(label) ? "Derived from colours" : "Derived";
+  if (/^derived\b/i.test(label)) return "Derived";
+  if (/^estimate/i.test(label)) return /spectral type/i.test(label) ? "Spectral type" : "Estimated";
+  return label;
+}
+
+const VSX_FULL = "AAVSO International Variable Star Index (VSX)";
+
+const VSX_WORDS: Readonly<Record<string, string>> = {
+  ACYG: "a hot giant that swells and shrinks, Alpha Cygni type",
+  BY: "a spotted star that dims as it spins, BY Draconis type",
+  CST: "a star that does not vary",
+  DCEPS: "a star that swells and shrinks on a steady beat, Cepheid type",
+  DSCTC: "a small star that swells and shrinks quickly, Delta Scuti type",
+  EA: "eclipsing pair of stars, Algol type",
+  "EA/SD": "eclipsing pair of stars, Algol type",
+  ELL: "two stars so close that they stretch each other, ellipsoidal type",
+  L: "a star whose light changes slowly and without a pattern",
+  LB: "a giant whose light changes slowly and without a pattern",
+  LC: "a supergiant whose light changes slowly and without a pattern",
+  ROT: "a spotted star that dims as it spins",
+  "SPBe+BE": "a hot star that swells and shrinks, with a ring of gas",
+  SR: "a giant that swells and shrinks, nearly but not quite on a steady beat",
+  SRC: "a supergiant that swells and shrinks, nearly but not quite on a steady beat",
+  "VAR": "a star whose light changes, kind not sure",
+};
+
+/** The plain words for a VSX type code, with the code kept in brackets so it can be checked. A trailing colon means the type is uncertain. */
+export function variableWords(code: string): string {
+  const uncertain = code.endsWith(":");
+  const base = uncertain ? code.slice(0, -1) : code;
+  const words = VSX_WORDS[base];
+  if (words === undefined) return `type ${code} in the variable star list`;
+  return `${uncertain ? "possibly " : ""}${words} (${code})`;
+}
+
+/** The classes of VSX type that are not variable stars, so the first line does not call the star "variable". */
+const isVariableType = (code: string): boolean => code.replace(/:$/, "") !== "CST";
+
+const ly = (pc: number): number => pc * LY_PER_PC;
+const lightYears = (pc: number): string => `${plainNumber(ly(pc), 2)} light years`;
+
+/** The two Alpha Centauri catalogue numbers (Hipparcos) named in `MAP_DATA.md`'s pitfalls. */
+const CLOSE_PAIR_HIP: ReadonlySet<number> = new Set([71681, 71683]);
+const CLOSE_PAIR_WARNING =
+  "This star is one of a close pair that is very bright. Bright close pairs confuse the distance measurement, so its stated error is too small: trust the distance less than \"sure\" suggests.";
+
+function distanceRow(i: FigureInput): FigureRow {
+  if (i.distClass === DIST_UNKNOWN || !positive(i.distPc)) {
+    return {
+      id: "distance", label: "How far away", value: NOT_YET_KNOWN, status: "unknown", source: NO_SOURCE,
+      note: "We only know which way it lies, so the map shows it on the outer ring, in its direction only.",
+    };
+  }
+  const source = { source: shortSource(i.distSource), ...(i.distSource !== null ? { sourceFull: i.distSource } : {}) };
+  if (i.distClass === DIST_ROUGH) {
+    const range =
+      positive(i.distLoPc) && positive(i.distHiPc) && i.distHiPc > i.distLoPc
+        ? ` It may be between ${plainNumber(ly(i.distLoPc), 2)} and ${lightYears(i.distHiPc)}.`
+        : "";
+    return {
+      id: "distance", label: "How far away", value: `about ${lightYears(i.distPc)}`, status: "rough", ...source,
+      note: `Rough: it could be out by up to about a third.${range}`,
+    };
+  }
+  return { id: "distance", label: "How far away", value: lightYears(i.distPc), status: "measured", ...source, note: "Sure: measured to within about 10%." };
+}
+
+function temperatureRow(i: FigureInput): FigureRow {
+  if (!positive(i.teff)) return { id: "temperature", label: "Surface temperature", value: NOT_YET_KNOWN, status: "unknown", source: NO_SOURCE };
+  const base = { source: shortSource(i.teffSource), ...(i.teffSource !== null && i.teffSource !== "unknown" ? { sourceFull: i.teffSource } : {}) };
+  const number = `about ${plainNumber(i.teff, 3)} K`;
+  if (i.tempEstimated) {
+    return {
+      id: "temperature", label: "Surface temperature", value: `${number}, estimated from its spectral type`, status: "estimate", ...base,
+      note: "No one has measured it. It is a typical value for stars of its type.",
+    };
+  }
+  if (base.source === "Derived from colours" || base.source === "Derived") {
+    return { id: "temperature", label: "Surface temperature", value: number, status: "derived", ...base, note: "It was worked out from its colours, not measured directly." };
+  }
+  return { id: "temperature", label: "Surface temperature", value: number, status: "measured", ...base };
+}
+
+function widthRow(i: FigureInput): FigureRow {
+  if (!positive(i.radius)) return { id: "width", label: "Width", value: NOT_YET_KNOWN, status: "unknown", source: NO_SOURCE };
+  return {
+    id: "width", label: "Width", value: `about ${plainNumber(i.radius, 2)} times the Sun's width`, status: statusOf(i.radiusSource), source: shortSource(i.radiusSource),
+    ...(i.radiusSource !== null ? { sourceFull: i.radiusSource } : {}),
+  };
+}
+
+function brightnessRow(i: FigureInput): FigureRow {
+  if (!positive(i.luminosity)) {
+    return {
+      id: "brightness", label: "True brightness", value: NOT_YET_KNOWN, status: "unknown", source: NO_SOURCE,
+      note: "We do not have the total light it gives out yet.",
+    };
+  }
+  return {
+    id: "brightness", label: "True brightness", value: `about ${plainNumber(i.luminosity, 2)} times the Sun's light`, status: statusOf(i.luminositySource),
+    source: shortSource(i.luminositySource), ...(i.luminositySource !== null ? { sourceFull: i.luminositySource } : {}),
+  };
+}
+
+const statusOf = (label: string | null): FigureStatus => (shortSource(label).startsWith("Derived") ? "derived" : "measured");
+
+/** Absolute magnitude: how bright the star would look from 10 parsecs, which is about 33 light years. */
+function magnitudeAt33Row(i: FigureInput): FigureRow {
+  const label = "How bright from 33 light years";
+  // The value is worked out from the distance, so a star whose distance is unknown has none.
+  if (i.distClass === DIST_UNKNOWN || i.absMag === null || !Number.isFinite(i.absMag)) {
+    return { id: "magnitude-at-33", label, value: NOT_YET_KNOWN, status: "unknown", source: NO_SOURCE };
+  }
+  const err = positive(i.absMagErr) ? i.absMagErr : null;
+  const decimals = err !== null && err < 0.05 ? 2 : 1;
+  const value = err === null ? i.absMag.toFixed(decimals) : `${i.absMag.toFixed(decimals)}, give or take ${plainNumber(err, 1)}`;
+  return {
+    id: "magnitude-at-33", label, value, status: "derived", source: "Derived",
+    sourceFull: "Derived by Star Search from the star's apparent magnitude and its distance",
+    note: "On the magnitude scale, where a lower number is brighter. It lets stars be compared as if side by side.",
+  };
+}
+
+function looksRow(i: FigureInput): FigureRow {
+  const label = "How bright it looks";
+  if (i.mag === null || !Number.isFinite(i.mag)) return { id: "looks", label, value: NOT_YET_KNOWN, status: "unknown", source: NO_SOURCE };
+  const band = i.magBand === null ? "" : ` Measured in ${i.magBand === "V" ? "yellow-green (V band)" : i.magBand === "VT" ? "yellow-green (Tycho VT band)" : `${i.magBand} band`} light.`;
+  const eye = i.mag <= 6 ? " You can see it without a telescope, on a dark night." : "";
+  return {
+    id: "looks", label, value: `magnitude ${i.mag.toFixed(1)}`, status: "measured", source: "AT-HYG",
+    sourceFull: "AT-HYG (the Astronomy Nexus catalogue of nearby stars)",
+    note: `A lower number is brighter.${band}${eye}`,
+  };
+}
+
+function variableRow(i: FigureInput): FigureRow {
+  const label = "Variable star type";
+  if (i.vsxType === null) return { id: "variable", label, value: "not in the variable star list", status: "unknown", source: "VSX", sourceFull: VSX_FULL };
+  const period = positive(i.vsxPeriodD) ? `Repeats about every ${plainNumber(i.vsxPeriodD, 2)} days.` : undefined;
+  return { id: "variable", label, value: variableWords(i.vsxType), status: "measured", source: "VSX", sourceFull: VSX_FULL, ...(period !== undefined ? { note: period } : {}) };
+}
+
+function lightChangeRow(i: FigureInput): FigureRow {
+  const label = "Light changes by";
+  const a = i.lightChange?.amplitude;
+  if (a === null || a === undefined || !Number.isFinite(a)) {
+    return { id: "dims", label, value: "not yet measured", status: "unknown", source: "Star Search" };
+  }
+  return {
+    id: "dims", label, value: `about ${plainNumber(a * 100, 2)}% of its usual light`, status: "measured", source: "Star Search",
+    ...(i.lightChange?.illustrative === true ? { illustrative: true } : {}),
+    note: "The spread of its readings, from its light curve.",
+  };
+}
+
+/** The panel's words for one star. */
+export function describeStar(i: FigureInput): StarSummary {
+  const variable = i.vsxType !== null && isVariableType(i.vsxType);
+  const noun = variable ? "Variable star" : "Star";
+  const first = distanceRow(i);
+  const away =
+    first.status === "unknown" ? "distance not known" : first.status === "rough" ? `${first.value} away (rough)` : `${first.value} away`;
+  const rows = [first, temperatureRow(i), widthRow(i), brightnessRow(i), magnitudeAt33Row(i), looksRow(i), variableRow(i)];
+  if (i.hasLightCurve) rows.push(lightChangeRow(i));
+  const warnings = i.hip !== null && CLOSE_PAIR_HIP.has(i.hip) && first.status !== "unknown" ? [CLOSE_PAIR_WARNING] : [];
+  return { name: i.name, kind: `${noun}, ${away}`, rows, warnings };
+}
+
+/** What `rawData` returns: every figure as the file holds it, and every sentence of the table with its source. */
+export type RawData = {
+  star: string;
+  catalogue: Record<string, number | string | null>;
+  figures: { figure: string; value: string; note: string | null; source: string; full_source: string | null }[];
+  note: string;
+};
+
+const numberOrNull = (x: number | null): number | null => (x !== null && Number.isFinite(x) ? x : null);
+
+/** The raw data for the "Open the raw data" and "Copy as data, with sources" actions. Missing is `null`, never 0 or NaN. */
+export function rawData(i: FigureInput, s: StarSummary): RawData {
+  return {
+    star: i.name,
+    catalogue: {
+      hip: i.hip, hd: i.hd, tic_id: i.tic,
+      dist_pc: numberOrNull(i.distPc), dist_lo_pc: numberOrNull(i.distLoPc), dist_hi_pc: numberOrNull(i.distHiPc),
+      dist_class: ["sure", "rough", "unknown"][i.distClass] ?? "unknown", dist_source: i.distSource,
+      teff_k: numberOrNull(i.teff), teff_source: i.teffSource, teff_is_estimate: i.tempEstimated ? 1 : 0,
+      radius_rsun: numberOrNull(i.radius), radius_source: i.radiusSource,
+      lum_lsun: numberOrNull(i.luminosity), lum_source: i.luminositySource,
+      abs_mag: numberOrNull(i.absMag), abs_mag_err: numberOrNull(i.absMagErr),
+      vsx_type: i.vsxType, vsx_period_d: numberOrNull(i.vsxPeriodD),
+      mag: numberOrNull(i.mag), mag_band: i.magBand, has_light_curve: i.hasLightCurve ? 1 : 0,
+    },
+    figures: s.rows.map((r) => ({
+      figure: r.label, value: r.value, note: r.note ?? null, source: r.source, full_source: r.sourceFull ?? null,
+    })),
+    note: i.preview
+      ? "This is preview data: 50 real stars, with illustrative light-change figures that Star Search's own method did not produce."
+      : "Every figure is shown with its source. A figure marked not yet known is missing from the catalogue, not zero.",
+  };
+}
+
+const category = (stars: Catalogue, name: "dist_source" | "teff_source" | "radius_source" | "lum_source" | "vsx_type" | "mag_band", row: number): string | null =>
+  stars.label(name, row);
+const finite = (x: number | undefined): number | null => (x !== undefined && Number.isFinite(x) ? x : null);
+const idOrNull = (x: number | undefined): number | null => (x !== undefined && Number.isFinite(x) && x > 0 ? x : null);
+
+/**
+ * Reads star `row` out of the catalogue. Needs `PANEL_COLUMNS` loaded and `text` from
+ * `stars.text()`. `features` is `light_features.json`, or null when it is not loaded or not there.
+ * @throws RangeError if `row` is not a row of the catalogue.
+ */
+export function figureInput(stars: Catalogue, row: number, text: TextColumns, features: LightFeatures | null): FigureInput {
+  if (!Number.isInteger(row) || row < 0 || row >= stars.rows) throw new RangeError(`row ${String(row)} is not in the catalogue`);
+  const tic = idOrNull(stars.column("tic_id")[row]);
+  const f = tic !== null && features !== null ? features.byTic.get(tic) : undefined;
+  const hasLightCurve = stars.column("has_light_curve")[row] === 1;
+  const name = text.proper[row] || text.name[row] || "A star with no name yet";
+  return {
+    name,
+    hip: idOrNull(stars.column("hip")[row]),
+    hd: idOrNull(stars.column("hd")[row]),
+    tic,
+    distPc: finite(stars.column("dist_pc")[row]),
+    distLoPc: finite(stars.column("dist_lo_pc")[row]),
+    distHiPc: finite(stars.column("dist_hi_pc")[row]),
+    distClass: stars.derived.distClass[row],
+    distSource: category(stars, "dist_source", row),
+    teff: finite(stars.column("teff_k")[row]),
+    teffSource: category(stars, "teff_source", row),
+    tempEstimated: stars.column("teff_is_estimate")[row] === 1,
+    radius: finite(stars.column("radius_rsun")[row]),
+    radiusSource: category(stars, "radius_source", row),
+    luminosity: finite(stars.column("lum_lsun")[row]),
+    luminositySource: category(stars, "lum_source", row),
+    absMag: finite(stars.column("abs_mag")[row]),
+    absMagErr: finite(stars.column("abs_mag_err")[row]),
+    vsxType: category(stars, "vsx_type", row),
+    vsxPeriodD: finite(stars.column("vsx_period_d")[row]),
+    mag: finite(stars.column("mag")[row]),
+    magBand: category(stars, "mag_band", row),
+    hasLightCurve,
+    lightChange: hasLightCurve && f !== undefined ? { amplitude: f.amplitude, periodD: f.periodD, illustrative: features?.illustrative === true } : null,
+    preview: stars.illustrative,
+  };
+}

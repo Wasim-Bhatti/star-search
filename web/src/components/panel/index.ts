@@ -1,4 +1,15 @@
 // Study tier: PLUMBING
 //
-// Placeholder made by F0 so the app builds. F3 replaces this file with its own code.
-export const PLACEHOLDER = { package: "F3", folder: "components/panel" } as const;
+// What the star panel offers to other packages (F3; the app mounts both parts):
+//
+//   <PickLayer stars source controls chosen onChoose anchor />   // a child of the map's box
+//   <StarPanel stars source row={chosen} onClose returnFocus={anchor} />   // the Frame's `panel`
+//
+// `figures.ts` holds the words and the rounding of every figure, and is plain functions, so a later
+// package (the matches panel, the list view) can reuse `describeStar` for the same sentences.
+export { PickLayer, type PickLayerProps } from "./PickLayer";
+export { StarPanel, type StarPanelProps } from "./StarPanel";
+export {
+  NOT_YET_KNOWN, PANEL_COLUMNS, describeStar, figureInput, rawData, shortSource, variableWords,
+  type FigureInput, type FigureRow, type FigureStatus, type RawData, type StarSummary,
+} from "./figures";

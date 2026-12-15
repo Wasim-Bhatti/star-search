@@ -1,0 +1,384 @@
+/* Study tier: PLUMBING
+ *
+ * The star panel, the hover card and the two rings over the map. The panel borrows the frame's
+ * `.panel` (solid ground, a hairline edge, at the right on wide screens and a bottom sheet below
+ * 900 px); this file adds what is specific to a star: the name beside the portrait, the figures
+ * table with its quiet source column, the sheet's three heights and the small things on the map.
+ * Widths follow the design (`BUILD_NOTES.md`, F3): 500 px at the right on wide screens, a half-height
+ * sheet that can be dragged to full on 768 and 390, and at 320 the portrait above the name and each
+ * figure's label over its value. No glow, shadow or gradient.
+ */
+
+/* ---- over the map ------------------------------------------------------------------------- */
+
+.pick {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.pick-host:focus-visible {
+  outline-offset: -2px; /* the ring is drawn inside the map: its edge is not on the screen */
+}
+
+.pick__ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: -0.875rem 0 0 -0.875rem; /* the middle of the ring is the star */
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+}
+
+.pick__ring--cursor {
+  display: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: -1.125rem 0 0 -1.125rem;
+  border: 2px solid var(--text);
+  outline: 2px solid var(--sky);
+}
+
+/* The keyboard's ring shows only while the map has keyboard focus. */
+.pick-host:focus-visible .pick__ring--cursor {
+  display: block;
+}
+
+.hover-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  gap: 0.125rem;
+  max-width: 18rem;
+  padding: 0.5rem 0.75rem;
+  border: var(--hairline) solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--ground);
+  color: var(--muted);
+  font-size: var(--size-small);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.hover-card__name {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* ---- the panel ------------------------------------------------------------------------------- */
+
+.star-panel {
+  scrollbar-width: thin;
+}
+
+.star-panel__grip {
+  display: none;
+}
+
+.star-panel__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--gap);
+  row-gap: var(--gap);
+}
+
+.star-panel__kind {
+  color: var(--muted);
+  font-size: var(--size-body);
+  line-height: 1.35;
+}
+
+.star-panel__see {
+  display: none; /* narrow screens only: see below */
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.star-panel__body {
+  display: grid;
+  gap: 1.5rem;
+  padding-bottom: 2rem;
+}
+
+.star-panel__who {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem 1.25rem;
+  align-items: start;
+}
+
+.star-panel__portrait-room {
+  width: calc(21 * 1ch);
+  height: 11em;
+}
+
+.star-panel__title {
+  font-family: var(--font-serif);
+  font-size: var(--size-name);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.star-panel__title:focus {
+  outline: none;
+}
+
+.star-panel__title:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.star-panel__numbers {
+  margin-top: 0.5rem;
+  color: var(--faint);
+  font-size: var(--size-small);
+  overflow-wrap: anywhere;
+}
+
+.star-panel__section {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.star-panel__heading {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--size-small);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.star-panel__quiet {
+  color: var(--muted);
+  font-size: var(--size-small);
+  line-height: 1.45;
+}
+
+.star-panel__nolc {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem;
+  border: var(--hairline) dashed var(--faint);
+  border-radius: 0.5rem;
+  color: var(--muted);
+  font-size: var(--size-small);
+  line-height: 1.45;
+}
+
+.star-panel__nolc-title {
+  color: var(--text);
+  font-size: var(--size-body);
+}
+
+.star-panel__warning {
+  padding: 0.75rem 1rem;
+  border: var(--hairline) solid var(--accent);
+  border-radius: 0.5rem;
+  color: var(--text);
+  font-size: var(--size-small);
+  line-height: 1.45;
+}
+
+/* ---- the figures table ------------------------------------------------------------------------ */
+
+.figures {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--size-small);
+  line-height: 1.4;
+}
+
+.figures tr {
+  border-top: var(--hairline) solid var(--line);
+}
+
+.figures tbody tr:last-child {
+  border-bottom: var(--hairline) solid var(--line);
+}
+
+.figures th,
+.figures td {
+  padding: 0.625rem 0;
+  vertical-align: top;
+  text-align: left;
+  font-weight: 400;
+}
+
+.figures__label {
+  width: 30%;
+  padding-right: 0.75rem;
+  color: var(--muted);
+}
+
+.figures__value {
+  display: grid;
+  justify-items: start;
+  gap: 0.25rem;
+  padding-right: 0.75rem;
+  color: var(--text);
+}
+
+.figures__note {
+  color: var(--muted);
+}
+
+/* The quiet right-hand column: the source. */
+.figures__source {
+  width: 6.5rem;
+  color: var(--faint);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+[data-status="unknown"] .figures__text {
+  color: var(--muted);
+}
+
+/* ---- what to do with the star --------------------------------------------------------------- */
+
+.star-panel__actions {
+  gap: 1rem;
+}
+
+.star-panel__like,
+.star-panel__copy {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+
+.pill[aria-disabled="true"] {
+  color: var(--muted);
+  border-style: dashed;
+  cursor: default;
+}
+
+.pill[aria-disabled="true"]:hover {
+  background: var(--sky);
+}
+
+.star-panel__raw summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.star-panel__raw-box {
+  max-height: 16rem;
+  overflow: auto;
+  padding: 0.75rem;
+  border: var(--hairline) solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--sky);
+}
+
+.star-panel__raw-box pre {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+/* ---- narrow screens: a bottom sheet with three heights ------------------------------------------ */
+
+@media (max-width: 899px) {
+  .panel.star-panel[data-size="full"] {
+    max-height: 92dvh;
+  }
+
+  .panel.star-panel[data-size="peek"] {
+    max-height: 8.5rem;
+    overflow: hidden;
+  }
+
+  .panel.star-panel[data-size="peek"] .star-panel__body {
+    display: none;
+  }
+
+  .star-panel__grip {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: 1.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: ns-resize;
+    touch-action: none;
+  }
+
+  .star-panel__grip-bar {
+    width: 2.25rem;
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background: var(--faint);
+  }
+
+  .star-panel__see {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 599px) {
+  .star-panel__title {
+    font-size: var(--size-lead);
+  }
+}
+
+/* ---- 320: the portrait above the name, each figure's label over its value --------------------------- */
+
+@media (max-width: 359px) {
+  .star-panel__who {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .figures,
+  .figures tbody,
+  .figures tr,
+  .figures th,
+  .figures td {
+    display: block;
+    width: auto;
+  }
+
+  .figures tr {
+    padding: 0.625rem 0;
+  }
+
+  .figures th,
+  .figures td {
+    padding: 0;
+  }
+
+  .figures__label {
+    margin-bottom: 0.25rem;
+  }
+
+  .figures__value {
+    padding-right: 0;
+  }
+
+  .figures__source {
+    margin-top: 0.25rem;
+    text-align: left;
+  }
+}
+
+/* The caption under the portrait wraps to the picture's width instead of widening the column the name sits in. */
+.star-panel__who .portrait__caption {
+  width: 0;
+  min-width: 100%;
+}
