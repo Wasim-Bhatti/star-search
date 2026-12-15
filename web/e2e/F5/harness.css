@@ -1,0 +1,49 @@
+/* Study tier: PLUMBING
+ *
+ * Layout of the F5 test page only (a heading and a wrapping list of charts). Not shipped.
+ */
+
+.f5 {
+  padding: var(--gutter);
+  color: var(--muted);
+}
+
+.f5__title {
+  margin: 0 0 var(--gutter);
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: var(--size-name);
+  font-weight: 500;
+}
+
+.f5__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem var(--gutter);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.f5__card {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  width: 26.5rem;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.f5__name {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: var(--size-lead);
+  font-weight: 500;
+}
+
+.f5__note {
+  margin: 0;
+  color: var(--faint);
+  font-size: var(--size-small);
+}

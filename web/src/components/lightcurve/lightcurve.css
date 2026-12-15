@@ -1,0 +1,94 @@
+/* Study tier: PLUMBING
+ *
+ * The light curve chart: a box (424 by 96 px at most; 88 px tall on the smallest screens),
+ * with the dots on a canvas under the axes, and a gold playhead over both. Sizes come from
+ * here and the script measures them. The playhead is placed by `transform` from script
+ * through the style object (the site's security policy allows that, not inline attributes).
+ * Nothing here has a glow, a shadow or a gradient. The playhead has no transition: it is
+ * moved every frame by the script, and is not shown at all under reduced motion.
+ */
+
+.lc {
+  margin: 0;
+  width: 100%;
+  max-width: 26.5rem; /* 424 px */
+}
+
+.lc__chart {
+  position: relative;
+  width: 100%;
+  height: 6rem; /* 96 px */
+  color: var(--text); /* the dots' colour, read by the script */
+}
+
+.lc__dots,
+.lc__axes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lc__axes {
+  overflow: visible;
+}
+
+.lc__grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.lc__grid--usual {
+  stroke: var(--faint);
+}
+
+.lc__axis {
+  stroke: var(--faint);
+  stroke-width: 1;
+}
+
+.lc__label {
+  fill: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 0.6875rem; /* 11 px */
+  font-variant-numeric: tabular-nums;
+}
+
+.lc__label--y {
+  text-anchor: end;
+}
+
+.lc__label--x {
+  text-anchor: middle;
+}
+
+.lc__playhead {
+  position: absolute;
+  top: 8px; /* the plot's top margin (MARGIN.top in lib/lightcurve/scales.ts) */
+  bottom: 24px; /* and its bottom margin */
+  left: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--accent);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.lc__source {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: var(--size-small);
+  line-height: var(--leading);
+}
+
+.lc__empty {
+  color: var(--muted);
+}
+
+@media (max-width: 359px) {
+  .lc__chart {
+    height: 5.5rem; /* 88 px */
+  }
+}

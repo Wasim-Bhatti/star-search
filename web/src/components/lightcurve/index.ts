@@ -1,4 +1,8 @@
 // Study tier: PLUMBING
 //
-// Placeholder made by F0 so the app builds. F5 replaces this file with its own code.
-export const PLACEHOLDER = { package: "F5", folder: "components/lightcurve" } as const;
+// What the light curve component offers to other packages (F3 puts it in the star panel):
+//
+//   import { LightCurveChart } from "../components/lightcurve";
+//   <LightCurveChart name="Algol" curve={curve} />          // curve from `loadLightCurve` (lib/lightcurve)
+//   <LightCurveChart name="Algol" curve={curve} clock={f9Clock} still={holdStill} />
+export { LightCurveChart, type LightCurveChartProps } from "./LightCurveChart";
