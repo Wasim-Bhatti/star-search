@@ -1,0 +1,54 @@
+/* Study tier: PLUMBING
+ *
+ * The portrait: a `<pre>` of characters in the star's colour, and its caption. Character
+ * sizes are the design's (`BUILD_NOTES.md`, F4): 14 px on wide screens, 12 px on phones, 10 px
+ * at 320 px wide, written in `rem` so the visitor's text size still applies. The line height
+ * equals the character size, as in the reference drawing, because the rule assumes a
+ * character is 0.6 as wide as a line is tall. Nothing here moves, glows or has a shadow.
+ */
+
+.portrait {
+  display: grid;
+  gap: var(--gap);
+  justify-items: start;
+  width: fit-content; /* as wide as its content, but never wider than the room it is given */
+  max-width: 100%;
+  margin: 0;
+}
+
+.portrait__art {
+  margin: 0;
+  color: var(--portrait-colour, var(--muted)); /* the star's colour, or the neutral grey */
+  font-family: var(--font-mono);
+  font-size: 0.875rem; /* 14 px */
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: pre;
+  /* Exactly the grid: one character is 1ch wide and one line is 1em tall (line-height 1). */
+  width: calc(var(--portrait-cols, 21) * 1ch);
+  height: calc(var(--portrait-rows, 11) * 1em);
+  font-variant-ligatures: none;
+  font-kerning: none;
+  font-synthesis: none;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+}
+
+.portrait__caption {
+  color: var(--muted);
+  font-size: var(--size-small);
+  line-height: var(--leading);
+  max-width: 24rem;
+}
+
+@media (max-width: 599px) {
+  .portrait__art {
+    font-size: 0.75rem; /* 12 px */
+  }
+}
+
+@media (max-width: 359px) {
+  .portrait__art {
+    font-size: 0.625rem; /* 10 px */
+  }
+}

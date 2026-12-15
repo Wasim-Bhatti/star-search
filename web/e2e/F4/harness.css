@@ -1,0 +1,47 @@
+/* Study tier: PLUMBING
+ *
+ * Layout of the F4 test page only (a heading and a wrapping list of portraits). Not shipped.
+ */
+
+.f4 {
+  padding: var(--gutter);
+  color: var(--muted);
+}
+
+.f4__title {
+  margin: 0 0 var(--gutter);
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: var(--size-name);
+  font-weight: 500;
+}
+
+.f4__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem var(--gutter);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.f4__card {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.f4__name {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: var(--size-lead);
+  font-weight: 500;
+}
+
+.f4__note {
+  margin: 0;
+  color: var(--faint);
+  font-size: var(--size-small);
+}
