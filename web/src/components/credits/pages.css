@@ -1,0 +1,105 @@
+/*
+ * Study tier: PLUMBING
+ *
+ * Styles for the two text pages, "How it works" and "About the data", and the credits list on
+ * the second. The page frame, h1 and paragraph sizes come from frame.css; this adds headings,
+ * lists, links, the source list and the notice text. Long web addresses wrap, so nothing is
+ * wider than the screen at 320 pixels.
+ */
+
+.page nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap) 1.25rem;
+  font-size: var(--size-body);
+}
+
+.page h2 {
+  margin: 2.5rem 0 0.75rem;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.page h3 {
+  margin: 1.75rem 0 0.5rem;
+  font-size: var(--size-lead);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.page p,
+.page li {
+  overflow-wrap: anywhere;
+}
+
+.page p + p,
+.page ul + p,
+.page p + ul {
+  margin-top: 1rem;
+}
+
+.page ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.page li {
+  font-size: var(--size-lead);
+  line-height: 1.6;
+}
+
+.page li + li {
+  margin-top: 0.5rem;
+}
+
+.page a {
+  color: var(--accent);
+}
+
+.page .lede {
+  color: var(--muted);
+}
+
+.credits__quiet {
+  color: var(--muted);
+}
+
+.page .credits__sources {
+  list-style: none;
+  padding-left: 0;
+}
+
+.credits__sources li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--size-body);
+}
+
+.credits__sources li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.credits__sources li + li {
+  margin-top: 0;
+}
+
+.credits__name {
+  flex: 1 1 100%;
+  color: var(--text);
+  font-size: var(--size-lead);
+}
+
+.credits__notice li {
+  font-size: var(--size-body);
+}
+
+.credits__notice p {
+  font-size: var(--size-body);
+}

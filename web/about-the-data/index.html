@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Study tier: PLUMBING. Placeholder text page; F10 writes the words. -->
+<!-- Study tier: PLUMBING. Text page. The facts about each source are plain HTML; the one external script only adds the list of versions. -->
 <html lang="en-GB">
   <head>
     <meta charset="utf-8" />
@@ -10,16 +10,78 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='4' fill='%23e3c58a'/%3E%3C/svg%3E" />
     <link rel="preload" href="/fonts/Satoshi-Variable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/styles/index.css" />
+    <link rel="stylesheet" href="/src/components/credits/pages.css" />
   </head>
   <body>
     <div class="page">
       <header class="page__bar">
         <a class="name" href="/">Star Search</a>
+        <nav aria-label="Pages">
+          <a href="/">The map</a>
+          <a href="/how-it-works">How it works</a>
+        </nav>
       </header>
       <main>
         <h1>About the data</h1>
-        <p>This page is being written.</p>
+        <p>
+          Every star, distance and measurement on this site comes from public catalogues made by other people.
+          This page says whose they are, what we took from them, and under what licence.
+          Star Search is non-commercial.
+        </p>
+
+        <h2>Where the stars come from</h2>
+        <ul>
+          <li>
+            The list of stars is the AT-HYG catalogue, version 4.0, made by astronexus and shared on <a href="https://codeberg.org/astronexus/athyg">Codeberg</a>.
+            Its licence is <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+            It brings together the Tycho-2, Hipparcos and Gaia DR3 catalogues, the Yale Bright Star Catalogue, the Gliese-Jahreiss catalogue and the IAU star names.
+          </li>
+          <li>
+            Gaia DR3 is data from the European Space Agency mission Gaia, processed by the Gaia Data Processing and Analysis Consortium.
+            Its licence is <a href="https://www.cosmos.esa.int/web/gaia-users/license">CC BY-NC 3.0 IGO</a>. The NC means non-commercial, which is why this site is non-commercial.
+          </li>
+          <li>
+            Hipparcos, new reduction, by F. van Leeuwen (2007), in Astronomy and Astrophysics 474, 653. We read it through VizieR.
+          </li>
+          <li>
+            Star temperatures that the catalogues do not give are estimated from E. Mamajek's table of dwarf stars, version 2022.04.16, which follows Pecaut and Mamajek (2013), Astrophysical Journal Supplement 208, 9.
+            Those temperatures are estimates and are marked as estimates.
+          </li>
+        </ul>
+
+        <h2>Where the light measurements come from</h2>
+        <ul>
+          <li>
+            Brightness over time comes from TESS, NASA's planet-hunting space telescope, through the Mikulski Archive for Space Telescopes (MAST) at the Space Telescope Science Institute.
+            We use the 120 second measurements from the Science Processing Operations Center. TESS and MAST data are in the public domain.
+          </li>
+          <li>
+            Stars are matched to TESS with the TESS Input Catalog, by Stassun and others (2019), Astronomical Journal 158, 138.
+          </li>
+          <li>
+            The AAVSO International Variable Star Index (VSX) is used too. It is described by Watson, Henden and Price (2006), Society for Astronomical Sciences Annual Symposium 25, 47.
+            We read it through VizieR. We thank the AAVSO observer community for the data.
+          </li>
+          <li>
+            VizieR is the catalogue access tool of the CDS in Strasbourg, France.
+          </li>
+        </ul>
+
+        <h2>What we share</h2>
+        <p>
+          The star files this site loads are made from AT-HYG, so they are shared under the same licence, CC BY-SA 4.0.
+          If you use them, credit the sources on this page and share what you make in the same way.
+        </p>
+
+        <h2 id="credits-heading">Credits and data</h2>
+        <div id="credits">
+          <p class="credits__quiet">
+            The list of sources with their versions, and the full licence text, need JavaScript to appear here.
+            The sources and licences are written out on this page without it.
+          </p>
+        </div>
       </main>
     </div>
+    <script type="module" src="/src/components/credits/entry.tsx"></script>
   </body>
 </html>
