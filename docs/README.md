@@ -1,68 +1,37 @@
-# Docs map
+# Star Search documentation
 
-Every document in this repository, one line each. Updated 2026-12-13 (Phase 2).
+What Star Search is, how it is built, what is being built next, how to check it, and what Wasim is studying. The code is the source of truth; these pages describe it.
+
+<!-- own-folders: data learning -->
 
 ## Start here
 
-- [`../README.md`](../README.md): what Star Search is, its status, how to run the tests
-- [`../CLAUDE.md`](../CLAUDE.md): working rules for agents, including the study-tier convention
+1. [`product/overview.md`](product/overview.md): what Star Search is and is not.
+2. [`product/roadmap.md`](product/roadmap.md): where it stands and the order of work.
+3. [`learning/LEARNING_MAP.md`](learning/LEARNING_MAP.md): what is waiting for Wasim's review.
 
-## product/ (what it is and for whom)
+## Capabilities
 
-- [`product/FOCUS.md`](product/FOCUS.md): the focus Wasim decided on 2026-12-13: who it is for and what it is
-- [`product/PROJECT_OVERVIEW.md`](product/PROJECT_OVERVIEW.md): the idea, the five tools, principles, data, the sky map
-- [`product/SCOPE.md`](product/SCOPE.md): what is in scope now and next, and the non-goals
-- [`product/GLOSSARY.md`](product/GLOSSARY.md): plain definitions of the terms used
+| Capability | Spec | Code | Tests | State |
+|---|---|---|---|---|
+| The map around us | [`product/specs/sky-map.md`](product/specs/sky-map.md), [`design/map-concept.md`](design/map-concept.md) | `web/src/lib/render/`, `web/src/components/map/` | beside the code; `web/e2e/` | Built on 50 sample stars |
+| One star's panel, portrait and light curve | [`product/specs/star-panel.md`](product/specs/star-panel.md) | `web/src/lib/{pick,portrait,lightcurve}/`, `web/src/components/{panel,portrait,lightcurve}/` | beside the code; `web/e2e/` | Built on sample data |
+| Star data for the map | [`data/MAP_DATA.md`](data/MAP_DATA.md), [`data/SOURCES.md`](data/SOURCES.md) | `src/starsearch/{data,mapdata}/` | `tests/` | 11,756 stars catalogued; light curves at scale not yet processed |
+| Matching by light | [`product/specs/matching.md`](product/specs/matching.md) | `src/starsearch/algorithms/` | `tests/` | Rolling median written (CORE, awaiting review). Drift, period, fingerprint and similarity not yet written |
+| Credits and text pages | [`data/SOURCES.md`](data/SOURCES.md) | `web/src/components/credits/`, `web/how-it-works/`, `web/about-the-data/` | beside the code | Built |
+| Access for agents | [`architecture/agent-access.md`](architecture/agent-access.md) | not built | none | After the first public map |
 
-## learning/ (what Wasim studies)
+## Folders
 
-- [`learning/LEARNING_MAP.md`](learning/LEARNING_MAP.md): every CORE and SUPPORTING module in study order, with review dates
-- [`learning/STUDY.md`](learning/STUDY.md): concept notes on the physics, algorithms and AWS, with "check yourself" questions
-- [`learning/tools/01-light-curve-viewer.md`](learning/tools/01-light-curve-viewer.md): Tool 1, its exercises and study tiers
-- [`learning/walkthroughs/`](learning/walkthroughs/): one walkthrough per CORE change; C1 and C2 (the rolling median) written 2026-12-14
+| Folder | Answers |
+|---|---|
+| `product/` | What it is, the order of work, Wasim's decisions, how each capability behaves |
+| `architecture/` | The stack and why, the front end's layout and shared rules, the design for agent access |
+| `design/` | The family principles, the map concept, the build notes |
+| `plans/` | One file per piece of work: `active/` and `archive/` |
+| `quality/` | The checks, what is known to be wrong or unproven, what to try on real devices |
+| `reference/` | Glossary |
+| `data/` | **Only this product has it.** The open data sources, the rules each asks of us, the format of the map's files |
+| `learning/` | **Only this product has it.** The study rules, the learning map, study notes, walkthroughs of CORE code |
 
-## data/ (open data sources)
-
-- [`data/SOURCES.md`](data/SOURCES.md): the catalogue, what the engine and the map need, the recommended sources, costs and licence duties
-- [`data/MAP_DATA.md`](data/MAP_DATA.md): what the Earth-centred map needs from the data, distance uncertainty, loading in stages, packaging, and where the data cannot support the design
-- [`data/CONNECTIVITY.md`](data/CONNECTIVITY.md): every live query made against the providers, with commands and results
-- [`data/sources/`](data/sources/): one page per source, every changing fact with its URL and date:
-  [TESS and TIC](data/sources/tess.md),
-  [Kepler and K2](data/sources/kepler-k2.md),
-  [JWST](data/sources/jwst.md),
-  [Hubble](data/sources/hubble.md),
-  [Gaia](data/sources/gaia.md),
-  [ZTF](data/sources/ztf.md),
-  [ASAS-SN](data/sources/asas-sn.md),
-  [OGLE](data/sources/ogle.md),
-  [ATLAS](data/sources/atlas.md),
-  [Rubin](data/sources/rubin.md),
-  [AAVSO VSX and AID](data/sources/aavso.md),
-  [GCVS](data/sources/gcvs.md),
-  [SIMBAD, VizieR, X-Match](data/sources/cds.md),
-  [whole-sky catalogues and HYG](data/sources/sky-catalogues.md),
-  [NASA Exoplanet Archive](data/sources/nasa-exoplanet-archive.md),
-  [HiPS and Aladin Lite](data/sources/sky-imagery.md)
-
-## architecture/ (how it is or will be built)
-
-- [`architecture/STACK.md`](architecture/STACK.md): stack choices with reasons, open questions, cost rules
-- [`architecture/AGENT_ACCESS.md`](architecture/AGENT_ACCESS.md): how agents use Star Search through MCP tools, with reproducible results and reviewable findings (a design)
-
-## plan/ (where things stand and what is next)
-
-- [`plan/STATUS.md`](plan/STATUS.md): what exists and the baseline test, lint and connectivity results
-- [`plan/PROGRESS.md`](plan/PROGRESS.md): current package, checklists and the session log
-- [`plan/FOCUS_OPTIONS.md`](plan/FOCUS_OPTIONS.md): the Phase 1 options (superseded by `product/FOCUS.md`, kept as history)
-- [`plan/TRY_ON_DEVICES.md`](plan/TRY_ON_DEVICES.md): what has not been tried outside this workspace's Chromium, as a checklist for real devices
-- [`plan/packages/`](plan/packages/README.md): the front end's packages F0 to F10, each with the files it alone owns
-- [`plan/WORK_PLAN.md`](plan/WORK_PLAN.md): Phase 2 packages done and next, each with its study tier and the CORE queue
-- [`plan/LATER.md`](plan/LATER.md): ideas parked until the current work is done
-
-## design/ (the sky map)
-
-- [`design/`](design/): the map concept, owned by the map design work
-
-## archive/
-
-- [`archive/README.md`](archive/README.md): superseded docs, moved docs, and the old wording of every passage reworded on 2026-12-13
+Files in `data/` and `learning/` keep their upper-case names because source files and tests name them: `LEARNING_MAP.md`, `STUDY.md`, `SOURCES.md`, `MAP_DATA.md`, `CONNECTIVITY.md`.

@@ -8,7 +8,7 @@
 //   stops being a dot and becomes dust: a half-pixel point at 40% opacity. It is still
 //   drawn, because the stars do exist and the middle should not look empty, but it no longer
 //   fights the stars that matter on this view (the designer's "the last view fits in here",
-//   `BUILD_NOTES.md`, F2). A star that carries a label or is chosen is exempt, so a name
+//   `build-notes.md`, F2). A star that carries a label or is chosen is exempt, so a name
 //   never sits beside a speck. The rule is applied on the graphics card, per star, in the
 //   vertex shader (`shaders.ts` builds its text from the numbers below), so it costs no
 //   JavaScript per star per frame. The alternative was to skip drawing dust at all, which is

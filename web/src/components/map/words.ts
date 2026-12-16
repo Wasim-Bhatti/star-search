@@ -4,7 +4,7 @@
 // standard is Wasim's: "pure and simple even to a 12 year old". One idea per sentence,
 // everyday words first, British spelling, no em dashes. The wording of the caption, the ring
 // labels, the outer ring and the ladder comes from the designer's notes
-// (`docs/design/MAP_CONCEPT.md`, `BUILD_NOTES.md`).
+// (`docs/design/map-concept.md`, `build-notes.md`).
 
 export const WORDS = {
   caption: "Towards the centre of the Milky Way",

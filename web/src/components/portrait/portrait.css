@@ -1,7 +1,7 @@
 /* Study tier: PLUMBING
  *
  * The portrait: a `<pre>` of characters in the star's colour, and its caption. Character
- * sizes are the design's (`BUILD_NOTES.md`, F4): 14 px on wide screens, 12 px on phones, 10 px
+ * sizes are the design's (`build-notes.md`, F4): 14 px on wide screens, 12 px on phones, 10 px
  * at 320 px wide, written in `rem` so the visitor's text size still applies. The line height
  * equals the character size, as in the reference drawing, because the rule assumes a
  * character is 0.6 as wide as a line is tall. Nothing here moves, glows or has a shadow.

@@ -8,7 +8,7 @@
 // Everything drawn is illustrative. The population of stars is generated from a fixed seed with a rough
 // luminosity function and a catalogue brightness limit (magnitude 12), so that far views thin out the way
 // real catalogues do. Named stars use rounded textbook values. The ASCII portrait follows the rule written
-// in docs/design/MAP_CONCEPT.md ("The portrait rule"); portrait() below is that rule.
+// in docs/design/map-concept.md ("The portrait rule"); portrait() below is that rule.
 
 import fs from "node:fs";
 import path from "node:path";

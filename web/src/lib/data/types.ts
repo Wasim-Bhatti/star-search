@@ -2,7 +2,7 @@
 //
 // Shared types for the data adapter (F1): the error every refused file raises, the three
 // distance-class codes, and the shapes the other packages receive. Other packages import
-// these and never redefine them (`docs/plan/packages/README.md`).
+// these and never redefine them (`docs/architecture/front-end.md`).
 
 /** The three distance classes (Wasim, 2026-12-13), as the fixed codes the adapter uses. */
 export const DIST_SURE = 0;

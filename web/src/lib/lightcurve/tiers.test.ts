@@ -1,6 +1,6 @@
 // Study tier: PLUMBING
 //
-// Keeps the study-tier rule of `CLAUDE.md` true for F5's files: every file declares exactly
+// Keeps the study-tier rule of `AGENTS.md` true for F5's files: every file declares exactly
 // one tier in its first comment block, a SUPPORTING file carries "Approach and trade-offs:",
 // and nothing here claims to be CORE (the light curve display has no CORE code). Style sheets use the
 // same line inside their first comment.

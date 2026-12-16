@@ -4,7 +4,7 @@
  * `.panel` (solid ground, a hairline edge, at the right on wide screens and a bottom sheet below
  * 900 px); this file adds what is specific to a star: the name beside the portrait, the figures
  * table with its quiet source column, the sheet's three heights and the small things on the map.
- * Widths follow the design (`BUILD_NOTES.md`, F3): 500 px at the right on wide screens, a half-height
+ * Widths follow the design (`build-notes.md`, F3): 500 px at the right on wide screens, a half-height
  * sheet that can be dragged to full on 768 and 390, and at 320 the portrait above the name and each
  * figure's label over its value. No glow, shadow or gradient.
  */

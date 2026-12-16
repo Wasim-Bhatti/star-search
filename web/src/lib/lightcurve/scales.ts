@@ -18,7 +18,7 @@
 //   always inside the range so "usual" is always visible, even if every point is above it. The
 //   plot is inset by 3 px at the top and bottom so the extreme dots are not cut by the edge.
 //   Day labels are thinned by width rather than by a fixed count, which gives "every other
-//   day" on a narrow screen without a special case. The margins are the design's (`BUILD_NOTES.md`,
+//   day" on a narrow screen without a special case. The margins are the design's (`build-notes.md`,
 //   F5: 40 px left for the percentages, 24 px at the bottom for the days).
 //
 // Cost: O(1) per point (`x` and `y` are one multiply and one add); the ticks are computed

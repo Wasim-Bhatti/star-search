@@ -3,7 +3,7 @@
 // Measures the JavaScript a built page loads: every module script in the page, every
 // file those import (eagerly or lazily, from Vite's manifest), and any inline script.
 // Each file is compressed alone, with gzip level 9 and brotli quality 11. Exits with an
-// error when the gzip total is over 150 kB (1 kB = 1000 bytes, as in docs/architecture/STACK.md).
+// error when the gzip total is over 150 kB (1 kB = 1000 bytes, as in docs/architecture/stack.md).
 import { readFileSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";

@@ -23,7 +23,7 @@ import { useMemo } from "preact/hooks";
 import { portrait, portraitWords, type PortraitStar } from "../../lib/portrait";
 import "./portrait.css";
 
-/** The grid of the star panel (`BUILD_NOTES.md`, F4). */
+/** The grid of the star panel (`build-notes.md`, F4). */
 export const PANEL_COLS = 21;
 export const PANEL_ROWS = 11;
 

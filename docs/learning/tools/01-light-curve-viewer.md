@@ -9,7 +9,7 @@ S3, removes the slow drift, and returns clean data and a plot.
 API on Lambda.
 
 **How to read this document since 2026-12-13.** Agents now write all the code (see
-`CLAUDE.md`). Each exercise below is done by an agent as one small change. Wasim's part
+`AGENTS.md`). Each exercise below is done by an agent as one small change. Wasim's part
 is the study step: read the change in the order its walkthrough gives, answer the
 "check yourself" questions, and fill in the "reviewed" date in
 `docs/learning/LEARNING_MAP.md`. Study tiers: the rolling median (Exercise 3) and the
@@ -32,7 +32,7 @@ star ID, sector
 
 ## Exercises
 
-Tick each one in `docs/plan/PROGRESS.md` as you finish it.
+Tick each one in `docs/product/roadmap.md` as you finish it.
 
 ### Week 1: see the data
 
@@ -55,7 +55,7 @@ Confirm it against the real bucket. With the AWS CLI installed:
 aws s3 ls --no-sign-request s3://stpubdata/tess/public/tid/s0001/0000/0000/2515/5310/
 ```
 
-Write down what you see in the log in `docs/plan/PROGRESS.md`. If the layout differs, fix
+Write down what you see in the log in `docs/product/roadmap.md`. If the layout differs, fix
 `light_curve_prefix` and its tests first.
 
 **Exercise 2. Load one light curve.** Implement `load_light_curve` in
@@ -103,7 +103,7 @@ loader and the CORE functions, so there is nothing new to study here.
 
 **Exercise 6. Deploy.** Set an AWS billing alarm first. Then package the API as a
 container image, run it on Lambda, and put it behind an HTTPS address, all defined in
-Terraform. Record the adapter choice in `docs/architecture/STACK.md`.
+Terraform. Record the adapter choice in `docs/architecture/stack.md`.
 
 ### Week 4: finish it
 

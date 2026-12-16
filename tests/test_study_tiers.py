@@ -1,4 +1,4 @@
-"""Keeps the learning-marker convention in CLAUDE.md true for every Python file.
+"""Keeps the learning-marker convention in AGENTS.md true for every Python file.
 
 Study tier: PLUMBING
 
@@ -50,7 +50,7 @@ def test_there_are_files_to_check():
 def test_every_file_declares_a_valid_tier(rel_path):
     assert tier_of(rel_path), (
         f"{rel_path}: the module docstring must be a one-line summary, a blank line, then "
-        f"'Study tier: CORE|SUPPORTING|PLUMBING' (see CLAUDE.md)"
+        f"'Study tier: CORE|SUPPORTING|PLUMBING' (see AGENTS.md)"
     )
 
 

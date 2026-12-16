@@ -1,8 +1,8 @@
 /* Study tier: PLUMBING
  *
  * Design tokens for Star Search: colours, type, sizes and layers, as CSS custom
- * properties. Values come from docs/design/MAP_CONCEPT.md ("Visual language") and
- * docs/design/BUILD_NOTES.md (F0). Change a value here and nowhere else.
+ * properties. Values come from docs/design/map-concept.md ("Visual language") and
+ * docs/design/build-notes.md (F0). Change a value here and nowhere else.
  */
 
 :root {

@@ -1,7 +1,7 @@
 // Study tier: PLUMBING
 //
-// Checks that every package folder named in docs/plan/packages/README.md exists, and that
-// every source file declares its study tier (CLAUDE.md).
+// Checks that every package folder named in docs/architecture/front-end.md exists, and that
+// every source file declares its study tier (AGENTS.md).
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";

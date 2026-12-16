@@ -1,6 +1,6 @@
 // Study tier: PLUMBING
 //
-// Keeps the study-tier rule of `CLAUDE.md` true for the data adapter: every file declares
+// Keeps the study-tier rule of `AGENTS.md` true for the data adapter: every file declares
 // one tier in its first comment block, a SUPPORTING file carries "Approach and trade-offs:",
 // and nothing here claims to be CORE (the adapter has no CORE code).
 import { readdirSync, readFileSync } from "node:fs";

@@ -2,7 +2,7 @@
 
 The code Wasim should study, in the order to study it. The rules behind it (the three
 study tiers, how a tier is decided, the walkthrough and the review queue limit) are in
-`CLAUDE.md`, under "The learning-marker convention".
+`AGENTS.md`, under "The learning-marker convention".
 
 Created 2026-12-13.
 
@@ -31,7 +31,7 @@ must be reviewed before any CORE code reaches `main`:
 | C2 | `rolling_median` | 15 | [C2](walkthroughs/2026-12-14-rolling_median.md) |
 
 Study them in that order. The public map will be built on them only after this table is
-empty, or `docs/plan/PROGRESS.md` says which unreviewed CORE code a public page uses.
+empty, or `docs/product/roadmap.md` says which unreviewed CORE code a public page uses.
 
 **SUPPORTING: 26 modules not yet reviewed** (rows 1, 2 and 5 to 28 below): 8 in the
 Python data pipeline and 18 in the map's front end. For these Wasim needs the approach and
@@ -79,7 +79,7 @@ nothing else changed.
 | 28 | `web/src/components/panel/figures.ts` | SUPPORTING | 2026-12-15 | Its "Approach and trade-offs" | | The rule: a figure is shown only if the file holds it, and as exactly what it is; missing and impossible (zero or less) are both "not yet known", with the source "none yet". Two figures for a distance word (sure within about 10%, rough up to about a third); no number at all for an unknown distance; why the close-pair warning is a two-number list until the data has a flag |
 
 Planned modules get a row when the package that writes them starts. Next, from
-`docs/plan/WORK_PLAN.md`: drift removal (C3), period search (C4), the fingerprint (C5)
+`docs/product/roadmap.md`: drift removal (C3), period search (C4), the fingerprint (C5)
 and stars like this one (C6), all CORE.
 
 ## Every source file and its tier on 2026-12-14 (updated the same day)

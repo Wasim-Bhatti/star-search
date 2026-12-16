@@ -809,7 +809,7 @@ function canvasIndex() {
     x: 2000,
     y: 0,
     w: 360,
-    text: "Every star, number and curve on these boards is illustrative. The sky is generated from a seed: 1,000 stars, the size of the first dataset. Algol, RR Lyrae, Delta Cephei and Proxima Centauri are real stars placed for the drawing; their values are rounded textbook figures. Reasoning: docs/design/MAP_CONCEPT.md in the star-search repository.",
+    text: "Every star, number and curve on these boards is illustrative. The sky is generated from a seed: 1,000 stars, the size of the first dataset. Algol, RR Lyrae, Delta Cephei and Proxima Centauri are real stars placed for the drawing; their values are rounded textbook figures. Reasoning: docs/design/map-concept.md in the star-search repository.",
     fill: "gray",
   };
   return {

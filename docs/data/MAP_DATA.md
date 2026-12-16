@@ -2,7 +2,7 @@
 
 Written 2026-12-13 for Wasim's direction of that day; updated 2026-12-14 for his
 decisions (non-commercial, distance classes accepted, near stars first) and for the
-map designer's concept version 2 (`docs/design/MAP_CONCEPT.md`). Numbers marked **observed** come
+map designer's concept version 2 (`docs/design/map-concept.md`). Numbers marked **observed** come
 from live queries or from files downloaded and profiled that day (see
 [CONNECTIVITY.md](CONNECTIVITY.md)). Numbers marked **estimate** are arithmetic shown
 on the page. Anything else is marked **not confirmed**.
@@ -129,7 +129,7 @@ Every manifest records: each source and its version (for example "AT-HYG v4.0,
 Codeberg commit eebe42b", "Gaia DR4", "TIC version 20190415"), the date built, the code
 version (git commit) that built it, and the licence text. That is what makes a map star
 traceable, and it is the same record the agent tools return (see
-`docs/architecture/AGENT_ACCESS.md`).
+`docs/architecture/agent-access.md`).
 
 ## Licences that follow the data
 
@@ -196,7 +196,7 @@ Pitfalls found while building:
 
 ## Files for the browser (decided 2026-12-14)
 
-This answers the five questions in `docs/design/BUILD_NOTES.md` ("What the front end
+This answers the five questions in `docs/design/build-notes.md` ("What the front end
 needs from the data lead"). The code that writes these files is
 `src/starsearch/mapdata/pack.py` (stars), `lightcurve_files.py` (light curves) and
 `fixtures.py` (the 50-star fixtures). Format version 1.
@@ -381,7 +381,7 @@ yet known" for these stars: that is honest, and F4 already does it.
 
 ## Version 2 of the map concept: what the data gives, and what it cannot
 
-Read on 2026-12-14: `docs/design/MAP_CONCEPT.md` (version 2) and the twelve boards in
+Read on 2026-12-14: `docs/design/map-concept.md` (version 2) and the twelve boards in
 `docs/design/concept/screens/v2/`.
 
 | The design asks for | The data | Status |

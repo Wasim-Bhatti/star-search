@@ -1,0 +1,32 @@
+# Decisions from Wasim
+
+His decisions in force for Star Search, in his words where he gave them. Every direction he has given, in order, is in `docs/product/decisions.md` of the `claude-eo` repository. A decision here outranks any plan.
+
+## What it is
+
+- 2026-12-13. Who it is for: "Amateur astronomers / students at first, with the potential of it becoming an actual tool used for astronomy research, to uncover different trends, patterns, etc, not seen before."
+- 2026-12-13. "One map with UI components that open over it, almost like an interstellar map of sorts, but incredibly user friendly and simple enough to hold and show complex information about stars."
+- 2026-12-13. "The center to be the earth ... and then moving outwards from there ... Almost like an infinite zoom towards the further out stars."
+- 2026-12-13. Filters on "brightness, color, movement, calculated size, distance, everything we possibly get from our datasets".
+- 2026-12-13. For agents: "Agents really sophisticated and cleverly thought through access to data, concepts, outcomes, results, loops." Local tools first, hosted later, and only after the first public map.
+- 2026-12-13. "yes, it will stay non commerical."
+- 2026-12-13. A portrait for each star, drawn in characters by a fixed rule.
+- 2026-12-14. The zoom ladder reads 12, 120, 1,200 and 10,000 light years.
+- 2026-12-15. Big stars such as Arcturus and Betelgeuse draw larger than Algol-sized ones. Built in `8e8b63b`.
+
+## Who writes the code, and his review
+
+- 2026-12-13. Agents write all of the code, including the algorithms. The code he must study is marked.
+- 2026-12-14. On CORE code written before he has reviewed it: "Let it be written ahead - but remember, mark the core things I have to review by myself at a later date"
+  So: CORE code may be written ahead on `phase-2`. None is merged to `main` until he has reviewed it. Only he fills the "reviewed by Wasim" column.
+
+## Pace and hosting
+
+- 2026-12-13. "Push deadlines way earlier. We can do much more quicker."
+- 2026-12-14. Hosting on Vercel on his Pro plan. The map is a static Vite build of TypeScript and Preact, not Next.js: Next.js's empty frame used 91% of the map's JavaScript budget, Preact's 4%.
+- 2026-12-15. The Vercel project's Root Directory is `web` ("go ahead"). Done.
+
+## Waiting for him
+
+1. Review CORE C1 and C2 (32 lines): [`../learning/LEARNING_MAP.md`](../learning/LEARNING_MAP.md).
+2. Try the preview on his own devices: [`../quality/release-checklist.md`](../quality/release-checklist.md).

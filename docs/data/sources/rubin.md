@@ -33,4 +33,4 @@ are **for data-rights holders only**. It is not usable by Star Search yet.
 ## Role in Star Search
 
 Leave out. Check the data policy again when Rubin's first full data release is
-announced. Listed in `docs/plan/LATER.md`.
+announced. Listed in `docs/product/roadmap.md`.

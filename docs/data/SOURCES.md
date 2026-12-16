@@ -113,7 +113,7 @@ planets" badge and to flag transit look-alikes.
 ### Leave out, and why
 
 - **JWST and Hubble:** pointed telescopes; no light curves for many stars. Keep as a
-  star-page idea in `docs/plan/LATER.md`.
+  star-page idea in `docs/product/roadmap.md`.
 - **Rubin:** data rights holders only today.
 - **OGLE:** crowded southern fields, little overlap with TESS targets or with the stars
   a visitor knows.

@@ -51,7 +51,7 @@ See [CONNECTIVITY.md](../CONNECTIVITY.md). The connectivity check re-tests it on
 
 | Item | Value | Source |
 | --- | --- | --- |
-| What it is | The catalogue of every star TESS might observe; the TIC ID is the name a TESS light curve uses | `docs/product/GLOSSARY.md` |
+| What it is | The catalogue of every star TESS might observe; the TIC ID is the name a TESS light curve uses | `docs/reference/glossary.md` |
 | Version and size | The row for TIC 25155310 reports `version` 20190415 and `typeSrc` tmgaia2 (built from 2MASS and Gaia DR2). Name "v8.2" and the total of about 1.7 billion: not confirmed | Version field observed, [CONNECTIVITY.md](../CONNECTIVITY.md) |
 | Access | The MAST API, `POST https://mast.stsci.edu/api/v0/invoke` with service `Mast.Catalogs.Filtered.Tic`, no account: one row of 125 columns (RA, Dec, Tmag, distance with error, parallax, Teff, radius, proper motion, Gaia DR2, TYC and 2MASS IDs). Full CSV files from MAST bulk downloads. `astroquery.mast.Catalogs` wraps the same service (not run) | API: observed, [CONNECTIVITY.md](../CONNECTIVITY.md). Bulk: [MAST TESS bulk downloads](https://archive.stsci.edu/tess/bulk_downloads.html), 2026-12-13 |
 | Not on AWS | "all target catalogs" are excluded from the cloud copy | [MAST cloud page](https://outerspace.stsci.edu/x/GAPvCw), 2026-12-13 |

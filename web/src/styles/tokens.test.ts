@@ -1,7 +1,7 @@
 // Study tier: PLUMBING
 //
-// Checks the design tokens against the values in docs/design (MAP_CONCEPT.md and
-// BUILD_NOTES.md), so a stray edit to tokens.css is caught.
+// Checks the design tokens against the values in docs/design (map-concept.md and
+// build-notes.md), so a stray edit to tokens.css is caught.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseTokens } from "../../scripts/contrast.mjs";

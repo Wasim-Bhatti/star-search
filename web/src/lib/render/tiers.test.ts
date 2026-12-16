@@ -1,6 +1,6 @@
 // Study tier: PLUMBING
 //
-// Keeps the study-tier rule of `CLAUDE.md` true for F2's files: one tier per file, in the
+// Keeps the study-tier rule of `AGENTS.md` true for F2's files: one tier per file, in the
 // first comment block; a SUPPORTING file carries "Approach and trade-offs:"; no CORE code.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";

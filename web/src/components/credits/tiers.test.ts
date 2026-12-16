@@ -1,6 +1,6 @@
 // Study tier: PLUMBING
 //
-// Keeps the study-tier rule of `CLAUDE.md` true for F10's files: every file declares exactly
+// Keeps the study-tier rule of `AGENTS.md` true for F10's files: every file declares exactly
 // one tier in its first comment block, a SUPPORTING file carries "Approach and trade-offs:",
 // and nothing here claims to be CORE. The two text pages declare it in their first comment.
 import { readdirSync, readFileSync } from "node:fs";
