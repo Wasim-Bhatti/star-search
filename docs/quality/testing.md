@@ -10,11 +10,11 @@ How to check a change. A result here is only as fresh as its date.
 | Speed | `python -m pytest -m slow` | 1 passed; 200,000 points in about 0.14 s | 2026-12-14 |
 | Python lint | `python -m ruff check .` | clean | 2026-12-16, orchestrator |
 | Types (in `web/`) | `npm run typecheck` | exit 0 | 2026-12-16, orchestrator |
-| Unit tests | `npm test` | exit 0 (its worker counted 774) | same |
+| Unit tests | `npm test` | exit 0 (the F6 worker counted 909) | same |
 | Build | `npm run build` | exit 0 | same |
 | JavaScript budget | `npm run measure` | under 150 kB gzip; 37.1 kB (24.8%) | same |
 | Contrast | `npm run contrast` | every pair "ok" | same |
-| Browser | `CHROMIUM_PATH=<chromium> npx playwright test` | 158 passed, 1 skipped | same |
+| Browser | `CHROMIUM_PATH=<chromium> npx playwright test` | 190 passed, 1 skipped | same |
 
 The skipped browser test is the WebKit check: the installed WebKit is older than this Playwright expects.
 

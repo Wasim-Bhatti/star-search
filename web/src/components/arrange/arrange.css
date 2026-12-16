@@ -1,0 +1,163 @@
+/* Study tier: PLUMBING
+ *
+ * The arrangement bar and its sheet. Wide (900 px and up): the bar in full. Below 900 px, and
+ * below 1200 px while a panel is open: one "Arranged: Around us" button that opens a sheet. At
+ * 360 px and below the button drops the word "Arranged". Which one shows is decided here, by
+ * the width and by the frame's own `data-panel` attribute, so no script measures the screen.
+ */
+
+.arrange {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.arrange__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+}
+
+.arrange__rule {
+  width: var(--hairline);
+  height: 1.5rem;
+  margin: 0 0.25rem;
+  background: var(--faint);
+}
+
+.arrange__mark {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.arrange__pill {
+  white-space: nowrap;
+}
+
+/* `.arrange .arrange__fold` and not `.arrange__fold`: the frame's `.pill` also sets `display`, and which
+   sheet loads later depends on how the app is bundled. Two classes win either way. */
+.arrange .arrange__fold {
+  display: none;
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+.arrange__fold > span:nth-of-type(2) {
+  overflow: hidden;
+  padding: 0.15em 0; /* room for the tails of g and y, which overflow:hidden would cut */
+  text-overflow: ellipsis;
+}
+
+.arrange__chevron {
+  width: 1rem;
+  height: 1rem;
+}
+
+.arrange[data-phase="loading"] .arrange__bar {
+  cursor: progress;
+}
+
+@media (max-width: 899px) {
+  .arrange .arrange__bar {
+    display: none;
+  }
+  .arrange .arrange__fold {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1199px) {
+  .frame[data-panel="open"] .arrange .arrange__bar {
+    display: none;
+  }
+  .frame[data-panel="open"] .arrange .arrange__fold {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 360px) {
+  .arrange__word {
+    display: none;
+  }
+}
+
+/* The sheet: at the bottom of a narrow screen, a card above the bar on a wide one. */
+
+.arrange__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arrange__item--after-rule {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: var(--hairline) solid var(--line);
+}
+
+.arrange__option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0.5rem 0.75rem;
+  border: var(--hairline) solid transparent;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--size-small);
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+
+.arrange__option:hover {
+  background: var(--raised);
+}
+
+.arrange__option[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--selected);
+}
+
+.arrange__option-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text);
+  font-size: var(--size-body);
+}
+
+.arrange__more {
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font-size: var(--size-small);
+}
+
+@media (min-width: 900px) {
+  .arrange .sheet {
+    inset: auto auto calc(var(--gutter) + var(--tap) + 0.5rem) var(--gutter);
+    width: 24rem;
+    max-width: calc(100vw - 2 * var(--gutter));
+    border: var(--hairline) solid var(--line);
+    border-radius: 1rem;
+  }
+}
+
+.arrange__error {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 0;
+  width: max-content;
+  max-width: min(22rem, calc(100vw - 2 * var(--gutter)));
+  padding: 0.5rem 0.75rem;
+  border: var(--hairline) solid var(--faint);
+  border-radius: 0.75rem;
+  background: var(--ground);
+  color: var(--text);
+  font-size: var(--size-small);
+}

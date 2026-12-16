@@ -1,0 +1,220 @@
+/* Study tier: PLUMBING
+ *
+ * The chart over the map: axes, labels, the shaded band, the counts, and the fading away of
+ * what belongs to Around us. Everything is placed from script through the style object (custom
+ * properties and `left`/`top`), never a style attribute, because the site's security policy
+ * forbids those. Colours come from the tokens. Nothing here has a glow, a shadow or a gradient.
+ */
+
+.chart {
+  position: absolute;
+  inset: 0;
+  z-index: 2; /* over the map's own layers, under the bars */
+  pointer-events: none;
+  color: var(--muted);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 400ms ease, visibility 0s linear 400ms;
+}
+
+.chart[data-on="true"] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 400ms ease 200ms, visibility 0s;
+}
+
+.chart__shield {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+}
+
+.chart[data-on="false"] .chart__shield {
+  pointer-events: none;
+}
+
+.chart__svg,
+.chart__words {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.chart__marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: var(--text);
+  opacity: 0.9;
+}
+
+.chart__grid {
+  stroke: var(--faint);
+  stroke-width: 1;
+  stroke-dasharray: 1 5;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+
+.chart__axis {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.chart__slow {
+  fill: var(--muted);
+  opacity: 0.12;
+}
+
+.chart__sun {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+
+.chart__tick,
+.chart__title,
+.chart__label,
+.chart__slow-label {
+  position: absolute;
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.chart__tick {
+  color: var(--muted);
+}
+
+.chart__tick--x {
+  translate: -50% 0;
+}
+
+.chart__tick--y {
+  translate: 0 -50%;
+  text-align: right;
+}
+
+.chart__title {
+  color: var(--faint);
+}
+
+.chart__title--x {
+  translate: -50% 0;
+}
+
+.chart__title--y {
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  translate: 0 -50%; /* up by half its own length, so the title's middle is the chart's middle */
+}
+
+.chart__label {
+  color: var(--text);
+}
+
+.chart__label--sun {
+  translate: 0 -50%;
+  color: var(--accent);
+}
+
+.chart__slow-label {
+  display: flex;
+  align-items: center;
+  writing-mode: vertical-rl;
+  color: var(--muted); /* not --faint: this sits on the lighter band, where --faint falls under 4.5:1 */
+}
+
+/* The counts and the way to read the chart, at the top left under the name. */
+
+.chart__notes {
+  position: absolute;
+  top: calc(var(--bar-h) - 0.25rem);
+  left: var(--gutter);
+  width: min(42rem, calc(100% - 2 * var(--gutter)));
+  pointer-events: auto;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+/* At 360 px and below the frame drops the "Illustrative" tag under the name, so the words start lower. */
+@media (max-width: 360px) {
+  .chart__notes {
+    top: calc(var(--bar-h) + 1.25rem);
+  }
+}
+
+.chart__count {
+  margin: 0 0 0.25rem;
+}
+
+.chart__headline {
+  color: var(--text);
+}
+
+.chart__how {
+  position: relative;
+}
+
+.chart__how > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  color: var(--text);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.chart__how-body {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 1;
+  width: min(26rem, 100%);
+  margin: 0.25rem 0 0;
+  padding: 0.75rem 1rem;
+  border: var(--hairline) solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--ground);
+  color: var(--muted);
+}
+
+/* What belongs to Around us fades away while a chart is wanted, and comes back with it. */
+
+.stage[data-arrangement="colour"] .map__svg,
+.stage[data-arrangement="colour"] .map__words,
+.stage[data-arrangement="colour"] .map__top-notes,
+.stage[data-arrangement="colour"] .ladder,
+.stage[data-arrangement="colour"] .scale-bar,
+.stage[data-arrangement="colour"] .legend,
+.stage[data-arrangement="colour"] .travel,
+.stage[data-arrangement="colour"] .pick__ring,
+.stage[data-arrangement="colour"] .hover-card,
+.stage[data-arrangement="light"] .map__svg,
+.stage[data-arrangement="light"] .map__words,
+.stage[data-arrangement="light"] .map__top-notes,
+.stage[data-arrangement="light"] .ladder,
+.stage[data-arrangement="light"] .scale-bar,
+.stage[data-arrangement="light"] .legend,
+.stage[data-arrangement="light"] .travel,
+.stage[data-arrangement="light"] .pick__ring,
+.stage[data-arrangement="light"] .hover-card {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 300ms ease, visibility 0s linear 300ms;
+}
+
+/* The zoom buttons have no meaning on a chart (it has one scale), so they go at once and free the bar's room. */
+
+.stage[data-arrangement="colour"] .zoom,
+.stage[data-arrangement="light"] .zoom {
+  display: none;
+}

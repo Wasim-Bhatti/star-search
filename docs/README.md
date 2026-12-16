@@ -14,7 +14,7 @@ What Star Search is, how it is built, what is being built next, how to check it,
 
 | Capability | Spec | Code | Tests | State |
 |---|---|---|---|---|
-| The map around us | [`product/specs/sky-map.md`](product/specs/sky-map.md), [`design/map-concept.md`](design/map-concept.md) | `web/src/lib/render/`, `web/src/components/map/` | beside the code; `web/e2e/` | Built on 50 sample stars |
+| The map around us | [`product/specs/sky-map.md`](product/specs/sky-map.md), [`design/map-concept.md`](design/map-concept.md) | `web/src/lib/{render,arrange}/`, `web/src/components/{map,arrange}/` | beside the code; `web/e2e/` | Built on 50 sample stars. The two chart arrangements are built but not yet in the app |
 | One star's panel, portrait and light curve | [`product/specs/star-panel.md`](product/specs/star-panel.md) | `web/src/lib/{pick,portrait,lightcurve}/`, `web/src/components/{panel,portrait,lightcurve}/` | beside the code; `web/e2e/` | Built on sample data |
 | Star data for the map | [`data/MAP_DATA.md`](data/MAP_DATA.md), [`data/SOURCES.md`](data/SOURCES.md) | `src/starsearch/{data,mapdata}/` | `tests/` | 11,756 stars catalogued; light curves at scale not yet processed |
 | Matching by light | [`product/specs/matching.md`](product/specs/matching.md) | `src/starsearch/algorithms/` | `tests/` | Rolling median written (CORE, awaiting review). Drift, period, fingerprint and similarity not yet written |

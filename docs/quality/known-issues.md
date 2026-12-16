@@ -7,6 +7,7 @@ What is wrong, unfinished or unproven. Each has a plan or a named owner.
 | Issue | Effect | Plan |
 |---|---|---|
 | The map runs on 50 sample stars; periods, amplitudes and matches are illustrative | Labelled "Illustrative" on the page | Real data follows D2, C3 to C6 and D5 |
+| The arrangement bar and charts are not shown in the real app; on a chart the map still picks by Around-us places | A built feature a visitor cannot reach | `f6b` |
 | CORE C1, C2 and C3 are unreviewed | Nothing built on them may reach `main` | Wasim's review |
 | Drift removal's default window is two days: variation with a period of about 1 to 8 days is bent or removed | The period search and the amplitude on the map inherit it | Choose the window and the period range together, in C4 |
 | The half-day gap default assumes TESS's mid-sector break is longer than half a day; only a five-hour sample was available | Unproven on a whole sector | Check against a full sector in D2 |

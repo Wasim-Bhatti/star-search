@@ -27,4 +27,4 @@ Beside the code (`*.test.ts`), and `web/e2e/F0`, `F1`, `F2`.
 
 ## Not built yet
 
-Real stars in place of the samples (the catalogue exists; the map still reads `web/public/fixtures/`). The other arrangements (plan `f6`). Keyboard paths and a list view (`f8`). Motion limits (`f9`).
+Real stars in place of the samples (the catalogue exists; the map still reads `web/public/fixtures/`). The arrangement bar and its two charts are built but not yet shown in the app (plan `f6b`). Keyboard paths and a list view (`f8`). Motion limits (`f9`).

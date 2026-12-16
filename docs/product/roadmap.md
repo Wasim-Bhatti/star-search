@@ -21,7 +21,7 @@ D2 light curves for 10,685 stars, D4b sizes, the front end (in parallel) ──�
 | 2 | [`d4b-radius-and-luminosity`](../plans/active/d4b-radius-and-luminosity.md) | Radius and luminosity from Gaia where the TIC has none (Algol, Betelgeuse, Arcturus and others) | not started |
 | 3 | [`f1b-f5b-how-the-dots-were-made`](../plans/active/f1b-f5b-how-the-dots-were-made.md) | Small follow-ups to the data adapter and the light curve | not started |
 | 4 | [`d2a-more-fixture-curves`](../plans/active/d2a-more-fixture-curves.md) | More real light curves in the sample set | not started |
-| 5 | [`f6-arrangements`](../plans/active/f6-arrangements.md) | "Colour and brightness" and "How light changes" | not started |
+| 5 | [`f6b-mount-arrangements`](../plans/active/f6b-mount-arrangements.md) | Show the arrangement bar and the two charts in the real app: the map's positions follow the chart, stars with no place fade, the bar is mounted | not started. The bar and charts themselves are built and tested (F6) |
 | 6 | [`f8-keyboard-and-screen-readers`](../plans/active/f8-keyboard-and-screen-readers.md), [`f9-motion-limits`](../plans/active/f9-motion-limits.md) | Full keyboard paths, a list view for screen readers, motion limits | not started |
 
 ## Next
@@ -58,4 +58,5 @@ Each was verified by the orchestrator before its commit.
 | Picking and the star panel | `916154d` |
 | Credits and the two text pages | `5d6bbec` |
 | Portraits use a whole-number hash; big stars draw larger | `8e8b63b` |
-| CORE C3: drift removal, with its walkthrough. **Awaiting Wasim's review** | see `git log` |
+| CORE C3: drift removal, with its walkthrough. **Awaiting Wasim's review** | `ce835cd` |
+| The arrangement bar and the two charts, "Colour and brightness" and "How light changes", built and tested on a test page; not yet in the real app | see `git log` |
