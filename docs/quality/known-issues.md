@@ -17,6 +17,7 @@ What is wrong, unfinished or unproven. Each has a plan or a named owner.
 | `slow-reference.mjs` is proposed as SUPPORTING | A tier proposal Wasim has not seen | `docs/learning/LEARNING_MAP.md`, "Tier changes" |
 | The WebKit browser check is skipped here | Portraits were compared in WebKit once by hand, not on every run | Install the WebKit this Playwright expects |
 | D2 needs about 21 GB read from the public bucket | Too much for the shared workspace | Run on a machine with the bandwidth |
+| The Python packages are not locked: `pyproject.toml` gives lower bounds only, so each install takes the newest of numpy, astropy, scipy, boto3 and matplotlib and whatever they pull in (Pillow 12.3.0, which has advisories fixed in 13.0.0, was installed in the agents' workspace on 2026-12-16) | Installs are not repeatable, and an advisory arrives or leaves without any change here | A lock or constraints file, checked in CI |
 
 ## Never run against the real thing
 
