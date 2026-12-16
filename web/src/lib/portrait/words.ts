@@ -10,7 +10,8 @@
 //   exact and writing 12,445 K would claim more than is known. A missing figure is named as
 //   missing, and the picture's consequence is named too (grey, an outline, no glow). An
 //   estimated temperature is called an estimate (`MAP_DATA.md`). A disc held at the largest
-//   or smallest size the picture allows is called "not to scale", because it is not. The
+//   or smallest size the picture allows (a star beyond 1,000 Suns, or under 0.1) is called
+//   "not to scale", because it is not. The
 //   brightness of a star whose width is unknown is given in the words but said not to be
 //   shown, since the outline carries no glow. The cost is some words for each case; they
 //   are short sentences with everyday words (Wasim, 2026-12-14: "pure and simple even to a

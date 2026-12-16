@@ -116,21 +116,23 @@ describe("a rough figure is said to be rough", () => {
 
 describe("a disc that cannot be drawn to scale says so", () => {
   it("too big for the picture: says the disc is as large as the picture allows", () => {
-    expect(alt(star({ radius: 359 }))).toContain("That is too big to draw to scale here, so the disc is as large as the picture allows.");
-    expect(alt(star({ radius: 2.6 }))).toContain("too big to draw to scale"); // 21 by 11 holds only up to about 2.4 Suns
-    expect(alt(star({ radius: 2.6 }), { cols: 33, rows: 20 })).not.toContain("too big");
+    expect(alt(star({ radius: 1500 }))).toContain("That is too big to draw to scale here, so the disc is as large as the picture allows.");
+    expect(alt(star({ radius: 1000.5 }))).toContain("too big to draw to scale"); // the picture's sizes now span 0.1 to 1,000 Suns
+    expect(alt(star({ radius: 1000 }))).not.toContain("too big");
+    expect(alt(star({ radius: 1500 }), { cols: 33, rows: 20 })).toContain("too big"); // the range is the same in every picture height
   });
   it("too small for the picture: says the disc is as small as the picture allows", () => {
     expect(alt(star({ radius: 0.01 }))).toContain("That is too small to draw to scale here, so the disc is as small as the picture allows.");
+    expect(alt(star({ radius: 0.1 }))).not.toContain("too small");
   });
   it("says nothing of the kind for a size the picture can show", () => {
-    expect(alt(star({ radius: 1 }))).not.toMatch(/to scale/);
+    for (const radius of [0.1, 0.15, 1, 2.6, 25, 359, 760, 1000]) expect(alt(star({ radius }))).not.toMatch(/to scale/); // Algol, Arcturus and Betelgeuse sizes are all drawn
   });
 });
 
 describe("it is written for a twelve year old", () => {
   const cases = [
-    star(), star({ teff: null }), star({ radius: null }), star({ luminosity: null }), star({ radius: 400 }), star({ radius: 0.01 }),
+    star(), star({ teff: null }), star({ radius: null }), star({ luminosity: null }), star({ radius: 1400 }), star({ radius: 0.01 }),
     star({ tempEstimated: true }), star({ teff: null, radius: null, luminosity: null }),
   ];
   it.each(cases.map((s, i) => [i, s] as const))("case %s has no em dash, no jargon and short sentences", (_i, s) => {

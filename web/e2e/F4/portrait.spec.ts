@@ -5,7 +5,7 @@
 // the app's bundle until F3 mounts it, so the test bundles the component with Vite's own API
 // and serves a small page, and that page's script and styles, from memory on the site's own
 // origin (so the policy `script-src 'self'; style-src 'self'` really applies). It checks:
-// the browser draws the same characters as Node (the golden strings and the 50 fixture
+// the browser (and WebKit, where it launches) draws the same characters as Node (the golden strings and the 50 fixture
 // stars), the text alternative and the caption, the colour, layout at 1440, 768, 390 and 320
 // px wide, no motion, no policy violation or request that leaves the site, axe, the time per
 // portrait at 4x CPU slowdown, and the JavaScript the portrait adds. Pictures go to
@@ -13,7 +13,7 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, webkit, type Page } from "@playwright/test";
 import { build } from "vite";
 import { DIST_ROUGH, loadCatalogue } from "../../src/lib/data";
 import { fixtureSource } from "../../src/lib/data/testing";
@@ -117,11 +117,11 @@ const SHOWN: { name: string; note: string }[] = [
   { name: "HIP 24313", note: "Hot and truly bright; every figure known" },
   { name: "HIP 10321", note: "Close to the Sun in size and colour" },
   { name: "Barnard's Star", note: "Faint and cool; every figure known" },
-  { name: "Gl 4081", note: "Very faint and cool" },
+  { name: "HIP 86527", note: "A giant, about 100 Suns wide: drawn larger than a Sun-sized star" },
   { name: "Proxima Centauri", note: "Cool and small; true brightness is 0 in the file, so not known" },
   { name: "Algol", note: "Hot; width not known" },
   { name: "Betelgeuse", note: "Rough distance; width not known" },
-  { name: "HIP 36773", note: "Rough distance; too big to draw to scale" },
+  { name: "HIP 36773", note: "Rough distance; about 360 Suns wide, drawn nearly as large as the picture holds" },
   { name: "Toliman", note: "Temperature is an estimate" },
   { name: "Gl 490B", note: "No temperature, width or brightness" },
 ];
@@ -150,11 +150,13 @@ test.describe("the stars chosen for the pictures are what the notes say", () => 
     expect(starNamed("Algol").radius).toBeNull();
     expect(starNamed("Sirius").luminosity).toBeNull();
     expect(starNamed("HIP 36773").radius).toBeGreaterThan(300);
+    expect(starNamed("HIP 86527").radius).toBeGreaterThan(90);
+    expect(starNamed("HIP 86527").radius).toBeLessThan(110);
   });
 });
 
 test.describe("the browser draws what Node draws", () => {
-  test("the golden strings from the reference script, character for character", async ({ page }) => {
+  test("the golden strings from the slow version, character for character", async ({ page }) => {
     await openCards(page, 1440, 900, []);
     const results = await page.evaluate(
       (g) => g.map((x) => window.F4.portrait(x.figures, { cols: x.cols, rows: x.rows })),
@@ -191,6 +193,40 @@ test.describe("the browser draws what Node draws", () => {
   });
 });
 
+test.describe("the same pictures in WebKit", () => {
+  test("the golden strings and all 50 fixture stars at two grids are the same in WebKit as in Node", async () => {
+    let browser;
+    try {
+      browser = await webkit.launch(process.env.WEBKIT_PATH ? { executablePath: process.env.WEBKIT_PATH } : {}); // set WEBKIT_PATH when the installed WebKit is not the one this Playwright expects
+    } catch (e) {
+      test.skip(true, `WebKit does not launch here: ${String(e).split("\n")[0]}`);
+      return;
+    }
+    try {
+      const page = await browser.newPage();
+      await page.setContent("<!doctype html><title>x</title>");
+      await page.addScriptTag({ content: built.js });
+      const input = FIXTURE_STARS.map((s) => ({ name: s.name, teff: s.teff, radius: s.radius, luminosity: s.luminosity, id: s.id, tempEstimated: s.tempEstimated }));
+      const out = await page.evaluate(
+        ({ g, stars }) => ({
+          golden: g.map((x) => window.F4.portrait(x.figures, { cols: x.cols, rows: x.rows })),
+          stars: stars.map((s) => [window.F4.portrait(s, { cols: 21, rows: 11 }), window.F4.portrait(s, { cols: 33, rows: 20 })]),
+          engine: navigator.userAgent,
+        }),
+        { g: golden, stars: input },
+      );
+      console.log(`F4 WebKit run: ${out.engine}`);
+      golden.forEach((g, i) => expect(out.golden[i], `${g.name} ${g.cols} by ${g.rows}`).toEqual(g.expected));
+      input.forEach((s, i) => {
+        expect(out.stars[i]?.[0], s.name).toEqual(portrait(s, { cols: 21, rows: 11 }));
+        expect(out.stars[i]?.[1], s.name).toEqual(portrait(s, { cols: 33, rows: 20 }));
+      });
+    } finally {
+      await browser.close();
+    }
+  });
+});
+
 test.describe("on the page", () => {
   test("each portrait is a named image whose name is the text alternative, in the star's colour, with its caption", async ({ page }) => {
     const w = await watch(page);
@@ -224,9 +260,26 @@ test.describe("on the page", () => {
     await expect(caption("Toliman")).toContainText("Its temperature is an estimate.");
     await expect(caption("Gl 490B")).toHaveText("Drawn by rule. Its temperature is not known, so it is grey. Its width is not known, so this is an outline.");
     await expect(caption("Beid")).toHaveText("Drawn by rule from its temperature, width and true brightness.");
+    // 360 Suns is inside the range the picture spans (0.1 to 1,000 Suns): drawn, and not called too big.
     const big = page.getByRole("img", { name: /^Portrait of HIP 36773/ });
-    expect(await big.getAttribute("aria-label")).toContain("too big to draw to scale");
+    expect(await big.getAttribute("aria-label")).not.toContain("too big");
     expect(await page.getByRole("img", { name: /^Portrait of Gl 490B/ }).evaluate((e) => getComputedStyle(e).color)).toBe("rgb(169, 165, 157)");
+  });
+
+  test("only a star beyond 1,000 Suns is said to be too big to draw to scale", async ({ page }) => {
+    const star = { name: "Test giant", teff: 3500, radius: 1500, luminosity: 100000, id: 4 };
+    await openCards(page, 1440, 900, [{ ...star }]);
+    expect(await page.getByRole("img", { name: /^Portrait of Test giant/ }).getAttribute("aria-label")).toContain("too big to draw to scale");
+  });
+
+  test("Algol-sized, Arcturus-sized and Betelgeuse-sized stars are drawn at three different sizes in the panel's picture", async ({ page }) => {
+    const sized = [{ name: "Algol-sized (2.7 Suns)", radius: 2.7 }, { name: "Arcturus-sized (25 Suns)", radius: 25 }, { name: "Betelgeuse-sized (760 Suns)", radius: 760 }].map((s, i) => ({ ...s, teff: 4500, luminosity: null, id: 50 + i }));
+    await openCards(page, 1440, 900, sized);
+    const counts = (await page.locator(".portrait__art").allTextContents()).map((t) => t.replace(/[ \n]/g, "").length);
+    expect(new Set(counts).size).toBe(3);
+    expect(counts[0]).toBeLessThan(counts[1]!);
+    expect(counts[1]).toBeLessThan(counts[2]!);
+    await page.screenshot({ path: `${SCREENS}/portrait-sizes-1440.png`, fullPage: true });
   });
 
   test("nothing moves: no animation, no transition, and the same under reduced motion", async ({ page }) => {

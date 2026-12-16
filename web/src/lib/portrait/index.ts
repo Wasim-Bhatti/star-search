@@ -11,6 +11,6 @@
 // The drawing (`portrait.ts`), the words (`words.ts`) and the catalogue bridge (`figures.ts`)
 // are separate files so that the rule can be read, and changed, alone. The component that
 // puts them on the page is in `components/portrait/`.
-export { DEFAULT_COLS, DEFAULT_ROWS, GLYPHS, MAX_GRID, colourOf, discRows, portrait, resolveGrid, type Drawing, type Figures, type Form, type Grid } from "./portrait";
+export { DEFAULT_COLS, DEFAULT_ROWS, GLYPHS, MAX_GRID, colourOf, discRows, grain, LARGEST_SUNS, MIN_DISC_ROWS, portrait, resolveGrid, SMALLEST_SUNS, type Drawing, type Figures, type Form, type Grid } from "./portrait";
 export { PORTRAIT_COLUMNS, portraitStar } from "./figures";
 export { plainNumber, portraitWords, type PortraitStar, type Words } from "./words";

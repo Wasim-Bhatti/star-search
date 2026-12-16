@@ -1,24 +1,29 @@
 // Study tier: SUPPORTING
 //
 // Specifies the portrait rule. It says what "correct" means before `portrait.ts` is read:
-// the output is compared with the design's own reference script (frozen strings in
-// `golden.json`, and the live script over a sweep of inputs), with a few pictures worked out
-// by hand, and with the promises the design makes: the same figures give the same picture,
-// a change of temperature changes only the colour, and a missing figure is never guessed.
+// the output is compared with a slow second version (`slow-reference.mjs`, frozen strings in
+// `golden.json`), with the design's own reference script for every part of the rule that did
+// not change on 2026-12-16 (the grain hash and the disc size did), with a few pictures worked
+// out by hand, and with the promises the design makes: the same figures give the same
+// picture, a change of temperature changes only the colour, and a missing figure is never
+// guessed. The grain is checked to use whole numbers only, against known answers.
 //
 // Approach and trade-offs:
-//   The reference is the function `portrait()` in the design's concept script, so the test
-//   imports that script and compares every character. A frozen copy (`golden.json`) is also
-//   kept, so that the day the design changes the rule on purpose, this test fails twice and
-//   a person has to say so. The sweep uses a small fixed number generator of its own, so it
+//   The design's script still has the old grain and the old disc size, so the test imports it
+//   and compares every character with those two parts switched back to the old form (the
+//   script's `Math.sin` is set to 0, which makes its grain constant, and `portraitWith` is
+//   given the old disc and a constant grain). The new parts are checked against the slow
+//   BigInt version and by hand. A frozen copy (`golden.json`) is also kept, so that the day
+//   the rule changes on purpose, this test fails twice and a person has to say so. The sweep uses a small fixed number generator of its own, so it
 //   draws the same inputs on every run. The "maths library" test replaces `Math.sin`,
 //   `Math.exp`, `Math.log10` and `Math.hypot` with versions that are wrong in the last digit
 //   (the ECMAScript standard lets engines differ there) and checks that no picture changes:
-//   it shows how far a character is from the edge of its glyph band, but it cannot replace
-//   running the same test in Safari and Firefox, which was not done.
+//   it shows how far a character is from the edge of its glyph band. The same pictures in
+//   other engines are checked in `e2e/F4/portrait.spec.ts`.
 import { describe, expect, it, vi } from "vitest";
 import golden from "./golden.json";
-import { GLYPHS, discRows, portrait, type Figures } from "./portrait";
+import { GLYPHS, LARGEST_SUNS, SMALLEST_SUNS, discRows, grain, portrait, portraitWith, type Figures } from "./portrait";
+import { slowGrainInt, slowIdHash, slowPortrait } from "./slow-reference.mjs";
 import { FIXTURE_FIGURES } from "./testing";
 
 // The design's reference, written in plain JavaScript.
@@ -28,13 +33,13 @@ const ref = reference.portrait as (f: unknown, g: unknown) => { text: string; co
 type Golden = { name: string; figures: Figures; cols: number; rows: number; expected: { text: string; colour: string; form: string } };
 
 describe("golden strings from the reference script", () => {
-  it("holds the five textbook stars and every missing-figure form", () => {
+  it("holds the five textbook stars and every missing-figure form, made by the slow version", () => {
     const names = new Set((golden as Golden[]).map((g) => g.name));
     for (const n of ["Proxima Centauri", "The Sun", "Algol", "Arcturus", "Betelgeuse", "Width unknown", "Glow unknown", "Temperature unknown"]) {
       expect(names.has(n)).toBe(true);
     }
   });
-  it.each((golden as Golden[]).map((g) => [`${g.name} ${g.cols} by ${g.rows}`, g] as const))("%s is identical to the reference, character for character", (_n, g) => {
+  it.each((golden as Golden[]).map((g) => [`${g.name} ${g.cols} by ${g.rows}`, g] as const))("%s is identical to the golden string, character for character", (_n, g) => {
     expect(portrait(g.figures, { cols: g.cols, rows: g.rows })).toEqual(g.expected);
   });
   it("shows each form once with the form name the design uses", () => {
@@ -70,19 +75,123 @@ function sweep(n: number): { figures: Figures; cols: number; rows: number }[] {
   return out;
 }
 
-describe("the port against the live reference script", () => {
+const slow = slowPortrait as (f: unknown, g: unknown) => { text: string; colour: string; form: string };
+const slowId = slowIdHash as (id: number | string) => bigint;
+const slowGrain = slowGrainInt as (h: bigint, c: number, r: number) => bigint;
+
+describe("the fast version against the slow one", () => {
   it("agrees on 600 swept inputs, including missing figures and extreme sizes", () => {
-    for (const { figures, cols, rows } of sweep(600)) expect(portrait(figures, { cols, rows })).toEqual(ref(figures, { cols, rows }));
+    for (const { figures, cols, rows } of sweep(600)) expect(portrait(figures, { cols, rows })).toEqual(slow(figures, { cols, rows }));
   });
   it("agrees on the 50 fixture stars at three grids", () => {
     for (const f of FIXTURE_FIGURES) for (const [cols, rows] of [[21, 11], [33, 20], [19, 11]]) {
-      expect(portrait(f, { cols, rows })).toEqual(ref(f, { cols, rows }));
+      expect(portrait(f, { cols, rows })).toEqual(slow(f, { cols, rows }));
+    }
+  });
+});
+
+describe("the parts that did not change, against the design's script", () => {
+  // The script's grain is Math.sin based and its disc is 3.8 + 1.6 x log10(radius), capped. Setting Math.sin to 0 makes
+  // its grain a constant (0.86), and `portraitWith` is given the old disc and the same constant.
+  const oldDisc = (radius: number, rows: number) => Math.max(1.6, Math.min((rows - 1) / 2 - 0.6, 3.8 + 1.6 * Math.log10(radius)));
+  const old = { disc: oldDisc, grain: () => 0 };
+  it("agrees on 600 swept inputs: colour, form, outline, glow, shading and glyphs", () => {
+    const spy = vi.spyOn(Math, "sin").mockReturnValue(0);
+    try {
+      for (const { figures, cols, rows } of sweep(600)) expect(portraitWith(figures, { cols, rows }, old)).toEqual(ref(figures, { cols, rows }));
+    } finally {
+      spy.mockRestore();
+    }
+  });
+  it("agrees on the 50 fixture stars at three grids", () => {
+    const spy = vi.spyOn(Math, "sin").mockReturnValue(0);
+    try {
+      for (const f of FIXTURE_FIGURES) for (const [cols, rows] of [[21, 11], [33, 20], [19, 11]]) {
+        expect(portraitWith(f, { cols, rows }, old)).toEqual(ref(f, { cols, rows }));
+      }
+    } finally {
+      spy.mockRestore();
+    }
+  });
+  it("gives the same colour and form as the design's script with the real rule, for every swept input", () => {
+    for (const { figures, cols, rows } of sweep(600)) {
+      const a = portrait(figures, { cols, rows });
+      const b = ref(figures, { cols, rows });
+      expect(a.colour).toBe(b.colour);
+      expect(a.form).toBe(b.form);
+      if (b.form === "width unknown") expect(a.text).toBe(b.text); // the outline has no grain and its size did not change
     }
   });
   it("uses the reference's own grid when none is given (31 by 15)", () => {
     const f = { teff: 6000, radius: 1.2, luminosity: 2, id: 77 };
-    expect(portrait(f)).toEqual(ref(f, {}));
     expect(portrait(f).text.split("\n")).toHaveLength(15);
+    expect(portrait(f)).toEqual(slow(f, { cols: 31, rows: 15 }));
+  });
+});
+
+describe("the grain: whole numbers only", () => {
+  it("uses no Math.sin, Math.cos, Math.exp, Math.pow, Math.hypot, Math.sqrt or ** in its source, and no Math.random", () => {
+    const source = grain.toString();
+    expect(source).toContain("Math.imul"); // the check is reading the right code
+    for (const banned of ["Math.sin", "Math.cos", "Math.tan", "Math.exp", "Math.pow", "Math.log", "Math.sqrt", "Math.hypot", "Math.random", "**"]) {
+      expect(source).not.toContain(banned);
+    }
+  });
+  it("does not call any of those functions when a portrait's grain is worked out", () => {
+    const spies = (["sin", "cos", "exp", "pow", "random"] as const).map((n) => vi.spyOn(Math, n));
+    try {
+      grain(Number(slowId(234034)), 5, 5);
+      for (const s of spies) expect(s).not.toHaveBeenCalled();
+    } finally {
+      spies.forEach((s) => s.mockRestore());
+    }
+  });
+  it("gives known answers, worked out with BigInt in the slow version", () => {
+    // id text -> FNV-1a. "0" is 0x350CA8AF, the textbook FNV-1a of the one character "0".
+    expect(slowId(0)).toBe(890022063n);
+    // [id hash, then the 32-bit grain integers for cells (0,0), (1,0), (0,1), (20,10)]
+    const known: [number | string, number, number[]][] = [
+      [0, 890022063, [2510301021, 620915738, 1950149414, 2289911371]],
+      [1, 873244444, [2824766579, 1349877287, 2807748050, 1048726047]],
+      [234034, 2444375553, [3071973118, 3970139079, 1282666809, 3605814065]],
+      [1440825, 1298053245, [292459297, 1169517761, 2018233851, 1799074477]],
+      ["1421102", 766199338, [2119395211, 1881587515, 3976662152, 4215973620]],
+    ];
+    for (const [id, hash, cells] of known) {
+      expect(slowId(id)).toBe(BigInt(hash));
+      [[0, 0], [1, 0], [0, 1], [20, 10]].forEach(([c, r], i) => {
+        expect(grain(hash, c!, r!)).toBe(cells[i]! / 4294967296);
+        expect(slowGrain(BigInt(hash), c!, r!)).toBe(BigInt(cells[i]!));
+      });
+    }
+  });
+  it("matches the BigInt version on every cell of a 60 by 40 picture for 20 ids, and stays in [0, 1)", () => {
+    const next = lcg(77);
+    for (let k = 0; k < 20; k++) {
+      const hash = Math.floor(next() * 4294967296) >>> 0;
+      for (let r = 0; r < 40; r++) {
+        for (let c = 0; c < 60; c++) {
+          const g = grain(hash, c, r);
+          expect(g).toBe(Number(slowGrain(BigInt(hash), c, r)) / 4294967296);
+          expect(g).toBeGreaterThanOrEqual(0);
+          expect(g).toBeLessThan(1);
+        }
+      }
+    }
+  });
+  it("spreads evenly: ten bands of 0 to 1 each hold 8 to 12 per cent of 24,000 cells", () => {
+    const bands = new Array<number>(10).fill(0);
+    const hash = Number(slowId(234034));
+    for (let r = 0; r < 100; r++) for (let c = 0; c < 240; c++) bands[Math.floor(grain(hash, c, r) * 10)]!++;
+    for (const n of bands) {
+      expect(n / 24000).toBeGreaterThan(0.08);
+      expect(n / 24000).toBeLessThan(0.12);
+    }
+  });
+  it("gives a different grain to neighbouring cells and to neighbouring ids", () => {
+    expect(grain(5, 3, 3)).not.toBe(grain(5, 4, 3));
+    expect(grain(5, 3, 3)).not.toBe(grain(5, 3, 4));
+    expect(grain(5, 3, 3)).not.toBe(grain(6, 3, 3));
   });
 });
 
@@ -119,19 +228,59 @@ describe("pictures worked out by hand", () => {
   });
 });
 
-describe("the disc size rule: 3.8 + 1.6 x log10(radius in Suns) rows", () => {
-  it("gives the Sun 3.8 rows and each tenfold step 1.6 rows", () => {
-    expect(discRows(1, 21).rows).toBeCloseTo(3.8, 12);
-    expect(discRows(10, 21).rows).toBeCloseTo(5.4, 12);
-    expect(discRows(0.1, 21).rows).toBeCloseTo(2.2, 12);
-    expect(discRows(1, 21).limit).toBeNull();
+describe("the disc size rule: fitted so 0.1 to 1,000 Suns span the picture", () => {
+  it("gives 1.6 rows at 0.1 Suns and the largest disc at 1,000 Suns, in any picture height", () => {
+    for (const rows of [11, 15, 20, 21]) {
+      const hi = (rows - 1) / 2 - 0.6;
+      expect(discRows(SMALLEST_SUNS, rows).rows).toBeCloseTo(1.6, 12);
+      expect(discRows(LARGEST_SUNS, rows).rows).toBeCloseTo(hi, 12);
+      expect(discRows(LARGEST_SUNS, rows).limit).toBeNull();
+      expect(discRows(SMALLEST_SUNS, rows).limit).toBeNull();
+    }
   });
-  it("keeps the disc between 1.6 rows and 0.6 rows short of the middle, and says when it did", () => {
-    // 11 rows: the middle is 5 rows from the edge, so the largest disc is 4.4 rows.
+  it("works out the two worked examples of the header at 11 rows: the Sun 2.3 rows, a 100-Sun giant 3.7 rows", () => {
+    expect(discRows(1, 11).rows).toBeCloseTo(2.3, 12);
+    expect(discRows(100, 11).rows).toBeCloseTo(3.7, 12);
+    expect(discRows(10, 11).rows).toBeCloseTo(3.0, 12); // each tenfold step is (4.4 - 1.6) / 4 = 0.7 rows
+  });
+  it("grows strictly with the radius from 0.1 to 1,000 Suns at the panel's size (21 by 11)", () => {
+    let last = -Infinity;
+    for (let k = 0; k <= 400; k++) {
+      const R = discRows(10 ** (-1 + k / 100), 11).rows;
+      expect(R).toBeGreaterThan(last);
+      last = R;
+    }
+  });
+  it("makes the disc drawn grow, too: more disc characters for each tenth of a decade of radius", () => {
+    const filled = (radius: number) => portrait({ teff: 5000, radius, luminosity: null, id: 9 }, { cols: 21, rows: 11 }).text.replace(/[ \n]/g, "").length;
+    const counts = [0.1, 0.3, 1, 3, 10, 30, 100, 300, 1000].map(filled);
+    counts.forEach((n, i) => i > 0 && expect(n).toBeGreaterThan(counts[i - 1]!));
+  });
+  it("draws Algol, Arcturus and Betelgeuse at three visibly different sizes (21 by 11)", () => {
+    const size = (radius: number) => discRows(radius, 11).rows;
+    const [algol, arcturus, betelgeuse] = [size(2.7), size(25), size(760)];
+    expect(arcturus - algol).toBeGreaterThan(0.5);
+    expect(betelgeuse - arcturus).toBeGreaterThan(0.5);
+    const filled = (radius: number) => portrait({ teff: 5000, radius, luminosity: null, id: 9 }, { cols: 21, rows: 11 }).text.replace(/[ \n]/g, "").length;
+    expect(new Set([filled(2.7), filled(25), filled(760)]).size).toBe(3);
+  });
+  it("holds the disc at the ends, and says so only beyond 0.1 to 1,000 Suns", () => {
     expect(discRows(1e6, 11)).toEqual({ rows: 4.4, limit: "largest" });
     expect(discRows(1e-6, 11)).toEqual({ rows: 1.6, limit: "smallest" });
-    expect(discRows(2.3, 11).limit).toBeNull();
-    expect(discRows(2.5, 11).limit).toBe("largest"); // in the 21 by 11 panel anything over about 2.4 Suns looks the same
+    expect(discRows(1000.001, 11).limit).toBe("largest");
+    expect(discRows(999, 11).limit).toBeNull();
+    expect(discRows(0.0999, 11).limit).toBe("smallest");
+    expect(discRows(2.7, 11).limit).toBeNull();
+    expect(discRows(760, 11).limit).toBeNull();
+  });
+  it("still draws small stars, and tells a 0.15-Sun star from a 0.5-Sun star", () => {
+    const small = portrait({ teff: 3000, radius: 0.15, luminosity: null, id: 3 }, { cols: 21, rows: 11 }).text;
+    const bigger = portrait({ teff: 3000, radius: 0.5, luminosity: null, id: 3 }, { cols: 21, rows: 11 }).text;
+    expect(small.replace(/[ \n]/g, "").length).toBeGreaterThan(5);
+    expect(bigger.replace(/[ \n]/g, "").length).toBeGreaterThan(small.replace(/[ \n]/g, "").length);
+  });
+  it("leaves a star with no width as the same outline, whatever the rule", () => {
+    expect(portrait({ teff: 5000, radius: null, luminosity: 3, id: 1 }, { cols: 21, rows: 11 }).text).toBe(ref({ teff: 5000, radius: null, luminosity: 3, id: 1 }, { cols: 21, rows: 11 }).text);
   });
 });
 
@@ -211,21 +360,19 @@ describe("the shape of every picture", () => {
 });
 
 describe("the maths library", () => {
-  it("gives the same pictures when sin, exp, log10 and hypot are wrong in the last digit", () => {
-    const originals = { sin: Math.sin, exp: Math.exp, log10: Math.log10, hypot: Math.hypot };
+  it("gives the same pictures when exp, log10 and hypot are wrong in the last digit", () => {
+    const originals = { exp: Math.exp, log10: Math.log10, hypot: Math.hypot };
     const wobble = 1 + 2 * Number.EPSILON; // two units in the last place
     const cases = [...sweep(300), ...FIXTURE_FIGURES.flatMap((figures) => [[21, 11], [33, 20]].map(([cols, rows]) => ({ figures, cols: cols as number, rows: rows as number })))];
     const before = cases.map(({ figures, cols, rows }) => portrait(figures, { cols, rows }));
-    let flip = 1;
     const spies = [
-      vi.spyOn(Math, "sin").mockImplementation((x) => originals.sin(x) * ((flip = -flip), wobble ** flip)),
       vi.spyOn(Math, "exp").mockImplementation((x) => originals.exp(x) * wobble),
       vi.spyOn(Math, "log10").mockImplementation((x) => originals.log10(x) * wobble),
       vi.spyOn(Math, "hypot").mockImplementation((...v: number[]) => originals.hypot(...v) / wobble),
     ];
     try {
       const after = cases.map(({ figures, cols, rows }) => portrait(figures, { cols, rows }));
-      expect(spies[0]!.mock.calls.length).toBeGreaterThan(1000); // the wobble was really used
+      expect(spies[0]!.mock.calls.length).toBeGreaterThan(1000); // the wobble was really used (exp: the glow)
       expect(after).toEqual(before);
     } finally {
       spies.forEach((s) => s.mockRestore());

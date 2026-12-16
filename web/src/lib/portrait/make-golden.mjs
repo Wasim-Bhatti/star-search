@@ -1,10 +1,12 @@
 // Study tier: PLUMBING
 //
-// Makes `golden.json`: the exact output of the reference `portrait()` in
-// `docs/design/concept/source/build-concept-v2.mjs` for the five textbook stars of the
-// design's "portrait rule" board and for each missing-figure form, at the grids the design
-// uses. The tests compare our port with this file, so it is the contract. Run it again only
-// if Wasim changes the rule in the design (and say so in the change):
+// Makes `golden.json`: the output of the slow second implementation (`slow-reference.mjs`)
+// for the five textbook stars of the design's "portrait rule" board and for each
+// missing-figure form, at the grids the design uses. The tests compare the fast version with
+// this file, so it is the contract. Regenerated on 2026-12-16 from the slow version because
+// the grain hash (integer-only) and the disc size rule (fitted to the picture) changed and the
+// design's script still has the old ones; before that it was written from the design's script.
+// Run it again only if the rule changes on purpose (and say so in the change):
 //
 //   node src/lib/portrait/make-golden.mjs        (from web/)
 //
@@ -14,7 +16,7 @@ import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
-const { portrait } = await import(new URL("../../../../docs/design/concept/source/build-concept-v2.mjs", import.meta.url));
+import { slowPortrait as portrait } from "./slow-reference.mjs";
 
 const CASES = [
   ["Proxima Centauri", { teff: 3000, radius: 0.15, luminosity: 0.0017, id: 1440825 }, [[21, 11], [33, 20]]],
