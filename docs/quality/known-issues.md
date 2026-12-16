@@ -7,7 +7,9 @@ What is wrong, unfinished or unproven. Each has a plan or a named owner.
 | Issue | Effect | Plan |
 |---|---|---|
 | The map runs on 50 sample stars; periods, amplitudes and matches are illustrative | Labelled "Illustrative" on the page | Real data follows D2, C3 to C6 and D5 |
-| CORE C1 and C2 are unreviewed | Nothing built on them may reach `main` | Wasim's review |
+| CORE C1, C2 and C3 are unreviewed | Nothing built on them may reach `main` | Wasim's review |
+| Drift removal's default window is two days: variation with a period of about 1 to 8 days is bent or removed | The period search and the amplitude on the map inherit it | Choose the window and the period range together, in C4 |
+| The half-day gap default assumes TESS's mid-sector break is longer than half a day; only a five-hour sample was available | Unproven on a whole sector | Check against a full sector in D2 |
 | The TIC has no radius or luminosity for Algol, Betelgeuse and Arcturus, no luminosity for Sirius, and a stored 0 for Proxima | Their portraits take the "unknown" form | `d4b` |
 | The outline for an unknown width (3.8 rows) is larger than the Sun's disc (2.3 rows) | An unknown star can look bigger than a known one | To be decided with the designer |
 | The designer's concept script (`docs/design/concept/source/build-concept-v2.mjs`) still has the old portrait size and grain rules | The boards differ from the built portraits | Designer |

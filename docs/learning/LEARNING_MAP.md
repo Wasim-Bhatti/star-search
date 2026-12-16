@@ -19,22 +19,25 @@ Created 2026-12-13.
   on `phase-2`, with no limit on the queue, but **none of it merges to `main` until he
   has reviewed it**. The count below is kept current by every change that adds CORE code.
 
-## Waiting for Wasim's review on 2026-12-15
+## Waiting for Wasim's review on 2026-12-16
 
-**CORE: 2 changes, 32 lines of CORE code** (unchanged since 2026-12-14; lines of code,
-not counting docstrings and comments; 142 lines in the file with its docstrings). These
-must be reviewed before any CORE code reaches `main`:
+**CORE: 3 changes, 64 lines of CORE code** (C3 added 2026-12-16; lines of code in the
+function bodies, not counting signatures, docstrings, comments or blank lines; 142 lines
+in `rolling_median.py` and 170 in `detrend.py` with their docstrings). These must be
+reviewed before any CORE code reaches `main`:
 
 | Change | Function | Lines of code | Walkthrough |
 | --- | --- | --- | --- |
 | C1 | `rolling_median_by_sorting` (with `_check_window`, `_median_of_sorted`) | 17 | [C1](walkthroughs/2026-12-14-rolling_median_by_sorting.md) |
 | C2 | `rolling_median` | 15 | [C2](walkthroughs/2026-12-14-rolling_median.md) |
+| C3 | `detrend` (with `_positive_days`, `_window_in_points`, `_pieces`) | 32 | [C3](walkthroughs/2026-12-16-detrend.md) |
 
 Study them in that order. The public map will be built on them only after this table is
 empty, or `docs/product/roadmap.md` says which unreviewed CORE code a public page uses.
 
-**SUPPORTING: 26 modules not yet reviewed** (rows 1, 2 and 5 to 28 below): 8 in the
-Python data pipeline and 18 in the map's front end. For these Wasim needs the approach and
+**SUPPORTING: 28 modules not yet reviewed** (rows 1, 2, 4a, 5 to 20, 20a and 21 to 28
+below): 9 in the Python data pipeline and its specifications, and 19 in the map's front
+end. (The count said 26 before C3; it had not yet counted row 20a, added 2026-12-16.) For these Wasim needs the approach and
 its trade-offs, not every line. They do not block `main`.
 
 **Front-end code on `phase-2` (F0, F1, F2, F3, F4, F5) uses no CORE code.**
@@ -52,6 +55,8 @@ nothing else changed.
 | 2 | `tests/test_rolling_median.py` | SUPPORTING | 2026-12-12 | Its own module docstring; Tool 1 doc, Exercise 3 | | Read before row 3: it says what "correct" means |
 | 3 | `src/starsearch/algorithms/rolling_median.py`: C1, `rolling_median_by_sorting` | CORE | 2026-12-14 | [Walkthrough C1](walkthroughs/2026-12-14-rolling_median_by_sorting.md); STUDY: "Median and mean", "Sliding window", "Counting the work" | | 17 lines of code. Read before C2 |
 | 4 | `src/starsearch/algorithms/rolling_median.py`: C2, `rolling_median` | CORE | 2026-12-14 | [Walkthrough C2](walkthroughs/2026-12-14-rolling_median.md); STUDY: "Binary search and a sorted window" | | 15 lines of code. Uses C1's helpers |
+| 4a | `tests/test_detrend.py` | SUPPORTING | 2026-12-16 | Its own module docstring; [Walkthrough C3](walkthroughs/2026-12-16-detrend.md) | | Read before row 4b: the slow reference `reference_detrend`, the worked example, and the window's trade-off stated in numbers (a fast sine kept within 15%, a slow one mostly removed) |
+| 4b | `src/starsearch/algorithms/detrend.py`: C3, `detrend` | CORE | 2026-12-16 | [Walkthrough C3](walkthroughs/2026-12-16-detrend.md); STUDY: "Removing drift: divide by a rolling median", "The window decides what is drift", "Never across a gap"; picture: `docs/learning/tools/detrend_before_after.py` | | 32 lines of code. Calls C2's `rolling_median` on each piece between gaps. The default window (2 days) is a real choice: be able to say what it keeps, what it removes, and what it bends |
 | 5 | `src/starsearch/data/tic.py` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" docstring; `docs/data/sources/tess.md` (TIC section) | | Why TIC values (2019, Gaia DR2, Bailer-Jones distances) are for linking and labelling, not the best distances |
 | 6 | `src/starsearch/mapdata/base_catalogue.py` | SUPPORTING | 2026-12-14 (extended the same day: TIC fields, coverage, spectral-type fallback) | Its docstring; `docs/data/MAP_DATA.md` ("Distance uncertainty", "The base catalogue") | | The choices to defend: one best parallax (Gaia DR3 or Hipparcos, smaller relative error), the three distance classes, plain inversion with no prior, the temperature order (Gaia, TIC, colour formula, spectral-type estimate), and how a star is joined to the TIC (HIP, then Gaia ID, then position for bright stars) |
 | 7 | `src/starsearch/mapdata/crossmatch.py` | SUPPORTING | 2026-12-14 | Its docstring; `docs/data/MAP_DATA.md` | | Why the radius grows with proper motion, and why the magnitude check applies only to visual bands |
@@ -79,8 +84,8 @@ nothing else changed.
 | 28 | `web/src/components/panel/figures.ts` | SUPPORTING | 2026-12-15 | Its "Approach and trade-offs" | | The rule: a figure is shown only if the file holds it, and as exactly what it is; missing and impossible (zero or less) are both "not yet known", with the source "none yet". Two figures for a distance word (sure within about 10%, rough up to about a third); no number at all for an unknown distance; why the close-pair warning is a two-number list until the data has a flag |
 
 Planned modules get a row when the package that writes them starts. Next, from
-`docs/product/roadmap.md`: drift removal (C3), period search (C4), the fingerprint (C5)
-and stars like this one (C6), all CORE.
+`docs/product/roadmap.md`: period search (C4), the fingerprint (C5) and stars like this
+one (C6), all CORE.
 
 ## Every source file and its tier on 2026-12-14 (updated the same day)
 
@@ -94,6 +99,9 @@ above.
 | `src/starsearch/__init__.py` | PLUMBING | Package marker and version |
 | `src/starsearch/algorithms/__init__.py` | PLUMBING | Package marker; states the "no network or file access" rule |
 | `src/starsearch/algorithms/rolling_median.py` | CORE | The first idea the engine stands on: a robust baseline that ignores spikes and dips. Written 2026-12-14 (C1, C2) |
+| `src/starsearch/algorithms/detrend.py` | CORE | Drift removal: what counts as drift, gaps, and dividing by the trend. Written 2026-12-16 (C3) |
+| `tests/test_detrend.py` | SUPPORTING | Specification and slow reference for a CORE module |
+| `docs/learning/tools/detrend_before_after.py` | PLUMBING | Draws the before-and-after picture for C3; changes no result |
 | `src/starsearch/data/__init__.py` | PLUMBING | Package marker |
 | `src/starsearch/data/tess.py` | SUPPORTING | Choices that change results: which flux column, which quality flags to drop |
 | `src/starsearch/data/http.py` | PLUMBING | The polite HTTPS client every data client uses: https only, byte cap, timeouts, retries with back-off |
@@ -134,6 +142,12 @@ above.
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-16** CORE change C3 (drift removal), new files, proposed by the C3 worker.
+  `src/starsearch/algorithms/detrend.py`: CORE (the folder default, and an idea an
+  interviewer would expect Wasim to explain). `tests/test_detrend.py`: SUPPORTING (the
+  default for the specification of CORE code). `docs/learning/tools/detrend_before_after.py`:
+  PLUMBING (draws a picture, changes no result). Wasim to confirm or raise. The "reviewed
+  by Wasim" column is left empty.
 - **2026-12-16** Front-end package F4b (the portrait: the same on every device, and the size
   rule). New file `web/src/lib/portrait/slow-reference.mjs`: SUPPORTING, proposed by the F4b
   worker (the second, slow version of the rule that `golden.json` and the tests check the fast

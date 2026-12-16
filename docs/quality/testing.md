@@ -6,7 +6,7 @@ How to check a change. A result here is only as fresh as its date.
 
 | Check | Command | Expected | Last seen |
 |---|---|---|---|
-| Python tests | `python -m pytest` | 226 passed, 4 deselected | 2026-12-16, orchestrator, at `8e8b63b` |
+| Python tests | `python -m pytest` | 274 passed, 4 deselected | 2026-12-16, orchestrator, with C3 |
 | Speed | `python -m pytest -m slow` | 1 passed; 200,000 points in about 0.14 s | 2026-12-14 |
 | Python lint | `python -m ruff check .` | clean | 2026-12-16, orchestrator |
 | Types (in `web/`) | `npm run typecheck` | exit 0 | 2026-12-16, orchestrator |

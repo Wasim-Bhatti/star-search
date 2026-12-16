@@ -4,9 +4,9 @@ The order of work. A plan's own "Resume here" says exactly where it stopped. Wha
 
 ## Where we are
 
-On `phase-2`: the base catalogue of 11,756 stars is built and packed for the browser; the front end draws the map, picks a star, shows its panel, portrait and light curve, and has its credits and text pages, **all on 50 sample stars with illustrative periods and matches.** Two CORE changes (the rolling median, 32 lines) are written and awaiting Wasim's review. The matching engine itself (drift removal, period search, fingerprint, similarity) is not yet written.
+On `phase-2`: the base catalogue of 11,756 stars is built and packed for the browser; the front end draws the map, picks a star, shows its panel, portrait and light curve, and has its credits and text pages, **all on 50 sample stars with illustrative periods and matches.** Three CORE changes (the rolling median and drift removal, 64 lines) are written and awaiting Wasim's review. The rest of the matching engine (period search, fingerprint, similarity) is not yet written.
 
-**What paces the release is the CORE chain C3 to C6 and how fast Wasim reviews it.** Everything else runs beside it.
+**What paces the release is the CORE chain C4 to C6 and how fast Wasim reviews it.** Everything else runs beside it.
 
 ```text
 C3 drift ─► C4 period ─► C5 fingerprint ─► C6 similarity ─► D5 matches ─► release
@@ -17,7 +17,7 @@ D2 light curves for 10,685 stars, D4b sizes, the front end (in parallel) ──�
 
 | Order | Plan | What | State |
 |---|---|---|---|
-| 1 | C3, to be written | Drift removal (CORE): before and after plot on the sample; walkthrough | not started |
+| 1 | C4, to be written | Period search (CORE). The period range must be chosen together with C3's window: a two-day window bends or removes variation with periods of about 1 to 8 days | not started; a decision for Wasim first |
 | 2 | [`d4b-radius-and-luminosity`](../plans/active/d4b-radius-and-luminosity.md) | Radius and luminosity from Gaia where the TIC has none (Algol, Betelgeuse, Arcturus and others) | not started |
 | 3 | [`f1b-f5b-how-the-dots-were-made`](../plans/active/f1b-f5b-how-the-dots-were-made.md) | Small follow-ups to the data adapter and the light curve | not started |
 | 4 | [`d2a-more-fixture-curves`](../plans/active/d2a-more-fixture-curves.md) | More real light curves in the sample set | not started |
@@ -28,7 +28,7 @@ D2 light curves for 10,685 stars, D4b sizes, the front end (in parallel) ──�
 
 | Plan | What |
 |---|---|
-| C4, C5, C6 (CORE), to be written | Period search (astropy's Lomb-Scargle, with the choices explained); fingerprint; ten nearest by fingerprint |
+| C5, C6 (CORE), to be written | Fingerprint; ten nearest by fingerprint |
 | D2, to be written | Light curves for the 10,685 covered stars: about 21 GB to read from the public bucket, on a machine with the bandwidth, not the shared workspace |
 | D5, to be written | Matches and "How light changes" positions, worked out ahead for v0.1 |
 | [`f7-stars-like-this`](../plans/active/f7-stars-like-this.md) | The matches shown with threads around us. Needs D5 for real data |
@@ -58,3 +58,4 @@ Each was verified by the orchestrator before its commit.
 | Picking and the star panel | `916154d` |
 | Credits and the two text pages | `5d6bbec` |
 | Portraits use a whole-number hash; big stars draw larger | `8e8b63b` |
+| CORE C3: drift removal, with its walkthrough. **Awaiting Wasim's review** | see `git log` |

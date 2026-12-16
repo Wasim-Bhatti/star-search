@@ -262,6 +262,80 @@ Ten: 2^10 = 1,024 is the first power of two above 1,001, and each comparison hal
 is left.
 </details>
 
+### Removing drift: divide by a rolling median
+
+**In one line.** Find the usual level of the light around every moment, and divide each
+reading by it, so that what is left is the star's own variation around 1.0.
+
+**Picture it.** A coast road that slowly climbs and falls, with waves breaking beside it.
+To measure the waves, you measure each one from the road beside it, not from sea level.
+The rolling median is the road; dividing by it leaves the waves.
+
+```
+result = flux / rolling median of flux
+```
+
+**Here.** `detrend` in `src/starsearch/algorithms/detrend.py` (CORE change C3). We divide
+rather than subtract so that the result is relative: a 1% dip reads 0.99 on a bright
+star and a faint one alike, which is what comparing stars needs.
+
+**Check yourself.** A star's flux is 2,000 and its trend is 2,000, then a dip takes the
+flux to 1,980 while the trend stays put. What does the result read?
+
+<details><summary>Answer</summary>
+1,980 / 2,000 = 0.99: a 1% dip. The flux units have cancelled out.
+</details>
+
+### The window decides what is drift
+
+**In one line.** A rolling median of a window W keeps variation much faster than W,
+removes variation much slower than W, and bends what lies in between.
+
+**Picture it.** A sieve. Fine sand (fast flickers, short dips) falls through and stays in
+the light curve; big stones (slow drift) are caught and taken away. Pebbles of about the
+mesh size get stuck halfway, and come out a different shape.
+
+**Here.** The default window is 2 days. Measured on 2026-12-16: a sine whose period is
+at most a sixth of the window keeps 89% to 111% of its amplitude; a dip covering less
+than half the window is kept whole; a sine four times slower than the window keeps about
+8%. Near one period per window the result can even be larger than the real variation.
+The window is an argument (`window_days`), and the period search (C4) must be chosen
+with it in mind.
+
+**Check yourself.** With a 2-day window, does a star that brightens and fades every
+12 hours keep its amplitude? One that does so every 10 days?
+
+<details><summary>Answer</summary>
+12 hours is a quarter of the window, so the window holds four periods: the sine is
+kept (four is a whole number, so in fact exactly; near four, within about 20%). 10 days
+is five times the window: the median follows it as drift, and only a few per cent is
+left.
+</details>
+
+### Never across a gap
+
+**In one line.** Cut a light curve into pieces wherever the readings stop for a while,
+and give each piece its own trend.
+
+**Picture it.** Two recordings of the same singer made on different days, with different
+microphones. Averaging the volume across the join would make the end of one and the
+start of the other wrong. Treat each recording alone.
+
+**Here.** `detrend` cuts the curve wherever one reading comes more than `max_gap_days`
+(half a day by default) after the one before, then runs the rolling median on each piece.
+TESS pauses near the middle of each sector to send its data home, and the light after
+the pause often starts at a different level. The limit must be longer than the usual
+step between readings, or every reading becomes a piece of its own.
+
+**Check yourself.** Flux 1, 2, 3, then a gap, then 10, 20, 30, with a window of three
+readings. What is the trend at the reading 3, inside its piece, and what would it be if
+the window reached across the gap?
+
+<details><summary>Answer</summary>
+Inside its piece the window holds 2 and 3 (it is cut off at the gap), so the trend is
+2.5. Across the gap it would hold 2, 3 and 10, and the trend would be 3.
+</details>
+
 ### Columns of typed arrays, not a list of objects
 
 **In one line.** Store each field of the catalogue as one block of plain numbers, so
@@ -503,6 +577,7 @@ Questions that are not answered yet. Move each one into an entry when it is.
 | 2026-12-14 | Entry added: "Binary search and a sorted window" (with CORE C2) | Not yet reviewed |
 | 2026-12-14 | Entries added with F2: "One draw call for thousands of stars", "Level of detail: dust near the centre", "A scale bar and a ladder that agree with the camera", "Placing labels so none overlap", "Losing the graphics context" | Not yet reviewed |
 | 2026-12-14 | Entries added with F1: "Parallax, and how sure a distance is", "Galactic longitude, and the Around us map", "Columns of typed arrays, not a list of objects", "Check input at the boundary" | Not yet reviewed |
+| 2026-12-16 | Entries added with CORE C3: "Removing drift: divide by a rolling median", "The window decides what is drift", "Never across a gap" | Not yet reviewed |
 
 ## Entry template
 

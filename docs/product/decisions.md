@@ -28,5 +28,5 @@ His decisions in force for Star Search, in his words where he gave them. Every d
 
 ## Waiting for him
 
-1. Review CORE C1 and C2 (32 lines): [`../learning/LEARNING_MAP.md`](../learning/LEARNING_MAP.md).
+1. Review CORE C1, C2 and C3 (64 lines): [`../learning/LEARNING_MAP.md`](../learning/LEARNING_MAP.md).
 2. Try the preview on his own devices: [`../quality/release-checklist.md`](../quality/release-checklist.md).

@@ -15,7 +15,7 @@ Turns a star's light curve into a short fingerprint, and finds the ten stars who
 
 ## Code
 
-`src/starsearch/algorithms/` (the rolling median today), `src/starsearch/data/` (loading and cleaning TESS light curves).
+`src/starsearch/algorithms/` (the rolling median and drift removal today), `src/starsearch/data/` (loading and cleaning TESS light curves).
 
 ## Tests
 
@@ -23,4 +23,4 @@ Turns a star's light curve into a short fingerprint, and finds the ten stars who
 
 ## Not built yet
 
-Drift removal (C3), period search (C4), fingerprint (C5), similarity (C6), and the matches worked out ahead for the map (D5). The periods, amplitudes and matches the map shows today are illustrative.
+Period search (C4), fingerprint (C5), similarity (C6), and the matches worked out ahead for the map (D5). The periods, amplitudes and matches the map shows today are illustrative.
