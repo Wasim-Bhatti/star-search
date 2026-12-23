@@ -1,6 +1,7 @@
 {
  "format": "star-search-columns",
  "version": 1,
+ "sample": true,
  "rows": 50,
  "byte_order": "little",
  "nulls": {
@@ -12,8 +13,8 @@
  },
  "columns": [
   {
-   "name": "athyg_id",
-   "file": "athyg_id.bin",
+   "name": "star_id",
+   "file": "star_id.bin",
    "dtype": "<u4",
    "unit": "",
    "description": "AT-HYG v4.0 row id; 0 = none",

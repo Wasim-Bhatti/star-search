@@ -1,0 +1,202 @@
+{
+ "format": "star-search-deep",
+ "version": 1,
+ "log10_min_ly": 1.0,
+ "log10_max_ly": 11.0,
+ "distance": "the distance today (comoving), Planck 2018 cosmology where a redshift was used",
+ "built_at": "2026-12-23T07:34:15Z",
+ "oldest_light_ly": 45284923486.106995,
+ "cone_latitude_deg": [
+  54,
+  58
+ ],
+ "credits": [
+  "Star clusters: Hunt & Reffert 2023, A&A 673, A114 (VizieR J/A+A/673/A114), from Gaia DR3.",
+  "Globular clusters: W. E. Harris, catalogue of 1997 (VizieR VII/202).",
+  "Milky Way centre: GRAVITY Collaboration 2019, A&A 625, L10.",
+  "Galaxy distances: Tully et al. 2023, Cosmicflows-4, ApJ 944, 94 (VizieR J/ApJ/944/94).",
+  "Galaxy names and brightness: Huchra et al. 2012, 2MASS Redshift Survey, ApJS 199, 26.",
+  "Cosmic web and quasars: DESI Data Release 1 (DESI Collaboration 2026), CC BY 4.0, read from NOIRLab's Astro Data Lab. This research used data obtained with the Dark Energy Spectroscopic Instrument (DESI). DESI construction and operations is managed by the Lawrence Berkeley National Laboratory.",
+  "Redshift to distance: Planck 2018 cosmology, through Astropy."
+ ],
+ "layers": [
+  {
+   "id": "clusters",
+   "file": "clusters.bin",
+   "count": 7046,
+   "bytes": 28184
+  },
+  {
+   "id": "globulars",
+   "file": "globulars.bin",
+   "count": 145,
+   "bytes": 580
+  },
+  {
+   "id": "galaxies",
+   "file": "galaxies.bin",
+   "count": 55877,
+   "bytes": 223508
+  },
+  {
+   "id": "web",
+   "file": "web.bin",
+   "count": 195401,
+   "bytes": 781604
+  },
+  {
+   "id": "web_far",
+   "file": "web_far.bin",
+   "count": 168821,
+   "bytes": 675284
+  },
+  {
+   "id": "quasars",
+   "file": "quasars.bin",
+   "count": 76650,
+   "bytes": 306600
+  }
+ ],
+ "landmarks": [
+  {
+   "name": "Centre of the Milky Way",
+   "what": "a black hole of 4 million Suns sits here",
+   "l": 0.0,
+   "ly": 26670.0,
+   "source": "GRAVITY 2019"
+  },
+  {
+   "name": "Hyades",
+   "what": "the nearest star cluster",
+   "l": 179.873,
+   "ly": 153.9,
+   "source": "Hunt & Reffert 2023"
+  },
+  {
+   "name": "Pleiades",
+   "what": "the Seven Sisters",
+   "l": 166.525,
+   "ly": 439.8,
+   "source": "Hunt & Reffert 2023"
+  },
+  {
+   "name": "Beehive Cluster",
+   "what": "star cluster",
+   "l": 205.916,
+   "ly": 598.5,
+   "source": "Hunt & Reffert 2023"
+  },
+  {
+   "name": "Double Cluster",
+   "what": "star cluster",
+   "l": 134.636,
+   "ly": 7435.0,
+   "source": "Hunt & Reffert 2023"
+  },
+  {
+   "name": "Omega Centauri",
+   "what": "a ball of millions of old stars",
+   "l": 309.1,
+   "ly": 16630.0,
+   "source": "Harris 1997"
+  },
+  {
+   "name": "Hercules Cluster",
+   "what": "Messier 13, a ball of old stars",
+   "l": 59.01,
+   "ly": 22830.0,
+   "source": "Harris 1997"
+  },
+  {
+   "name": "47 Tucanae",
+   "what": "a ball of old stars",
+   "l": 305.9,
+   "ly": 14020.0,
+   "source": "Harris 1997"
+  },
+  {
+   "name": "Large Magellanic Cloud",
+   "what": "a small galaxy beside ours",
+   "l": 280.465,
+   "ly": 161000.0,
+   "source": "Cosmicflows-4"
+  },
+  {
+   "name": "Small Magellanic Cloud",
+   "what": "a small galaxy beside ours",
+   "l": 302.808,
+   "ly": 208500.0,
+   "source": "Cosmicflows-4"
+  },
+  {
+   "name": "Andromeda Galaxy",
+   "what": "the nearest big galaxy",
+   "l": 121.174,
+   "ly": 2436000.0,
+   "source": "Cosmicflows-4"
+  },
+  {
+   "name": "Triangulum Galaxy",
+   "what": "Messier 33",
+   "l": 133.61,
+   "ly": 2781000.0,
+   "source": "Cosmicflows-4"
+  },
+  {
+   "name": "Centaurus A",
+   "what": "a galaxy with a bright, active centre",
+   "l": 309.518,
+   "ly": 11830000.0,
+   "source": "Cosmicflows-4"
+  },
+  {
+   "name": "Whirlpool Galaxy",
+   "what": "Messier 51",
+   "l": 104.852,
+   "ly": 27150000.0,
+   "source": "Cosmicflows-4"
+  },
+  {
+   "name": "Pinwheel Galaxy",
+   "what": "Messier 101",
+   "l": 102.037,
+   "ly": 22040000.0,
+   "source": "Cosmicflows-4"
+  },
+  {
+   "name": "Sombrero Galaxy",
+   "what": "Messier 104",
+   "l": 298.461,
+   "ly": 30460000.0,
+   "source": "Cosmicflows-4"
+  },
+  {
+   "name": "Virgo Cluster",
+   "what": "Messier 87, the heart of the nearest big galaxy cluster",
+   "l": 283.777,
+   "ly": 54690000.0,
+   "source": "Cosmicflows-4"
+  },
+  {
+   "name": "Fornax Cluster",
+   "what": "a cluster of galaxies",
+   "l": 236.716,
+   "ly": 67340000.0,
+   "source": "Cosmicflows-4"
+  },
+  {
+   "name": "Perseus Cluster",
+   "what": "a cluster of galaxies",
+   "l": 150.576,
+   "ly": 201700000.0,
+   "source": "Cosmicflows-4"
+  },
+  {
+   "name": "Coma Cluster",
+   "what": "a cluster of over a thousand galaxies",
+   "l": 58.086,
+   "ly": 307900000.0,
+   "source": "Cosmicflows-4"
+  }
+ ]
+}

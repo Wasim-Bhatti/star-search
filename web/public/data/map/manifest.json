@@ -1,0 +1,137 @@
+{
+  "product": "Star Search base catalogue",
+  "built_at": "2026-12-23T08:17:39Z",
+  "code": {
+    "package": "starsearch",
+    "version": "0.0.1",
+    "commit": "cf4ab6ef7472a4470becd4540086a08ceb59371b",
+    "dirty": true
+  },
+  "selection": "stars within 100 light years or brighter than magnitude 6.5",
+  "distance_classes": "sure: parallax/error >= 10; rough: 3 to 10; unknown: below 3",
+  "sources": [
+    {
+      "name": "Hipparcos main catalogue (I/239/hip_main)",
+      "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=I%2F239%2Fhip_main&-out=HIP%2CRAICRS%2CDEICRS%2CVmag%2CB-V%2CSpType%2CHD%2CpmRA%2CpmDE&-out.max=unlimited",
+      "rows": 118218
+    },
+    {
+      "name": "Hipparcos parallaxes (I/311/hip2)",
+      "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=I%2F311%2Fhip2&-out=HIP%2CPlx%2Ce_Plx&-out.max=unlimited",
+      "rows": 117955
+    },
+    {
+      "name": "Gaia Catalogue of Nearby Stars (J/A+A/649/A6)",
+      "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FA%2BA%2F649%2FA6%2Ftable1c&-out=GaiaEDR3%2CRA_ICRS%2CDE_ICRS%2CPlx%2CpmRA%2CpmDE%2CGmag%2CBPmag%2CRPmag%2CRV%2CDist50&Dist50=%3C0.030660&-out.max=unlimited",
+      "rows": 9277
+    },
+    {
+      "name": "Bright Star Catalogue (V/50)",
+      "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=V%2F50%2Fcatalog&-out=HR%2CName%2CHD&-out.max=unlimited",
+      "rows": 9110
+    },
+    {
+      "name": "Fifth Catalogue of Nearby Stars (J/A+A/670/A19)",
+      "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FA%2BA%2F670%2FA19%2Fcns5&-out=GJ%2CComp%2CGaiaDR3%2CHIP&-out.max=unlimited",
+      "rows": 5909
+    },
+    {
+      "name": "IAU Catalog of Star Names",
+      "url": "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt",
+      "rows": 451
+    },
+    {
+      "name": "gaiadr3.hipparcos2_best_neighbour",
+      "url": "https://gea.esac.esa.int/tap-server/tap/sync",
+      "rows": 99042
+    },
+    {
+      "name": "Gaia DR3 gaia_source",
+      "release": "DR3",
+      "endpoint": "https://gea.esac.esa.int/tap-server/tap/sync",
+      "query_template": "SELECT source_id, parallax, parallax_error, teff_gspphot, phot_g_mean_mag, bp_rp, ruwe, phot_variable_flag, radial_velocity FROM gaiadr3.gaia_source WHERE source_id IN (<ids>)",
+      "batches": 16,
+      "rows": 15989,
+      "licence": "CC BY-NC 3.0 IGO"
+    },
+    {
+      "name": "Hipparcos new reduction (I/311/hip2)",
+      "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=I%2F311%2Fhip2&-out=HIP%2CPlx%2Ce_Plx&-out.max=unlimited",
+      "rows": 117955
+    },
+    {
+      "name": "AAVSO VSX (B/vsx/vsx)",
+      "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=B%2Fvsx%2Fvsx&-out=OID%2CName%2CType%2CPeriod%2Cmax%2Cn_max%2CRAJ2000%2CDEJ2000&max=%3C9.0&-out.max=unlimited",
+      "rows": 25756
+    },
+    {
+      "name": "TESS Input Catalog, by HIP number and by Gaia ID",
+      "release": "20190415",
+      "endpoint": "https://mast.stsci.edu/api/v0/invoke",
+      "requested": {
+        "hip": 10647,
+        "gaia": 7118,
+        "position": 36
+      },
+      "rows": {
+        "hip": 10752,
+        "gaia": 6708,
+        "position": 33
+      }
+    },
+    {
+      "name": "MAST TESS observations (Mast.Caom.Filtered), SPOC 120 s",
+      "endpoint": "https://mast.stsci.edu/api/v0/invoke",
+      "requested": 17471,
+      "stars_with_light_curves": 15749
+    },
+    {
+      "name": "Mamajek dwarf sequence (spectral type to temperature)",
+      "release": "2022.04.16",
+      "url": "https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt",
+      "rows": 87
+    },
+    {
+      "name": "NASA Exoplanet Archive (pscomppars)",
+      "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync",
+      "rows": 6488,
+      "stars": 441
+    }
+  ],
+  "counts": {
+    "stars": 17765,
+    "near_100ly": 9387,
+    "naked_eye": 8886,
+    "dist_class": {
+      "sure": 17225,
+      "rough": 490,
+      "unknown": 50
+    },
+    "dist_source": {
+      "Hipparcos (van Leeuwen 2007)": 2275,
+      "Gaia DR3": 15488,
+      "no parallax error given": 2
+    },
+    "teff_source": {
+      "TIC (version 20190415)": 7610,
+      "Gaia DR3 GSP-Phot": 7691,
+      "derived from B-V (Ballesteros 2012)": 688,
+      "unknown": 849,
+      "estimate from spectral type (Mamajek dwarf sequence 2022.04.16; Pecaut & Mamajek 2013)": 6,
+      "estimate from Gaia BP-RP colour (Mamajek dwarf sequence 2022.04.16)": 921
+    },
+    "vsx_labelled": 3680,
+    "tic_matched": 17334,
+    "with_light_curve": 15671,
+    "with_radius": 16897,
+    "with_luminosity": 16867,
+    "teff_estimates": 927
+  },
+  "outputs": {
+    "base_catalogue.csv": {
+      "rows": 17765,
+      "bytes": 8818803,
+      "sha256": "e45277424f226668f665b1716c10db3e7929140772c29fdca513b1091059e74f"
+    }
+  }
+}
