@@ -20,7 +20,9 @@ export {
   loadLightCurveIndex, loadLightFeatures, loadMatches, lightCurvePath, parseLightCurveIndex, parseLightFeatures,
   parseMatches, type LightCurveEntry, type LightCurveIndex, type LightFeature, type LightFeatures, type Matches,
 } from "./sidefiles";
-export { FIXTURES_BASE, fetchSource, type Source } from "./source";
+export { FOLD_STEPS, loadFolds, parseFolds, type Folds } from "./folds";
+export { loadPlanets, parsePlanets, type Planet, type Planets } from "./planets";
+export { DATA_BASE, FIXTURES_BASE, fetchSource, type Source } from "./source";
 export {
   DIST_LABELS, DIST_ROUGH, DIST_SURE, DIST_UNKNOWN, DataError, plainMessage, type DistClassCode,
 } from "./types";

@@ -20,6 +20,7 @@ import type { RefObject } from "preact";
 import type { Catalogue, Source } from "../../lib/data";
 import { Picker } from "../../lib/pick";
 import type { MapControls } from "../map";
+import type { DeepHit } from "../map/controller";
 import { loadPanelData, type PanelData } from "./data";
 import { describeStar, figureInput } from "./figures";
 
@@ -30,6 +31,8 @@ export type PickLayerProps = {
   /** The chosen row, or -1. */
   chosen: number;
   onChoose: (row: number) => void;
+  /** A click that met no star but did meet a cluster or a galaxy. */
+  onChooseDeep: (hit: DeepHit) => void;
   /** The layer gives the app the map's box here, so the panel can send focus back to it. */
   anchor: RefObject<HTMLElement | null>;
 };
@@ -38,7 +41,7 @@ const WIDE = "(min-width: 900px)";
 const STILL_FRAMES = 12;
 const HOVER_GAP_PX = 16;
 
-export function PickLayer({ stars, source, controls, chosen, onChoose, anchor }: PickLayerProps) {
+export function PickLayer({ stars, source, controls, chosen, onChoose, onChooseDeep, anchor }: PickLayerProps) {
   const root = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const cardName = useRef<HTMLElement>(null);
@@ -51,8 +54,8 @@ export function PickLayer({ stars, source, controls, chosen, onChoose, anchor }:
 
   const rehover = useRef<() => void>(() => undefined);
   // Newest values for the listeners, which are attached once.
-  const live = useRef({ chosen, cursor, data, onChoose });
-  live.current = { chosen, cursor, data, onChoose };
+  const live = useRef({ chosen, cursor, data, onChoose, onChooseDeep });
+  live.current = { chosen, cursor, data, onChoose, onChooseDeep };
 
   // The panel's extra files are fetched when the visitor first shows interest in the map, so a visit that never touches it costs nothing.
   useEffect(() => {
@@ -136,7 +139,9 @@ export function PickLayer({ stars, source, controls, chosen, onChoose, anchor }:
       if ((e.target as Element | null)?.closest("button, a, input, summary") != null) return;
       const { x, y } = local(e);
       const row = picker.at(x, y);
-      if (row >= 0) live.current.onChoose(row);
+      if (row >= 0) return live.current.onChoose(row);
+      const hit = controls.handle?.pickDeep(x, y) ?? null;
+      if (hit !== null) live.current.onChooseDeep(hit);
     };
 
     // The hover card: at most one question per frame, mouse only, wide screens only.

@@ -9,7 +9,11 @@
 import type { Catalogue } from "../../lib/data";
 import { DIST_ROUGH, DIST_UNKNOWN, LY_PER_PC } from "../../lib/data";
 import {
-  Camera, StarRenderer, StillFrame, buildStarBuffers, createPlacement, formatLy, labelCap, placeLabels, placeOnScreen,
+  deepPlace, LAYER_STYLES, NAMED_LAYERS, pack, starCrowding, starsAt, unpack, windowAt,
+  type DeepSky, type LayerId, type NamedLayer,
+} from "../../lib/deep";
+import {
+  Camera, DeepRenderer, NO_PLACE_PX, StarRenderer, StillFrame, buildStarBuffers, createPlacement, formatLy, labelCap, placeLabels, placeOnScreen,
   rankLabelRows, type FrameState, type Rect, type Viewport,
 } from "../../lib/render";
 import { MAX_LABEL_RECTS } from "../../lib/render/shaders";
@@ -20,6 +24,19 @@ import { Overlay, type LabelSource } from "./overlay";
 import { WORDS, describeMap } from "./words";
 
 const sixty = (x: number): string => formatLy(Number(x.toPrecision(2)));
+
+/** Something beyond the stars that a visitor pointed at. */
+export type DeepHit = { readonly layer: NamedLayer; readonly index: number; readonly glonDeg: number; readonly ly: number };
+
+/** Where a star that is not on the screen is said to be: far enough that nothing finds it there. */
+const NOWHERE = -1e6;
+/** Below this strength the single stars have no names and cannot be chosen. */
+const STARS_GONE = 0.35;
+/** From this reach on, stars in the inner quarter of the view carry no name. */
+const NAMES_CROWD_LY = 250;
+/** The most stars compared with the chosen one at a time, and how far the others then step back. */
+const MAX_COMPANY = 10;
+const QUIET = 0.3;
 
 export type StartedMap = MapHandle & { readonly renderer: "webgl" | "canvas2d" | "none" };
 
@@ -71,15 +88,28 @@ export function startMap(host: HTMLElement, stars: Catalogue): StartedMap {
   const placement = createPlacement(MAX_LABEL_RECTS);
   const labelRects = new Float32Array(MAX_LABEL_RECTS * 4);
   const frame: FrameState = {
-    width: 1, height: 1, cx: 0, cy: 0, pxPerLy: 1, outerRingPx: 1, blend: 0, labelRects, labelCount: 0,
+    width: 1, height: 1, cx: 0, cy: 0, pxPerLy: 1, outerRingPx: 1, blend: 0, fade: 1, crowd: 1, quiet: 1, labelRects, labelCount: 0,
   };
   const SCALE_BAR_BLOCK_PX = 150;
-const blocked: Rect[] = [];
+  const blocked: Rect[] = [];
   let ranked: Int32Array = new Int32Array(0);
+  /** The stars that can carry a name, in order. `ranked` is these, after any landmarks. */
+  let namedStars: Int32Array = new Int32Array(0);
+  let deep: DeepSky | null = null;
+  let deepGl: DeepRenderer | null = null;
+  /** The landmarks, as places in light years. A landmark k is label row `stars.rows + k`. */
+  let marks: { name: string; sub: string; x: number; y: number; ly: number }[] = [];
+  /** The chart's own places, in pixels from the centre, while one is up. */
+  let target: Float32Array | null = null;
   let proper: readonly string[] = [];
+  let plainNames: readonly string[] = [];
+  /** Stars being compared with the chosen one: they are named first and everything else steps back. */
+  let company: Int32Array = new Int32Array(0);
+  let fits: Uint8Array | null = null;
+  let version = 0;
   let chosen = -1;
   let labelCapNow = labelCap(camera.viewport.width);
-  const keptRows = new Int32Array(MAX_LABEL_RECTS + 1);
+  const keptRows = new Int32Array(MAX_LABEL_RECTS + 1 + MAX_COMPANY);
   const prevRows = new Int32Array(MAX_LABEL_RECTS + 1);
   let prevCount = -1;
   const keptSet = still !== null ? new Set<number>() : null;
@@ -92,7 +122,7 @@ const blocked: Rect[] = [];
 
   // ---- label text and sizes -------------------------------------------------------------
   const subCache: (string | undefined)[] = new Array<string | undefined>(stars.rows);
-  const widthCache = new Float32Array(stars.rows);
+  let widthCache = new Float32Array(stars.rows);
   const measure = document.createElement("canvas").getContext("2d");
   let nameFont = "";
   let subFont = "";
@@ -105,7 +135,9 @@ const blocked: Rect[] = [];
   };
   const dist = stars.derived.distLy;
   const cls = stars.derived.distClass;
+  const nameText = (row: number): string => (row < stars.rows ? proper[row] || plainNames[row] : marks[row - stars.rows].name);
   const subText = (row: number): string => {
+    if (row >= stars.rows) return marks[row - stars.rows].sub;
     const cached = subCache[row];
     if (cached !== undefined) return cached;
     let t: string;
@@ -119,9 +151,9 @@ const blocked: Rect[] = [];
     return t;
   };
   const labelSource: LabelSource = {
-    name: (row) => proper[row],
+    name: nameText,
     sub: subText,
-    isRough: (row) => cls[row] === DIST_ROUGH,
+    isRough: (row) => row < stars.rows && blend === 0 && cls[row] === DIST_ROUGH,
     dirX: (row) => stars.derived.dirX[row],
     dirY: (row) => stars.derived.dirY[row],
     range(row, out) {
@@ -139,11 +171,11 @@ const blocked: Rect[] = [];
     if (w === 0) {
       if (measure !== null && nameFont !== "") {
         measure.font = nameFont;
-        const a = measure.measureText(proper[row]).width;
+        const a = measure.measureText(nameText(row)).width;
         measure.font = subFont;
         const b = measure.measureText(subText(row)).width;
         w = Math.ceil(Math.max(a, b)) + 4;
-      } else w = Math.ceil(Math.max(proper[row].length * 8.5, subText(row).length * 6.5)) + 4;
+      } else w = Math.ceil(Math.max(nameText(row).length * 8.5, subText(row).length * 6.5)) + 4;
       widthCache[row] = w;
     }
     out.w = w;
@@ -174,12 +206,52 @@ const blocked: Rect[] = [];
   };
 
   // ---- drawing --------------------------------------------------------------------------
-  const project = (row: number, out: { x: number; y: number }) => placeOnScreen(stars.derived, row, camera.layout, camera.pxPerLy, out);
+  // One answer to "where is this on the screen", for names, picking, rings and the keyboard: it follows
+  // the glide to a chart, and says "nowhere" for what is not drawn, so nothing invisible can be chosen.
+  const project = (row: number, out: { x: number; y: number }): void => {
+    const l = camera.layout;
+    if (row >= stars.rows) {
+      const m = marks[row - stars.rows];
+      const px = m.ly * camera.pxPerLy;
+      const seen = blend === 0 && px > 14 && px < l.radiusPx * 1.6;
+      out.x = seen ? l.cx + m.x * camera.pxPerLy : NOWHERE;
+      out.y = seen ? l.cy + m.y * camera.pxPerLy : NOWHERE;
+      return;
+    }
+    if (fits !== null && fits[row] === 0 && row !== chosen) {
+      out.x = out.y = NOWHERE;
+      return;
+    }
+    if (blend < 1 && row !== chosen && starsAt(camera.reachLy) < STARS_GONE) {
+      out.x = out.y = NOWHERE;
+      return;
+    }
+    placeOnScreen(stars.derived, row, l, camera.pxPerLy, out);
+    if (blend > 0 && target !== null) {
+      const tx = target[2 * row];
+      if (Math.abs(tx) > NO_PLACE_PX) out.x = out.y = NOWHERE;
+      else {
+        out.x += (l.cx + tx - out.x) * blend;
+        out.y += (l.cy + target[2 * row + 1] - out.y) * blend;
+      }
+    }
+  };
+
+  /**
+   * As `project`, but a star in the crowded middle carries no name (the chosen one always does):
+   * once the last view has shrunk to a small circle, its names would only cover one another.
+   */
+  const projectForName = (row: number, out: { x: number; y: number }): void => {
+    project(row, out);
+    if (blend > 0 || row === chosen || row >= stars.rows || company.length > 0 || camera.reachLy < NAMES_CROWD_LY) return;
+    const l = camera.layout;
+    if (Math.hypot(out.x - l.cx, out.y - l.cy) < l.radiusPx * 0.24) out.x = out.y = NOWHERE;
+  };
 
   const render = () => {
     const l = camera.layout;
     const vp = camera.viewport;
-    placeLabels(placement, ranked, chosen, labelCapNow, project, size, vp, blocked);
+    placeLabels(placement, ranked, chosen, labelCapNow, projectForName, size, vp, blocked);
     // Which stars carry a label: the card is told only when the set changes.
     let same = placement.count === prevCount;
     for (let i = 0; i < placement.count; i++) {
@@ -189,7 +261,11 @@ const blocked: Rect[] = [];
     if (!same) {
       for (let i = 0; i < placement.count; i++) prevRows[i] = placement.rows[i];
       prevCount = placement.count;
-      gl?.setKept(keptRows, placement.count);
+      // Landmarks are not stars: the card is told only about rows it holds.
+      let starRows = 0;
+      for (let i = 0; i < placement.count; i++) if (keptRows[i] < stars.rows) keptRows[starRows++] = keptRows[i];
+      for (const row of company) keptRows[starRows++] = row; // bright even where there is no room for the name
+      gl?.setKept(keptRows, starRows);
       if (keptSet !== null) {
         keptSet.clear();
         for (let i = 0; i < placement.count; i++) keptSet.add(placement.rows[i]);
@@ -208,9 +284,15 @@ const blocked: Rect[] = [];
     frame.pxPerLy = camera.pxPerLy;
     frame.outerRingPx = l.outerRingPx;
     frame.blend = blend;
+    frame.fade = starsAt(camera.reachLy);
+    frame.crowd = starCrowding(camera.reachLy, l.radiusPx);
+    frame.quiet = company.length > 0 ? QUIET : 1;
     frame.labelCount = placement.count;
-    if (gl !== null) gl.draw(frame);
-    else still?.draw(l, camera.pxPerLy, keptSet);
+    if (gl !== null) {
+      gl.draw(frame);
+      deepGl?.draw(frame, camera.reachLy, 1 - blend, gl.pixelRatio);
+    }
+    else still?.draw(l, camera.pxPerLy, keptSet, fits);
     if (overlay.update(camera, placement, ranked.length > 0 ? labelSource : null)) {
       // The Earth's label or the dust note came or went: labels must now keep clear of the other one.
       measureBlocked();
@@ -218,11 +300,31 @@ const blocked: Rect[] = [];
     }
   };
 
+  // ---- the outer layers: fetched a little before the zoom reaches them ----------------------
+  const wantLayers = () => {
+    if (deep === null) return;
+    for (const id of deep.index.layers.keys()) {
+      if (camera.targetReachLy < LAYER_STYLES[id].loadAt || asked.has(id)) continue;
+      asked.add(id);
+      deep.load(id).then(
+        (pairs) => {
+          if (!alive) return;
+          deepGl?.add(id, pairs);
+          host.dataset.layers = [...asked].filter((k) => deep?.get(k) !== null).join(" ");
+          touch();
+        },
+        () => asked.delete(id), // the map still works without it, and the next zoom asks again
+      );
+    }
+  };
+  const asked = new Set<LayerId>();
+
   const tick = (now: number) => {
     raf = 0;
     if (!alive) return;
     const dt = last === 0 ? 16.7 : Math.min(now - last, 100);
     last = now;
+    wantLayers();
     const moved = camera.step(dt);
     if (moved || dirty) {
       dirty = false;
@@ -287,6 +389,7 @@ const blocked: Rect[] = [];
     };
     gl.onRestored = () => {
       host.dataset.context = "ok";
+      deepGl?.build();
       gl?.resize(camera.viewport.width, camera.viewport.height, devicePixelRatio);
       prevCount = -1; // the card forgot which stars were kept; tell it again
       touch();
@@ -340,12 +443,24 @@ const blocked: Rect[] = [];
     schedule();
   });
 
+  const rankAll = () => {
+    if (company.length > 0) {
+      ranked = company;
+      return;
+    }
+    ranked = new Int32Array(marks.length + namedStars.length);
+    for (let i = 0; i < marks.length; i++) ranked[i] = stars.rows + i;
+    ranked.set(namedStars, marks.length);
+  };
+
   // ---- more data, after the first frame: names, then the range of hollow stars -----------
   void stars.text().then(
     (t) => {
       if (!alive) return;
       proper = t.proper;
-      ranked = rankLabelRows(t.proper, stars.column("mag"));
+      plainNames = t.name;
+      namedStars = rankLabelRows(t.proper, stars.column("mag"));
+      rankAll();
       touch();
     },
     () => undefined, // no names: the map still works without labels
@@ -378,11 +493,71 @@ const blocked: Rect[] = [];
       chosen = row;
       touch();
     },
+    get version() {
+      return version;
+    },
+    setFits(next) {
+      fits = next;
+      version++;
+      gl?.setFits(next);
+      touch();
+    },
+    setCompany(rows) {
+      company = Int32Array.from(rows.slice(0, MAX_COMPANY));
+      prevCount = -1; // the card is told again who stays bright
+      rankAll();
+      touch();
+    },
     screenPosition: project,
+    setDeep(sky) {
+      deep = sky;
+      const all = [...sky.index.landmarks, { name: "The oldest light", what: "from soon after the Big Bang", glonDeg: 300, ly: sky.index.oldestLightLy, source: "" }];
+      marks = all.map((m) => ({ name: m.name, sub: `${sixty(m.ly)} light years`, ly: m.ly, ...deepPlace(m.glonDeg, m.ly) }));
+      const wider = new Float32Array(stars.rows + marks.length);
+      wider.set(widthCache.subarray(0, stars.rows));
+      widthCache = wider;
+      overlay.setOldestLight(sky.index.oldestLightLy);
+      if (gl !== null) {
+        try {
+          deepGl = new DeepRenderer(gl.context, sky.index);
+          deepGl.add("marks", pack(sky.index, sky.index.landmarks));
+        } catch {
+          deepGl = null; // the stars still draw
+        }
+      }
+      rankAll();
+      touch();
+    },
+    pickDeep(x, y) {
+      if (deep === null || blend > 0) return null;
+      const l = camera.layout;
+      const p = { best: 14 * 14, hit: null as DeepHit | null };
+      for (const layer of NAMED_LAYERS) {
+        const pairs = deep.get(layer);
+        if (pairs === null || windowAt(LAYER_STYLES[layer].window, camera.reachLy) < 0.3) continue;
+        for (let i = 0; i < pairs.length / 2; i++) {
+          const o = unpack(deep.index, pairs, i);
+          const at = deepPlace(o.glonDeg, o.ly * camera.pxPerLy);
+          const d = (l.cx + at.x - x) ** 2 + (l.cy + at.y - y) ** 2;
+          if (d < p.best) {
+            p.best = d;
+            p.hit = { layer, index: i, ...o };
+          }
+        }
+      }
+      return p.hit;
+    },
+    goTo(reachLy) {
+      camera.goTo(reachLy);
+      schedule();
+    },
     setTargetPositions(positions) {
+      target = positions;
+      version++;
       gl?.setTargetPositions(positions);
     },
     setBlend(b) {
+      if (b !== blend) version++;
       blend = b;
       touch();
     },

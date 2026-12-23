@@ -3,7 +3,7 @@
 // The picker: ties the picking grid to the running map. It asks the map where every star is
 // drawn (`screenPosition`, the map's own projection, so picking and drawing cannot drift
 // apart), sorts those places into the grid, and rebuilds only when something that moves the
-// stars has changed: the zoom, the size of the map, or a new map. While the view is gliding
+// stars has changed: the zoom, the size of the map, a chart, a filter, or a new map. While the view is gliding
 // to a new zoom it answers "none", because the stars are in motion and a click would land
 // on the wrong one; as soon as the glide ends, the next question rebuilds the grid and is
 // answered. Nothing runs between questions.
@@ -16,7 +16,7 @@ import { PickGrid } from "./grid";
 
 export class Picker {
   private readonly grid = new PickGrid();
-  private built: { handle: MapHandle; reach: number; width: number; height: number; rows: number } | null = null;
+  private built: { handle: MapHandle; reach: number; width: number; height: number; rows: number; version: number } | null = null;
 
   constructor(
     private readonly controls: Pick<MapControls, "handle">,
@@ -31,9 +31,9 @@ export class Picker {
     if (camera.reachLy !== camera.targetReachLy) return false;
     const { width, height } = camera.viewport;
     const b = this.built;
-    if (b !== null && b.handle === handle && b.reach === camera.reachLy && b.width === width && b.height === height && b.rows === this.rows) return true;
+    if (b !== null && b.handle === handle && b.reach === camera.reachLy && b.width === width && b.height === height && b.rows === this.rows && b.version === handle.version) return true;
     this.grid.rebuild(width, height, this.rows, (row, out) => handle.screenPosition(row, out));
-    this.built = { handle, reach: camera.reachLy, width, height, rows: this.rows };
+    this.built = { handle, reach: camera.reachLy, width, height, rows: this.rows, version: handle.version };
     return true;
   }
 

@@ -9,6 +9,8 @@
 // package (the matches panel, the list view) can reuse `describeStar` for the same sentences.
 export { PickLayer, type PickLayerProps } from "./PickLayer";
 export { StarPanel, type StarPanelProps } from "./StarPanel";
+export { planetsOf } from "./PlanetSection";
+export { loadPanelData, type PanelData } from "./data";
 export {
   NOT_YET_KNOWN, PANEL_COLUMNS, describeStar, figureInput, rawData, shortSource, variableWords,
   type FigureInput, type FigureRow, type FigureStatus, type RawData, type StarSummary,

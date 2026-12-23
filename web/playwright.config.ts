@@ -17,7 +17,7 @@ export default defineConfig({
     launchOptions: process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {},
   },
   webServer: {
-    command: `node scripts/serve-dist.mjs ${port}`,
+    command: `node scripts/serve-dist.mjs ${port} --sample`,
     url: `http://127.0.0.1:${port}/`,
     reuseExistingServer: false,
     timeout: 20_000,

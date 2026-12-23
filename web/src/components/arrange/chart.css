@@ -23,16 +23,6 @@
   transition: opacity 400ms ease 200ms, visibility 0s;
 }
 
-.chart__shield {
-  position: absolute;
-  inset: 0;
-  pointer-events: auto;
-}
-
-.chart[data-on="false"] .chart__shield {
-  pointer-events: none;
-}
-
 .chart__svg,
 .chart__words {
   position: absolute;
@@ -190,23 +180,23 @@
 /* What belongs to Around us fades away while a chart is wanted, and comes back with it. */
 
 .stage[data-arrangement="colour"] .map__svg,
-.stage[data-arrangement="colour"] .map__words,
+.stage[data-arrangement="colour"] .map__caption,
+.stage[data-arrangement="colour"] .ring-label,
+.stage[data-arrangement="colour"] .map__earth-label,
 .stage[data-arrangement="colour"] .map__top-notes,
 .stage[data-arrangement="colour"] .ladder,
 .stage[data-arrangement="colour"] .scale-bar,
 .stage[data-arrangement="colour"] .legend,
 .stage[data-arrangement="colour"] .travel,
-.stage[data-arrangement="colour"] .pick__ring,
-.stage[data-arrangement="colour"] .hover-card,
 .stage[data-arrangement="light"] .map__svg,
-.stage[data-arrangement="light"] .map__words,
+.stage[data-arrangement="light"] .map__caption,
+.stage[data-arrangement="light"] .ring-label,
+.stage[data-arrangement="light"] .map__earth-label,
 .stage[data-arrangement="light"] .map__top-notes,
 .stage[data-arrangement="light"] .ladder,
 .stage[data-arrangement="light"] .scale-bar,
 .stage[data-arrangement="light"] .legend,
-.stage[data-arrangement="light"] .travel,
-.stage[data-arrangement="light"] .pick__ring,
-.stage[data-arrangement="light"] .hover-card {
+.stage[data-arrangement="light"] .travel {
   opacity: 0;
   visibility: hidden;
   transition: opacity 300ms ease, visibility 0s linear 300ms;

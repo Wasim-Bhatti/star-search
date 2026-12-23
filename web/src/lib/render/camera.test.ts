@@ -161,7 +161,7 @@ describe("the camera", () => {
     expect(pxPerLyFor(layoutFor(VP), 12)).toBeCloseTo(24.1667, 4);
   });
 
-  it("Travel outward goes ten times farther, stops at 10,000 light years, and glides there", () => {
+  it("Travel outward goes ten times farther, stops just past the oldest light, and glides there", () => {
     const c = new Camera(VP);
     c.travelOutward();
     expect(c.targetReachLy).toBeCloseTo(120, 9);
@@ -171,7 +171,8 @@ describe("the camera", () => {
     expect(frames).toBeGreaterThan(10); // a glide, not a jump
     expect(frames).toBeLessThan(120); // settled within about two seconds
     expect(c.reachLy).toBeCloseTo(120, 6);
-    c.travelOutward();
+    for (let i = 0; i < 8; i++) c.travelOutward(); // 120 to 12 billion is eight steps of ten
+    expect(c.targetReachLy).toBeCloseTo(1.2e10, -3);
     c.travelOutward();
     expect(c.targetReachLy).toBe(MAX_REACH_LY);
     c.travelOutward();

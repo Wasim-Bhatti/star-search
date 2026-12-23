@@ -24,7 +24,7 @@ const floats = (column: string) => {
 const positive = (x: number) => (Number.isFinite(x) && x > 0 ? x : null);
 
 const ids = (() => {
-  const b = fixtureBytes("stars/athyg_id.bin");
+  const b = fixtureBytes("stars/star_id.bin");
   const v = new DataView(b);
   return Array.from({ length: b.byteLength / 4 }, (_, i) => v.getUint32(i * 4, true));
 })();

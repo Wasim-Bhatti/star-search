@@ -31,10 +31,14 @@ describe("nice numbers", () => {
     expect(formatLy(5)).toBe("5");
     expect(formatLy(1000)).toBe("1,000");
     expect(formatLy(10000)).toBe("10,000");
+    expect(formatLy(999_000)).toBe("999,000");
+    expect(formatLy(2_500_000)).toBe("2.5 million");
+    expect(formatLy(1e9)).toBe("1 billion");
+    expect(formatLy(999_999_999)).toBe("1 billion"); // never "1,000 million"
   });
 });
 
-describe("the scale bar agrees with the projection, at three rungs", () => {
+describe("the scale bar agrees with the projection, at five rungs", () => {
   // Worked by hand. Radius 340 px. Reach 12: 340/12 = 28.333 px per light year. The longest
   // 1, 2 or 5 that fits in 150 px: 5 ly = 141.67 px (10 ly would be 283 px). Reach 120: 2.8333 px
   // per ly: 50 ly = 141.67 px. Reach 1,200: 0.28333 px per ly: 500 ly = 141.67 px.
@@ -98,21 +102,24 @@ describe("rings", () => {
 });
 
 describe("the ladder agrees with the camera, at three rungs", () => {
-  it("runs from 1 to 10,000 light years on a log scale", () => {
-    expect(LADDER_TICKS).toEqual([1, 10, 100, 1000, 10000]);
+  it("runs from 1 to 100 billion light years on a log scale, eleven powers of ten", () => {
+    expect(LADDER_TICKS).toEqual([1, 100, 1e4, 1e6, 1e8, 1e10]);
     expect(ladderFraction(1)).toBe(0);
-    expect(ladderFraction(10)).toBeCloseTo(0.25, 12);
-    expect(ladderFraction(100)).toBeCloseTo(0.5, 12);
-    expect(ladderFraction(10000)).toBe(1);
+    expect(ladderFraction(10)).toBeCloseTo(1 / 11, 12);
+    expect(ladderFraction(100)).toBeCloseTo(2 / 11, 12);
+    expect(ladderFraction(1e11)).toBe(1);
     expect(ladderFraction(0.1)).toBe(0); // clamped
-    expect(ladderFraction(1e6)).toBe(1);
+    expect(ladderFraction(1e13)).toBe(1);
   });
 
   // The reach is the distance the view circle stands for: radius / pixels per light year.
   it.each([
-    [12, 0.2699, "12", "This view reaches 12 light years."],
-    [120, 0.5199, "120", "This view reaches 120 light years."],
-    [1200, 0.7699, "1,200", "This view reaches 1,200 light years."],
+    // log10(12) = 1.07918, and each rung adds one; over eleven powers of ten.
+    [12, 0.0981, "12", "This view reaches 12 light years."],
+    [120, 0.189, "120", "This view reaches 120 light years."],
+    [1200, 0.2799, "1,200", "This view reaches 1,200 light years."],
+    [1.2e6, 0.5527, "1.2 million", "This view reaches 1.2 million light years."],
+    [1.2e10, 0.9163, "12 billion", "This view reaches 12 billion light years."],
   ])("at %d light years: dot at %f of the way up, label %s", (reach, fraction, label, sentence) => {
     const cam = new Camera(VP, reach);
     const readBack = cam.layout.radiusPx / cam.pxPerLy; // what the camera says the view reaches

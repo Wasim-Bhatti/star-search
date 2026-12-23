@@ -7,6 +7,7 @@
 // of 24 labels), never made per frame. Positions are set later through custom properties
 // (`--w`, `--t` and a `transform`) so the page's style policy (no inline style attributes) holds.
 import { MAX_LABEL_RECTS } from "../../lib/render/shaders";
+import { formatLy, LADDER_TICKS, ladderFraction } from "../../lib/render";
 import { WORDS } from "./words";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -38,6 +39,8 @@ export type MapParts = {
   svg: SVGSVGElement;
   rings: SVGCircleElement[];
   outerRing: SVGCircleElement;
+  milkyWay: SVGCircleElement;
+  oldestLight: SVGCircleElement;
   dustCircle: SVGCircleElement;
   earth: SVGCircleElement;
   ranges: SVGLineElement[];
@@ -49,6 +52,9 @@ export type MapParts = {
   viewLineA: HTMLElement;
   viewLineB: HTMLElement;
   outerNote: HTMLElement;
+  sceneTitle: HTMLElement;
+  sceneText: HTMLElement;
+  milkyWayLabel: HTMLElement;
   labels: LabelParts[];
   ladder: HTMLElement;
   ladderDot: HTMLElement;
@@ -80,7 +86,9 @@ export function buildMap(root: HTMLElement): MapParts {
   earth.setAttribute("r", "4");
   const ranges: SVGLineElement[] = [];
   for (let i = 0; i < MAX_LABEL_RECTS; i++) ranges.push(off(s("line", "range")));
-  svg.append(outerRing, ...rings, dustCircle, ...ranges, earth);
+  const milkyWay = off(s("circle", "ring ring--galaxy"));
+  const oldestLight = off(s("circle", "ring ring--oldest"));
+  svg.append(outerRing, milkyWay, oldestLight, ...rings, dustCircle, ...ranges, earth);
 
   // Everything that is words, in one aria-hidden layer: the ladder and the scale bar carry
   // their own text and are not hidden.
@@ -100,7 +108,8 @@ export function buildMap(root: HTMLElement): MapParts {
     l.append(name, sub);
     labels.push({ root: l, name, sub });
   }
-  words.append(caption, ...ringLabels, earthLabel, ...labels.map((l) => l.root));
+  const milkyWayLabel = off(h("span", "ring-label ring-label--galaxy", WORDS.milkyWay));
+  words.append(caption, milkyWayLabel, ...ringLabels, earthLabel, ...labels.map((l) => l.root));
 
   // Top left, under the name: the outer ring's note, and on narrow screens the one-line ladder.
   const topNotes = h("div", "map__top-notes");
@@ -109,13 +118,19 @@ export function buildMap(root: HTMLElement): MapParts {
   const viewLineB = h("span", "view-line__b");
   viewLine.append(viewLineA, viewLineB);
   const outerNote = h("p", "map__outer-note", WORDS.outerNote);
-  topNotes.append(viewLine, outerNote);
+  const sceneTitle = h("p", "scene__title");
+  const sceneText = h("p", "scene__text");
+  topNotes.append(sceneTitle, sceneText, viewLine, outerNote);
 
   const ladder = h("div", "ladder");
   const track = h("div", "ladder__track");
   track.setAttribute("aria-hidden", "true");
   const ticks = h("ol", "ladder__ticks");
-  for (const t of ["10,000", "1,000", "100", "10", "1"]) ticks.append(h("li", "", t === "10,000" ? `${t} ${WORDS.ladderUnit}` : t));
+  for (const t of LADDER_TICKS) {
+    const li = h("li", "", formatLy(t));
+    li.style.setProperty("--t", String(ladderFraction(t)));
+    ticks.append(li);
+  }
   const ladderDot = h("div", "ladder__dot");
   const ladderReadout = h("p", "ladder__readout");
   ladderReadout.append(h("span", "ladder__this", WORDS.ladderThisView), h("span", "ladder__value"));
@@ -154,7 +169,7 @@ export function buildMap(root: HTMLElement): MapParts {
   root.append(canvasHost, description, svg, words, topNotes, ladder, scaleBar, legend, travel);
   return {
     root, canvasHost, description, svg, rings, outerRing, dustCircle, earth, ranges, ringLabels, caption, earthLabel,
-    topNotes, viewLine, viewLineA, viewLineB, outerNote, labels, ladder, ladderDot,
+    topNotes, viewLine, viewLineA, viewLineB, outerNote, sceneTitle, sceneText, milkyWay, milkyWayLabel, oldestLight, labels, ladder, ladderDot,
     ladderReadout: ladderReadout.querySelector<HTMLElement>(".ladder__value") ?? ladderReadout,
     scaleBar, scaleLine, scaleLabel, legend, travel,
     keepClear: [caption, earthLabel, topNotes, ladder, scaleBar, legend, travel],

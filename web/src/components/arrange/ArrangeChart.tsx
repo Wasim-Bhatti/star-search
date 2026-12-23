@@ -5,12 +5,8 @@
 // temperatures, and the counts. The stars themselves are drawn by the map; this only sits over
 // them. It is placed inside the map's own box (the `main` element), and sets
 // `data-arrangement` on the stage so the style sheet can fade away the Around-us furniture (the
-// rings, ladder, scale bar and the star names, which are placed for Around us and would sit in
-// the wrong places on a chart).
-//
-// Until the map's own picking follows the blend (a change owed to F2, see the plan's hand-offs),
-// a click on a chart would choose the star that is at that spot in Around us. A transparent sheet
-// over the chart takes the click and the mouse movement so nothing wrong is chosen.
+// rings, ladder and scale bar). Star names, picking and the rings round a chosen star follow the
+// stars to their places on the chart, so a star can be opened from here too.
 import { useEffect, useRef } from "preact/hooks";
 import { nameOf } from "../../lib/arrange";
 import type { Arranger, ChartView } from "./arranger";
@@ -79,8 +75,6 @@ export function ArrangeChart({ arranger }: { arranger: Arranger }) {
     if (canvas.current !== null && view !== null) drawMarks(canvas.current, view, on && settled);
   }, [view, on, settled]);
 
-  const stop = (e: Event) => e.stopPropagation();
-
   // Said once the stars have landed, and only then: a screen reader hears where it is, not every frame.
   const said = <p class="visually-hidden" role="status">{settled ? `Arranged: ${nameOf(state.shown)}.` : ""}</p>;
   if (view === null) {
@@ -100,7 +94,6 @@ export function ArrangeChart({ arranger }: { arranger: Arranger }) {
 
   return (
     <div class="chart" ref={root} data-on={on ? "true" : "false"} data-kind={kind} data-moving={settled ? "false" : "true"}>
-      <div class="chart__shield" onClick={stop} onPointerMove={stop} onPointerDown={stop} aria-hidden="true" />
       <svg class="chart__svg" aria-hidden="true" focusable="false" key={`svg-${kind}`}>
         {axes.slowFrom !== null ? <rect class="chart__slow" x={axes.slowFrom} y={plot.top} width={plotRight - axes.slowFrom} height={plot.height} /> : null}
         {axes.across.map((t) => <line class="chart__grid" key={`gx-${t.label}`} x1={t.at} x2={t.at} y1={plot.top} y2={plotBottom} />)}

@@ -132,6 +132,11 @@ export type LightCurveEntry = {
   readonly n: number;
   readonly cadenceS: number;
   readonly t0Btjd: number;
+  /**
+   * Null for the first format (`n` float32 times, then `n` float32 fluxes). For the second, `n` uint16
+   * on an even grid `stepS` seconds apart: `low + v / 65534 x (high - low)`, and 65535 for a gap.
+   */
+  readonly packed: { readonly stepS: number; readonly low: number; readonly high: number } | null;
 };
 export type LightCurveIndex = { readonly curves: readonly LightCurveEntry[]; readonly byTic: ReadonlyMap<number, readonly LightCurveEntry[]> };
 
@@ -139,7 +144,8 @@ export function parseLightCurveIndex(json: unknown): LightCurveIndex {
   const file = "lightcurves/index.json";
   if (!isRecord(json)) return fail(file, "type", "the file is not a JSON object");
   if (json.format !== "star-search-lightcurves") return fail(file, "format", "format is not star-search-lightcurves");
-  if (json.version !== 1) return fail(file, "version", "version is not 1");
+  if (json.version === 2) return parsePackedIndex(json);
+  if (json.version !== 1) return fail(file, "version", "version is not 1 or 2");
   if (json.byte_order !== "little") return fail(file, "byte-order", "byte_order is not little");
   if (!Array.isArray(json.curves) || json.curves.length > MAX_ENTRIES) return fail(file, "length", "curves must be a list");
   const curves: LightCurveEntry[] = [];
@@ -161,11 +167,53 @@ export function parseLightCurveIndex(json: unknown): LightCurveIndex {
       ticId, sector, file: name, offset, n,
       cadenceS: real(file, c.cadence_s, `cadence_s of TIC ${ticId}`, 1, 86400),
       t0Btjd: real(file, c.t0_btjd, `t0_btjd of TIC ${ticId}`, -1e5, 1e5),
+      packed: null,
     };
     curves.push(entry);
     const list = byTic.get(ticId);
     if (list === undefined) byTic.set(ticId, [entry]);
     else list.push(entry);
+  }
+  return { curves, byTic };
+}
+
+/** Version 2: one list per column, the curves end to end in files of `stars_per_file`, so offsets are sums. */
+function parsePackedIndex(json: Record<string, unknown>): LightCurveIndex {
+  const file = "lightcurves/index.json";
+  if (json.byte_order !== "little") return fail(file, "byte-order", "byte_order is not little");
+  const perFile = whole(file, json.stars_per_file, "stars_per_file", 1, 1000);
+  const cadenceS = real(file, json.cadence_s, "cadence_s", 1, 86400);
+  const c = json.curves;
+  if (!isRecord(c)) return fail(file, "type", "curves must be an object of lists");
+  const count = Array.isArray(c.tic_id) ? c.tic_id.length : -1;
+  if (count < 0 || count > MAX_ENTRIES) return fail(file, "length", "tic_id must be a list");
+  const column = (name: string): unknown[] => {
+    const v = c[name];
+    return Array.isArray(v) && v.length === count ? v : fail(file, "length", `${name} must be a list as long as tic_id`);
+  };
+  const [tic, sector, t0, step, n, low, high] = ["tic_id", "sector", "t0_btjd", "step_s", "n", "low", "high"].map(column);
+  const curves: LightCurveEntry[] = [];
+  const byTic = new Map<number, readonly LightCurveEntry[]>();
+  let offset = 0;
+  for (let i = 0; i < count; i++) {
+    if (i % perFile === 0) offset = 0;
+    const ticId = whole(file, tic[i], "tic_id", 1, Number.MAX_SAFE_INTEGER);
+    if (byTic.has(ticId)) return fail(file, "duplicate", `TIC ${ticId} is listed twice`);
+    const entry: LightCurveEntry = {
+      ticId, offset, cadenceS,
+      sector: whole(file, sector[i], `sector of TIC ${ticId}`, 1, 500),
+      file: `c${String(Math.floor(i / perFile)).padStart(3, "0")}.bin`,
+      n: whole(file, n[i], `n of TIC ${ticId}`, 1, 5000),
+      t0Btjd: real(file, t0[i], `t0_btjd of TIC ${ticId}`, -1e5, 1e5),
+      packed: {
+        stepS: whole(file, step[i], `step_s of TIC ${ticId}`, 1, 86400),
+        low: real(file, low[i], `low of TIC ${ticId}`, -1e6, 1e6),
+        high: real(file, high[i], `high of TIC ${ticId}`, -1e6, 1e6),
+      },
+    };
+    offset += 2 * entry.n;
+    curves.push(entry);
+    byTic.set(ticId, [entry]);
   }
   return { curves, byTic };
 }

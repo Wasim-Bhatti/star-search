@@ -92,15 +92,14 @@ test.describe("the adapter in the browser", () => {
     expect(await cspViolations(page)).toEqual([]);
     expect(w.consoleErrors).toEqual([]);
     // Every request went to this site, and the adapter asked for the index, five columns and the text.
-    const mine = w.requests.filter((u) => u.includes("/fixtures/map/"));
     expect(w.requests.every((u) => new URL(u).hostname === "127.0.0.1" || u.startsWith("data:"))).toBe(true);
-    // why: since F2 the map on this page loads the catalogue itself, and two more columns (the low
-    // and high ends of a rough distance). So the same files are asked for twice. The check stays
-    // exact on WHICH files are read: these nine and no others.
-    const files = [...new Set(mine.map((u) => new URL(u).pathname.replace("/fixtures/map/stars/", "")))].sort();
-    expect(files).toEqual(
-      ["columns.json", "dist_class.bin", "dist_hi_pc.bin", "dist_lo_pc.bin", "dist_pc.bin", "glon_deg.bin", "mag.bin", "teff_k.bin", "text.json"].sort(),
-    );
+    // The adapter reads these seven from the fixtures and no others. The map on this page reads the
+    // real catalogue's folder: the same seven, and the two ends of a rough distance.
+    const filesIn = (folder: string) =>
+      [...new Set(w.requests.map((u) => new URL(u).pathname).filter((p) => p.startsWith(folder)).map((p) => p.slice(folder.length)))].sort();
+    const seven = ["columns.json", "dist_class.bin", "dist_pc.bin", "glon_deg.bin", "mag.bin", "teff_k.bin", "text.json"];
+    expect(filesIn("/fixtures/map/stars/")).toEqual(seven);
+    expect(filesIn("/data/map/stars/")).toEqual([...seven, "dist_hi_pc.bin", "dist_lo_pc.bin"].sort());
   });
 
   test("reads light_features, matches and the light-curve index through the same source", async ({ page }) => {

@@ -13,7 +13,9 @@
 //   power of ten) so a student can read them; the cost is that the bar's length on screen
 //   changes with zoom (it is always between 60 and 150 px, because 1, 2, 5 are never more
 //   than 2.5 times apart) while its label stays round. The ladder is logarithmic, from 1 to
-//   10,000 light years, because each step outward is ten times farther. Distances are
+//   100,000 million light years, because each step outward is ten times farther. From a million
+//   up, numbers are written with a word ("2 million", "45 billion"), since nobody can count
+//   ten noughts at a glance. Distances are
 //   written to two significant figures in the words ("1,200", not "1,234"), because a sentence
 //   with seven digits would look more exact than a zoom level is. The ring at 100 light
 //   years is flagged: it is the edge of the full catalogue (every known star inside it,
@@ -22,9 +24,9 @@
 // Cost: O(1) per call (a few logarithms). Nothing here loops over stars.
 
 /** The ticks on the ladder, in light years. */
-export const LADDER_TICKS: readonly number[] = [1, 10, 100, 1000, 10000];
+export const LADDER_TICKS: readonly number[] = [1, 100, 1e4, 1e6, 1e8, 1e10];
 const LADDER_MIN = 1;
-const LADDER_MAX = 10_000;
+const LADDER_MAX = 1e11;
 
 /** The edge of the full catalogue, in light years. */
 export const CATALOGUE_EDGE_LY = 100;
@@ -54,8 +56,10 @@ function niceStepDown(v: number): number {
 export function formatLy(ly: number): string {
   const hit = formatted.get(ly);
   if (hit !== undefined) return hit;
-  const rounded = Math.abs(ly) < 1 ? Number(ly.toFixed(2)) : Math.round(ly * 100) / 100;
-  const text = rounded.toLocaleString("en-GB", { maximumFractionDigits: 2 });
+  const [unit, word] = ly >= 999_500_000 ? [1e9, " billion"] : ly >= 999_500 ? [1e6, " million"] : [1, ""];
+  const x = ly / unit;
+  const rounded = Math.abs(x) < 1 ? Number(x.toFixed(2)) : Math.round(x * 100) / 100;
+  const text = rounded.toLocaleString("en-GB", { maximumFractionDigits: 2 }) + word;
   if (formatted.size >= 256) formatted.clear();
   formatted.set(ly, text);
   return text;
@@ -98,7 +102,7 @@ export function ringsFor(pxPerLy: number, radiusPx: number): Ring[] {
   return rings;
 }
 
-/** How far up the ladder a reach sits, from 0 (1 light year) to 1 (10,000), on a log scale. */
+/** How far up the ladder a reach sits, from 0 (1 light year) to 1 (100 billion), on a log scale. */
 export function ladderFraction(reachLy: number): number {
   const r = reachLy < LADDER_MIN ? LADDER_MIN : reachLy > LADDER_MAX ? LADDER_MAX : reachLy;
   return Math.log10(r / LADDER_MIN) / Math.log10(LADDER_MAX / LADDER_MIN);

@@ -1,0 +1,113 @@
+/* Study tier: PLUMBING. The filter panel. */
+
+.filter__body {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.filter__count {
+  margin: 0;
+  color: var(--text);
+}
+
+.filter__unknown,
+.filter__unit,
+.filter__hint {
+  color: var(--muted);
+}
+
+.filter__hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.filter__quick,
+.filter__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filter__chip {
+  min-height: var(--tap);
+  padding: 0 0.875rem;
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.filter__range {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.375rem 0.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.filter__range legend {
+  margin-bottom: 0.375rem;
+  padding: 0;
+  color: var(--text);
+}
+
+.filter__range label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+}
+
+.filter__range label span {
+  min-width: 2rem;
+}
+
+.filter__range input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 0 0.625rem;
+  border: var(--hairline) solid var(--faint);
+  border-radius: 0.5rem;
+  background: var(--sky);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.filter__switches {
+  display: grid;
+}
+
+.filter__switches label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: var(--tap);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.filter__switches input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--accent);
+}
+
+.pill.tool--words {
+  white-space: nowrap;
+}
+
+.pill.tool--quiet {
+  border-color: transparent;
+  color: var(--accent);
+}
+
+.tool[aria-pressed="true"] {
+  border-color: var(--accent);
+}

@@ -24,52 +24,75 @@
       <main>
         <h1>How it works</h1>
         <p>
-          Star Search is a map of the stars around us. You can look at a star, see how far away it is, and see how its light has been measured.
-          This page says what the site does today, and what it does not do yet.
+          Star Search is one map that starts at the nearest star and keeps going until there is nothing farther to see.
+          You can look closely at a star, see how its light changes, and find others that change in the same way.
+          This page says how it is made, and what it cannot tell you.
         </p>
 
         <h2>The map</h2>
         <p>
-          The map is called Around us. Earth is at the centre. Every other dot is a star, placed where it really is, and drawn as if you were looking down on the Galaxy from above.
-          The middle of the Milky Way is towards the top.
+          Earth is at the centre. Everything else is placed at its real distance, in its real direction around our Galaxy, as if you were looking down on it from above.
+          The middle of the Milky Way is towards the top. The rule never changes, however far out you go.
         </p>
         <p>
-          You can zoom from a view that reaches about three light years from Earth to one that reaches ten thousand. Use the Zoom in and Zoom out buttons, the mouse wheel, or two fingers pinching on a touch screen.
-          The Travel outward button takes you to the next wider view.
+          The map is flat and space is not, so how far something sits above or below our Galaxy is folded away. Two dots side by side can be far apart in space.
         </p>
+        <p>
+          Zoom with the plus and minus buttons, the mouse wheel, or two fingers on a touch screen. "Travel outward" takes you to the next view. On the way you pass:
+        </p>
+        <ul>
+          <li>the stars near us. Inside 100 light years the map holds the published list of the Sun's neighbours. Farther out it holds only stars you could see by eye.</li>
+          <li>star clusters, which are families of stars born together, and then the whole Milky Way.</li>
+          <li>the galaxies near us, each one a city of stars like our own.</li>
+          <li>the cosmic web, where galaxies line up in walls and threads with great gaps between them.</li>
+          <li>quasars, the brightest things known, and last the place the oldest light comes from.</li>
+        </ul>
         <h3>What a dot tells you</h3>
         <ul>
-          <li>The size of a dot is how bright the star looks from Earth.</li>
-          <li>The colour is the star's temperature. Hot stars look blue and white. Cool stars look orange and red.</li>
+          <li>The size of a star's dot is how bright it looks from Earth. The colour is its temperature: hot stars look blue and white, cool stars look orange and red.</li>
           <li>A soft glow means you could see the star with your eyes alone, on a dark night.</li>
-          <li>A filled dot means we are sure of the distance. A hollow ring means the distance is a rough guess. A faint dot on the outer ring means we do not know the distance. We only know which way to look.</li>
+          <li>A filled dot means we are sure of the distance. A hollow ring means we know it only roughly. A faint dot on the outer ring means we do not know it, only which way to look.</li>
+          <li>Beyond the stars, each kind of thing has one colour. That colour is a label. It is not measured.</li>
         </ul>
-        <p>Stars that sit too close together to tell apart are drawn as a patch of dust. The map says so in its guide, "How to read the map".</p>
+
+        <h2>Very far away</h2>
+        <p>
+          Space has been stretching while light crosses it, so "how far" needs care. Beyond our own group of galaxies, the distance on this map is how far away the thing is today, not how far its light has travelled.
+          That is why the edge is about 45 billion light years away in a universe 13.8 billion years old.
+        </p>
+        <p>
+          The cosmic web is shown as one thin slice of the sky. All of it at once would be a solid blur. The dark wedges are directions nobody has surveyed yet. They are not empty.
+        </p>
 
         <h2>Looking at one star</h2>
         <p>
-          Click or tap a star to open its panel. You can also move between stars with the arrow keys and press Enter. The panel shows:
+          Click or tap a star, or type its name or number in the search box. You can search for a planet too, and you will get its star. You can also move between stars with the arrow keys and press Enter. The panel shows:
         </p>
         <ul>
-          <li>what kind of star it is, and how far away.</li>
-          <li>a picture of the star. The picture is not a photograph. It is drawn by a fixed rule from the star's temperature, its width and its brightness, so the same star always gives the same picture.</li>
-          <li>the light curve, which is how the star's brightness was measured over time. Each dot stands for a few measurements. The dots are not joined by a line. Where the telescope did not look, the chart is empty.</li>
-          <li>a table of figures. Each row names where the figure came from. If the catalogues do not have a figure for that star, the row says "not yet known".</li>
+          <li>a picture of the star. It is not a photograph. It is drawn by a fixed rule from the star's temperature, its width and its brightness, so the same star always gives the same picture.</li>
+          <li>the light curve, which is how the star's brightness was measured over time. The dots are not joined by a line. Where the telescope did not look, the chart is empty.</li>
+          <li>its known planets, if it has any, and how each was found.</li>
+          <li>a table of figures. Each row names where the figure came from. If nobody has measured it, the row says "not yet known".</li>
           <li>the raw data for that star, which you can copy.</li>
         </ul>
 
-        <h2>What is measured and what is drawn</h2>
+        <h2>Finding stars that change in the same way</h2>
         <p>
-          The positions, distances, temperatures and light measurements come from public catalogues. The page <a href="/about-the-data">About the data</a> names each one.
-          The star picture, and the colour of each dot, are drawn by rules we wrote. They show what the numbers say. They are not what a telescope saw.
+          Many stars get brighter and dimmer again and again. Some swell and shrink. Some have a partner that passes in front. Some turn, and carry dark spots round with them.
         </p>
+        <p>
+          For each star that the TESS telescope watched, our own program looks for the time after which the light repeats. It tries thousands of times and folds the measurements on top of each other at each one. At the right time they line up.
+          Then it writes down three things: how long the repeat is, how strong it is, and what shape it has. "Find stars like this" shows the ten stars whose three things are closest.
+        </p>
+        <p>We checked these times against ones that astronomers had already published. The page <a href="/about-the-data">About the data</a> says how often they agree, and how they differ when they do not.</p>
 
-        <h2>What is not ready</h2>
+        <h2>What it cannot tell you</h2>
         <ul>
-          <li>"Find stars like this" is not ready. The idea is to find other stars whose light rises and falls in the same way. That part is still being built, and nothing on this site finds matches yet.</li>
-          <li>The search box does not work yet. Typing in it finds nothing.</li>
-          <li>This preview holds 50 real stars. They are marked "Illustrative". The numbers for how much their light changes are only examples, and should not be quoted.</li>
-          <li>Many bright stars have no width or brightness figure in the catalogues we use. For those stars the panel says so, and the picture is drawn from what is known.</li>
+          <li>TESS watches a star for about 27 days at a time, and we use one of those stretches. So a repeat longer than 13 days is missed.</li>
+          <li>Two stars can change in the same way for different reasons. A match is a place to start looking, not an answer.</li>
+          <li>Two equal eclipses look like one eclipse that comes twice as often. For some pairs of stars the time we give is half the real one.</li>
+          <li>The light of close neighbours falls on the same spot in the telescope, so a change we show may belong to the star next door.</li>
+          <li>The distance to a single galaxy outside our own group is uncertain by about one part in five. The distances in the cosmic web are much surer.</li>
         </ul>
 
         <h2>Who made it</h2>

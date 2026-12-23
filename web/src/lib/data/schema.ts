@@ -53,7 +53,7 @@ const f32 = (min: number, max: number, o: { minOpen?: true; nan?: false } = {}):
  * null is written"); `nan: false` marks the columns that every star must have.
  */
 const COLUMNS = {
-  athyg_id: u32,
+  star_id: u32,
   hip: u32,
   hd: u32,
   tic_id: { kind: "f64", min: 1, max: Number.MAX_SAFE_INTEGER, integer: true } as F64,
@@ -156,6 +156,8 @@ export type ColumnEntry = {
 export type ColumnIndex = {
   readonly rows: number;
   readonly columns: ReadonlyMap<ColumnName, ColumnEntry>;
+  /** True for the 50-star sample: the page then says "Illustrative". */
+  readonly sample: boolean;
   /** Text columns `text.json` holds, or null when the index lists no text file. */
   readonly text: readonly TextName[] | null;
 };
@@ -235,7 +237,8 @@ export function parseColumnIndex(json: unknown): ColumnIndex {
     if (new Set(names).size !== names.length) return fail(f, "text-index", "a text column is listed twice");
     text = names as TextName[];
   }
-  return { rows, columns, text };
+  if (json.sample !== undefined && typeof json.sample !== "boolean") return fail(f, "type", "sample must be true or false");
+  return { rows, columns, text, sample: json.sample === true };
 }
 
 // ---- one column file -------------------------------------------------------------------

@@ -23,7 +23,7 @@ const rowOf = (name: string) => names.indexOf(name);
 
 describe("portraitStar", () => {
   it("asks for the five columns the portrait reads", () => {
-    expect([...PORTRAIT_COLUMNS].sort()).toEqual(["athyg_id", "lum_lsun", "radius_rsun", "teff_is_estimate", "teff_k"]);
+    expect([...PORTRAIT_COLUMNS].sort()).toEqual(["lum_lsun", "radius_rsun", "star_id", "teff_is_estimate", "teff_k"]);
   });
   it("reads every one of the 50 fixture stars the same way as the independent reader", () => {
     expect(catalogue.rows).toBe(50);

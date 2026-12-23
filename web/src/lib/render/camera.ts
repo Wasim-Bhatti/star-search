@@ -27,9 +27,9 @@ export type Layout = {
 export const OUTER_RING_FACTOR = 1.14;
 /** What the first screen shows: the nearest dozen stars (Tau Ceti is 11.9 light years away). */
 export const START_REACH_LY = 12;
-/** The ladder runs from 1 to 10,000 light years; the camera stays inside 3 to 10,000. */
+/** The camera goes from just inside the nearest star to just past the oldest light (45 billion). */
 export const MIN_REACH_LY = 3;
-export const MAX_REACH_LY = 10_000;
+export const MAX_REACH_LY = 5e10;
 /** "Travel outward" goes ten times farther. */
 export const TRAVEL_FACTOR = 10;
 

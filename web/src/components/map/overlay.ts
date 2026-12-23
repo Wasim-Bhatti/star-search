@@ -5,6 +5,7 @@
 // hollow stars. Each function writes only what changed, and positions go through custom
 // properties (`--w`, `--t`), the `transform` of the style object and SVG attributes, which the page's style policy
 // allows, never through an inline style attribute.
+import { MILKY_WAY_RADIUS_LY, milkyWayAt, sceneAt, starsAt } from "../../lib/deep";
 import type { Camera, Layout, Placement } from "../../lib/render";
 import {
   DUST_RADIUS_PX, dustCircleVisible, ladderFraction, reachLabel, ringsFor, scaleBarFor, formatLy,
@@ -23,8 +24,13 @@ export type LabelSource = {
   range(row: number, out: { lo: number; hi: number }): boolean;
 };
 
+/** From us to the middle of the Milky Way (GRAVITY Collaboration 2019: 8,178 parsecs). */
+const GALACTIC_CENTRE_LY = 26_670;
 const range = { lo: 0, hi: 0 };
 const EACH_ZOOM = "Each zoom: about ten times farther.";
+/** Roughly how wide one letter of a ring's small label is, and how tall the line. */
+const RING_CHAR_PX = 6.6;
+const RING_TEXT_H_PX = 16;
 /** An edge ring smaller than this has its label beside it, not above it. */
 const SMALL_EDGE_RING_PX = 60;
 /** The edge ring's long label ("the edge of the full list") is only written when the ring is this big. */
@@ -35,6 +41,14 @@ const LONG_LABEL_HEADROOM_PX = 40;
 function at(el: HTMLElement, x: number, y: number): void {
   el.style.transform = `translate(${x}px, ${y}px)`; // one write; a `translate` set in the stylesheet still adds its own offset
 }
+/** Is a line of small text `w` wide, centred at `cx` with its top at `y`, under any placed name? */
+function covered(p: Placement, cx: number, y: number, w: number): boolean {
+  for (let i = 0; i < p.count; i++) {
+    if (p.x[i] < cx + w / 2 && p.x[i] + p.w[i] > cx - w / 2 && p.y[i] < y + RING_TEXT_H_PX && p.y[i] + p.h[i] > y) return true;
+  }
+  return false;
+}
+
 function setText(el: HTMLElement, text: string): void {
   if (el.textContent !== text) el.textContent = text;
 }
@@ -49,9 +63,9 @@ export class Overlay {
   private lastDescribed = "";
   private lastBarPx = NaN;
   private lastFraction = NaN;
-  private readonly ringState: { px: number; text: string; shown: boolean; left: boolean; edge: boolean }[] = Array.from(
+  private readonly ringState: { px: number; text: string; shown: boolean; left: boolean; edge: boolean; under: boolean }[] = Array.from(
     { length: MAX_RINGS },
-    () => ({ px: NaN, text: "", shown: false, left: false, edge: false }),
+    () => ({ px: NaN, text: "", shown: false, left: false, edge: false, under: false }),
   );
   // What each label slot last had written to it, so an unchanged value is not written again.
   private readonly slotX = new Float64Array(24).fill(NaN);
@@ -59,12 +73,19 @@ export class Overlay {
   private readonly slotSide = new Int8Array(24).fill(-1);
   private readonly slotLine = new Float64Array(24 * 4).fill(NaN);
   private dustShown: boolean | null = null;
+  private scene = "";
+  private homeShown: boolean | null = null;
+  private oldestLy = 0;
 
   constructor(
     private readonly p: MapParts,
     private readonly counts: { sure: number; rough: number; unknown: number },
     private readonly describe: (counts: { sure: number; rough: number; unknown: number }, reach: string) => string,
   ) {}
+
+  setOldestLight(ly: number): void {
+    this.oldestLy = ly;
+  }
 
   /** The map's size changed: everything that sits at a fixed place round the Earth moves. */
   setLayout(l: Layout, width: number, height: number): void {
@@ -74,7 +95,7 @@ export class Overlay {
       c.setAttribute("cx", String(l.cx));
       c.setAttribute("cy", String(l.cy));
     };
-    for (const c of [p.outerRing, p.dustCircle, p.earth, ...p.rings]) centre(c);
+    for (const c of [p.outerRing, p.oldestLight, p.dustCircle, p.earth, ...p.rings]) centre(c);
     p.outerRing.setAttribute("r", String(l.outerRingPx));
     p.dustCircle.setAttribute("r", String(DUST_RADIUS_PX));
     at(p.caption, l.cx, l.cy - l.radiusPx - 22);
@@ -142,6 +163,12 @@ export class Overlay {
         show(label, true);
         st.shown = true;
       }
+      // A name matters more than a ring's distance: the ring stays, its words step aside.
+      const under = !left && covered(placement, l.cx, l.cy - ring.px + (wide ? -22 : 4), text.length * RING_CHAR_PX);
+      if (st.under !== under) {
+        label.classList.toggle("ring-label--under", under);
+        st.under = under;
+      }
     }
 
     // The dust circle (or, before it matters, the label for the Earth).
@@ -153,6 +180,36 @@ export class Overlay {
       this.dustShown = dust;
     }
 
+    // Far out: what this scale is, our Galaxy's outline, and the ring the oldest light comes from.
+    const scene = sceneAt(reach);
+    if (scene.title !== this.scene) {
+      setText(p.sceneTitle, scene.title);
+      setText(p.sceneText, scene.text);
+      this.scene = scene.title;
+    }
+    const home = starsAt(reach) > 0.35; // the ring of stars with no distance belongs to the stars
+    const homeFlipped = home !== this.homeShown;
+    if (homeFlipped) {
+      show(p.outerRing, home);
+      show(p.outerNote, home);
+      show(p.legend, home); // it explains how stars are drawn
+      this.homeShown = home;
+    }
+    const galaxy = milkyWayAt(reach);
+    show(p.milkyWay, galaxy > 0.05);
+    show(p.milkyWayLabel, galaxy > 0.3 && MILKY_WAY_RADIUS_LY * pxPerLy > 60);
+    if (galaxy > 0.05) {
+      const cy = l.cy - GALACTIC_CENTRE_LY * pxPerLy;
+      p.milkyWay.setAttribute("cx", String(l.cx));
+      p.milkyWay.setAttribute("cy", String(cy));
+      p.milkyWay.setAttribute("r", String(MILKY_WAY_RADIUS_LY * pxPerLy));
+      p.milkyWay.style.opacity = String(0.7 * galaxy);
+      at(p.milkyWayLabel, l.cx, cy + MILKY_WAY_RADIUS_LY * pxPerLy + 4);
+    }
+    const oldest = this.oldestLy * pxPerLy;
+    show(p.oldestLight, oldest > 0 && oldest < l.radiusPx * 1.3);
+    if (oldest > 0 && oldest < l.radiusPx * 1.3) p.oldestLight.setAttribute("r", String(oldest));
+
     // Scale bar at its true length.
     const bar = scaleBarFor(pxPerLy);
     if (bar.px !== this.lastBarPx) {
@@ -161,7 +218,7 @@ export class Overlay {
       this.lastBarPx = bar.px;
     }
 
-    // Ladder: where this view sits between 1 and 10,000 light years.
+    // Ladder: where this view sits between 1 light year and 100 billion.
     const label = reachLabel(reach);
     if (label !== this.lastReach) {
       setText(p.ladderReadout, `${label} light years out`);
@@ -181,7 +238,7 @@ export class Overlay {
     }
 
     this.updateLabels(placement, labels, l, pxPerLy);
-    return flipped;
+    return flipped || homeFlipped;
   }
 
   private updateLabels(pl: Placement, src: LabelSource | null, l: Layout, pxPerLy: number): void {

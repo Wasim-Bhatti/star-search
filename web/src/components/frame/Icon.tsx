@@ -4,6 +4,7 @@
 const PATHS = {
   search: "M10.5 17a6.5 6.5 0 1 1 0-13 6.5 6.5 0 0 1 0 13Zm5.2-1.3L20 20",
   menu: "M4 7h16M4 12h16M4 17h16",
+  filter: "M4 7h16M7 12h10M10 17h4",
   close: "M6 6l12 12M18 6L6 18",
 } as const;
 

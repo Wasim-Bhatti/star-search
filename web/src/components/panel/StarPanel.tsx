@@ -3,7 +3,7 @@
 // The star panel: what a visitor reads about the star they chose. Top to bottom: its kind and
 // distance, its portrait with its name beside it, its light curve (or "No light curve yet"),
 // the table of figures with a source on every row, "Find stars like this" (only for a star with
-// a light curve, and honest that it is not ready), and "Open the raw data" and "Copy as data,
+// a light curve), and "Open the raw data" and "Copy as data,
 // with sources". All words and rounding come from `figures.ts`; the picture from F4's
 // portrait and the chart from F5's. The panel is at the right on wide screens (the map stays
 // live beside it) and a bottom sheet on narrow ones, which can be dragged up to full height or
@@ -12,12 +12,14 @@
 // Focus: choosing a star moves focus to its name, and closing the panel (the Close button or
 // the Escape key) puts focus back where it was, or on the map if nothing in particular had it.
 // On a narrow screen, while the sheet is open, Tab stays inside it.
+import { MatchSection, type Alike } from "../matches";
+import { PlanetSection } from "./PlanetSection";
 import { useEffect, useId, useMemo, useRef, useState } from "preact/hooks";
 import type { RefObject } from "preact";
 import type { Catalogue, Source } from "../../lib/data";
 import { portraitStar } from "../../lib/portrait";
 import type { LightCurve } from "../../lib/lightcurve";
-import { LightCurveChart } from "../lightcurve";
+import { Fold, LightCurveChart, byHowMuch, every, useFolds } from "../lightcurve";
 import { Icon, PillButton, RoundButton, Tag } from "../frame";
 import { Portrait } from "../portrait";
 import { loadCurveOnce, loadPanelData, type PanelData } from "./data";
@@ -30,6 +32,11 @@ export type StarPanelProps = {
   /** The chosen star's row, or -1 for none (the panel is then hidden). */
   row: number;
   onClose: () => void;
+  /** The stars like this one, while they are shown; the app holds them because the map draws them. */
+  alike: Alike | null;
+  onAlike: (alike: Alike | null) => void;
+  onChoose: (row: number) => void;
+  onCompare: () => void;
   /** Where focus goes on close when nothing in particular had it (the map). */
   returnFocus: RefObject<HTMLElement | null>;
 };
@@ -77,7 +84,7 @@ function LightCurveSection({ name, state }: { name: string; state: CurveState })
       <p class="star-panel__nolc-title">No light curve yet</p>
       <p>
         {state.kind === "missing"
-          ? "This star has a light curve, but it is not in the preview files yet."
+          ? "TESS watched this star, but we could not read its light curve."
           : "We do not have a light curve for this star yet."}
       </p>
     </div>
@@ -110,7 +117,7 @@ function numbersLine(i: FigureInput): string {
   return parts.join(" · ");
 }
 
-export function StarPanel({ stars, source, row, onClose, returnFocus }: StarPanelProps) {
+export function StarPanel({ stars, source, row, onClose, alike, onAlike, onChoose, onCompare, returnFocus }: StarPanelProps) {
   const open = row >= 0;
   const nameId = useId();
   const root = useRef<HTMLElement>(null);
@@ -138,6 +145,9 @@ export function StarPanel({ stars, source, row, onClose, returnFocus }: StarPane
   const portrait = useMemo(() => (input === null ? null : portraitStar(stars, row, input.name)), [input, stars, row]);
   const raw = useMemo(() => (input === null || summary === null ? null : JSON.stringify(rawData(input, summary), null, 2)), [input, summary]);
   const curve = useCurve(source, data, input);
+  const folds = useFolds(source, data?.features ?? null);
+  const shape = input?.tic === null || input === null ? undefined : folds?.get(input.tic);
+  const change = input?.lightChange ?? null;
 
   // A new star starts the sheet at half height and clears the last copy message.
   useEffect(() => {
@@ -276,7 +286,11 @@ export function StarPanel({ stars, source, row, onClose, returnFocus }: StarPane
                 How its light changes
               </h3>
               <LightCurveSection name={summary.name} state={curve} />
+              {shape !== undefined && change?.periodD != null && change.amplitude !== null ? (
+                <Fold shape={shape} every={every(change.periodD)} by={byHowMuch(change.amplitude)} />
+              ) : null}
             </section>
+            <PlanetSection stars={stars} source={source} row={row} />
             <section class="star-panel__section" aria-labelledby={`${nameId}-fig`}>
               <h3 id={`${nameId}-fig`} class="star-panel__heading">
                 What we know about it
@@ -304,14 +318,10 @@ export function StarPanel({ stars, source, row, onClose, returnFocus }: StarPane
             </section>
             <section class="star-panel__section star-panel__actions" aria-label="What you can do with this star">
               {input.hasLightCurve ? (
-                <div class="star-panel__like">
-                  <button type="button" class="pill" aria-disabled="true" aria-describedby={`${nameId}-like`}>
-                    Find stars like this
-                  </button>
-                  <p id={`${nameId}-like`} class="star-panel__quiet">
-                    Not ready yet. Matching stars by how their light changes is still being built.
-                  </p>
-                </div>
+                <MatchSection
+                  stars={stars} source={source} row={row} text={data!.text} features={data!.features} folds={folds}
+                  alike={alike} onAlike={onAlike} onChoose={onChoose} onCompare={onCompare}
+                />
               ) : null}
               <details class="star-panel__raw">
                 <summary>Open the raw data</summary>

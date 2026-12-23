@@ -32,21 +32,39 @@
         <h2>Where the stars come from</h2>
         <ul>
           <li>
-            The list of stars is the AT-HYG catalogue, version 4.0, made by astronexus and shared on <a href="https://codeberg.org/astronexus/athyg">Codeberg</a>.
-            Its licence is <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
-            It brings together the Tycho-2, Hipparcos and Gaia DR3 catalogues, the Yale Bright Star Catalogue, the Gliese-Jahreiss catalogue and the IAU star names.
+            The stars inside 100 light years are those of the Gaia Catalogue of Nearby Stars, by Smart and others (2021), Astronomy and Astrophysics 649, A6.
+            The stars you can see by eye, and the brightest neighbours, which Gaia finds too bright to measure well, come from Hipparcos.
           </li>
           <li>
             Gaia DR3 is data from the European Space Agency mission Gaia, processed by the Gaia Data Processing and Analysis Consortium.
             Its licence is <a href="https://www.cosmos.esa.int/web/gaia-users/license">CC BY-NC 3.0 IGO</a>. The NC means non-commercial, which is why this site is non-commercial.
           </li>
           <li>
-            Hipparcos, new reduction, by F. van Leeuwen (2007), in Astronomy and Astrophysics 474, 653. We read it through VizieR.
+            Hipparcos, new reduction, by F. van Leeuwen (2007), in Astronomy and Astrophysics 474, 653.
+          </li>
+          <li>
+            Names come from the International Astronomical Union's list of star names, the Bright Star Catalogue by Hoffleit and Warren (1991), and the Fifth Catalogue of Nearby Stars by Golovin and others (2023), Astronomy and Astrophysics 670, A19.
           </li>
           <li>
             Star temperatures that the catalogues do not give are estimated from E. Mamajek's table of dwarf stars, version 2022.04.16, which follows Pecaut and Mamajek (2013), Astrophysical Journal Supplement 208, 9.
             Those temperatures are estimates and are marked as estimates.
           </li>
+          <li>
+            Known planets come from the <a href="https://exoplanetarchive.ipac.caltech.edu/">NASA Exoplanet Archive</a>, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program.
+          </li>
+        </ul>
+
+        <h2>Where everything farther comes from</h2>
+        <ul>
+          <li>Star clusters: Hunt and Reffert (2023), Astronomy and Astrophysics 673, A114, from Gaia DR3. We use the ones they trust most.</li>
+          <li>The balls of old stars around our Galaxy, called globular clusters: the catalogue of W. E. Harris, 1997.</li>
+          <li>The distance to the middle of the Milky Way: the GRAVITY Collaboration (2019), Astronomy and Astrophysics 625, L10.</li>
+          <li>Galaxies and their distances: Cosmicflows-4, by Tully and others (2023), Astrophysical Journal 944, 94. Their names: the 2MASS Redshift Survey, by Huchra and others (2012), Astrophysical Journal Supplement 199, 26.</li>
+          <li>
+            The cosmic web and the quasars: Data Release 1 of the Dark Energy Spectroscopic Instrument (DESI), licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, read from NOIRLab's Astro Data Lab.
+            This research used data obtained with the Dark Energy Spectroscopic Instrument (DESI). DESI construction and operations is managed by the Lawrence Berkeley National Laboratory.
+          </li>
+          <li>Those surveys measure how much the light has been stretched. We turn that into a distance with the Planck 2018 description of the universe, through the Astropy software.</li>
         </ul>
 
         <h2>Where the light measurements come from</h2>
@@ -63,14 +81,26 @@
             We read it through VizieR. We thank the AAVSO observer community for the data.
           </li>
           <li>
-            VizieR is the catalogue access tool of the CDS in Strasbourg, France.
+            We read most of the catalogues on this page through VizieR, the catalogue access tool of the CDS in Strasbourg, France.
           </li>
         </ul>
 
+        <h2>How good are our own numbers?</h2>
+        <p>
+          We measured how the light of 15,583 stars changes, and found a steady repeat in 4,926 of them. Astronomers had already published a repeat for some of those, so we could compare.
+        </p>
+        <ul>
+          <li>For 389 stars of the kinds that keep one steady beat, our time is the same as the published one for 65 in every 100. For 19 it is exactly half or double. For 16 it is different.</li>
+          <li>Half is common for pairs of stars that pass in front of each other, because two dips that look alike count as one that comes twice as often.</li>
+          <li>Stars that ring with many beats at once agree less often, since the published time is one of several.</li>
+        </ul>
+        <p>
+          We checked the matches too. Of the ten stars we call most like a given one, 43 in every 100 are the same kind of star. Picking at random would give 15.
+        </p>
+
         <h2>What we share</h2>
         <p>
-          The star files this site loads are made from AT-HYG, so they are shared under the same licence, CC BY-SA 4.0.
-          If you use them, credit the sources on this page and share what you make in the same way.
+          The star files this site loads are made from the catalogues above, some of which may not be used commercially. The same goes for these files: use them for non-commercial work only, and credit the sources on this page.
         </p>
 
         <h2 id="credits-heading">Credits and data</h2>

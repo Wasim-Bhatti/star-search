@@ -581,15 +581,28 @@ test.describe("the sheet and the keyboard", () => {
   });
 });
 
-test.describe("what the chart does not let through", () => {
-  test("a click on a chart does not choose the star that is under it in Around us", async ({ page }) => {
+test.describe("a star can be opened from a chart", () => {
+  test("a click opens the star drawn there, not the one at that spot in Around us", async ({ page }) => {
     await openApp(page, 1440, 900);
     await choose(page, "colour");
     await landed(page, "colour");
-    const size = await mapSize(page);
-    // Click all over the middle of the map: in Around us this finds stars; on a chart it must find none.
-    for (let i = 0; i < 12; i++) await page.mouse.click(size.width / 2 + (i - 6) * 9, size.height / 2 + (i % 3) * 7 - 7);
-    await expect(page.locator(".frame")).toHaveAttribute("data-panel", "closed");
+    const name = page.locator(".label:not(.is-off) .label__name", { hasText: "Vega" });
+    await expect(name).toBeVisible();
+    // The hover card names the star under the mouse: look for Vega's dot beside its name, then click it.
+    const box = (await name.boundingBox())!;
+    let found = false;
+    for (let dy = 0; dy <= 24 && !found; dy += 4)
+      for (const x of [box.x - 8, box.x - 4, box.x + box.width + 4, box.x + box.width + 8]) {
+        await page.mouse.move(x, box.y + dy);
+        await page.waitForTimeout(60);
+        if ((await page.locator(".hover-card").isVisible()) && (await page.locator(".hover-card__name").textContent()) === "Vega") {
+          await page.mouse.click(x, box.y + dy);
+          found = true;
+          break;
+        }
+      }
+    expect(found).toBe(true);
+    await expect(page.locator(".star-panel__title")).toHaveText("Vega");
   });
 });
 

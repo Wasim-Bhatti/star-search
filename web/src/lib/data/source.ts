@@ -12,6 +12,8 @@
 import { DataError } from "./types";
 
 export const FIXTURES_BASE = "/fixtures/map/";
+/** The real catalogue, built by `python -m starsearch.mapdata.build`. */
+export const DATA_BASE = "/data/map/";
 
 export interface Source {
   /** The folder every path is relative to, for example `/fixtures/map/`. */

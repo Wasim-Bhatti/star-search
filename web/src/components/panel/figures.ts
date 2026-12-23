@@ -39,7 +39,7 @@ const NO_SOURCE = "none yet";
 
 /** The columns to load before `figureInput` (the panel loads these when the map starts, in the background). */
 export const PANEL_COLUMNS = [
-  "athyg_id", "hip", "hd", "tic_id", "dist_pc", "dist_lo_pc", "dist_hi_pc", "dist_class", "dist_source",
+  "star_id", "hip", "hd", "tic_id", "dist_pc", "dist_lo_pc", "dist_hi_pc", "dist_class", "dist_source",
   "teff_k", "teff_source", "teff_is_estimate", "radius_rsun", "radius_source", "lum_lsun", "lum_source",
   "abs_mag", "abs_mag_err", "vsx_type", "vsx_period_d", "mag", "mag_band", "has_light_curve",
 ] as const satisfies readonly ColumnName[];
@@ -119,30 +119,54 @@ export function shortSource(label: string | null | undefined): string {
 
 const VSX_FULL = "AAVSO International Variable Star Index (VSX)";
 
-const VSX_WORDS: Readonly<Record<string, string>> = {
+const VSX_WORDS: Readonly<Partial<Record<string, string>>> = {
+  ACV: "a magnetic star with patches that turn in and out of view, Alpha2 Canum Venaticorum type",
   ACYG: "a hot giant that swells and shrinks, Alpha Cygni type",
+  BCEP: "a hot, heavy star that swells and shrinks every few hours, Beta Cephei type",
+  BE: "a fast-spinning hot star with a ring of gas",
   BY: "a spotted star that dims as it spins, BY Draconis type",
+  CEP: "a star that swells and shrinks on a steady beat, Cepheid type",
   CST: "a star that does not vary",
+  DCEP: "a star that swells and shrinks on a steady beat, Cepheid type",
   DCEPS: "a star that swells and shrinks on a steady beat, Cepheid type",
+  DSCT: "a star that swells and shrinks every few hours, Delta Scuti type",
   DSCTC: "a small star that swells and shrinks quickly, Delta Scuti type",
+  E: "eclipsing pair of stars",
   EA: "eclipsing pair of stars, Algol type",
-  "EA/SD": "eclipsing pair of stars, Algol type",
+  EB: "eclipsing pair of stars pulled out of round, Beta Lyrae type",
   ELL: "two stars so close that they stretch each other, ellipsoidal type",
+  EP: "a star with a planet that passes in front of it",
+  EW: "two stars that touch, W Ursae Majoris type",
+  GCAS: "a fast-spinning hot star that throws off rings of gas, Gamma Cassiopeiae type",
+  GDOR: "a star with slow waves under its surface, Gamma Doradus type",
+  HB: "two stars that swing close together and stretch each other, heartbeat type",
   L: "a star whose light changes slowly and without a pattern",
   LB: "a giant whose light changes slowly and without a pattern",
   LC: "a supergiant whose light changes slowly and without a pattern",
+  PULS: "a star that swells and shrinks",
   ROT: "a spotted star that dims as it spins",
-  "SPBe+BE": "a hot star that swells and shrinks, with a ring of gas",
+  RS: "a close pair with a spotted star, RS Canum Venaticorum type",
+  SPB: "a hot star that swells and shrinks slowly",
+  SPBe: "a hot star that swells and shrinks, with a ring of gas",
   SR: "a giant that swells and shrinks, nearly but not quite on a steady beat",
+  SRA: "a giant that swells and shrinks, nearly but not quite on a steady beat",
+  SRB: "a giant that swells and shrinks, nearly but not quite on a steady beat",
   SRC: "a supergiant that swells and shrinks, nearly but not quite on a steady beat",
-  "VAR": "a star whose light changes, kind not sure",
+  SRD: "a yellow giant that swells and shrinks, nearly but not quite on a steady beat",
+  SRS: "a giant that swells and shrinks quickly, nearly but not quite on a steady beat",
+  SXARI: "a hot magnetic star with patches that turn in and out of view, SX Arietis type",
+  TTS: "a very young star that is still settling",
+  UV: "a small red star that flares, UV Ceti type",
+  VAR: "a star whose light changes, kind not sure",
 };
 
 /** The plain words for a VSX type code, with the code kept in brackets so it can be checked. A trailing colon means the type is uncertain. */
 export function variableWords(code: string): string {
   const uncertain = code.endsWith(":");
   const base = uncertain ? code.slice(0, -1) : code;
-  const words = VSX_WORDS[base];
+  // "SPBe+BE" is both at once, "BY|RS" one or the other, and what follows a slash is a finer kind.
+  const parts = [...new Set(base.split(/[+|]/).map((p) => VSX_WORDS[p.split("/")[0]]))].slice(0, 2);
+  const words = parts.some((w) => w === undefined) ? undefined : parts.join(base.includes("|") ? ", or " : ", and ");
   if (words === undefined) return `type ${code} in the variable star list`;
   return `${uncertain ? "possibly " : ""}${words} (${code})`;
 }
@@ -235,14 +259,19 @@ function magnitudeAt33Row(i: FigureInput): FigureRow {
   };
 }
 
+/** The sample's brightness came through AT-HYG; the full catalogue's is Hipparcos's, or Gaia's for the stars that has not. */
+function brightnessSource(i: FigureInput): Pick<FigureRow, "source" | "sourceFull"> {
+  if (i.preview) return { source: "AT-HYG", sourceFull: "AT-HYG (the Astronomy Nexus catalogue of nearby stars)" };
+  return i.magBand !== null && /\bG\b/.test(i.magBand) ? { source: "Gaia DR3" } : { source: "Hipparcos" };
+}
+
 function looksRow(i: FigureInput): FigureRow {
   const label = "How bright it looks";
   if (i.mag === null || !Number.isFinite(i.mag)) return { id: "looks", label, value: NOT_YET_KNOWN, status: "unknown", source: NO_SOURCE };
-  const band = i.magBand === null ? "" : ` Measured in ${i.magBand === "V" ? "yellow-green (V band)" : i.magBand === "VT" ? "yellow-green (Tycho VT band)" : `${i.magBand} band`} light.`;
+  const band = i.magBand === null ? "" : ` Measured in ${i.magBand === "V" || i.magBand.startsWith("V,") ? "yellow-green (V band)" : i.magBand === "VT" ? "yellow-green (Tycho VT band)" : `${i.magBand} band`} light.`;
   const eye = i.mag <= 6 ? " You can see it without a telescope, on a dark night." : "";
   return {
-    id: "looks", label, value: `magnitude ${i.mag.toFixed(1)}`, status: "measured", source: "AT-HYG",
-    sourceFull: "AT-HYG (the Astronomy Nexus catalogue of nearby stars)",
+    id: "looks", label, value: `magnitude ${i.mag.toFixed(1)}`, status: "measured", ...brightnessSource(i),
     note: `A lower number is brighter.${band}${eye}`,
   };
 }
@@ -257,14 +286,30 @@ function variableRow(i: FigureInput): FigureRow {
 function lightChangeRow(i: FigureInput): FigureRow {
   const label = "Light changes by";
   const a = i.lightChange?.amplitude;
+  if (i.lightChange !== null && a === null) {
+    return { id: "dims", label, value: "no steady repeat found", status: "measured", source: "Star Search", note: "We looked at one stretch of about 27 days, for repeats of up to 13 days." };
+  }
   if (a === null || a === undefined || !Number.isFinite(a)) {
     return { id: "dims", label, value: "not yet measured", status: "unknown", source: "Star Search" };
   }
   return {
     id: "dims", label, value: `about ${plainNumber(a * 100, 2)}% of its usual light`, status: "measured", source: "Star Search",
     ...(i.lightChange?.illustrative === true ? { illustrative: true } : {}),
-    note: "The spread of its readings, from its light curve.",
+    note: "From brightest to dimmest over one repeat, measured by us from its light curve.",
   };
+}
+
+/** How often its light repeats, by our own measurement; no row when we found no steady repeat. */
+function repeatRow(i: FigureInput): FigureRow[] {
+  const days = i.lightChange?.periodD;
+  if (!positive(days)) return [];
+  return [
+    {
+      id: "repeats", label: "Its light repeats every", value: days >= 1 ? `${plainNumber(days, 3)} days` : `${plainNumber(days * 24, 3)} hours`, status: "measured", source: "Star Search",
+      ...(i.lightChange?.illustrative === true ? { illustrative: true } : {}),
+      note: "Measured by us from one stretch of about 27 days.",
+    },
+  ];
 }
 
 /** The panel's words for one star. */
@@ -275,7 +320,7 @@ export function describeStar(i: FigureInput): StarSummary {
   const away =
     first.status === "unknown" ? "distance not known" : first.status === "rough" ? `${first.value} away (rough)` : `${first.value} away`;
   const rows = [first, temperatureRow(i), widthRow(i), brightnessRow(i), magnitudeAt33Row(i), looksRow(i), variableRow(i)];
-  if (i.hasLightCurve) rows.push(lightChangeRow(i));
+  if (i.hasLightCurve) rows.push(...repeatRow(i), lightChangeRow(i));
   const warnings = i.hip !== null && CLOSE_PAIR_HIP.has(i.hip) && first.status !== "unknown" ? [CLOSE_PAIR_WARNING] : [];
   return { name: i.name, kind: `${noun}, ${away}`, rows, warnings };
 }

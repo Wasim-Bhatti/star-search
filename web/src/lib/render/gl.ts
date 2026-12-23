@@ -9,7 +9,7 @@
 // `webglcontextrestored` events are handled here: on loss the loop stops, on restore the
 // program and buffers are built again from the arrays kept in memory, and a frame is drawn.
 import type { StarBuffers } from "./buffers";
-import { INFO_KEPT } from "./buffers";
+import { INFO_KEPT, INFO_OUT } from "./buffers";
 import { FRAGMENT_SOURCE, MAX_LABEL_RECTS, VERTEX_SOURCE } from "./shaders";
 
 /** The map's background, `--sky` (#0c0c0b), as 0 to 1. */
@@ -25,13 +25,19 @@ export type FrameState = {
   outerRingPx: number;
   /** 0 for Around us; F6 drives it to 1 for the next arrangement. */
   blend: number;
+  /** How strongly the single stars show: 1 near home, 0 far out. */
+  fade: number;
+  /** How bright a star is where they crowd together, up to 1. */
+  crowd: number;
+  /** How far every star but the kept ones steps back while a few are compared; 1 is not at all. */
+  quiet: number;
   /** Label rectangles for dimming: left, top, right, bottom per label, `labelCount` of them. */
   labelRects: Float32Array;
   labelCount: number;
 };
 
 type Locations = {
-  [K in "uViewport" | "uCentre" | "uPxPerLy" | "uRingPx" | "uBlend" | "uLabel" | "uLabelCount" | "uAa"]: WebGLUniformLocation | null;
+  [K in "uViewport" | "uCentre" | "uPxPerLy" | "uRingPx" | "uBlend" | "uFade" | "uCrowd" | "uQuiet" | "uLabel" | "uLabelCount" | "uAa"]: WebGLUniformLocation | null;
 };
 
 function compile(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader {
@@ -97,6 +103,14 @@ export class StarRenderer {
     this.onRestored?.();
   };
 
+  /** The drawing context and the pixels per CSS pixel, for the layers drawn on top of the stars. */
+  get context(): WebGL2RenderingContext {
+    return this.gl;
+  }
+  get pixelRatio(): number {
+    return this.dpr;
+  }
+
   get isLost(): boolean {
     return this.lost || this.gl.isContextLost();
   }
@@ -121,6 +135,9 @@ export class StarRenderer {
       uPxPerLy: gl.getUniformLocation(program, "uPxPerLy"),
       uRingPx: gl.getUniformLocation(program, "uRingPx"),
       uBlend: gl.getUniformLocation(program, "uBlend"),
+      uFade: gl.getUniformLocation(program, "uFade"),
+      uCrowd: gl.getUniformLocation(program, "uCrowd"),
+      uQuiet: gl.getUniformLocation(program, "uQuiet"),
       uLabel: gl.getUniformLocation(program, "uLabel"),
       uLabelCount: gl.getUniformLocation(program, "uLabelCount"),
       uAa: gl.getUniformLocation(program, "uAa"),
@@ -193,6 +210,14 @@ export class StarRenderer {
     this.gl.bufferSubData(this.gl.ARRAY_BUFFER, row, this.one);
   }
 
+  /** The answer to a filter, one byte a star (1 fits), or null for none: the others are drawn very faint. */
+  setFits(fits: Uint8Array | null): void {
+    for (let i = 0; i < this.info.length; i++) this.info[i] = fits !== null && fits[i] === 0 ? this.info[i] | INFO_OUT : this.info[i] & ~INFO_OUT;
+    if (this.isLost) return;
+    this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.infoBuffer);
+    this.gl.bufferSubData(this.gl.ARRAY_BUFFER, 0, this.info);
+  }
+
   /**
    * F6's hook: positions for the next arrangement, two numbers per star, in CSS pixels from
    * the centre. Drive `blend` from 0 to 1 to glide there.
@@ -220,6 +245,9 @@ export class StarRenderer {
     gl.uniform1f(this.loc.uPxPerLy, s.pxPerLy);
     gl.uniform1f(this.loc.uRingPx, s.outerRingPx);
     gl.uniform1f(this.loc.uBlend, s.blend);
+    gl.uniform1f(this.loc.uFade, s.fade);
+    gl.uniform1f(this.loc.uCrowd, s.crowd);
+    gl.uniform1f(this.loc.uQuiet, s.quiet);
     gl.uniform1f(this.loc.uAa, 1 / this.dpr);
     gl.uniform1i(this.loc.uLabelCount, s.labelCount);
     if (s.labelCount > 0) gl.uniform4fv(this.loc.uLabel, s.labelRects, 0, Math.min(s.labelCount, MAX_LABEL_RECTS) * 4);

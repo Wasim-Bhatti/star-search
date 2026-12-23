@@ -1,0 +1,71 @@
+// Study tier: PLUMBING
+//
+// The panel for something beyond the stars: what it is, how far, how well that is known, and
+// where the figure comes from.
+import { useEffect, useRef, useState } from "preact/hooks";
+import type { DeepSky } from "../../lib/deep";
+import { formatLy } from "../../lib/render";
+import { Panel } from "../frame";
+import type { DeepHit } from "../map/controller";
+import "./deep.css";
+
+export type DeepChoice = DeepHit & { readonly name?: string; readonly what?: string };
+
+const KINDS = {
+  clusters: {
+    kind: "Star cluster",
+    text: "A family of stars that were born together from one cloud of gas, and still travel together.",
+    sure: "Worked out from the parallaxes of its stars, measured by the Gaia telescope.",
+    source: "Hunt & Reffert 2023, from Gaia DR3",
+  },
+  globulars: {
+    kind: "Globular cluster",
+    text: "A ball of very old stars, often hundreds of thousands of them, circling our Galaxy.",
+    sure: "Worked out from how bright its stars look. Good to about one part in ten.",
+    source: "Harris 1997",
+  },
+  galaxies: {
+    kind: "Galaxy",
+    text: "A whole galaxy: billions of stars, held together by gravity.",
+    sure: "Measured without using its speed. For one galaxy it is good to about one part in five.",
+    source: "Tully et al. 2023, Cosmicflows-4",
+  },
+} as const;
+
+/** How long the light took, in words. Only near home, where it is simply the distance. */
+const lightTime = (ly: number): string =>
+  ly < 5e8 ? `The light you would see left it about ${formatLy(Number(ly.toPrecision(2)))} years ago.` : "Space has stretched since the light set out, so this is the distance today.";
+
+export function DeepPanel({ choice, sky, onClose }: { choice: DeepChoice; sky: DeepSky; onClose: () => void }) {
+  const [name, setName] = useState(choice.name ?? "");
+  const root = useRef<HTMLDivElement>(null);
+  const info = KINDS[choice.layer];
+  useEffect(() => {
+    let live = true;
+    setName(choice.name ?? "");
+    if (choice.name === undefined) sky.names().then((n) => live && setName(n[choice.layer][choice.index]), () => undefined);
+    root.current?.focus({ preventScroll: true });
+    return () => {
+      live = false;
+    };
+  }, [choice, sky]);
+  return (
+    <Panel open title={name === "" ? info.kind : name} onClose={onClose}>
+      <div class="deep" ref={root} tabIndex={-1} onKeyDown={(e) => e.key === "Escape" && onClose()}>
+        <p class="deep__kind">{info.kind}</p>
+        <p>{choice.what === undefined ? info.text : `${choice.what[0].toUpperCase()}${choice.what.slice(1)}. ${info.text}`}</p>
+        <dl class="deep__facts">
+          <dt>How far away</dt>
+          <dd>
+            {formatLy(Number(choice.ly.toPrecision(3)))} light years
+            <span class="deep__quiet">{info.sure}</span>
+          </dd>
+          <dt>Looking back</dt>
+          <dd>{lightTime(choice.ly)}</dd>
+          <dt>Source</dt>
+          <dd>{info.source}</dd>
+        </dl>
+      </div>
+    </Panel>
+  );
+}

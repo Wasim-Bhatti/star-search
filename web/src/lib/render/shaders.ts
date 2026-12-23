@@ -12,8 +12,11 @@
 import { DUST_DOT_RADIUS_PX, DUST_OPACITY, DUST_RADIUS_PX } from "./lod";
 import {
   GLOW_MIN_RADIUS_PX, GLOW_RADIUS_FACTOR, GLOW_STRENGTH, HOLLOW_STROKE_PX, LABEL_DIM, ROUGH_MIN_RADIUS_PX,
-  UNKNOWN_MAX_RADIUS_PX, UNKNOWN_MIN_RADIUS_PX, UNKNOWN_OPACITY,
+  UNKNOWN_MAX_RADIUS_PX, UNKNOWN_MIN_RADIUS_PX, CHART_OPACITY, UNKNOWN_OPACITY,
 } from "./marks";
+
+/** A target farther than this from the centre means "no place on this chart" (`lib/arrange` sends such stars there). */
+export const NO_PLACE_PX = 50_000;
 
 /** The most labels the shader can dim stars under: the wide-screen cap. */
 export const MAX_LABEL_RECTS = 24;
@@ -28,13 +31,16 @@ in vec2 aPos;       // light years (y down), or a unit direction for a star of u
 in vec2 aTarget;    // the position in the next arrangement, in pixels from the centre
 in vec4 aColour;    // red, green, blue, alpha, each 0 to 1
 in float aSize;     // dot radius in CSS pixels
-in uint aInfo;      // bits 0-1: distance class, bit 2: glow, bit 3: labelled or chosen
+in uint aInfo;      // bits 0-1: distance class, bit 2: glow, bit 3: labelled or chosen, bit 4: filtered out
 
 uniform vec2 uViewport;   // the map's size in CSS pixels
 uniform vec2 uCentre;     // the Earth's place, in CSS pixels from the top left
 uniform float uPxPerLy;   // the camera: pixels per light year
 uniform float uRingPx;    // radius of the outer "direction only" ring, in pixels
 uniform float uBlend;     // 0 = Around us, 1 = the next arrangement (driven by F6)
+uniform float uFade;      // 1 near home, 0 once every star has shrunk into the middle
+uniform float uQuiet;     // under 1 while a few stars are compared and the rest step back
+uniform float uCrowd;     // how bright a star's dot is in the crowded middle, up to 1
 uniform vec4 uLabel[${MAX_LABEL_RECTS}];   // label rectangles: left, top, right, bottom
 uniform int uLabelCount;
 
@@ -49,6 +55,7 @@ void main() {
   bool rough = cls == 1u;
   bool glow = (aInfo & 4u) != 0u;
   bool kept = (aInfo & 8u) != 0u;
+  bool out_ = (aInfo & 16u) != 0u && !kept; // a filter is on and this star does not fit
 
   // Where the star is, in pixels from the centre. An unknown distance has no depth: it goes
   // on the outer ring, in its direction, and the zoom does not touch it.
@@ -74,6 +81,26 @@ void main() {
     }
     if (glow) glowRadius = max(${f(GLOW_MIN_RADIUS_PX)}, radius * ${f(GLOW_RADIUS_FACTOR)});
   }
+
+  // A star with no place on the chart fades out as the others glide to theirs.
+  bool homeless = abs(aTarget.x) > ${f(NO_PLACE_PX)};
+  if (homeless) {
+    centre = uCentre + (unknown ? aPos * uRingPx : aPos * uPxPerLy);
+    opacity *= 1.0 - uBlend;
+  }
+  // Dots add their light. Where thousands share a few pixels (the middle of a wide view, the
+  // main band of a chart) each gives a little up, or the crowd burns white and its colours are lost.
+  // Stars out on their own, hollow ones and the ones with a name stay as they are.
+  float room = smoothstep(0.0, 1.1, away / uRingPx);
+  float home = kept || rough || unknown ? 1.0 : mix(uCrowd, max(sqrt(uCrowd), 0.55), room);
+  float chart = kept || rough ? 1.0 : ${f(CHART_OPACITY)};
+  opacity *= mix(kept ? 1.0 : uFade * home, chart, uBlend);
+  if (!kept) opacity *= uQuiet;
+  if (out_) {
+    opacity *= 0.09;
+    glowRadius = 0.0;
+  }
+  glowRadius = kept ? glowRadius : glowRadius * (1.0 - uBlend);
 
   // A star under a label is dimmed so the name can be read.
   if (!kept) {

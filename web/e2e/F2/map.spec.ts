@@ -11,11 +11,11 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { DIST_UNKNOWN } from "../../src/lib/data";
 import { formatLy, ringsFor, scaleBarFor, ladderFraction, reachLabel } from "../../src/lib/render";
-import { fixtureStars, hideWords, measure, openMap, pageCamera, placeOnScreen, settled, travelTo, watch } from "./helpers";
+import { fixtureStars, hideWords, measure, openMap, pageCamera, placeOnScreen, settled, starsOnly, travelTo, watch } from "./helpers";
 
 const SHOTS = process.env.SCREENSHOT_DIR ?? "test-results/F2-screens";
 const WIDTHS: [number, number][] = [[1440, 900], [768, 1024], [390, 844], [320, 568]];
-const RUNGS = [12, 120, 1200, 10_000];
+const RUNGS = [12, 120, 1200, 12_000];
 
 /** Every star's expected place on the screen from the CPU rule, and whether it is easy to measure. */
 async function expectations(page: Page, labelRects: { x: number; y: number; w: number; h: number }[]) {
@@ -93,6 +93,7 @@ test.describe("the stars are where the projection puts them", () => {
   for (const reach of RUNGS) {
     test(`all 50 stars are drawn where the CPU rule puts them, at a reach of ${reach} light years`, async ({ page }) => {
       const w = await watch(page);
+      await starsOnly(page);
       await openMap(page, 1440, 900);
       await travelTo(page, reach);
       const rects = await labelRects(page);
@@ -200,6 +201,7 @@ test.describe("the scale bar, rings and ladder agree with the camera", () => {
 
   for (const reach of [12, 120, 1200]) {
     test(`at a reach of ${reach} light years`, async ({ page }) => {
+      await starsOnly(page);
       await openMap(page, 1440, 900);
       await travelTo(page, reach);
       const cam = await pageCamera(page);
@@ -236,14 +238,14 @@ test.describe("the scale bar, rings and ladder agree with the camera", () => {
       // The rings: each circle's radius is its distance at this scale, and its label says so.
       const rings = ringsFor(cam.pxPerLy, cam.layout.radiusPx);
       const domRings = await page.evaluate(() =>
-        [...document.querySelectorAll<SVGCircleElement>(".ring:not(.ring--outer):not(.ring--dust):not(.is-off)")].map((c) => Number(c.getAttribute("r"))),
+        [...document.querySelectorAll<SVGCircleElement>(".ring:not(.ring--outer):not(.ring--dust):not(.ring--galaxy):not(.ring--oldest):not(.is-off)")].map((c) => Number(c.getAttribute("r"))),
       );
       expect(domRings.length).toBe(rings.length);
       domRings.forEach((r, k) => expect(r).toBeCloseTo(rings[k].px, 6));
-      const outerLabel = (await page.locator(".ring-label").first().textContent()) ?? "";
+      const outerLabel = (await page.locator(".ring-label:not(.ring-label--galaxy)").first().textContent()) ?? "";
       expect(outerLabel).toContain(`${formatLy(rings[0].ly)} light years`);
 
-      // The ladder: its words and its dot say where this reach is on a 1 to 10,000 scale.
+      // The ladder: its words and its dot say where this reach is on a scale from 1 light year to 100 billion.
       const ladder = await page.evaluate(() => {
         const track = document.querySelector(".ladder__track")!.getBoundingClientRect();
         const dot = document.querySelector(".ladder__dot")!.getBoundingClientRect();

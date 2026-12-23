@@ -41,8 +41,8 @@ test.setTimeout(180_000);
 test(`12,000 stars zoom with a few ms of script per frame at 4x CPU slowdown (target ${JS_BUDGET_MS} ms, alarm ${JS_ALARM_MS} ms)`, async ({ page, browser }, info) => {
   const w = await watch(page);
   const files = makeTiled(ROWS);
-  await page.route("**/fixtures/map/stars/**", (r) => {
-    const name = new URL(r.request().url()).pathname.split("/fixtures/map/")[1];
+  await page.route("**/data/map/stars/**", (r) => {
+    const name = new URL(r.request().url()).pathname.split("/data/map/")[1];
     const body = files.get(name);
     if (body === undefined) return r.continue();
     return r.fulfill({ body, contentType: name.endsWith(".json") ? "application/json" : "application/octet-stream" });

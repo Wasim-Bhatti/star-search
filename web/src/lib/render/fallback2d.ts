@@ -32,7 +32,7 @@ export class StillFrame {
   }
 
   /** `kept` rows (labelled or chosen) are never dust. */
-  draw(layout: Layout, pxPerLy: number, kept: ReadonlySet<number> | null = null): void {
+  draw(layout: Layout, pxPerLy: number, kept: ReadonlySet<number> | null = null, fits: Uint8Array | null = null): void {
     const { ctx, stars } = this;
     const d = stars.derived;
     const mag = stars.column("mag");
@@ -42,6 +42,7 @@ export class StillFrame {
     ctx.fillRect(0, 0, this.canvas.width / this.dpr, this.canvas.height / this.dpr);
     ctx.lineWidth = 1;
     for (let i = 0; i < stars.rows; i++) {
+      if (fits !== null && fits[i] === 0) continue;
       placeOnScreen(d, i, layout, pxPerLy, p);
       const away = Math.hypot(p.x - layout.cx, p.y - layout.cy);
       const dust = isDust(away, kept?.has(i) ?? false, d.distClass[i]) && away < DUST_RADIUS_PX;

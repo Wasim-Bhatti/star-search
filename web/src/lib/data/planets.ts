@@ -1,0 +1,51 @@
+// Study tier: PLUMBING
+//
+// Reads `planets.json`: the known planets of the map's stars, from the NASA Exoplanet Archive,
+// keyed by our star number. Checked at the door like every other file.
+import type { Source } from "./source";
+import { DataError } from "./types";
+
+export type Planet = {
+  readonly name: string;
+  readonly year: number | null;
+  readonly method: string;
+  readonly periodD: number | null;
+  readonly radiusEarth: number | null;
+  readonly massEarth: number | null;
+};
+export type Planets = ReadonlyMap<number, readonly Planet[]>;
+
+const FILE = "planets.json";
+const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
+const fail = (rule: string, detail: string): never => {
+  throw new DataError(FILE, rule, detail);
+};
+const figure = (v: unknown, what: string, max: number): number | null =>
+  v === null ? null : typeof v === "number" && v >= 0 && v <= max ? v : fail("range", `${what} is not a number from 0 to ${max}`);
+
+export function parsePlanets(json: unknown): Planets {
+  if (!isRecord(json) || json.format !== "star-search-planets" || json.version !== 1 || !isRecord(json.stars)) return fail("format", "not a version 1 star-search-planets file");
+  const out = new Map<number, Planet[]>();
+  for (const [key, list] of Object.entries(json.stars)) {
+    if (!/^[1-9]\d{0,9}$/.test(key) || !Array.isArray(list) || list.length < 1 || list.length > 30) return fail("type", "each star needs a number and a list of planets");
+    out.set(
+      Number(key),
+      (list as unknown[]).map((p) => {
+        if (!isRecord(p) || typeof p.name !== "string" || p.name.length > 80 || typeof p.method !== "string" || p.method.length > 80) return fail("type", "a planet needs a name and a method");
+        return {
+          name: p.name,
+          method: p.method,
+          year: figure(p.year, "year", 3000),
+          periodD: figure(p.period_d, "period_d", 1e9),
+          radiusEarth: figure(p.radius_earth, "radius_earth", 1e4),
+          massEarth: figure(p.mass_earth, "mass_earth", 1e6),
+        };
+      }),
+    );
+  }
+  return out;
+}
+
+export async function loadPlanets(source: Source): Promise<Planets> {
+  return parsePlanets(await source.json(FILE, 2 * 1024 * 1024));
+}

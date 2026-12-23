@@ -3,7 +3,7 @@
 // A small static server for the built site, using only Node's standard library. It
 // serves `dist/` on 127.0.0.1 and adds the response headers from `vercel.json`, so the
 // browser tests run under the same Content Security Policy as the real site. Usage:
-// `node scripts/serve-dist.mjs [port]`.
+// `node scripts/serve-dist.mjs [port] [--sample]`.
 import { createServer } from "node:http";
 import { readFileSync, statSync, existsSync } from "node:fs";
 import { dirname, extname, join, normalize, resolve, sep } from "node:path";
@@ -17,6 +17,10 @@ if (!existsSync(join(dist, "index.html"))) {
   console.error("dist/index.html is missing. Run `npm run build` first.");
   process.exit(1);
 }
+
+// The browser tests know the 50 sample stars by heart, so they are served in place of the full
+// catalogue: `--sample`. Everything else, the outer universe included, is the real thing.
+const sample = process.argv.includes("--sample");
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -47,7 +51,7 @@ function resolveFile(urlPath) {
 
 const server = createServer((req, res) => {
   const url = new URL(req.url ?? "/", "http://localhost");
-  const file = req.method === "GET" || req.method === "HEAD" ? resolveFile(url.pathname) : null;
+  const file = req.method === "GET" || req.method === "HEAD" ? resolveFile(sample ? url.pathname.replace(/^\/data\/map\//, "/fixtures/map/") : url.pathname) : null;
   for (const [k, v] of headers) res.setHeader(k, v);
   if (!file) {
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });

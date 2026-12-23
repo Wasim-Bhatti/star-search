@@ -93,19 +93,21 @@ test("about-the-data: with script off, the plain facts and a plain sentence abou
   const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 900 } });
   const page = await ctx.newPage();
   await page.goto("/about-the-data");
-  await expect(page.locator("main")).toContainText("AT-HYG");
+  await expect(page.locator("main")).toContainText("Gaia Catalogue of Nearby Stars");
   await expect(page.locator("main")).toContainText("CC BY-NC 3.0 IGO");
   await expect(page.locator("main")).toContainText("TESS");
+  await expect(page.locator("main")).toContainText("Lawrence Berkeley National Laboratory"); // DESI asks for these words
   await expect(page.locator("#credits")).toContainText("need JavaScript");
   await ctx.close();
 });
 
-test("how-it-works: with script off, the page reads in full and says what is not ready", async ({ browser }) => {
+test("how-it-works: with script off, the page reads in full and says what the site cannot tell you", async ({ browser }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 900 } });
   const page = await ctx.newPage();
   await page.goto("/how-it-works");
   await expect(page.locator("main")).toContainText("Find stars like this");
-  await expect(page.locator("main")).toContainText("is not ready");
+  await expect(page.locator("main")).toContainText("What it cannot tell you");
+  await expect(page.locator("main")).toContainText("a place to start looking, not an answer");
   await ctx.close();
 });
 
@@ -113,7 +115,7 @@ test("about-the-data: if the manifest cannot be loaded, the page says so in plai
   await page.route("**/stars/manifest.json", (r) => r.abort());
   await page.goto("/about-the-data");
   await expect(page.locator("#credits")).toContainText("could not be loaded");
-  await expect(page.locator("main")).toContainText("AT-HYG");
+  await expect(page.locator("main")).toContainText("Gaia Catalogue of Nearby Stars");
 });
 
 test("about-the-data: a damaged manifest is refused, not shown", async ({ page }) => {

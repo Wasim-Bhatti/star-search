@@ -7,7 +7,7 @@
 import { expect, type Page } from "@playwright/test";
 import { loadCatalogue, type Catalogue } from "../../src/lib/data";
 import { fixtureSource } from "../../src/lib/data/testing";
-import { Camera, layoutFor, markFor, placeOnScreen, type Layout } from "../../src/lib/render";
+import { Camera, layoutFor, MAX_REACH_LY, markFor, placeOnScreen, type Layout } from "../../src/lib/render";
 
 export type Watch = { consoleErrors: string[]; consoleWarnings: string[]; foreign: string[]; violationsIn: () => Promise<string[]> };
 
@@ -49,6 +49,11 @@ export async function fixtureStars() {
   return cached;
 }
 
+/** Leaves only the stars on the map, for tests that measure where a single star was drawn. */
+export async function starsOnly(page: Page): Promise<void> {
+  await page.route("**/data/deep/deep.json", (r) => r.fulfill({ body: "{}", contentType: "application/json" }));
+}
+
 export async function openMap(page: Page, width: number, height: number, path = "/"): Promise<void> {
   await page.setViewportSize({ width, height });
   await page.goto(path);
@@ -69,7 +74,7 @@ export async function travelTo(page: Page, reach: number): Promise<void> {
     const now = Number(await page.locator(".map").getAttribute("data-reach-ly"));
     if (Math.abs(now - reach) < 1e-6 * reach) break;
     await page.getByRole("button", { name: "Travel outward" }).click();
-    const next = Math.min(now * 10, 10_000);
+    const next = Math.min(now * 10, MAX_REACH_LY);
     await settled(page, String(next));
   }
   expect(Number(await page.locator(".map").getAttribute("data-reach-ly"))).toBeCloseTo(reach, 6);

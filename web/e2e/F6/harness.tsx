@@ -77,12 +77,12 @@ function Harness() {
       tag={illustrative ? <Tag>Illustrative</Tag> : null}
       bottomStart={arranger !== null ? <ArrangeSwitch arranger={arranger} /> : null}
       bottomEnd={stars !== null ? <ZoomControls controls={controls} /> : null}
-      panel={stars !== null ? <StarPanel stars={stars} source={source} row={chosen} onClose={() => setChosen(-1)} returnFocus={mapBox} /> : null}
+      panel={stars !== null ? <StarPanel stars={stars} source={source} row={chosen} alike={null} onAlike={() => undefined} onChoose={() => undefined} onCompare={() => undefined} onClose={() => setChosen(-1)} returnFocus={mapBox} /> : null}
       panelOpen={chosen >= 0}
     >
       <StarMap stars={stars} error={error} controls={controls} />
       {arranger !== null ? <ArrangeChart arranger={arranger} /> : null}
-      {stars !== null ? <PickLayer stars={stars} source={source} controls={controls} chosen={chosen} onChoose={setChosen} anchor={mapBox} /> : null}
+      {stars !== null ? <PickLayer stars={stars} source={source} controls={controls} chosen={chosen} onChoose={setChosen} onChooseDeep={() => undefined} anchor={mapBox} /> : null}
     </Frame>
   );
 }

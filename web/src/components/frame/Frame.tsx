@@ -12,10 +12,14 @@ const popover = { popover: "auto" } as Record<string, string>;
 const target = (id: string) => ({ popovertarget: id }) as Record<string, string>;
 
 type FrameProps = {
+  /** What goes inside the search field (`components/search`). */
+  search?: ComponentChildren;
   /** The "Illustrative" tag, shown while example data is loaded. */
   tag?: ComponentChildren;
   /** The map. */
   children?: ComponentChildren;
+  /** Buttons beside the search, such as the filter's. */
+  tools?: ComponentChildren;
   /** Fills the bottom bar's left slot (the arrangement switch). */
   bottomStart?: ComponentChildren;
   /** Fills the bottom bar's right slot (hold still, zoom). */
@@ -25,7 +29,7 @@ type FrameProps = {
   panelOpen?: boolean;
 };
 
-export function Frame({ tag, children, bottomStart, bottomEnd, panel, panelOpen }: FrameProps) {
+export function Frame({ search, tools, tag, children, bottomStart, bottomEnd, panel, panelOpen }: FrameProps) {
   return (
     <div class="frame" data-panel={panelOpen ? "open" : "closed"}>
       <div class="stage">
@@ -46,19 +50,11 @@ export function Frame({ tag, children, bottomStart, bottomEnd, panel, panelOpen 
               }}
               {...popover}
             >
-              <Icon name="search" />
-              <input
-                class="search__input"
-                type="search"
-                name="star"
-                placeholder="Find a star by name or number"
-                aria-label="Find a star by name or number"
-                autocomplete="off"
-                spellcheck={false}
-              />
+              {search}
             </div>
           </div>
           <div class="topbar__end">
+            {tools}
             <nav class="links" aria-label="More about Star Search">
               <RoundButton class="links__open" label="More about Star Search" {...target("links-list")}>
                 <Icon name="menu" />

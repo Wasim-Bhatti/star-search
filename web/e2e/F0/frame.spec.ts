@@ -127,9 +127,10 @@ test.describe("wide screen", () => {
       document.querySelector(".bottombar__start")!.innerHTML = '<button class="pill" type="button">Arranged Around us</button>';
       document.querySelector(".bottombar__end")!.innerHTML = '<button class="round" aria-label="Zoom in" type="button">+</button>';
     });
-    for (const sel of [".pill", ".bottombar .round"]) {
-      const b = (await page.locator(sel).boundingBox())!;
-      expect(b.height).toBeGreaterThanOrEqual(44);
+    for (const sel of [".pill:visible", ".bottombar .round:visible"]) {
+      const boxes = await page.locator(sel).evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+      expect(boxes.length).toBeGreaterThan(0);
+      for (const height of boxes) expect(height).toBeGreaterThanOrEqual(44);
     }
     await page.keyboard.press("Tab");
     await expect(page.locator(".search__input")).toBeFocused();
@@ -167,13 +168,15 @@ test.describe("medium and narrow screens", () => {
     await expect(page.getByRole("link", { name: "How it works" })).toBeHidden();
   });
 
-  test("at 320 the tag sits under the name and the name and two buttons share a line", async ({ page }) => {
+  test("at 320 the tag sits under the name and the name and three buttons share a line", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto("/");
     const name = (await page.locator(".name").boundingBox())!;
     const tag = (await page.locator(".tag").boundingBox())!;
     expect(tag.y).toBeGreaterThan(name.y + name.height - 2);
-    expect(await page.locator(".topbar button:visible").count()).toBe(2);
+    const buttons = await page.locator(".topbar button:visible").all(); // search, filter, menu
+    expect(buttons).toHaveLength(3);
+    for (const b of buttons) expect((await b.boundingBox())!.y).toBeLessThan(name.y + name.height);
   });
 
   test("at 390 a panel is a bottom sheet, half the height at most", async ({ page }) => {

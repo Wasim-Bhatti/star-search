@@ -28,12 +28,12 @@ import {
   COLUMN_NAMES, FIRST_VIEW, MAX_INDEX_BYTES, isColumnName, parseColumnIndex, parseTextFile, viewColumn,
   type CategoryName, type ColumnArrays, type ColumnIndex, type ColumnName, type TextColumns,
 } from "./schema";
-import { FIXTURES_BASE, type Source } from "./source";
+import type { Source } from "./source";
 import { DataError } from "./types";
 
 export type Catalogue = {
   readonly rows: number;
-  /** True while the files are the 50-star fixtures: the map shows its "Illustrative" tag. */
+  /** True when the files say they are the 50-star sample: the map shows its "Illustrative" tag. */
   readonly illustrative: boolean;
   /** Distance in light years, Around-us position, colour and dot size, worked out once. */
   readonly derived: Derived;
@@ -107,7 +107,7 @@ export function decodeCatalogue(
 
   return {
     rows: index.rows,
-    illustrative: source !== null && source.base === FIXTURES_BASE,
+    illustrative: index.sample,
     derived,
     has: (name) => loaded.has(name),
     column,

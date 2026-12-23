@@ -6,7 +6,7 @@
 // links only when they are https. If a file cannot be loaded the list says so in plain words, and
 // the page's own text (which does not need script) still carries the sources and licences.
 import { useEffect, useState } from "preact/hooks";
-import { fetchSource, FIXTURES_BASE, type Source } from "../../lib/data";
+import { fetchSource, DATA_BASE, type Source } from "../../lib/data";
 import { loadManifest, plainDate, type Credits as CreditsData } from "./manifest";
 import { loadNotice, withLinks, type NoticeBlock, type Piece } from "./notice";
 
@@ -29,7 +29,7 @@ function Linked({ text }: { text: string }) {
   );
 }
 
-const DEFAULT_SOURCE = fetchSource(FIXTURES_BASE);
+const DEFAULT_SOURCE = fetchSource(DATA_BASE);
 
 export function Credits({ source = DEFAULT_SOURCE }: { source?: Source }) {
   const [state, setState] = useState<State>({ kind: "loading" });

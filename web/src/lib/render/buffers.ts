@@ -14,6 +14,8 @@ import { DIST_UNKNOWN, GLOW_MAG_LIMIT } from "../data";
 export const INFO_CLASS_MASK = 3;
 export const INFO_GLOW = 4;
 export const INFO_KEPT = 8;
+/** Set while a filter is on and the star does not fit it. */
+export const INFO_OUT = 16;
 
 export type StarBuffers = {
   readonly count: number;

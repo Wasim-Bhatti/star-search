@@ -49,8 +49,14 @@ describe("what is fetched", () => {
   });
 
   it("does not call a real release illustrative", async () => {
-    const real = { ...fixtureSource(), base: "/data/map/" };
-    expect((await loadCatalogue(real)).illustrative).toBe(false);
+    // The files say what they are ("sample" in columns.json); where they are served from does not matter.
+    const from = fixtureSource();
+    const release = async (path: string, max: number) => {
+      const json = (await from.json(path, max)) as Record<string, unknown>;
+      return path === "stars/columns.json" ? { ...json, sample: undefined } : json;
+    };
+    expect((await loadCatalogue({ ...from, json: release })).illustrative).toBe(false);
+    expect((await loadCatalogue({ ...from, base: "/data/map/" })).illustrative).toBe(true);
   });
 
   it("asks for a column the index does not have and fails with the column's name", async () => {
@@ -86,7 +92,7 @@ describe("what reads back", () => {
         const raw = rawFloat32(col, row);
         expect(c.column(col)[row], `${name} ${col}`).toBe(raw);
       }
-      for (const col of ["athyg_id", "hip", "hd"] as const) expect(c.column(col)[row]).toBe(rawU32(col, row));
+      for (const col of ["star_id", "hip", "hd"] as const) expect(c.column(col)[row]).toBe(rawU32(col, row));
     }
     expect(c.column("dec_deg")[sirius]).toBeCloseTo(-16.713, 2);
     expect(c.column("dec_deg")[proxima]).toBeCloseTo(-62.679, 2);

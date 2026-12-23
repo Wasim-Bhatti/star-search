@@ -47,6 +47,7 @@
   column-gap: var(--gap);
   min-height: var(--bar-h);
   padding: 0 var(--gutter);
+  background: var(--sky);
 }
 
 .name {
@@ -80,7 +81,7 @@
   background: var(--sky);
   color: var(--muted);
   overflow: visible;
-  position: static;
+  position: relative; /* the answers hang from it */
   inset: auto;
   height: auto;
 }
@@ -117,6 +118,20 @@
 .round.search__open,
 .round.links__open {
   display: none;
+}
+
+/* A tool in the top bar: its words where there is room for them, its icon where there is not. */
+.round.tool--icon {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .pill.tool--words {
+    display: none;
+  }
+  .round.tool--icon {
+    display: inline-flex;
+  }
 }
 
 .links__list {
@@ -161,6 +176,9 @@
     order: 2;
   }
   .search {
+    order: 3;
+  }
+  .tool {
     order: 3;
   }
   .round.search__open {

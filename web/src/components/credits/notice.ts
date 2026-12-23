@@ -8,7 +8,7 @@
 //
 // Plain words, for the change summary: this file fetches the notice text from our own site,
 // refuses anything too big or damaged, and splits it into pieces to show.
-import { DataError, FIXTURES_BASE } from "../../lib/data";
+import { DataError, DATA_BASE } from "../../lib/data";
 import { readCapped } from "../../lib/data/source";
 
 const FILE = "stars/NOTICE.txt";
@@ -58,7 +58,7 @@ export function parseNotice(raw: string): NoticeBlock[] {
 }
 
 /** Fetches the notice from this site and cuts it up. `fetchFn` is replaceable for tests. */
-export async function loadNotice(base: string = FIXTURES_BASE, fetchFn: typeof fetch = (...a) => fetch(...a)): Promise<NoticeBlock[]> {
+export async function loadNotice(base: string = DATA_BASE, fetchFn: typeof fetch = (...a) => fetch(...a)): Promise<NoticeBlock[]> {
   let res: Response;
   try {
     res = await fetchFn(base + FILE, { credentials: "omit", redirect: "error", referrerPolicy: "no-referrer" });

@@ -44,6 +44,8 @@ export const HOLLOW_STROKE_PX = 1;
 export const UNKNOWN_MIN_RADIUS_PX = 0.8;
 export const UNKNOWN_MAX_RADIUS_PX = 1;
 export const UNKNOWN_OPACITY = 0.5;
+/** A dot on a chart: thousands overlap along the main band, and at full strength its colours burn to white. */
+export const CHART_OPACITY = 0.6;
 /** A star under a label keeps this share of its brightness. */
 export const LABEL_DIM = 0.25;
 /** The glow reaches this many times the dot's radius, and never less than `GLOW_MIN_RADIUS_PX`. */

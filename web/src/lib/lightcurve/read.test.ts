@@ -27,7 +27,7 @@ function bytesOf(times: number[], fluxes: number[], padBefore = 0): ArrayBuffer 
   fluxes.forEach((f, i) => v.setFloat32(padBefore + 4 * (times.length + i), f, true));
   return b;
 }
-const entry = (n: number, offset = 0): LightCurveEntry => ({ ticId: 1, sector: 2, file: "x.bin", offset, n, cadenceS: 120, t0Btjd: 1 });
+const entry = (n: number, offset = 0): LightCurveEntry => ({ ticId: 1, sector: 2, file: "x.bin", offset, n, cadenceS: 120, t0Btjd: 1, packed: null });
 
 describe("the three fixture curves", () => {
   it.each([
@@ -113,5 +113,29 @@ describe("loading through the index", () => {
   it("refuses a file bigger than a shard may be", async () => {
     const huge = new Uint8Array(9 * 1024 * 1024);
     await expect(loadLightCurve(fixtureSource({ "lightcurves/346783960_s0018.bin": huge }), entryOf(ALGOL))).rejects.toBeInstanceOf(DataError);
+  });
+});
+
+describe("the compact form, for every star at once", () => {
+  const json = (over: Record<string, unknown> = {}) => ({
+    format: "star-search-lightcurves", version: 2, byte_order: "little", stars_per_file: 2, cadence_s: 120,
+    curves: { tic_id: [7, 8, 9], sector: [1, 2, 3], t0_btjd: [1, 2, 3], step_s: [1800, 1800, 3600], n: [2, 4, 3], low: [0.9, 0.5, 1], high: [1.1, 1.5, 1] },
+    ...over,
+  });
+  it("finds each curve in its file and turns whole numbers back into light, leaving gaps out", () => {
+    const i = parseLightCurveIndex(json());
+    expect(i.curves.map((c) => [c.file, c.offset])).toEqual([["c000.bin", 0], ["c000.bin", 4], ["c001.bin", 0]]);
+    const file = Uint16Array.from([1, 2, 0, 65535, 32767, 65534]).buffer;
+    const c = decodeLightCurve(file, i.byTic.get(8)![0]);
+    expect(c.n).toBe(3);
+    expect([...c.time].map((t) => Math.round(t * 48))).toEqual([0, 2, 3]);
+    [0.5, 1, 1.5].forEach((v, k) => expect(c.flux[k]).toBeCloseTo(v, 4));
+    expect(() => decodeLightCurve(file.slice(0, 10), i.byTic.get(8)![0])).toThrow(/length|bytes/);
+  });
+  it("refuses lists of different lengths, a star listed twice, and numbers out of range", () => {
+    const curves = json().curves;
+    for (const bad of [{ ...curves, n: [2, 4] }, { ...curves, tic_id: [7, 7, 9] }, { ...curves, n: [2, -4, 3] }, { ...curves, low: [0, "x", 1] }, null])
+      expect(() => parseLightCurveIndex(json({ curves: bad }))).toThrow(DataError);
+    expect(() => parseLightCurveIndex(json({ stars_per_file: 0 }))).toThrow(DataError);
   });
 });

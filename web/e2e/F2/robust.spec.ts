@@ -96,24 +96,24 @@ test("without WebGL2 the map is a Canvas 2D still frame, in the same places, wit
 test("a damaged star file gives the plain message and draws nothing", async ({ page }) => {
   const w = await watch(page);
   const mag = Buffer.from(await (await page.request.get("/fixtures/map/stars/mag.bin")).body());
-  await page.route("**/fixtures/map/stars/mag.bin", (r) => r.fulfill({ body: mag.subarray(0, mag.length - 4), contentType: "application/octet-stream" }));
+  await page.route("**/data/map/stars/mag.bin", (r) => r.fulfill({ body: mag.subarray(0, mag.length - 4), contentType: "application/octet-stream" }));
   await page.goto("/");
   const alert = page.getByRole("alert");
   await expect(alert).toBeVisible();
   await expect(alert).toHaveText(/not drawing any stars/);
   expect(await alert.textContent()).toBe("The star files did not pass their safety checks, so the map is not drawing any stars. Please try again later.");
-  // Nothing is drawn: no canvas, no rings, no labels, no zoom buttons, and the tag is still on.
+  // Nothing is drawn: no canvas, no rings, no labels, no zoom buttons, no arrangement bar.
   expect(await page.locator("canvas").count()).toBe(0);
   expect(await page.locator(".ring, .label, .ladder, .scale-bar, .travel").count()).toBe(0);
   await expect(page.getByRole("button", { name: "Zoom in" })).toHaveCount(0);
-  await expect(page.getByText("Illustrative", { exact: true })).toBeVisible();
+  await expect(page.locator(".arrange")).toHaveCount(0);
   expect(w.consoleErrors).toEqual([]);
   expect(await w.violationsIn()).toEqual([]);
 });
 
 test("a missing names file leaves the map working, without labels", async ({ page }) => {
   const w = await watch(page);
-  await page.route("**/fixtures/map/stars/text.json", (r) => r.fulfill({ body: "{ not json", contentType: "application/json" }));
+  await page.route("**/data/map/stars/text.json", (r) => r.fulfill({ body: "{ not json", contentType: "application/json" }));
   await openMap(page, 1440, 900);
   await travelTo(page, 120);
   expect(await page.locator(".label:not(.is-off)").count()).toBe(0);

@@ -40,7 +40,7 @@ const figure = (s: StarSummary, id: string) => {
 
 describe("the columns the panel asks for", () => {
   it("are all columns the adapter knows, and include the ones the figures table reads", () => {
-    for (const c of ["dist_pc", "dist_class", "dist_source", "teff_k", "teff_source", "teff_is_estimate", "radius_rsun", "radius_source", "lum_lsun", "lum_source", "abs_mag", "abs_mag_err", "vsx_type", "vsx_period_d", "mag", "mag_band", "has_light_curve", "tic_id", "hip", "hd", "athyg_id"] as const)
+    for (const c of ["dist_pc", "dist_class", "dist_source", "teff_k", "teff_source", "teff_is_estimate", "radius_rsun", "radius_source", "lum_lsun", "lum_source", "abs_mag", "abs_mag_err", "vsx_type", "vsx_period_d", "mag", "mag_band", "has_light_curve", "tic_id", "hip", "hd", "star_id"] as const)
       expect(PANEL_COLUMNS).toContain(c);
     expect(stars.rows).toBe(50);
   });
@@ -183,6 +183,10 @@ describe("the other rows", () => {
   });
   it("marks an uncertain type (a colon in the code) as uncertain", () => {
     expect(variableWords("CST:")).toBe("possibly a star that does not vary (CST:)");
+    expect(variableWords("SPBe+BE")).toBe("a hot star that swells and shrinks, with a ring of gas, and a fast-spinning hot star with a ring of gas (SPBe+BE)");
+    expect(variableWords("BY|RS")).toMatch(/^a spotted star .*, or a close pair .* \(BY\|RS\)$/);
+    expect(variableWords("EA/DM")).toBe("eclipsing pair of stars, Algol type (EA/DM)");
+    expect(variableWords("EA+XYZ")).toBe("type EA+XYZ in the variable star list");
     expect(variableWords("XYZ")).toBe("type XYZ in the variable star list");
   });
   it("gives how bright it looks, with the band, and says whether the eye could see it", () => {

@@ -79,14 +79,8 @@ test.describe("what the panel says", () => {
     await expect(rowOf(page, "variable")).toContainText("eclipsing pair of stars");
     await expect(rowOf(page, "dims")).toContainText("Illustrative");
     await expect(page.locator(`${PANEL} .tag`).first()).toBeVisible();
-    // "Find stars like this" is shown, and says it is not ready; it does nothing.
-    const like = page.getByRole("button", { name: "Find stars like this" });
-    await expect(like).toHaveAttribute("aria-disabled", "true");
-    await expect(page.locator(`${PANEL} .star-panel__like`)).toContainText("Not ready yet");
-    const before = await page.locator(PANEL).innerText();
-    await like.click({ force: true });
-    await frames(page);
-    expect(await page.locator(PANEL).innerText()).toBe(before);
+    // "Find stars like this" is offered; what it does is tested in e2e/F7.
+    await expect(page.getByRole("button", { name: "Find stars like this" })).toBeEnabled();
     expect(w.consoleErrors).toEqual([]);
     expect(await w.violationsIn()).toEqual([]);
     expect(w.foreign).toEqual([]);
@@ -121,13 +115,13 @@ test.describe("what the panel says", () => {
     await expect(rowOf(page, "temperature")).toContainText("about 3,900 K");
   });
 
-  test("Sirius: a width, no true brightness, and a light curve that is not in the preview files", async ({ page }) => {
+  test("Sirius: a width, no true brightness, and a light curve that could not be read", async ({ page }) => {
     await openMap(page, 1440, 900);
     await choose(page, "Sirius");
     await expect(rowOf(page, "width")).toContainText("about 1.6 times the Sun's width");
     await expect(rowOf(page, "brightness")).toContainText("not yet known");
     await expect(rowOf(page, "brightness").locator("[data-source]")).toHaveText("none yet");
-    await expect(page.locator(`${PANEL} .star-panel__nolc`)).toContainText("not in the preview files yet");
+    await expect(page.locator(`${PANEL} .star-panel__nolc`)).toContainText("could not read its light curve");
     await expect(page.getByRole("button", { name: "Find stars like this" })).toBeVisible();
   });
 
@@ -176,7 +170,7 @@ test.describe("what the panel says", () => {
     await expect(page.locator(`${PANEL} .star-panel__raw-box`)).toBeVisible();
     await expect(page.locator(`${PANEL} .star-panel__raw-box`)).toContainText('"dist_pc"');
     await page.getByRole("button", { name: "Copy as data, with sources" }).click();
-    await expect(page.locator(`${PANEL} [role="status"]`)).toContainText("Copied");
+    await expect(page.locator(`${PANEL} .star-panel__copy [role="status"]`)).toContainText("Copied");
     const copied = JSON.parse(await page.evaluate(() => navigator.clipboard.readText())) as { star: string; figures: { figure: string; value: string; source: string }[] };
     expect(copied.star).toBe("Sirius");
     expect(copied.figures.every((f) => f.source.length > 0)).toBe(true);

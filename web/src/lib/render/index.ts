@@ -9,9 +9,11 @@ export {
   TRAVEL_FACTOR, type Layout, type Viewport,
 } from "./camera";
 export { StillFrame } from "./fallback2d";
+export { DeepRenderer } from "./deepgl";
 export { StarRenderer, type FrameState } from "./gl";
 export { createPlacement, labelCap, placeLabels, rankLabelRows, rectsOverlap, type Placement, type Rect } from "./labels";
 export { DUST_DOT_RADIUS_PX, DUST_OPACITY, DUST_RADIUS_PX, dustCircleVisible, isDust } from "./lod";
+export { NO_PLACE_PX } from "./shaders";
 export { markFor, markKind, placeOnScreen, type Mark, type MarkKind } from "./marks";
 export {
   CATALOGUE_EDGE_LY, formatLy, LADDER_TICKS, ladderFraction, niceBelow, reachLabel, ringsFor, scaleBarFor, viewSentence,

@@ -382,3 +382,23 @@
   width: 0;
   min-width: 100%;
 }
+
+/* Known planets */
+
+.planets thead th {
+  padding-bottom: 0.5rem;
+  text-align: left;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--faint);
+}
+
+.planets tbody th {
+  color: var(--text);
+}
+
+.planets__found {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}

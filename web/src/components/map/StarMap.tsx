@@ -5,6 +5,7 @@
 // is drawn.
 import { useEffect, useRef } from "preact/hooks";
 import type { Catalogue } from "../../lib/data";
+import type { DeepSky } from "../../lib/deep";
 import type { MapControls } from "./controls";
 import { startMap } from "./controller";
 import "./map.css";
@@ -15,9 +16,11 @@ type Props = {
   /** The sentence to show a visitor if the data could not be loaded. */
   error: string | null;
   controls: MapControls;
+  /** The outer universe, or null until its index arrives (or if it never does). */
+  deep?: DeepSky | null;
 };
 
-export function StarMap({ stars, error, controls }: Props) {
+export function StarMap({ stars, error, controls, deep = null }: Props) {
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = host.current;
@@ -29,6 +32,11 @@ export function StarMap({ stars, error, controls }: Props) {
       map.destroy();
     };
   }, [stars, controls]);
+  // why: in this component and not its parent, so it always runs after the map above exists,
+  // whichever of the two files the network brings first.
+  useEffect(() => {
+    if (deep !== null && stars !== null) controls.handle?.setDeep(deep);
+  }, [deep, stars, controls]);
 
   if (error !== null) {
     return (
