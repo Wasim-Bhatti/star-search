@@ -2,7 +2,7 @@
 
 ## Resume here
 
-- **State:** not started
+- **State:** done 2026-12-23, in the work that followed "I want it all" (`docs/product/decisions.md`); awaiting Wasim's look
 - **Last verified:** nothing yet. F6 built the bar and the two charts and tested them on a test page; the real app does not show them.
 - **Next action:** the map's own positions follow the blend (step 1), with tests first
 - **Blocker:** none

@@ -132,7 +132,7 @@ Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'
   upgrade-insecure-requests
 X-Content-Type-Options: nosniff
 Referrer-Policy: no-referrer
-Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+Permissions-Policy: camera=(), microphone=(), geolocation=()
 Cross-Origin-Opener-Policy: same-origin
 ```
 

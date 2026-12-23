@@ -14,10 +14,10 @@ What Star Search is, how it is built, what is being built next, how to check it,
 
 | Capability | Spec | Code | Tests | State |
 |---|---|---|---|---|
-| The map around us | [`product/specs/sky-map.md`](product/specs/sky-map.md), [`design/map-concept.md`](design/map-concept.md) | `web/src/lib/{render,arrange}/`, `web/src/components/{map,arrange}/` | beside the code; `web/e2e/` | Built on 50 sample stars. The two chart arrangements are built but not yet in the app |
-| One star's panel, portrait and light curve | [`product/specs/star-panel.md`](product/specs/star-panel.md) | `web/src/lib/{pick,portrait,lightcurve}/`, `web/src/components/{panel,portrait,lightcurve}/` | beside the code; `web/e2e/` | Built on sample data |
-| Star data for the map | [`data/MAP_DATA.md`](data/MAP_DATA.md), [`data/SOURCES.md`](data/SOURCES.md) | `src/starsearch/{data,mapdata}/` | `tests/` | 11,756 stars catalogued; light curves at scale not yet processed |
-| Matching by light | [`product/specs/matching.md`](product/specs/matching.md) | `src/starsearch/algorithms/` | `tests/` | Rolling median written (CORE, awaiting review). Drift, period, fingerprint and similarity not yet written |
+| The map around us | [`product/specs/sky-map.md`](product/specs/sky-map.md), [`design/map-concept.md`](design/map-concept.md) | `web/src/lib/{render,deep,arrange,search,filter}/`, `web/src/components/{map,arrange,search,filter,deep}/` | beside the code; `web/e2e/` | Built on the real catalogues, from the nearest star to the oldest light |
+| One star's panel, portrait and light curve | [`product/specs/star-panel.md`](product/specs/star-panel.md) | `web/src/lib/{pick,portrait,lightcurve}/`, `web/src/components/{panel,portrait,lightcurve}/` | beside the code; `web/e2e/` | Built |
+| Star data for the map | [`data/MAP_DATA.md`](data/MAP_DATA.md), [`data/SOURCES.md`](data/SOURCES.md) | `src/starsearch/{data,mapdata}/` | `tests/` | 17,765 stars, 503,940 things beyond them, 15,583 light curves |
+| Matching by light | [`product/specs/matching.md`](product/specs/matching.md) | `src/starsearch/algorithms/` | `tests/` | Built and run over every star with a light curve (CORE, awaiting review) |
 | Credits and text pages | [`data/SOURCES.md`](data/SOURCES.md) | `web/src/components/credits/`, `web/how-it-works/`, `web/about-the-data/` | beside the code | Built |
 | Access for agents | [`architecture/agent-access.md`](architecture/agent-access.md) | not built | none | After the first public map |
 

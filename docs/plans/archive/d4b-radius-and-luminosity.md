@@ -2,7 +2,7 @@
 
 ## Resume here
 
-- **State:** not started
+- **State:** done 2026-12-23, in the work that followed "I want it all" (`docs/product/decisions.md`); awaiting Wasim's look
 - **Last verified:** nothing yet
 - **Next action:** write the tests this plan names
 - **Blocker:** none

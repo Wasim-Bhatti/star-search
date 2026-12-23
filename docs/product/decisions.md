@@ -11,7 +11,8 @@ His decisions in force for Star Search, in his words where he gave them. Every d
 - 2026-12-13. For agents: "Agents really sophisticated and cleverly thought through access to data, concepts, outcomes, results, loops." Local tools first, hosted later, and only after the first public map.
 - 2026-12-13. "yes, it will stay non commerical."
 - 2026-12-13. A portrait for each star, drawn in characters by a fixed rule.
-- 2026-12-14. The zoom ladder reads 12, 120, 1,200 and 10,000 light years.
+- 2026-12-14. The zoom ladder reads 12, 120, 1,200 and 10,000 light years. (Superseded 2026-12-23 by "I want it all": the ladder now runs from 1 light year to 100 billion.)
+- 2026-12-23. The scope of the beta, on being offered the stars alone or everything from the stars to the edge of what can be seen: "let's get ambitious. I want it all." So: stars, planets, the Milky Way, galaxies, the cosmic web, the matching engine and the research tools, on one map.
 - 2026-12-15. Big stars such as Arcturus and Betelgeuse draw larger than Algol-sized ones. Built in `8e8b63b`.
 
 ## Who writes the code, and his review
@@ -28,5 +29,5 @@ His decisions in force for Star Search, in his words where he gave them. Every d
 
 ## Waiting for him
 
-1. Review CORE C1, C2 and C3 (64 lines): [`../learning/LEARNING_MAP.md`](../learning/LEARNING_MAP.md).
+1. Review CORE C1 to C6 (140 lines): [`../learning/LEARNING_MAP.md`](../learning/LEARNING_MAP.md).
 2. Try the preview on his own devices: [`../quality/release-checklist.md`](../quality/release-checklist.md).

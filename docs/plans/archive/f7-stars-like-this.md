@@ -2,7 +2,7 @@
 
 ## Resume here
 
-- **State:** not started
+- **State:** done 2026-12-23, in the work that followed "I want it all" (`docs/product/decisions.md`); awaiting Wasim's look
 - **Last verified:** nothing yet
 - **Next action:** read `docs/architecture/front-end.md` (the shared rules), then write the tests this plan names
 - **Blocker:** real matches need D5, which needs CORE C6; the sample matches can be used until then

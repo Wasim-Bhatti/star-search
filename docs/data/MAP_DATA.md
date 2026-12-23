@@ -143,6 +143,20 @@ traceable, and it is the same record the agent tools return (see
 
 A "Credits and data" panel is required, not optional.
 
+## What changed on 2026-12-23
+
+The sections below record how the first catalogue was made. Since then:
+
+- **The stars come from the catalogues themselves** (`src/starsearch/data/primary.py`), not from AT-HYG, whose host refuses connections from the workspace the agents use. `--athyg` still builds from a copy on disk. Within 100 light years the list is the Gaia Catalogue of Nearby Stars, so it holds 9,387 stars there where it held 4,207. In all: 17,765. Ids are HIP numbers, or 1,000,000 and up for a star without one; the column is `star_id` (was `athyg_id`).
+- **A star of unknown distance has no true brightness**, and neither has one we know only in Gaia's G band: both once gave numbers that were not V magnitudes at a known distance. No temperature is read from a BP-RP of 5.0 or redder.
+- **Width and luminosity** come from Gaia's FLAME, then the TIC, then our own working (`stellar_size.py`); each row says which.
+- **`planets.json`**: known planets by `star_id`, from the NASA Exoplanet Archive.
+- **`light_features.json` and `matches.json`** are real: `src/starsearch/mapdata/light.py`, the same formats as below.
+- **`folds.bin`**: 50 bytes for each star that has a period, in the order of their TIC numbers: one repeat, from 0 (dimmest) to 255, starting at the dimmest.
+- **`lightcurves/`, version 2**: every measured star, 26 MB in all. `index.json` holds one list per column. Curves lie end to end, 40 stars a file, `n` uint16 each on an even grid of `step_s` seconds: light = `low + v / 65534 x (high - low)`; 65535 is a gap. Version 1, below, is still read, and the fixtures use it.
+- **`web/public/data/deep/`**: everything beyond the stars, from `src/starsearch/mapdata/deep.py`. Two uint16 a thing: direction, and log10 of its distance between `log10_min_ly` and `log10_max_ly`.
+- **The site reads `/data/map/`**; the tests serve the 50-star fixtures at the same address (`serve-dist.mjs --sample`).
+
 ## The base catalogue, built 2026-12-14
 
 `python -m starsearch.mapdata.build --out <folder>` built it live on 2026-12-14 in about
@@ -216,7 +230,7 @@ needs from the data lead"). The code that writes these files is
   `gaia_dr3`, `vsx_name`, `tess_sectors`. Empty string means none.
 - `manifest.json` and `NOTICE.txt`, as written by the build.
 
-**How a null is written.** 32-bit and 64-bit floats: NaN. Unsigned IDs (`athyg_id`,
+**How a null is written.** 32-bit and 64-bit floats: NaN. Unsigned IDs (`star_id`,
 `hip`, `hd`): 0. Labels (one byte): 255. Booleans: never null, 0 or 1. Text: "".
 
 **The columns**, with units (this is also the answer to the designer's "proposed"
@@ -224,7 +238,7 @@ names):
 
 | Name | Type | Unit | Meaning |
 | --- | --- | --- | --- |
-| `athyg_id`, `hip`, `hd` | `<u4` | | AT-HYG row, Hipparcos and HD numbers; 0 = none |
+| `star_id`, `hip`, `hd` | `<u4` | | AT-HYG row, Hipparcos and HD numbers; 0 = none |
 | `tic_id` | `<f8` | | TESS Input Catalog ID, exact as a 64-bit float; NaN = none |
 | `ra_deg`, `dec_deg` | `<f4` | degrees | ICRS position (**degrees**, already converted from AT-HYG's hours) |
 | `glon_deg`, `glat_deg` | `<f4` | degrees | Galactic longitude and latitude |

@@ -14,17 +14,18 @@ It is also his study project: he wants to explain its ideas in an interview. Cod
 
 The first public map, v0.1:
 
-1. **Around us.** The 11,756 stars within 100 light years or visible to the eye, at their true distances from Earth, with zoom steps from 12 to 10,000 light years.
+1. **Around us.** Everything from the nearest star to the oldest light, at its true distance from Earth: 17,765 stars, star clusters, the Milky Way, galaxies, the cosmic web and quasars.
 2. **Colour and brightness.** Temperature across, true brightness up, with the uncertainty shown.
 3. **How light changes.** Stars with a TESS light curve, placed by two measured numbers: main period and amplitude.
 4. **One star's panel.** Its figures with their sources, a portrait drawn in characters by a fixed rule from temperature, size and brightness, and its light curve if it has one.
 5. **Find stars like this.** The ten nearest stars by the fingerprint of their light.
-6. **Credits and data.** The notices each source requires, and "Copy as data, with sources".
+6. **Ask the map.** Search by name or number; filter by what has been measured; download the answer; share a view as a link.
+7. **Credits and data.** The notices each source requires, and "Copy as data, with sources".
 
 ## What it does not do
 
 - Not in v0.1: the "In our sky", "Size" and "Motion" arrangements; tools for agents; deeper zoom data; Gaia DR4 light curves.
-- It earns nothing. It is non-commercial, which is what lets it show Gaia data (CC BY-NC) with ESA's credit. AT-HYG data is share-alike: anything published from it carries the same licence and credit.
+- It earns nothing. It is non-commercial, which is what lets it show Gaia data (CC BY-NC) with ESA's credit.
 - No figure without a source. Anything illustrative is labelled illustrative.
 
 ## Beta means
