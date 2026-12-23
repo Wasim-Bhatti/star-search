@@ -1,0 +1,28 @@
+# Exact versions the checks run with, so every install is the same (pip install -c constraints.txt -e ".[dev]").
+# To update: a clean environment, install without -c, run every check, then pip freeze --exclude-editable.
+astropy==8.0.3
+astropy-iers-data==0.2026.12.21.0.35.56
+boto3==1.45.7
+botocore==1.45.7
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.69.1
+iniconfig==2.3.1
+jmespath==1.1.0
+kiwisolver==1.5.1
+matplotlib==3.11.2
+numpy==2.5.5
+packaging==26.4
+pillow==13.0.0
+pluggy==1.7.0
+pyerfa==2.0.1.5
+Pygments==2.21.1
+pyparsing==3.3.4
+pytest==9.2.0
+python-dateutil==4.0.0
+PyYAML==6.0.5
+ruff==0.17.7
+s3transfer==0.19.5
+scipy==1.18.1
+tzdata==2026.6
+urllib3==2.8.1
