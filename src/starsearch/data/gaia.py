@@ -29,14 +29,16 @@ COLUMNS = (
     "bp_rp",
     "ruwe",
     "phot_variable_flag",
+    "radial_velocity",
 )
+SIZE_COLUMNS = ("source_id", "radius_flame", "lum_flame")
 _MAX_ID = 2**63 - 1
 
 
-def adql_for(ids: list[int]) -> str:
+def adql_for(ids: list[int], columns=COLUMNS, table: str = "gaia_source") -> str:
     """ADQL for one batch. IDs must already be validated integers."""
     id_list = ",".join(str(i) for i in ids)
-    return f"SELECT {', '.join(COLUMNS)} FROM gaiadr3.gaia_source WHERE source_id IN ({id_list})"
+    return f"SELECT {', '.join(columns)} FROM gaiadr3.{table} WHERE source_id IN ({id_list})"
 
 
 def _check(ids: Iterable[int]) -> list[int]:
@@ -53,7 +55,10 @@ def parse_csv(text: str) -> dict[int, dict[str, str]]:
 
 
 def dr3_rows(
-    source_ids: Iterable[int], post: Callable[[str, bytes], bytes] | None = None
+    source_ids: Iterable[int],
+    post: Callable[[str, bytes], bytes] | None = None,
+    columns=COLUMNS,
+    table: str = "gaia_source",
 ) -> tuple[dict[int, dict[str, str]], list[str]]:
     """Return {source_id: row} for the IDs Gaia DR3 holds, and the ADQL texts sent."""
     ids = _check(source_ids)
@@ -67,10 +72,15 @@ def dr3_rows(
     for start in range(0, len(ids), BATCH):
         if start:
             time.sleep(PAUSE_S)
-        adql = adql_for(ids[start : start + BATCH])
+        adql = adql_for(ids[start : start + BATCH], columns, table)
         queries.append(adql)
         body = urllib.parse.urlencode(
             {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": adql}
         ).encode()
         result.update(parse_csv(post(TAP_SYNC, body).decode("utf-8")))
     return result, queries
+
+
+def dr3_sizes(source_ids: Iterable[int], post=None) -> tuple[dict[int, dict[str, str]], list[str]]:
+    """Radius and luminosity (Sun = 1) from DR3's FLAME module, for the stars that have them."""
+    return dr3_rows(source_ids, post, SIZE_COLUMNS, "astrophysical_parameters")

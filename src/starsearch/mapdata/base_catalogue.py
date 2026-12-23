@@ -5,9 +5,10 @@ Study tier: SUPPORTING
 Approach and trade-offs:
     The map opens "Around us", so the base catalogue holds every star within 100 light
     years and every star a person could see without a telescope (magnitude 6.5 or
-    brighter), from AT-HYG v4.0. Each star's distance is recomputed from the single best
-    parallax we have: Gaia DR3 or Hipparcos (new reduction), whichever has the smaller
-    relative error, because Gaia measures most stars far better but saturates on the very
+    brighter), from the primary catalogues (``data/primary.py``). Each star's distance is
+    recomputed from the single best parallax we have: Gaia DR3 or Hipparcos (new
+    reduction), whichever has the smaller relative error, because Gaia measures most stars
+    far better but saturates on the very
     brightest. The parallax-over-error decides the distance class Wasim accepted on
     2026-12-13: "sure" at 10 or more, "rough" from 3 to 10, "unknown" below 3 or with no
     usable parallax. We do not invert parallaxes into distances more cleverly (no prior,
@@ -32,7 +33,7 @@ import numpy as np
 from astropy import units as u
 from astropy.coordinates import SkyCoord
 
-from starsearch.mapdata import spectral_type
+from starsearch.mapdata import spectral_type, stellar_size
 
 LY_PER_PC = 3.26156
 NEAR_LY = 100.0
@@ -51,7 +52,7 @@ class Parallax:
 
 @dataclass
 class BaseStar:
-    athyg_id: int
+    star_id: int
     name: str
     proper: str
     hip: int | None
@@ -188,12 +189,67 @@ def _name(row: Mapping[str, str]) -> str:
         return f"{row['bayer']} {row['con']}"
     if row.get("flam") and row.get("con"):
         return f"{row['flam']} {row['con']}"
-    for key, label in (("hip", "HIP"), ("hd", "HD"), ("gl", "Gl"), ("tyc", "TYC")):
+    for key, label in (("hip", "HIP"), ("hd", "HD"), ("gl", "GJ"), ("tyc", "TYC")):
         if row.get(key):
             return f"{label} {row[key]}"
     if row.get("gaia"):
         return f"Gaia DR3 {row['gaia']}"
-    return f"AT-HYG {row['id']}"
+    return f"Star {row['id']}"
+
+
+#: The band each row's magnitude is in, by the source code the row carries.
+MAG_BANDS = {"T": "VT", "GV": "V, from Gaia G", "G": "G"}
+GAIA_COLOUR_SOURCE = "estimate from Gaia BP-RP colour (Mamajek dwarf sequence 2022.04.16)"
+TIC_SOURCE = "TIC (version 20190415)"
+#: The reddest BP-RP a temperature is read from, the same limit as Gaia's own G to V relation.
+#: why: blue light is hard to measure in the reddest stars, so their colours come out too red.
+REDDEST_USABLE_BP_RP = 5.0
+
+
+def _is_white_dwarf(row: Mapping[str, str], abs_mag: float | None) -> bool:
+    bp_rp = _f(row.get("bp_rp"))
+    return bp_rp is not None and abs_mag is not None and stellar_size.is_white_dwarf(abs_mag, bp_rp)
+
+
+def _teff_from_gaia_colour(
+    row: Mapping[str, str], abs_mag: float | None, table: list[dict] | None
+) -> float | None:
+    """A temperature from Gaia's colour for an ordinary dwarf; None for a white dwarf."""
+    bp_rp = _f(row.get("bp_rp"))
+    if bp_rp is None or not table or _is_white_dwarf(row, abs_mag):
+        return None
+    if bp_rp >= REDDEST_USABLE_BP_RP:
+        return None
+    return stellar_size.interpolate(table, "bp_rp", "teff", bp_rp)
+
+
+def _size(
+    flame: Mapping[str, str] | None,
+    tic: Any | None,
+    klass: str,
+    abs_mag: float | None,
+    teff: float | None,
+    table: list[dict] | None,
+) -> tuple[float | None, float | None, tuple[str, str]]:
+    """Radius, luminosity and the source of each: Gaia FLAME, then the TIC, then worked out."""
+    made = None
+    if table and klass != "unknown" and abs_mag is not None and teff:
+        made = stellar_size.derived(abs_mag, teff, table)
+    values, sources = [], []
+    for k, (gaia_name, tic_name) in enumerate((("radius_flame", "radius"), ("lum_flame", "lum"))):
+        for value, source in (
+            (_f(flame.get(gaia_name)) if flame else None, stellar_size.FLAME),
+            (getattr(tic, tic_name, None), TIC_SOURCE),
+            (made[k] if made else None, stellar_size.DERIVED),
+        ):
+            if value is not None and value > 0:  # the TIC writes 0 where it has no value
+                values.append(value)
+                sources.append(source)
+                break
+        else:
+            values.append(None)
+            sources.append("")
+    return values[0], values[1], (sources[0], sources[1])
 
 
 def pick_tic(candidates: Iterable[Any], mag: float | None) -> Any | None:
@@ -237,8 +293,10 @@ def build(
     coverage: Mapping[int, list[int]] | None = None,
     spt_table: list[tuple[float, float]] | None = None,
     tic_by_athyg: Mapping[int, Any] | None = None,
+    sizes: Mapping[int, Mapping[str, str]] | None = None,
+    dwarf_table: list[dict] | None = None,
 ) -> list[BaseStar]:
-    """Select and assemble base stars from AT-HYG rows and the other sources.
+    """Select and assemble base stars from catalogue rows and the other sources.
 
     ``gaia`` maps a Gaia DR3 source_id to its DR3 row (parallax, parallax_error,
     teff_gspphot); ``hipparcos`` maps a HIP number to (parallax, error) in mas;
@@ -260,6 +318,12 @@ def build(
     for k, r in enumerate(chosen):
         gaia_id, hip = _i(r.get("gaia")), _i(r.get("hip"))
         g = gaia.get(gaia_id) if gaia_id else None
+        mag = _f(r.get("mag"))
+        g_mag = _f(g.get("phot_g_mean_mag")) if g else None
+        if g_mag is not None and mag is not None and mag <= NAKED_EYE_MAG and abs(g_mag - mag) > 3:
+            # why: Gaia cannot see the very brightest stars, so its "match" for one of them
+            # (Alpha Centauri B, for example) is a faint star nearby. Not the same star.
+            g, gaia_id = None, None
         gaia_plx = (
             Parallax(_f(g.get("parallax")), _f(g.get("parallax_error")), "Gaia DR3")
             if g and _f(g.get("parallax")) is not None and _f(g.get("parallax_error")) is not None
@@ -269,18 +333,20 @@ def build(
             Parallax(*hipparcos[hip], "Hipparcos (van Leeuwen 2007)") if hip in hipparcos else None
         )
         plx = choose_parallax(gaia_plx, hip_plx)
-        mag = _f(r.get("mag"))
         if plx:
             klass = distance_class(plx.value_mas, plx.error_mas)
             dist = 1000.0 / plx.value_mas
             lo, hi = distance_range_pc(plx.value_mas, plx.error_mas)
             ratio = plx.value_mas / plx.error_mas
             source = plx.source
-            abs_mag = mag - 5.0 * math.log10(dist / 10.0) if mag is not None else None
+            # why: a brightness worked out from a distance we do not know is not a brightness, and
+            # one from Gaia's G band is up to three magnitudes off the V scale all others are on.
+            usable = klass != "unknown" and r.get("mag_src") != "G"
+            abs_mag = mag - 5.0 * math.log10(dist / 10.0) if mag is not None and usable else None
             abs_err = abs_mag_error(plx.value_mas, plx.error_mas) if abs_mag is not None else None
         else:
             klass, dist, lo, hi, ratio = "unknown", _f(r.get("dist")), None, None, None
-            source = f"AT-HYG ({r.get('dist_src') or 'unknown source'}), no parallax error"
+            source = "no parallax error given"
             abs_mag, abs_err = _f(r.get("absmag")), None
         ci, mag_src = _f(r.get("ci")), r.get("mag_src", "")
         t_row = pick_tic(tic_by_hip.get(hip, []), mag) if hip else None
@@ -298,15 +364,21 @@ def build(
             teff = t
             system = "Tycho BT-VT x 0.850" if mag_src == "T" else "B-V"
             teff_src = f"derived from {system} (Ballesteros 2012)"
+        elif (t := _teff_from_gaia_colour(r, abs_mag, dwarf_table)) is not None:
+            teff, teff_src, estimate = t, GAIA_COLOUR_SOURCE, True
         elif spt_table and (t := spectral_type.teff_estimate(r.get("spect", ""), spt_table)):
             teff, teff_src, estimate = t, spectral_type.SOURCE, True
         else:
             teff, teff_src = None, "unknown"
+        radius, lum, size_src = _size(
+            sizes.get(gaia_id) if sizes and gaia_id else None, t_row, klass, abs_mag, teff,
+            None if _is_white_dwarf(r, abs_mag) else dwarf_table,
+        )  # fmt: skip
         tic_id = t_row.tic_id if t_row is not None else None
         sectors = coverage.get(tic_id, []) if tic_id else []
         stars.append(
             BaseStar(
-                athyg_id=int(r["id"]),
+                star_id=int(r["id"]),
                 name=_name(r),
                 proper=r.get("proper", ""),
                 hip=hip,
@@ -326,7 +398,7 @@ def build(
                 dist_class=klass,
                 dist_source=source,
                 mag=mag,
-                mag_band="VT" if mag_src == "T" else "V",
+                mag_band=MAG_BANDS.get(mag_src, "V"),
                 abs_mag=abs_mag,
                 abs_mag_err=abs_err,
                 colour_index=ci,
@@ -335,19 +407,15 @@ def build(
                 teff_source=teff_src,
                 pm_ra_mas_yr=_f(r.get("pmra")),
                 pm_dec_mas_yr=_f(r.get("pmdec")),
-                rv_km_s=_f(r.get("rv")),
+                rv_km_s=_f(r.get("rv")) or (_f(g.get("radial_velocity")) if g else None),
                 spect=r.get("spect", ""),
                 near=dist is not None and 0 < dist * LY_PER_PC <= NEAR_LY,
                 naked_eye=mag is not None and mag <= NAKED_EYE_MAG,
                 tic_id=tic_id,
-                radius_rsun=t_row.radius if t_row is not None else None,
-                radius_source="TIC (version 20190415)"
-                if t_row is not None and t_row.radius is not None
-                else "",
-                lum_lsun=t_row.lum if t_row is not None else None,
-                lum_source="TIC (version 20190415)"
-                if t_row is not None and t_row.lum is not None
-                else "",
+                radius_rsun=radius,
+                radius_source=size_src[0],
+                lum_lsun=lum,
+                lum_source=size_src[1],
                 teff_is_estimate=estimate,
                 has_light_curve=bool(sectors),
                 tess_sectors=";".join(str(x) for x in sectors),

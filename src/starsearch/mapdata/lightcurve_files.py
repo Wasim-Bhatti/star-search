@@ -12,12 +12,20 @@ Approach and trade-offs:
     18,000 points) are smoothed. Flux is divided by the median of the whole curve, so 1.0
     is the star's usual brightness, and time counts days from the first point. Nothing
     here detrends the curve: that is CORE work (drift removal, C3).
+
+    For every star at once (``write_packed``, format version 2) that would be 230 MB. There the
+    times are not stored at all, since the points sit on an even grid, and each flux is a whole
+    number from 0 to 65,534 between the curve's own lowest and highest point: a step is under a
+    thousandth of the noise. Stars that repeat keep a point every half hour, the quiet ones one
+    an hour. What is lost is change faster than that, which the folded shape keeps
+    (``light.py``). Forty stars share a file, so choosing a star fetches about 100 KB.
 """
 
 from __future__ import annotations
 
 import json
 import math
+from collections.abc import Iterable
 from pathlib import Path
 
 import numpy as np
@@ -59,6 +67,64 @@ def write(
         "downsample_method": METHOD,
         **meta,
     }
+
+
+GAP = 65535
+STARS_PER_FILE = 40
+
+
+def thin(flux: np.ndarray, group: int) -> np.ndarray:
+    """The median of each run of ``group`` grid slots; NaN where a run holds no reading."""
+    whole = np.full(math.ceil(len(flux) / group) * group, np.nan)
+    whole[: len(flux)] = flux
+    rows = whole.reshape(-1, group)
+    out = np.full(len(rows), np.nan)
+    seen = np.isfinite(rows).any(axis=1)
+    out[seen] = np.nanmedian(rows[seen], axis=1)
+    return out
+
+
+def write_packed(folder: Path, curves: Iterable[dict]) -> dict:
+    """Writes the shared files and ``index.json`` (version 2); returns the index.
+
+    Each curve: ``tic_id``, ``sector``, ``t0_btjd``, ``step_s`` and ``flux`` (NaN in the gaps).
+    """
+    folder.mkdir(parents=True, exist_ok=True)
+    names = ("tic_id", "sector", "t0_btjd", "step_s", "n", "low", "high")
+    index: dict[str, list] = {name: [] for name in names}
+    shard: list[np.ndarray] = []
+    files = 0
+
+    def close() -> None:
+        nonlocal files
+        if shard:
+            (folder / f"c{files:03d}.bin").write_bytes(np.concatenate(shard).tobytes())
+            shard.clear()
+            files += 1
+
+    for c in curves:
+        flux = np.asarray(c["flux"], dtype=float)
+        low, high = float(np.nanmin(flux)), float(np.nanmax(flux))
+        level = (flux - low) / (high - low) if high > low else flux * 0.0
+        shard.append(np.where(np.isfinite(level), np.round(level * (GAP - 1)), GAP).astype("<u2"))
+        ends = (float(f"{low:.7g}"), float(f"{high:.7g}"))
+        row = (c["tic_id"], c["sector"], round(c["t0_btjd"], 4), c["step_s"], len(flux), *ends)
+        for name, value in zip(names, row, strict=True):
+            index[name].append(value)
+        if len(shard) == STARS_PER_FILE:
+            close()
+    close()
+    whole = {
+        "format": "star-search-lightcurves",
+        "version": 2,
+        "byte_order": "little",
+        "layout": "curves end to end, n uint16 each: low + v/65534 x (high-low); 65535 = gap",
+        "stars_per_file": STARS_PER_FILE,
+        "cadence_s": 120,
+        "curves": index,
+    }
+    (folder / "index.json").write_text(json.dumps(whole, separators=(",", ":")), encoding="utf-8")
+    return whole
 
 
 def write_index(folder: Path, entries: list[dict]) -> None:

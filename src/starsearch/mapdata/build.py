@@ -6,13 +6,14 @@ Usage::
 
     python -m starsearch.mapdata.build --out data/map [--athyg PATH] [--keep-downloads]
 
-It downloads the AT-HYG v4.0 "m10" subset (27.6 MB) into a temporary folder (or reads
-one already on disk), fetches Gaia DR3 parallaxes for the selected stars in batches of
-1,000, all Hipparcos parallaxes and the VSX entries brighter than magnitude 9 from
-VizieR, TIC rows and TESS coverage from MAST, then writes to ``--out``:
-``base_catalogue.csv``, ``manifest.json`` (every source, its release, the exact queries,
-counts and the code version), ``NOTICE.txt`` (the licences and credits the sources
-require) and ``stars/``, the same catalogue packed for the browser (``pack.py``).
+It asks the catalogues themselves for the stars (``data/primary.py``: Gaia's nearby stars,
+Hipparcos, the Bright Star Catalogue, the star names) and for what is known about each one:
+Gaia DR3 and Hipparcos parallaxes, VSX entries brighter than magnitude 9, TIC rows, TESS
+coverage and known planets. ``--athyg`` builds from an AT-HYG file already on disk instead.
+Then it writes to ``--out``: ``base_catalogue.csv``, ``manifest.json`` (every source, its
+release, the exact queries, counts and the code version), ``NOTICE.txt`` (the licences and
+credits the sources require), ``planets.json`` and ``stars/``, the same catalogue packed for
+the browser (``pack.py``). ``/data/`` is ignored by git.
 Temporary downloads are deleted unless ``--keep-downloads`` is given. ``/data/`` is ignored by git.
 """
 
@@ -32,23 +33,28 @@ from dataclasses import fields
 from pathlib import Path
 
 from starsearch import __version__
-from starsearch.data import athyg, gaia, tess_coverage, tic, vizier
+from starsearch.data import athyg, gaia, planets, primary, tess_coverage, tic, vizier
 from starsearch.data.http import fetch
-from starsearch.mapdata import base_catalogue, crossmatch, pack, spectral_type
+from starsearch.mapdata import base_catalogue, crossmatch, pack, spectral_type, stellar_size
 
 VSX_MAX_MAG = 9.0
 
 NOTICE = """Star Search base catalogue: licences and credits
 
-This file and base_catalogue.csv are derived from AT-HYG and are licensed under
-Creative Commons Attribution-ShareAlike 4.0 International
-(https://creativecommons.org/licenses/by-sa/4.0/). Star Search is non-commercial.
+This file and base_catalogue.csv are worked out from the catalogues below and may be used
+for non-commercial purposes, with the credits they ask for. Star Search is non-commercial.
 
 Sources and the credit each asks for:
 
-- AT-HYG v4.0 by astronexus (David Nash), https://codeberg.org/astronexus/athyg,
-  CC BY-SA 4.0. Built from Tycho-2, Hipparcos, Gaia DR3, the Yale Bright Star
-  Catalogue, the Gliese-Jahreiss catalogue and IAU star names.
+- Gaia Catalogue of Nearby Stars: Gaia Collaboration, Smart et al. 2021, A&A 649, A6
+  (VizieR J/A+A/649/A6). Which stars are within 100 light years.
+- Bright Star Catalogue, 5th edition: Hoffleit and Warren 1991 (VizieR V/50), and the
+  Fifth Catalogue of Nearby Stars: Golovin et al. 2023, A&A 670, A19. Names and numbers.
+- Star names approved by the International Astronomical Union: IAU Catalog of Star Names,
+  Working Group on Star Names, compiled by E. Mamajek.
+- Known planets: "This research has made use of the NASA Exoplanet Archive, which is
+  operated by the California Institute of Technology, under contract with the National
+  Aeronautics and Space Administration under the Exoplanet Exploration Program."
 - Gaia DR3: "This work has made use of data from the European Space Agency (ESA)
   mission Gaia (https://www.cosmos.esa.int/gaia), processed by the Gaia Data Processing
   and Analysis Consortium (DPAC)." Gaia data are licensed CC BY-NC 3.0 IGO
@@ -114,13 +120,23 @@ def main(argv: list[str] | None = None) -> int:
     tmp = Path(tempfile.mkdtemp(prefix="starsearch-build-"))
     try:
         if args.athyg:
-            athyg_path, athyg_url = args.athyg, f"local file {args.athyg.name}"
+            rows = list(athyg.read_rows(args.athyg))
+            star_sources = [
+                {
+                    "name": f"AT-HYG {athyg.VERSION}",
+                    "file": args.athyg.name,
+                    "licence": athyg.LICENCE,
+                    "credit": athyg.CREDIT,
+                }
+            ]
         else:
-            athyg_path, athyg_url = athyg.download(tmp)
-        rows = [r for r in athyg.read_rows(athyg_path) if base_catalogue.is_selected(r)]
+            rows, star_sources = primary.download()
+        rows = [r for r in rows if base_catalogue.is_selected(r)]
         gaia_ids = sorted({int(r["gaia"]) for r in rows if r.get("gaia")})
         print(f"selected {len(rows)} stars; fetching Gaia DR3 for {len(gaia_ids)}")
         gaia_rows, gaia_queries = gaia.dr3_rows(gaia_ids)
+        sizes, _ = gaia.dr3_sizes(gaia_ids)
+        print(f"Gaia DR3 FLAME sizes: {len(sizes)}")
         print(f"Gaia DR3 rows: {len(gaia_rows)}; fetching Hipparcos and VSX")
         hip, hip_url = vizier.hipparcos_parallaxes()
         vsx_rows, vsx_url = vizier.vsx_brighter_than(VSX_MAX_MAG)
@@ -161,26 +177,24 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(f"asking MAST which of {len(tic_ids)} TIC stars have 2-minute light curves")
         coverage = tess_coverage.observed(tic_ids)
-        spt_table = spectral_type.parse_table(
-            fetch(spectral_type.TABLE_URL, timeout=120, retries=1)[1].decode("utf-8")
-        )
+        dwarf_text = fetch(spectral_type.TABLE_URL, timeout=120, retries=1)[1].decode("utf-8")
+        spt_table = spectral_type.parse_table(dwarf_text)
         stars = base_catalogue.build(
-            rows, gaia_rows, hip, tic_by_hip, tic_by_gaia, coverage, spt_table, tic_by_athyg
-        )
+            rows, gaia_rows, hip, tic_by_hip, tic_by_gaia, coverage, spt_table, tic_by_athyg,
+            sizes, stellar_size.parse_dwarf_table(dwarf_text),
+        )  # fmt: skip
         labelled = crossmatch.match(stars, vsx_rows)
+        planet_rows = planets.download()
+        found = planets.by_star(planet_rows, stars)
+        planets.name_hosts(found, stars)
         manifest = {
             "product": "Star Search base catalogue",
             "built_at": started,
             "code": {"package": "starsearch", "version": __version__, **_git_state(Path.cwd())},
-            "selection": "AT-HYG stars within 100 light years or brighter than magnitude 6.5",
+            "selection": "stars within 100 light years or brighter than magnitude 6.5",
             "distance_classes": "sure: parallax/error >= 10; rough: 3 to 10; unknown: below 3",
             "sources": [
-                {
-                    "name": "AT-HYG",
-                    "release": athyg.VERSION,
-                    "url": athyg_url,
-                    "licence": athyg.LICENCE,
-                },
+                *star_sources,
                 {
                     "name": "Gaia DR3 gaia_source",
                     "release": "DR3",
@@ -219,6 +233,12 @@ def main(argv: list[str] | None = None) -> int:
                     "url": spectral_type.TABLE_URL,
                     "rows": len(spt_table),
                 },
+                {
+                    "name": "NASA Exoplanet Archive (pscomppars)",
+                    "url": planets.TAP,
+                    "rows": len(planet_rows),
+                    "stars": len(found),
+                },
             ],
             "counts": {
                 "stars": len(stars),
@@ -237,6 +257,8 @@ def main(argv: list[str] | None = None) -> int:
         }
         write_outputs(stars, args.out, manifest)
         pack.pack(stars, args.out / "stars", manifest, NOTICE)
+        (args.out / "planets.json").write_text(planets.to_json(found), encoding="utf-8")
+        print(f"stars with known planets: {len(found)}")
         print(json.dumps(manifest["counts"], indent=2))
         return 0
     finally:

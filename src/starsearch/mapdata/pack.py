@@ -6,7 +6,7 @@ Approach and trade-offs:
     One file per column, little-endian, so the map loads only the columns a view needs
     (the first view needs five) and hands them to WebGL with no parsing. Real numbers are
     32-bit floats, with NaN meaning "no value": seven significant digits are plenty for
-    drawing, and NaN survives every typed-array operation. Small whole-number IDs (AT-HYG,
+    drawing, and NaN survives every typed-array operation. Small whole-number IDs (ours,
     HIP, HD) are unsigned 32-bit integers with 0 meaning "none", since none of them is 0.
     The TIC ID is a 64-bit float (exact for every whole number below 2^53, and the
     largest TIC ID has 10 digits). Gaia IDs have 19 digits and fit neither, so they travel
@@ -33,7 +33,7 @@ CATEGORY_NULL = 255
 
 # name: (kind, unit, description)
 COLUMNS: dict[str, tuple[str, str, str]] = {
-    "athyg_id": ("u32", "", "AT-HYG v4.0 row id; 0 = none"),
+    "star_id": ("u32", "", "this map's own star number: the Hipparcos number, or 1,000,000 up"),
     "hip": ("u32", "", "Hipparcos number; 0 = none"),
     "hd": ("u32", "", "Henry Draper number; 0 = none"),
     "tic_id": ("f64", "", "TESS Input Catalog id; NaN = none"),
@@ -52,8 +52,8 @@ COLUMNS: dict[str, tuple[str, str, str]] = {
     "abs_mag_err": ("f32", "mag", "its uncertainty from the parallax"),
     "colour_index": ("f32", "mag", "B-V or BT-VT, see colour_system"),
     "teff_k": ("f32", "K", "effective temperature; see teff_source, teff_is_estimate"),
-    "radius_rsun": ("f32", "R_sun", "radius from the TIC"),
-    "lum_lsun": ("f32", "L_sun", "luminosity from the TIC"),
+    "radius_rsun": ("f32", "R_sun", "radius; see radius_source"),
+    "lum_lsun": ("f32", "L_sun", "luminosity; see lum_source"),
     "pm_ra_mas_yr": ("f32", "mas/yr", "proper motion in RA (times cos dec)"),
     "pm_dec_mas_yr": ("f32", "mas/yr", "proper motion in Dec"),
     "rv_km_s": ("f32", "km/s", "radial velocity"),
@@ -65,7 +65,7 @@ COLUMNS: dict[str, tuple[str, str, str]] = {
     "dist_class": ("cat", "", "sure, rough or unknown"),
     "dist_source": ("cat", "", "where the parallax came from"),
     "teff_source": ("cat", "", "where the temperature came from"),
-    "mag_band": ("cat", "", "V or VT"),
+    "mag_band": ("cat", "", "the band mag is in"),
     "colour_system": ("cat", "", "B-V or BT-VT"),
     "radius_source": ("cat", "", ""),
     "lum_source": ("cat", "", ""),

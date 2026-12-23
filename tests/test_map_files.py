@@ -81,7 +81,7 @@ def test_pack_round_trip_and_nulls(tmp_path):
     stars = [
         {
             **dict.fromkeys(list(pack.COLUMNS) + list(pack.TEXT)),
-            "athyg_id": 7,
+            "star_id": 7,
             "hip": 32349,
             "tic_id": 322899250,
             "dist_pc": 2.637,
@@ -92,7 +92,7 @@ def test_pack_round_trip_and_nulls(tmp_path):
         },
         {
             **dict.fromkeys(list(pack.COLUMNS) + list(pack.TEXT)),
-            "athyg_id": 8,
+            "star_id": 8,
             "dist_class": "unknown",
             "near": False,
             "name": "Gl 1B",

@@ -20,6 +20,8 @@ from starsearch.data.http import fetch
 MAST_INVOKE = "https://mast.stsci.edu/api/v0/invoke"
 BATCH = 500
 PAUSE_S = 1.0
+#: TESS observes 13 to 14 sectors a year from 2018, so it cannot pass this for decades.
+LAST_POSSIBLE_SECTOR = 500
 CADENCE_S = 120
 
 
@@ -51,7 +53,10 @@ def parse_response(body: bytes) -> dict[int, list[int]]:
             continue
         if row.get("t_exptime") != CADENCE_S or row.get("sequence_number") is None:
             continue
-        out.setdefault(int(name), set()).add(int(row["sequence_number"]))
+        sector = int(row["sequence_number"])
+        if not 1 <= sector <= LAST_POSSIBLE_SECTOR:
+            continue  # why: on 2026-12-23 the archive listed a "sector 1751" for two stars
+        out.setdefault(int(name), set()).add(sector)
     return {tic: sorted(sectors) for tic, sectors in out.items()}
 
 

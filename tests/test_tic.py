@@ -68,3 +68,11 @@ def test_error_status_is_raised():
 def test_live_lookup():
     [star] = tic.lookup([25155310])
     assert star.gaia_dr2 == 4666498154837086208
+
+
+def test_a_sector_that_cannot_exist_is_dropped():
+    from starsearch.data import tess_coverage
+
+    row = {"target_name": "7", "provenance_name": "SPOC", "t_exptime": 120}
+    body = {"status": "COMPLETE", "data": [row | {"sequence_number": n} for n in (44, 1751)]}
+    assert tess_coverage.parse_response(json.dumps(body).encode()) == {7: [44]}

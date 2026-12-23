@@ -196,7 +196,8 @@ def test_write_outputs(stars, tmp_path):
     manifest = json.loads((tmp_path / "manifest.json").read_text())
     assert manifest["outputs"]["base_catalogue.csv"]["rows"] == len(stars)
     notice = (tmp_path / "NOTICE.txt").read_text()
-    assert "CC BY-SA 4.0" in notice or "Attribution-ShareAlike 4.0" in notice
+    for credit in ("Gaia Catalogue of Nearby Stars", "Bright Star Catalogue", "Exoplanet Archive"):
+        assert credit in notice  # the licences changed with the sources on 2026-12-23
     assert "CC BY-NC 3.0 IGO" in notice
 
 
@@ -224,3 +225,10 @@ def test_vizier_parser_and_mirror_fallback():
 def test_vsx_request_is_kept_small():
     with pytest.raises(ValueError):
         vizier.vsx_brighter_than(15)
+
+
+def test_no_temperature_from_a_colour_too_red_to_trust():
+    table = [{"bp_rp": 4.0, "teff": 2800.0}, {"bp_rp": 5.2, "teff": 2400.0}]
+    teff = bc._teff_from_gaia_colour
+    assert teff({"bp_rp": "4.6"}, 15.0, table) == pytest.approx(2600.0)
+    assert teff({"bp_rp": "5.0"}, 15.0, table) is None
