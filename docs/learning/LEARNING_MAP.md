@@ -19,11 +19,12 @@ Created 2026-12-13.
   on `phase-2`, with no limit on the queue, but **none of it merges to `main` until he
   has reviewed it**. The count below is kept current by every change that adds CORE code.
 
-## Waiting for Wasim's review on 2026-12-16
+## Waiting for Wasim's review on 2026-12-23
 
-**CORE: 3 changes, 64 lines of CORE code** (C3 added 2026-12-16; lines of code in the
+**CORE: 6 changes, 140 lines of CORE code** (C4, C5 and C6 added 2026-12-23; lines of code in the
 function bodies, not counting signatures, docstrings, comments or blank lines; 142 lines
-in `rolling_median.py` and 170 in `detrend.py` with their docstrings). These must be
+in `rolling_median.py`, 170 in `detrend.py`, 160 in `period.py` and 115 in
+`fingerprint.py` with their docstrings). These must be
 reviewed before any CORE code reaches `main`:
 
 | Change | Function | Lines of code | Walkthrough |
@@ -31,13 +32,15 @@ reviewed before any CORE code reaches `main`:
 | C1 | `rolling_median_by_sorting` (with `_check_window`, `_median_of_sorted`) | 17 | [C1](walkthroughs/2026-12-14-rolling_median_by_sorting.md) |
 | C2 | `rolling_median` | 15 | [C2](walkthroughs/2026-12-14-rolling_median.md) |
 | C3 | `detrend` (with `_positive_days`, `_window_in_points`, `_pieces`) | 32 | [C3](walkthroughs/2026-12-16-detrend.md) |
+| C4 | `find_period` (with `to_grid`, `spectrum`, `fold_scatter`, `folded`, `_best_near`) | 50 | [C4](walkthroughs/2026-12-23-period.md) |
+| C5 | `fingerprint` (with `wave`) | 10 | [C5 and C6](walkthroughs/2026-12-23-fingerprint.md) |
+| C6 | `nearest` (with `same_footing`) | 16 | [C5 and C6](walkthroughs/2026-12-23-fingerprint.md) |
 
 Study them in that order. The public map will be built on them only after this table is
 empty, or `docs/product/roadmap.md` says which unreviewed CORE code a public page uses.
 
-**SUPPORTING: 28 modules not yet reviewed** (rows 1, 2, 4a, 5 to 20, 20a and 21 to 28
-below): 9 in the Python data pipeline and its specifications, and 19 in the map's front
-end. (The count said 26 before C3; it had not yet counted row 20a, added 2026-12-16.) For these Wasim needs the approach and
+**SUPPORTING: 38 modules not yet reviewed** (rows 1, 2, 4a, 4c, 4e, 5 to 20, 20a and 21 to
+33 below). For these Wasim needs the approach and
 its trade-offs, not every line. They do not block `main`.
 
 **Front-end code on `phase-2` (F0, F1, F2, F3, F4, F5) uses no CORE code.**
@@ -57,6 +60,10 @@ nothing else changed.
 | 4 | `src/starsearch/algorithms/rolling_median.py`: C2, `rolling_median` | CORE | 2026-12-14 | [Walkthrough C2](walkthroughs/2026-12-14-rolling_median.md); STUDY: "Binary search and a sorted window" | | 15 lines of code. Uses C1's helpers |
 | 4a | `tests/test_detrend.py` | SUPPORTING | 2026-12-16 | Its own module docstring; [Walkthrough C3](walkthroughs/2026-12-16-detrend.md) | | Read before row 4b: the slow reference `reference_detrend`, the worked example, and the window's trade-off stated in numbers (a fast sine kept within 15%, a slow one mostly removed) |
 | 4b | `src/starsearch/algorithms/detrend.py`: C3, `detrend` | CORE | 2026-12-16 | [Walkthrough C3](walkthroughs/2026-12-16-detrend.md); STUDY: "Removing drift: divide by a rolling median", "The window decides what is drift", "Never across a gap"; picture: `docs/learning/tools/detrend_before_after.py` | | 32 lines of code. Calls C2's `rolling_median` on each piece between gaps. The default window (2 days) is a real choice: be able to say what it keeps, what it removes, and what it bends |
+| 4c | `tests/test_period.py` | SUPPORTING | 2026-12-23 | Its own module docstring; [Walkthrough C4](walkthroughs/2026-12-23-period.md) | | Read before row 4d: the two slow references, and the test that a real star's mistake became |
+| 4d | `src/starsearch/algorithms/period.py`: C4, `find_period` | CORE | 2026-12-23 | [Walkthrough C4](walkthroughs/2026-12-23-period.md) | | 50 lines of code. Two ideas: a Fourier transform makes the shortlist, folding decides. Be able to say why eclipsing pairs come out at half, and how often it is right |
+| 4e | `tests/test_fingerprint.py` | SUPPORTING | 2026-12-23 | Its own module docstring; [Walkthrough C5 and C6](walkthroughs/2026-12-23-fingerprint.md) | | Read before row 4f: the two slow references and what a fair fingerprint must not depend on |
+| 4f | `src/starsearch/algorithms/fingerprint.py`: C5, `fingerprint`, and C6, `nearest` | CORE | 2026-12-23 | [Walkthrough C5 and C6](walkthroughs/2026-12-23-fingerprint.md) | | 26 lines of code. Six numbers a star, exact nearest neighbours. Be able to say what turning the waves back does, and why 43% against 15% by chance is a fair score and not a proud one |
 | 5 | `src/starsearch/data/tic.py` | SUPPORTING | 2026-12-14 | Its "Approach and trade-offs" docstring; `docs/data/sources/tess.md` (TIC section) | | Why TIC values (2019, Gaia DR2, Bailer-Jones distances) are for linking and labelling, not the best distances |
 | 6 | `src/starsearch/mapdata/base_catalogue.py` | SUPPORTING | 2026-12-14 (extended the same day: TIC fields, coverage, spectral-type fallback) | Its docstring; `docs/data/MAP_DATA.md` ("Distance uncertainty", "The base catalogue") | | The choices to defend: one best parallax (Gaia DR3 or Hipparcos, smaller relative error), the three distance classes, plain inversion with no prior, the temperature order (Gaia, TIC, colour formula, spectral-type estimate), and how a star is joined to the TIC (HIP, then Gaia ID, then position for bright stars) |
 | 7 | `src/starsearch/mapdata/crossmatch.py` | SUPPORTING | 2026-12-14 | Its docstring; `docs/data/MAP_DATA.md` | | Why the radius grows with proper motion, and why the magnitude check applies only to visual bands |
@@ -82,10 +89,13 @@ nothing else changed.
 | 26 | `web/src/lib/lightcurve/summary.ts` | SUPPORTING | 2026-12-15 | Its header and "Approach and trade-offs" | | What a gap is (more than 3 typical steps), the nearest-rank middle 9 in 10, why no dips or periods are named, and why the source line works out the dot spacing from the file |
 | 27 | `web/src/components/panel/figures.test.ts` | SUPPORTING (raised from the default, PLUMBING, by the F3 worker: it pins the exact words, rounding and sources of every figure the panel shows, worked by hand on real fixture stars) | 2026-12-15 | Its own header | | Read before row 28: it says what "nothing invented is shown as measured" means, case by case: Algol, Betelgeuse, Rigel and Arcturus (no width or true brightness), Sirius (no true brightness), Proxima Centauri (a stored zero), Toliman (an estimated temperature and a close pair), a star of unknown distance |
 | 28 | `web/src/components/panel/figures.ts` | SUPPORTING | 2026-12-15 | Its "Approach and trade-offs" | | The rule: a figure is shown only if the file holds it, and as exactly what it is; missing and impossible (zero or less) are both "not yet known", with the source "none yet". Two figures for a distance word (sure within about 10%, rough up to about a third); no number at all for an unknown distance; why the close-pair warning is a two-number list until the data has a flag |
+| 29 | `src/starsearch/data/primary.py` | SUPPORTING | 2026-12-23 | Its "Approach and trade-offs" docstring | | Why five primary catalogues replaced one merged file; why the nearby stars come from a vetted census and not from every large parallax; how one star in two catalogues is kept from being drawn twice |
+| 30 | `src/starsearch/mapdata/stellar_size.py` | SUPPORTING | 2026-12-23 | Its "Approach and trade-offs" docstring | | Luminosity from absolute magnitude and temperature, radius from the Stefan-Boltzmann law; why a giant's value is rough; why a white dwarf gets none |
+| 31 | `src/starsearch/mapdata/deep.py` | SUPPORTING | 2026-12-23 | Its "Approach and trade-offs" docstring | | What "distance" means once space has stretched; why the cosmic web is a thin cone and not the whole sky; what the black wedges are |
+| 32 | `web/src/lib/deep/scenes.ts` | SUPPORTING | 2026-12-23 | Its "Approach and trade-offs" header | | Which layer shows at which scale, and why the windows overlap |
+| 33 | `web/src/lib/search/search.ts` | SUPPORTING | 2026-12-23 | Its "Approach and trade-offs" header | | A plain scan of 30,000 names and not a trie; why misspellings are not repaired |
 
-Planned modules get a row when the package that writes them starts. Next, from
-`docs/product/roadmap.md`: period search (C4), the fingerprint (C5) and stars like this
-one (C6), all CORE.
+Planned modules get a row when the package that writes them starts.
 
 ## Every source file and its tier on 2026-12-14 (updated the same day)
 
@@ -101,6 +111,17 @@ above.
 | `src/starsearch/algorithms/rolling_median.py` | CORE | The first idea the engine stands on: a robust baseline that ignores spikes and dips. Written 2026-12-14 (C1, C2) |
 | `src/starsearch/algorithms/detrend.py` | CORE | Drift removal: what counts as drift, gaps, and dividing by the trend. Written 2026-12-16 (C3) |
 | `tests/test_detrend.py` | SUPPORTING | Specification and slow reference for a CORE module |
+| `src/starsearch/algorithms/period.py` | CORE | How often a star's light repeats, and whether to believe it. Written 2026-12-23 (C4) |
+| `src/starsearch/algorithms/fingerprint.py` | CORE | What "stars like this" means: six numbers and exact nearest neighbours. Written 2026-12-23 (C5, C6) |
+| `tests/test_period.py`, `tests/test_fingerprint.py` | SUPPORTING | Specifications and slow references for CORE modules |
+| `src/starsearch/data/primary.py` | SUPPORTING | Which stars are on the map, taken from the catalogues themselves |
+| `src/starsearch/data/planets.py` | PLUMBING | Joins known planets to our stars by catalogue number |
+| `src/starsearch/mapdata/stellar_size.py` | SUPPORTING | Width and true brightness, and which source wins |
+| `src/starsearch/mapdata/deep.py` | SUPPORTING | Everything beyond the stars, and what distance means there |
+| `src/starsearch/mapdata/light.py`, `check_periods.py` | PLUMBING | Runs C4 to C6 over every star; compares the periods with published ones |
+| `tests/test_primary.py`, `test_planets.py`, `test_stellar_size.py`, `test_deep.py`, `test_light.py` | PLUMBING | Offline tests of the above |
+| `web/src/lib/deep/scenes.ts`, `web/src/lib/search/search.ts` | SUPPORTING | What shows at each scale; how a typed name finds a thing |
+| `web/src/lib/deep/{deep,index}.ts`, `web/src/lib/render/deepgl.ts`, `web/src/lib/search/{build,index}.ts`, `web/src/lib/data/{planets,folds}.ts`, `web/src/lib/matches/*`, `web/src/components/{deep,search,matches}/*` | PLUMBING | Reads and draws the outer universe, the search box, planets, folded light and matches |
 | `docs/learning/tools/detrend_before_after.py` | PLUMBING | Draws the before-and-after picture for C3; changes no result |
 | `src/starsearch/data/__init__.py` | PLUMBING | Package marker |
 | `src/starsearch/data/tess.py` | SUPPORTING | Choices that change results: which flux column, which quality flags to drop |
@@ -141,6 +162,11 @@ above.
 ## Tier changes
 
 Newest first. Date, file, old tier, new tier, who decided, why.
+
+- **2026-12-23** The matching engine (C4, C5, C6), the full star list, the outer universe,
+  search and matches: new files, tiers as in the table above, proposed by the agent that
+  wrote them. `period.py` and `fingerprint.py`: CORE (the folder default). Wasim to confirm
+  or raise. The "reviewed by Wasim" column is left empty.
 
 - **2026-12-16** CORE change C3 (drift removal), new files, proposed by the C3 worker.
   `src/starsearch/algorithms/detrend.py`: CORE (the folder default, and an idea an
