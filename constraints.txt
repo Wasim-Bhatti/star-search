@@ -1,7 +1,8 @@
 # Exact versions the checks run with, so every install is the same (pip install -c constraints.txt -e ".[dev]").
 # To update: a clean environment, install without -c, run every check, then pip freeze --exclude-editable.
-astropy==8.0.3
+astropy-healpix==2.0.1
 astropy-iers-data==0.2026.12.21.0.35.56
+astropy==8.0.3
 boto3==1.45.7
 botocore==1.45.7
 contourpy==1.4.0
@@ -12,6 +13,7 @@ jmespath==1.1.0
 kiwisolver==1.5.1
 matplotlib==3.11.2
 numpy==2.5.5
+opencv-python-headless==5.1.0.95
 packaging==26.4
 pillow==13.0.0
 pluggy==1.7.0

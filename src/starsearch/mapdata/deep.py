@@ -83,6 +83,9 @@ FARTHEST_Z, FARTHEST_RA_DEC = 14.44, (150.0933, 2.2732)
 #: The distance today to the gas that sent the oldest light we can see (redshift 1,090).
 OLDEST_LIGHT_Z = 1090.0
 
+CLUSTER_COLUMNS = "Name,Type,N,RA_ICRS,DE_ICRS,dist50,CST,CMDCl50"
+CF4_COLUMNS = "PGC,DM,e_DM,Vcmb,RAJ2000,DEJ2000,GLON"
+
 CREDITS = [
     "Star clusters: Hunt & Reffert 2023, A&A 673, A114 (VizieR J/A+A/673/A114), from Gaia DR3.",
     "Globular clusters: Baumgardt & Vasiliev 2021, MNRAS 505, 5957, and Vasiliev & Baumgardt "
@@ -165,9 +168,9 @@ def open_clusters(rows) -> list[dict]:
         [float(r["RA_ICRS"]) for r in keep] * u.deg, [float(r["DE_ICRS"]) for r in keep] * u.deg
     )
     return [
-        {"name": r["Name"].replace("_", " "), "l": float(g), "ly": float(r["dist50"]) * LY_PER_PC,
-         "stars": int(r["N"])}
-        for r, g in zip(keep, sky.galactic.l.deg, strict=True)
+        {"name": r["Name"].replace("_", " "), "l": float(g), "b": float(b),
+         "ly": float(r["dist50"]) * LY_PER_PC, "stars": int(r["N"])}
+        for r, g, b in zip(keep, sky.galactic.l.deg, sky.galactic.b.deg, strict=True)
     ]  # fmt: skip
 
 
@@ -178,9 +181,9 @@ def globular_clusters(listed: dict) -> list[dict]:
     rows = [listed[n] for n in names]
     sky = SkyCoord([r["ra"] for r in rows] * u.deg, [r["dec"] for r in rows] * u.deg)
     return [
-        {"name": re.sub(r"(?<=[A-Za-z])(?=\d)", " ", n), "l": float(g),
+        {"name": re.sub(r"(?<=[A-Za-z])(?=\d)", " ", n), "l": float(g), "b": float(b),
          "ly": r["distance"] * 1000 * LY_PER_PC}
-        for n, r, g in zip(names, rows, sky.galactic.l.deg, strict=True)
+        for n, r, g, b in zip(names, rows, sky.galactic.l.deg, sky.galactic.b.deg, strict=True)
     ]  # fmt: skip
 
 
@@ -198,11 +201,11 @@ def galaxies(cf4, survey) -> list[dict]:
     )
     idx, sep, _ = a.match_to_catalog_sky(b)
     out = []
-    for r, i, s in zip(rows, idx, sep.arcsec, strict=True):
+    for r, i, s, lat in zip(rows, idx, sep.arcsec, a.galactic.b.deg, strict=True):
         hit = named[i] if s < 30 else None
         out.append(
             {"pgc": int(r["PGC"]), "name": hit[1] if hit else "", "l": float(r["GLON"]),
-             "ly": modulus_to_ly(float(r["DM"]), _f(r.get("Vcmb")) or 0.0),
+             "b": float(lat), "ly": modulus_to_ly(float(r["DM"]), _f(r.get("Vcmb")) or 0.0),
              "err": 0.4605 * (_f(r.get("e_DM")) or 0.4)}
         )  # fmt: skip
     return out
@@ -304,7 +307,8 @@ LANDMARKS = [
 def landmarks(layers: dict[str, list[dict]]) -> list[dict]:
     out = [
         {"name": "Centre of the Milky Way", "what": "a black hole of 4 million Suns sits here",
-         "l": 0.0, "ly": GALACTIC_CENTRE_PC * LY_PER_PC, "source": "GRAVITY 2022"}
+         "l": 359.9442, "b": -0.0462, "ly": GALACTIC_CENTRE_PC * LY_PER_PC,
+         "source": "GRAVITY 2022"}
     ]  # fmt: skip
     source = {
         "clusters": "Hunt & Reffert 2023",
@@ -318,12 +322,20 @@ def landmarks(layers: dict[str, list[dict]]) -> list[dict]:
             print(f"landmark not found in {layer}: {name} ({key})")
             continue
         out.append(
-            {"name": name, "what": what, "l": hit["l"], "ly": hit["ly"], "source": source[layer]}
+            {
+                "name": name,
+                "what": what,
+                "l": hit["l"],
+                "b": hit["b"],
+                "ly": hit["ly"],
+                "source": source[layer],
+            }
         )
     far = SkyCoord(*FARTHEST_RA_DEC, unit="deg").galactic
     out.append(
         {"name": "MoM-z14", "what": "the farthest galaxy with a measured distance",
-         "l": float(far.l.deg), "ly": comoving_ly_exact(FARTHEST_Z), "source": "Naidu 2025"}
+         "l": float(far.l.deg), "b": float(far.b.deg),
+         "ly": comoving_ly_exact(FARTHEST_Z), "source": "Naidu 2025"}
     )  # fmt: skip
     return out
 
@@ -353,7 +365,8 @@ def write(out: Path, layers: dict[str, list[dict]], web: dict[str, np.ndarray]) 
              "uncovered_deg": uncovered(rows[:, 0])}
         )  # fmt: skip
     index["landmarks"] = [
-        {**m, "l": round(m["l"], 3), "ly": float(f"{m['ly']:.4g}")} for m in landmarks(layers)
+        {**m, "l": round(m["l"], 3), "b": round(m["b"], 3), "ly": float(f"{m['ly']:.4g}")}
+        for m in landmarks(layers)
     ]
     names = {
         "clusters": [r["name"] for r in layers["clusters"]],
@@ -384,13 +397,11 @@ def main(argv: list[str] | None = None) -> int:
         ask = {"-source": source, "-out": columns, "-out.max": "unlimited"}
         return keep(name, lambda: vizier.query(ask))[0]
 
-    clusters = table(
-        "clusters", "J/A+A/673/A114/clusters", "Name,Type,N,RA_ICRS,DE_ICRS,dist50,CST,CMDCl50"
-    )
+    clusters = table("clusters", "J/A+A/673/A114/clusters", CLUSTER_COLUMNS)
     globs = json.loads(
         keep("globulars", lambda: fetch(GLOBULARS_URL, timeout=120, retries=1)[1]).decode("utf-8")
     )
-    cf4 = table("cf4", "J/ApJ/944/94", "PGC,DM,e_DM,Vcmb,RAJ2000,DEJ2000,GLON")
+    cf4 = table("cf4", "J/ApJ/944/94", CF4_COLUMNS)
     survey = table("survey", "J/ApJS/199/26/table3", "RAJ2000,DEJ2000,Kcmag,CAT")
     layers = {
         "clusters": open_clusters(clusters),

@@ -1,0 +1,48 @@
+{
+ "format": "star-search-pictures",
+ "version": 1,
+ "worlds": {
+  "mercury": {
+   "unseen_share": 0.0
+  },
+  "moon": {
+   "unseen_share": 0.0
+  },
+  "mars": {
+   "unseen_share": 0.0
+  },
+  "jupiter": {
+   "unseen_share": 0.0
+  },
+  "saturn": {
+   "unseen_share": 0.0
+  },
+  "io": {
+   "unseen_share": 0.0
+  },
+  "europa": {
+   "unseen_share": 0.043
+  },
+  "ganymede": {
+   "unseen_share": 0.034
+  },
+  "callisto": {
+   "unseen_share": 0.037
+  },
+  "enceladus": {
+   "unseen_share": 0.0
+  },
+  "triton": {
+   "unseen_share": 0.386
+  },
+  "pluto": {
+   "unseen_share": 0.319
+  }
+ },
+ "credits": [
+  "Maps of Mercury, the Moon, Mars, Jupiter, Saturn, Pluto and the moons: US Geological Survey Astrogeology Science Center, from NASA's MESSENGER, Lunar Reconnaissance Orbiter, Viking, Cassini, Galileo, Voyager and New Horizons missions.",
+  "Earth: NASA Visible Earth (Blue Marble, city lights, clouds), copies from three-globe.",
+  "The whole sky: colour map of Gaia DR3 (ESA/Gaia/DPAC) made by CDS, CNRS and the University of Strasbourg, Open Database Licence 1.0.",
+  "The oldest light: Planck 2018 Commander map (ESA and the Planck Collaboration), from NASA/IPAC Infrared Science Archive."
+ ]
+}

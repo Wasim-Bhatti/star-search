@@ -20,6 +20,9 @@ dependencies = [
 dev = [
     "pytest>=8.0",
     "ruff==0.17.7",
+    # Only to remake the 3D view's pictures: read and write WebP, and read Planck's sky map.
+    "opencv-python-headless>=5.0",
+    "astropy-healpix>=1.1",
 ]
 
 [tool.setuptools.packages.find]
