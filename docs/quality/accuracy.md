@@ -31,6 +31,15 @@ The scores go to the public page "How accurate is it?" (`web/how-accurate/`), fa
 - **Our earlier width scores were partly unfair to ourselves**, because they used those rows as truth.
 - **The 1997 globular cluster list** was more than 20% off for 17 of 143 clusters.
 
+## Is that what the Earth looks like? (2026-12-24)
+
+Wasim, on the first version: "The Earth model doesn't look like the Earth even one bit." He was right, and no check of ours had looked. The first version was an old picture with too little air. Now:
+
+- **The Earth is compared with photographs of the same moments.** NASA's EPIC camera, a million miles away towards the Sun, takes the whole sunlit Earth several times a day. We set our clock to three of its pictures (22 December 2026, 0, 9 and 17 hours UTC) and put the two side by side. The same lands must be in the middle, the same edge must be dark, and the blue, the haze towards the edge and the brightness of cloud and desert must look alike. The clouds differ, because ours are those of one day, and the card says so.
+- **The other worlds** are compared with a natural-colour photograph of each, and their maps are moved to its colours (`colours_like` in `worldmaps.py`). Io and the Galilean moons are the least sure: published pictures of them differ among themselves.
+- **This is a comparison by eye**, unlike the scores on the public page. What is tested by machine: which land faces the Sun at a given time (`where_are_the_planets`), sizes, tilts and flattening, and that the insides in the code match [`../data/INTERIORS.md`](../data/INTERIORS.md).
+- **Flicker is measured.** Turn a little for 14 frames and count the points that jump in one frame and are back in the next. On the Earth, the Moon, Jupiter and Saturn that is at most two points in 350,000 by more than 40 of 255 steps (at most 17 by more than 20, on the Moon). The stars behind were switched off for this, because a star that moves by one point counts as a jump. Not measured: real graphics cards, and the first version, which would not run beside the new one.
+
 ## How it was run
 
 ```sh

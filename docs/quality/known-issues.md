@@ -6,19 +6,22 @@ What is wrong, unfinished or unproven. Each has a plan or a named owner.
 
 | Issue | Effect | Plan |
 |---|---|---|
-| CORE C1 to C6 are unreviewed | Nothing built on them may reach `main` | Wasim's review |
+| CORE C1 to C11 are unreviewed | Nothing built on them may reach `main` | Wasim's review |
 | 16% of our periods for steady stars differ from the published ones, and nobody has looked at which side is right | The page says so in "About the data" | Look at the 63 by hand |
 | Eclipsing pairs with two like dips come out at half their orbit (28% of the pairs we checked). Against TESS's own list of pairs, 67 of 112 match | Said on "How it works"; "How accurate is it?" calls it not good enough yet | More sectors, or the colour of each dip. Changes C4, which is CORE |
 | About eight companions of near stars have only an infrared brightness and are not on the map: GJ 10065 B, 11048, 11871 B, 11906 B, 12178 B, 12528 B, 12586, 11006 | Small gaps between 33 and 82 light years | A brightness in visible light from another list |
 | Between 82 and 100 light years nobody has listed the stars Gaia failed on | Some are missing and we cannot say which | Gaia DR4's solutions for pairs |
 | Nine named stars (Alnilam, Sadr, Arneb, Wezen, Aludra, Meissa, Hatysa, Menkib, Almaaz) went from placed to "direction only" when Hipparcos's errors were made realistic | They sit on the outer ring. This follows the rule Wasim accepted, under 3 times the error | Better distances from their star groups, or his word on the rule |
 | On the **flat map** (the 3D view corrects this), distances in the cosmic web use redshifts as seen from the Sun, not corrected for our own motion (370 km/s against the oldest light) or the galaxies' | Too near by a middling 14% below redshift 0.01, 6% to 0.02, 2.5% to 0.05, under 1% beyond 0.1 (measured 2026-12-24). Clusters also stretch towards us | Move redshifts to the frame of the oldest light; say what cannot be corrected |
-| The 3D view has never run on a real graphics card or a real phone | Its speed is unknown. It lowers its own sharpness when frames take over 26 ms, but only a real device can say if that is enough | Wasim's laptop and phone first |
+| The 3D view has run on Wasim's PC (well) and phone (slightly slower), in its version of 2026-12-24 morning. The new one has not | Its speed there is unknown. It lowers its own sharpness when frames take over 26 ms, but only a real device can say if that is enough | Wasim's laptop and phone first |
 | From another star, a wrong distance becomes a wrong direction, and the page does not show how wrong | The sky from far away looks surer than it is | Show `directionError` in the Science view |
 | In the 3D view a galaxy's near and far edge cannot be told apart, so half of the discs are mirror images of the truth | Said on each galaxy's card | Dust lanes or measured rotation, for the famous ones first |
 | Moons other than our own have their real orbit but not today's place on it | Said on each moon's card | An ephemeris for each |
-| Planets are drawn as perfect balls | Saturn should be a tenth flatter, Jupiter a fifteenth | Draw them flattened |
 | Pairs of stars are drawn as two points, or as one star, and never as a pair circling | Alpha Centauri looks like one star close up | Orbits from the Sixth Catalog of Orbits |
+| Until 2026-12-24 the page asked for its files without the login cookie, so behind a login (Vercel's protected addresses, Claude's preview) data and pictures were refused | Fixed. `web/e2e/S1/login.spec.ts` puts the whole site behind a login | None |
+| Some radii in [`../data/INTERIORS.md`](../data/INTERIORS.md) were written from memory of the papers named | They may be off by a little | A person reads them against the papers before release |
+| DSS2 photographs (Andromeda, Triangulum, the Magellanic Clouds, Centaurus A) are free for non-commercial use only | None while the site stays non-commercial, as decided | Other photographs, or permission, before anything is sold |
+| The pictures add about 40 MB to the repository | Slower first clone; visitors fetch only what they come near | Move them to storage if they grow. That would cost money, so it is Wasim's choice |
 | Clouds in the 3D view's Milky Way are invented, and its far side is a guess | Said on its card | None: nobody can see it |
 | Galaxies within a crowd are stretched into streaks that point at us | Said on the card | Would mean guessing their motion. Left as measured |
 | Dust between the stars is ignored in "true brightness" and in the widths worked out from it | Far stars come out too faint: 5,206 stars use our own sum, 3,061 of them beyond 326 light years | A map of the dust in three dimensions, or say so in the panel |

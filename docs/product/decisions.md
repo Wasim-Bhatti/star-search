@@ -22,6 +22,12 @@ His decisions in force for Star Search, in his words where he gave them. Every d
 - 2026-12-24. The reviewing is his: "leave those parts to me and still keep them coming, if more is required for my learning". He starts when the platform is at a level where it matters more for both sides.
 - 2026-12-24. Wasim: "I am an astronomer." He can judge the science. An outside review still needs somebody who did not make it.
 
+- 2026-12-24. On 2D and 3D: "we need to default to 3D as much as possible, as its the most immersive." So: 3D is the front page and the flat map is at `/map`.
+- 2026-12-24. On the engine: "we can turn this into an engine that can be re-used with the types of data that astronomers work with daily and are used to. It needs to be convenient, flawless". First step: a visitor's own FITS, VOTable or CSV table opens in the 3D view.
+- 2026-12-24. On the worlds: "exactly as good as you can possibly build them ... using reference pictures", and a view inside each, "as accurate as possible".
+- 2026-12-24. On steering: "feel comfortably free from jumping from one place to another", with "a cool hyperdrive spaceship effect".
+- 2026-12-24. On deep space: "get 90% there. Look at all the types of colors, orientations, spacing". The picture he sent is the Hubble Ultra Deep Field, so the view is made from that picture itself.
+
 ## Who writes the code, and his review
 
 - 2026-12-13. Agents write all of the code, including the algorithms. The code he must study is marked.
@@ -38,6 +44,5 @@ His decisions in force for Star Search, in his words where he gave them. Every d
 
 ## Waiting for him
 
-0. Whether the 3D view becomes the front door (`/`), with the flat map beside it.
-1. Review CORE C1 to C6 (140 lines): [`../learning/LEARNING_MAP.md`](../learning/LEARNING_MAP.md).
+1. Review the CORE changes, C1 to C11: [`../learning/LEARNING_MAP.md`](../learning/LEARNING_MAP.md).
 2. Try the preview on his own devices: [`../quality/release-checklist.md`](../quality/release-checklist.md).

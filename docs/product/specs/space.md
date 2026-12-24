@@ -1,10 +1,10 @@
-# The 3D view (`/space`)
+# The 3D view (the front page, `/`)
 
-What it does, how it decides, and what is not there yet. Built 2026-12-24.
+What it does, how it decides, and what is not there yet. Built 2026-12-24; made the front page, with free steering, insides, the deep field and visitors' own tables, the same day. The flat map is at `/map`.
 
 ## In one paragraph
 
-One camera that always circles something: a planet, a star, a galaxy or the whole. Everything stands at its measured place in space. Zooming runs from a planet's surface to the oldest light, seventeen powers of ten, with no loading screen and no switch between modes. Any star or world can be the place you stand, and one press ("Home") brings you back to the Earth.
+One eye that you steer freely: round a planet, a star or a galaxy, or out until everything fits. Everything stands at its measured place in space. Zooming runs from a planet's surface to the oldest light, seventeen powers of ten, with no loading screen and no switch between modes. Long trips are hyperdrive jumps. Any star or world can be the place you stand, and one press ("Home") brings you back to the Earth.
 
 ## Rules
 
@@ -12,33 +12,60 @@ One camera that always circles something: a planet, a star, a galaxy or the whol
 2. **One law for brightness.** Light falls with the square of distance, and the exposure is set for how far away the thing you look at is. Layers are not switched on by hand, with three exceptions written down in `engine.ts`: Gaia's picture of the sky gives way to the model of the Milky Way, named galaxies give way to the survey points, and hot stars fade before our choice of them can look like a burst round the Sun.
 3. **Every card ends with what is measured and what is drawn.** A test holds this.
 4. **Fixed sentences are listed as claims** (`docs/quality/claims.json`). Sentences that can be counted are tested as numbers (`shipped.test.ts`).
-5. **An impression looks like one.** Planets of other stars say "Artist's impression" on their card.
+5. **An impression looks like one.** Planets of other stars say "Artist's impression" on their card. A galaxy that wears another galaxy's photograph says "borrowed".
+6. **Looking, pointing and picking are three things.** You circle what you look at. The pointer lights up what is under it and names it. A tap picks it, which shows its card and moves nothing. Only "Fly there", or a second tap, moves you. Where several things lie under one finger, a short list asks which.
+7. **3D first.** The flat map is one press away (2D) and keeps the star you were looking at. Old links to stars on the flat map still work.
 
 ## What is real, layer by layer
 
 | Layer | Measured | Drawn by us |
 |---|---|---|
 | Stars | place, brightness, colour, width | the pattern on the surface; the faint outer gas |
-| Worlds of the Solar System | place today, size, tilt, spin, side in daylight, surface (photographs) | parts nobody has photographed (plain colour); the haze of Venus, Titan, Uranus and Neptune |
+| The Sun | its spots, from a magnetic map of October and November 2026; its darker edge | the grain of its surface; the ultraviolet view is coloured in from the same magnetic map |
+| Worlds of the Solar System | place today, size, tilt, spin, flattening, side in daylight, surface (photographs), hills (Moon, Mars, Mercury) | parts nobody has photographed (plain colour); the haze of Venus, Titan, Uranus and Neptune |
+| The Earth | ground, clouds of 20 March 2026, city lights; the blue of the air from how air scatters light | city lights are much brighter than they would look |
+| Insides | the borders of the layers ([`../../data/INTERIORS.md`](../../data/INTERIORS.md)) | their colours; thin layers are drawn thicker, and the card says by how much |
 | Planets of other stars | size, distance from their star | the face, the tilt of the orbit, where on it they are today |
 | Sky glow near the Sun | Gaia's colour map | its strength |
 | Milky Way from outside | the arms on our side, the bar's size and angle, the disc's thickness | the far side, the clouds |
-| Named galaxies (29,000) | place, size, tilt, type | the arms, the colours, which edge is nearer |
+| Eight famous galaxies | place, size, tilt, their own photographs | which edge is nearer |
+| Other named galaxies (29,000) | place, size, tilt, type | the face: a photograph of another galaxy of the same type |
+| The deep field (8,456 pieces) | each galaxy's shape and colours (Hubble's own picture), and its distance: from lines in its light for 152, judged from its colours for the rest | everything is stretched 1,900 times sideways, or the field would be a thread too thin to see |
 | Cosmic web (half a million) and quasars (160,000) | place, from the redshift with our own motion taken out | nothing |
 | The oldest light | Planck's map | its colours |
 
 ## Steering
 
-Drag or arrow keys turn, wheel, pinch, plus and minus zoom, a click or tap goes to what is under it. "Reduce motion" on the device turns flights into jumps and stops the stars boiling. What you look at is in the address after `#`.
+Drag or arrow keys turn; wheel, pinch, plus and minus zoom towards what you point at; a tap picks; a double tap goes. Turning slows down near a surface, in step with your height above it, so the ground moves with your finger. Any touch stops a flight. "Reduce motion" on the device turns flights into cuts and stops the stars boiling. What you look at is in the address after `#`.
+
+A long trip is a jump: turn, one straight dash with the stars drawn out into lines, and a stop. How fast it may go at each moment is worked out from what is near (`jump.ts`, CORE C10), so it takes a few seconds whether you go to the Moon or to a quasar.
+
+## Your own tables
+
+Menu, "Open your own table": CSV, TSV, VOTable or FITS, up to 300 MB and two million rows. The page guesses which columns are the place and the distance, shows its guess, and lets it be changed. It says how many rows it left out and why. The file is read in the browser and sent nowhere.
+
+This is the first step towards an engine for other people's data. The parts stand like this:
+
+| Part | Knows about | Does not know about |
+|---|---|---|
+| `gl/` | triangles, points, textures, light | stars, Preact |
+| `pilot.ts`, `camera.ts`, `jump.ts`, `input.ts`, `labels.ts` | places, sizes and fingers | what the things are |
+| `open/` | tables and units | the page |
+| `engine.ts` | our own catalogues | Preact |
+| `components/space/` | words, buttons and cards | WebGL |
+
+`engine.ts` is the part that is still tied to our own catalogues. To use the engine for other data, its layers must become a list that the caller hands in. That waits until there is a second real use to shape it.
 
 ## Data
 
-`python -m starsearch.mapdata.space` (5.5 MB) and `python -m starsearch.mapdata.pictures` (6 MB, fetched one at a time when you come near). See their docstrings and [`../../data/MAP_DATA.md`](../../data/MAP_DATA.md).
+`python -m starsearch.mapdata.space` (stars, galaxies, web), `python -m starsearch.mapdata.pictures` (worlds, sky), `python -m starsearch.mapdata.galaxyphotos`, `python -m starsearch.mapdata.deepfield`. About 45 MB together, fetched one file at a time when you come near. See their docstrings and [`../../data/MAP_DATA.md`](../../data/MAP_DATA.md).
 
 ## Not built yet
 
 - How sure a direction is when seen from elsewhere, in the Science view.
-- A clock: stars moving over 100,000 years, planets over a year, pulsating stars at their real beat.
-- Pairs of stars circling. Saturn's flattening. Today's place for the other moons.
-- The black hole at the centre, close up. Spacecraft (NASA's own models, made light in Blender).
+- A clock: stars moving over 100,000 years, planets over a year, pulsating stars at their real beat, today's clouds.
+- Pairs of stars circling. Today's place for the other moons.
+- The black hole at the centre, close up. Spacecraft (NASA's own models).
 - Measuring between two things. Filters from the flat map in 3D.
+- For your own tables: colour and size from a column, more than one table at once, saving a view.
+- Measured colours for the half-million galaxies of the cosmic web.

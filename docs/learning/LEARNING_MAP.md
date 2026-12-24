@@ -38,6 +38,8 @@ reviewed before any CORE code reaches `main`:
 | C7 | `place`, `seenFrom`, `magnitudeAt`, `directionError` (TypeScript) | 30 | [Any centre](walkthroughs/2026-12-24-any_centre.md) |
 | C8 | `planFlight` (with `fromEnd`) (TypeScript) | 32 | [Flight](walkthroughs/2026-12-24-flight.md) |
 | C9 | `planetPlace` (with `eccentricAnomaly`, `pointOn`, `elementsOn`) (TypeScript) | 40 | [Where are the planets?](walkthroughs/2026-12-24-where_are_the_planets.md) |
+| C10 | `planJump` (TypeScript) | 22 | [Jump](walkthroughs/2026-12-24-jump.md) |
+| C11 | `readFits` (with `readHeader`, `whole`) (TypeScript) | 74 | [Reading FITS](walkthroughs/2026-12-24-fits.md) |
 
 Study them in that order. The public map will be built on them only after this table is
 empty, or `docs/product/roadmap.md` says which unreviewed CORE code a public page uses.
@@ -120,6 +122,23 @@ nothing else changed.
 | 54 | `web/src/components/space/facts.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | Plain words worked out from numbers, and always saying what is drawn |
 | 55 | `web/src/components/space/SpaceApp.tsx` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | Two ways of reading over one set of numbers |
 | 56 | `web/src/lib/space/{space,shipped}.test.ts`, `tests/test_space.py` | SUPPORTING (raised from the default: they hold the outside answers) | 2026-12-24 | Their "Approach and trade-offs" headers | | Checking against somebody else's code; turning a sentence into a number and testing it |
+| 57 | `web/src/lib/space/jump.ts`: C10, `planJump` | CORE | 2026-12-24 | [Walkthrough C10](walkthroughs/2026-12-24-jump.md) | | Even changes of scale, not of place; counting from the nearer end so that no digits are lost |
+| 58 | `web/src/lib/open/fits.ts`: C11, `readFits` | CORE | 2026-12-24 | [Walkthrough C11](walkthroughs/2026-12-24-fits.md) | | How a FITS table is laid out; never believing a size that a file gives for itself |
+| 59 | `web/src/lib/space/pilot.ts` and `pilot.test.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | Turning per pixel by height above the ground; zooming to the pointer with one formula; making "feels natural" testable |
+| 60 | `web/src/lib/space/input.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | Many devices, a few wishes |
+| 61 | `web/src/lib/space/gl/ball.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | A flattened ball by stretching space; why asking the card for sharpness flickers |
+| 62 | `web/src/lib/space/gl/world.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | Blue air, red sunsets and pale edges from one rule; how dust, cloud and sea send light back |
+| 63 | `web/src/lib/space/gl/star.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | The Sun's spots from a magnetic map; fading a pattern before it is finer than a pixel |
+| 64 | `web/src/lib/space/gl/tiles.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | A few pages of a map too big to hold; giving up the one unseen for longest |
+| 65 | `web/src/lib/space/gl/warp.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | What of the hyperdrive is data and what is show |
+| 66 | `web/src/lib/space/gl/field.ts` and `field.ts`, `field.test.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | A photograph with its depth given back; why the stretch cannot be seen from home |
+| 67 | `web/src/lib/space/interiors.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | How we know what nobody has seen, and saying how sure |
+| 68 | `web/src/lib/open/table.ts` and `open.test.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | Guessing what columns mean and showing the guess; three kinds of distance |
+| 69 | `web/src/components/space/OwnTable.tsx` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | Code that is fetched only when wanted; a file that never leaves the device |
+| 70 | `src/starsearch/mapdata/worldmaps.py` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" docstring | | Cloud as what is whiter than the ground; slopes and not heights; tiles with rims |
+| 71 | `src/starsearch/mapdata/deepfield.py` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" docstring | | Lining up a list with a picture that has no angles on it; sharing pixels between neighbours |
+| 72 | `src/starsearch/mapdata/galaxyphotos.py` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" docstring | | Borrowed pictures, and saying so; finding stars that stand in the way |
+| 73 | `tests/test_worldmaps.py`, `tests/test_open_tables.py` | SUPPORTING | 2026-12-24 | Their "Approach and trade-offs" docstrings | | Made-up pictures with a known answer; files written by somebody else's code |
 
 Planned modules get a row when the package that writes them starts.
 

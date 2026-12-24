@@ -20,7 +20,7 @@ On the Vercel preview (behind his Vercel login):
 - [ ] With "reduce motion" on, nothing moves.
 - [ ] With VoiceOver, the map and its controls are named.
 - [ ] In the browser's network panel, the response carries the headers in `web/vercel.json`.
-- [ ] CORE C1 to C6 reviewed, and the "reviewed by Wasim" column filled by him.
+- [ ] CORE C1 to C11 reviewed, and the "reviewed by Wasim" column filled by him.
 - [ ] He approves the merge to `main`.
 
 ## Putting a version in front of people

@@ -642,11 +642,6 @@
    "evidence": "Winds near 600 metres a second (Suomi et al. 1991); farthest: web/src/lib/space/shipped.test.ts."
   },
   {
-   "says": "The plain grey part has never been photographed up close.",
-   "rests_on": "source",
-   "evidence": "New Horizons passed when Pluto's south was in darkness (2015)."
-  },
-  {
    "says": "The only other world where people have walked.",
    "rests_on": "source",
    "evidence": "Apollo 11 to 17, 1969 to 1972."
@@ -710,6 +705,256 @@
    "says": "The lines of the constellations: d3-celestial, by Olaf Frohn, under the BSD 3-Clause licence.",
    "rests_on": "source",
    "evidence": "A credit. The same sources are named in src/starsearch/mapdata/space.py, pictures.py or web/src/lib/space/."
+  },
+  {
+   "says": "The Earth: NASA's Blue Marble, its city lights of 2016, and the clouds of 20 March 2026 as two weather satellites (NOAA-20 and NOAA-21) saw them, from NASA's Global Imagery Browse Services.",
+   "rests_on": "source",
+   "evidence": "A credit. CLOUD_DAY and the layer names are in src/starsearch/mapdata/pictures.py."
+  },
+  {
+   "says": "The Sun's spots: a map of its magnetic field between 23 October and 19 November 2026, courtesy of NASA/SDO and the HMI science team.",
+   "rests_on": "source",
+   "evidence": "Header of hmi.Synoptic_Mr.2317.fits: T_START 2026-10-23, T_STOP 2026-11-19."
+  },
+  {
+   "says": "Nobody has seen it.",
+   "rests_on": "design",
+   "evidence": "The card of every inside says how it is known, and none is by sight."
+  },
+  {
+   "says": "The distances of its galaxies: Rafelski and others (2015), Astronomical Journal 150, 31.",
+   "rests_on": "source",
+   "evidence": "A credit: VizieR J/AJ/150/31, read in src/starsearch/mapdata/deepfield.py."
+  },
+  {
+   "says": "The first Earth in the 3D view was an old picture with too little air.",
+   "rests_on": "our count",
+   "evidence": "The Earth picture of commit a9e51ec, which the next commit replaces."
+  },
+  {
+   "says": "Now it is compared with photographs from a spacecraft that looks at the whole Earth every day.",
+   "rests_on": "our count",
+   "evidence": "Set side by side with NASA EPIC pictures of 22 December 2026, 0, 9 and 17 hours UTC; see docs/quality/accuracy.md."
+  },
+  {
+   "says": "The nearest are drawn up to 24 times too big, so that you can see them.",
+   "rests_on": "design",
+   "evidence": "The factor is min(24, reach / 4.4 million) in web/src/lib/space/engine.ts."
+  },
+  {
+   "says": "Every galaxy is cut out of it and hung at its own distance.",
+   "rests_on": "test",
+   "evidence": "tests/test_worldmaps.py checks the pieces and web/src/lib/space/field.test.ts checks their places."
+  },
+  {
+   "says": "Sideways everything is stretched 1,900 times, or the whole field would be a thread too thin to see.",
+   "rests_on": "test",
+   "evidence": "STRETCH in web/src/lib/space/field.ts, used by web/src/lib/space/field.test.ts."
+  },
+  {
+   "says": "The spots are real ones, from a map of its magnetic field that NASA's SDO spacecraft made between 23 October and 19 November 2026.",
+   "rests_on": "source",
+   "evidence": "Header of hmi.Synoptic_Mr.2317.fits: T_START 2026-10-23, T_STOP 2026-11-19."
+  },
+  {
+   "says": "The plain part in the south has never been photographed.",
+   "rests_on": "source",
+   "evidence": "New Horizons passed in July 2015, when Pluto's south was in polar night; the USGS mosaic is blank there."
+  },
+  {
+   "says": "Half as wide as Pluto.",
+   "rests_on": "source",
+   "evidence": "Radii 606 and 1,188.3 km: 51 percent (Nimmo and others 2017)."
+  },
+  {
+   "says": "The two always show each other the same face.",
+   "rests_on": "source",
+   "evidence": "Both turn once in 6.387 days, the time of their orbit (Archinal and others 2018)."
+  },
+  {
+   "says": "Drawn to look as it does to the eye: its cloud tops show almost nothing.",
+   "rests_on": "design",
+   "evidence": "No map is worn: colours are read off natural-colour photographs PIA23791, PIA18182 and PIA14602."
+  },
+  {
+   "says": "The clouds are those of 20 March 2026, not today's.",
+   "rests_on": "design",
+   "evidence": "CLOUD_DAY in src/starsearch/mapdata/pictures.py."
+  },
+  {
+   "says": "the ground we live on, drawn 4 times too thick",
+   "rests_on": "test",
+   "evidence": "Drawn from 0.985 of the radius, true from 0.9962: 3.9 times. web/src/lib/space/field.test.ts checks the word."
+  },
+  {
+   "says": "pale, light rock, about 40 km thick",
+   "rests_on": "source",
+   "evidence": "docs/data/INTERIORS.md lists the layer, its radius and the study."
+  },
+  {
+   "says": "The solid inner core was reported in 2025 and is still being checked.",
+   "rests_on": "source",
+   "evidence": "docs/data/INTERIORS.md lists the layer, its radius and the study."
+  },
+  {
+   "says": "about 50 km thick",
+   "rests_on": "source",
+   "evidence": "docs/data/INTERIORS.md lists the layer, its radius and the study."
+  },
+  {
+   "says": "The core fills most of the planet",
+   "rests_on": "source",
+   "evidence": "docs/data/INTERIORS.md lists the layer, its radius and the study."
+  },
+  {
+   "says": "only about 400 km of rock",
+   "rests_on": "source",
+   "evidence": "docs/data/INTERIORS.md lists the layer, its radius and the study."
+  },
+  {
+   "says": "about 35 km thick",
+   "rests_on": "source",
+   "evidence": "docs/data/INTERIORS.md lists the layer, its radius and the study."
+  },
+  {
+   "says": "The heat killed every lander within about two hours, too soon to learn from quakes.",
+   "rests_on": "source",
+   "evidence": "Venera and Vega landers lasted from 23 to 127 minutes (NASA Space Science Data Coordinated Archive)."
+  },
+  {
+   "says": "It could be 500 km bigger or smaller",
+   "rests_on": "source",
+   "evidence": "docs/data/INTERIORS.md lists the layer, its radius and the study."
+  },
+  {
+   "says": "the most rock and ice, mixed with hydrogen",
+   "rests_on": "source",
+   "evidence": "docs/data/INTERIORS.md lists the layer, its radius and the study."
+  },
+  {
+   "says": "It fills over half the planet's width",
+   "rests_on": "source",
+   "evidence": "docs/data/INTERIORS.md lists the layer, its radius and the study."
+  },
+  {
+   "says": "Little known: only one spacecraft has ever passed, in 1986.",
+   "rests_on": "source",
+   "evidence": "Voyager 2, 24 January 1986 (NASA)."
+  },
+  {
+   "says": "Little known: only one spacecraft has ever passed, in 1989.",
+   "rests_on": "source",
+   "evidence": "Voyager 2, 25 August 1989 (NASA)."
+  },
+  {
+   "says": "perhaps liquid water, about 100 km deep",
+   "rests_on": "source",
+   "evidence": "docs/data/INTERIORS.md lists the layer, its radius and the study."
+  },
+  {
+   "says": "salty water, about twice what all Earth's seas hold",
+   "rests_on": "source",
+   "evidence": "Between 1,430 and 1,540 km: 3.0 billion cubic km; Earth's seas hold 1.33 (NOAA)."
+  },
+  {
+   "says": "perhaps 20 km thick",
+   "rests_on": "source",
+   "evidence": "docs/data/INTERIORS.md lists the layer, its radius and the study."
+  },
+  {
+   "says": "It makes a magnetic field, the only moon that does",
+   "rests_on": "source",
+   "evidence": "Found by the Galileo spacecraft (Kivelson and others 1996)."
+  },
+  {
+   "says": "perhaps 150 km thick",
+   "rests_on": "source",
+   "evidence": "docs/data/INTERIORS.md lists the layer, its radius and the study."
+  },
+  {
+   "says": "never fully melted, so never sorted into layers",
+   "rests_on": "source",
+   "evidence": "docs/data/INTERIORS.md lists the layer, its radius and the study."
+  },
+  {
+   "says": "about 20 km thick, and under 5 km at the south pole",
+   "rests_on": "source",
+   "evidence": "docs/data/INTERIORS.md lists the layer, its radius and the study."
+  },
+  {
+   "says": "A new study of the same data in 2025 found thick, slushy ice instead.",
+   "rests_on": "source",
+   "evidence": "docs/data/INTERIORS.md lists the layer, its radius and the study."
+  },
+  {
+   "says": "over 150 km thick",
+   "rests_on": "source",
+   "evidence": "docs/data/INTERIORS.md lists the layer, its radius and the study."
+  },
+  {
+   "says": "Its notes tell how deep the boiling goes, to one part in a thousand.",
+   "rests_on": "source",
+   "evidence": "Foot of the convection zone at 0.713 +- 0.001 of the radius (Basu and Antia 1997)."
+  },
+  {
+   "says": "hydrogen turns into helium here, at 15 million degrees",
+   "rests_on": "source",
+   "evidence": "15.7 million kelvin at the centre (Christensen-Dalsgaard and others 1996)."
+  },
+  {
+   "says": "light needs thousands of years to find its way out",
+   "rests_on": "source",
+   "evidence": "Mitalas and Sills 1992 find about 170,000 years; other estimates start near 10,000."
+  },
+  {
+   "says": "Nobody can see inside.",
+   "rests_on": "design",
+   "evidence": "The layers are textbook models (Kippenhahn, Weigert and Weiss 2012), and each card says so."
+  },
+  {
+   "says": "it boils right to the middle, so it can use all its fuel",
+   "rests_on": "source",
+   "evidence": "Stars below about 0.35 of the Sun's mass are fully convective (Kippenhahn, Weigert and Weiss 2012)."
+  },
+  {
+   "says": "Nothing boils here",
+   "rests_on": "source",
+   "evidence": "The outer zone of stars above about 1.3 solar masses is radiative (Kippenhahn, Weigert and Weiss 2012)."
+  },
+  {
+   "says": "the ash of its first life.",
+   "rests_on": "source",
+   "evidence": "The helium core left by hydrogen burning (Kippenhahn, Weigert and Weiss 2012)."
+  },
+  {
+   "says": "In wide views galaxies are drawn up to 24 times too big, so that you can see them.",
+   "rests_on": "design",
+   "evidence": "The factor is min(24, reach / 4.4 million) in web/src/lib/space/engine.ts."
+  },
+  {
+   "says": "It only happens to stand in the way.",
+   "rests_on": "source",
+   "evidence": "Listed as a star by Rafelski and others 2015 (column Star)."
+  },
+  {
+   "says": "Nobody has measured how far away it is.",
+   "rests_on": "design",
+   "evidence": "No parallax is listed for these faint stars; STAR_LY in src/starsearch/mapdata/deepfield.py stands in."
+  },
+  {
+   "says": "We put it 30,000 light years out, which is a guess.",
+   "rests_on": "design",
+   "evidence": "STAR_LY in src/starsearch/mapdata/deepfield.py."
+  },
+  {
+   "says": "One of over 8,000 galaxies in a single photograph.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/space/field.test.ts checks the count."
+  },
+  {
+   "says": "It is drawn 1,900 times too wide, like all of this field.",
+   "rests_on": "test",
+   "evidence": "STRETCH in web/src/lib/space/field.ts, used by web/src/lib/space/field.test.ts."
   }
  ]
 }

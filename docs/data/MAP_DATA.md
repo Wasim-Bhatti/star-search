@@ -475,6 +475,29 @@ Built by `python -m starsearch.mapdata.space --out ... --stars web/public/data/m
 - `space.json`: the layers and their counts, landmarks with all three coordinates, constellation figures as runs of our star numbers, credits.
 - `hot`, `cosmos`, `quasars`, `clusters`, `globulars`, `galaxies` (`.bin`): 6 bytes an object, three little-endian 16-bit numbers. Longitude = (n + 0.5) / 65536 x 360. Latitude = n / 65535 x 180 - 90. Distance = 10^(1 + n / 65535 x 10) light years. `clusters`, `globulars` and `galaxies` are in the same order as the flat map's files, so `data/deep/names.json` names them too.
 - `shapes.bin`: 5 signed bytes per row of `galaxies`. The disc's axis (x, y, z, 127 = 1), 20 x log10(radius / 100 light years) or 0 where no size is listed, and 10 x type + stage.
-- `*.webp`: maps with longitude 0 in the middle, growing to the right for worlds and to the left for the sky. `earth_more`: red is city light, green is cloud, blue is water. `oldest_light`: grey, 128 is the average, one step is 300/127 millionths of a degree. `pictures.json` holds the share of each world nobody has photographed.
+- `field.bin`, `field.json`: the pieces of the Hubble Ultra Deep Field, 9 little-endian 16-bit numbers each. `field.json` names the columns, their ranges and the credits.
+- `*.webp`: maps with longitude 0 in the middle, growing to the right for worlds and to the left for the sky. `night`: city light. `clouds`: how much cloud, white is all. `*_relief`: red and green are the slope of the ground to the east and to the north. `sun_field`: the Sun's magnetism, grey is none. `rings`: Saturn's rings from the inside out. `galaxies`: 64 photographs on one sheet; `famous`: eight more. `deepfield`: the cut-outs. `*_small`: the same for phones. `oldest_light`: grey, 128 is the average, one step is 300/127 millionths of a degree. `pictures.json` holds the share of each world nobody has photographed.
+- `tiles/<map>/<column>_<row>.webp`: the same maps cut into 1,024-pixel squares with an 8-pixel rim, for close up. Only the ones in view are fetched.
+
+Where the pictures come from (each is credited on "About the data"):
+
+| Picture | Source | Taken |
+|---|---|---|
+| Earth, ground | NASA Blue Marble Next Generation, through GIBS | 2004 |
+| Earth, clouds | NOAA-20 and NOAA-21 (VIIRS), through GIBS | 20 March 2026; the date line is blended with the 21st |
+| Earth, city lights | NASA Black Marble, through GIBS | 2016 |
+| Moon, ground and hills | Lunar Reconnaissance Orbiter (NASA's CGI Moon Kit) | by mission |
+| Mercury, Mars, Jupiter, Pluto, Charon and the moons | USGS Astrogeology map service (MESSENGER, Viking, Cassini, Galileo, Voyager, New Horizons) | by mission |
+| Hills of Mars and Mercury | Laser and camera height maps, through CDS hips2fits | by mission |
+| True colours of each world | One natural-colour photograph each from NASA's image library; the numbers (PIA...) are in `pictures.py` | by mission |
+| Saturn's rings | Cassini pictures PIA11142 (lit side) and PIA08389 (from behind) | by mission |
+| Sun, magnetism | SDO/HMI synoptic map, rotation 2317 | 2026 |
+| Sky | Gaia, through CDS hips2fits | |
+| Oldest light | Planck release 3, through IRSA | |
+| Galaxies to borrow | Sloan survey, release 18 | |
+| Famous galaxies | DSS2 and Sloan, through CDS hips2fits | |
+| Deep field | Hubble picture heic0406a; distances from Rafelski et al. 2015 (J/AJ/150/31) | 2003 to 2004 |
+
+**DSS2 is copyrighted.** The archive's policy (stdatu.stsci.edu/data_use.html, read 2026-12-24) lets non-profit work use it freely with credit, and asks for written permission for anything sold. The colour map of Gaia's sky is under the Open Database Licence, which asks for credit and the same licence on anything derived from it. Read each source's terms again before any use that earns money.
 
 Redshifts here are corrected for our motion against the oldest light (370 km/s); the flat map's are not yet.
