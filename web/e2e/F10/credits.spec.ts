@@ -1,6 +1,6 @@
 // Study tier: PLUMBING
 //
-// Browser tests for F10, the two text pages. Both pages at four widths: nothing scrolls sideways
+// Browser tests for F10, the three text pages. Each at four widths: nothing scrolls sideways
 // at 320, no policy violation, no console error, no request that leaves the site, headings in
 // order, axe clean. On "About the data", every source named in `manifest.json` is in the list;
 // with script off the plain facts are still there; if the manifest cannot be loaded the page says so.
@@ -17,12 +17,14 @@ const WIDTHS = [1440, 768, 390, 320] as const;
 const PAGES = [
   { path: "/how-it-works", h1: "How it works", slug: "how-it-works" },
   { path: "/about-the-data", h1: "About the data", slug: "about-the-data" },
+  { path: "/how-accurate", h1: "How accurate is it?", slug: "how-accurate" },
 ] as const;
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 
 async function ready(page: Page, path: string) {
   await page.goto(path);
   if (path === "/about-the-data") await page.waitForSelector("#credits [data-state=ready]");
+  if (path === "/how-accurate") await page.waitForSelector("#scores [data-state=ready]");
 }
 
 for (const p of PAGES) {
@@ -123,4 +125,20 @@ test("about-the-data: a damaged manifest is refused, not shown", async ({ page }
   await page.goto("/about-the-data");
   await expect(page.locator("#credits")).toContainText("could not be loaded");
   await expect(page.locator("main")).not.toContainText("Invented source");
+});
+
+test("how-accurate: every result is shown, the weakest one and the failures too", async ({ page }) => {
+  const card = JSON.parse(readFileSync(new URL("../../public/data/scorecard.json", import.meta.url), "utf8")) as { checks: { question: string; answer: string }[] };
+  await ready(page, "/how-accurate");
+  await expect(page.locator(".scores li")).toHaveCount(card.checks.length);
+  for (const c of card.checks) {
+    await expect(page.getByRole("heading", { name: c.question })).toBeVisible();
+    await expect(page.locator(".scores")).toContainText(c.answer);
+  }
+});
+
+test("how-accurate: a damaged or missing result file is refused in plain words", async ({ page }) => {
+  await page.route("**/data/scorecard.json", (r) => r.fulfill({ json: { format: "star-search-scorecard", version: 1, data_built: "2026-12-24", checks: [{ id: "x" }] } }));
+  await page.goto("/how-accurate");
+  await expect(page.locator("#scores [data-state=failed]")).toContainText("could not be loaded");
 });

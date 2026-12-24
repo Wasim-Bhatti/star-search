@@ -1,14 +1,36 @@
 // Study tier: PLUMBING
 //
-// Build settings for the Star Search map. Three plain HTML pages (the map and two text
+// Build settings for the Star Search map. Four plain HTML pages (the map and three text
 // pages) are built to `dist/`. Nothing is inlined, so the security policy can forbid
-// inline scripts and styles.
+// inline scripts and styles. `version.json` says which commit was built, so that after a push we
+// can see whether the address a visitor opens really shows the new version.
+import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 
 const root = import.meta.dirname;
 
+/** The commit being built: Vercel gives it, and on our own machines git does. */
+function commit(): string {
+  if (process.env.VERCEL_GIT_COMMIT_SHA) return process.env.VERCEL_GIT_COMMIT_SHA;
+  try {
+    return execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  } catch {
+    return "unknown"; // a copy of the files with no git history still builds
+  }
+}
+
+const version: Plugin = {
+  name: "version-file",
+  apply: "build",
+  generateBundle() {
+    const source = JSON.stringify({ commit: commit(), branch: process.env.VERCEL_GIT_COMMIT_REF ?? null });
+    this.emitFile({ type: "asset", fileName: "version.json", source: `${source}\n` });
+  },
+};
+
 export default defineConfig({
+  plugins: [version],
   build: {
     outDir: "dist",
     target: "baseline-widely-available",
@@ -21,6 +43,7 @@ export default defineConfig({
         main: resolve(root, "index.html"),
         howItWorks: resolve(root, "how-it-works/index.html"),
         aboutTheData: resolve(root, "about-the-data/index.html"),
+        howAccurate: resolve(root, "how-accurate/index.html"),
       },
     },
   },

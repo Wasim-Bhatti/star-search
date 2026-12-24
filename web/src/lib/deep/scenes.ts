@@ -63,7 +63,8 @@ export const LAYER_STYLES: Record<DrawnId, LayerStyle> = {
   globulars: { window: { inFrom: 4000, inTo: 15_000, outFrom: 1e6, outTo: 8e6 }, rgb: [255, 190, 120], sizePx: 3.6, opacity: 0.95, loadAt: 1200 },
   galaxies: { window: { inFrom: 5e5, inTo: 2e6, outFrom: 3e8, outTo: 9e8 }, rgb: [255, 236, 214], sizePx: 1.8, opacity: 0.6, loadAt: 1e5 },
   web: { window: { inFrom: 1.5e8, inTo: 6e8 }, rgb: [255, 222, 188], sizePx: 1.3, opacity: 0.55, dense: true, crowdsFrom: 1.2e9, loadAt: 2e7 },
-  web_far: { window: { inFrom: 1.5e9, inTo: 4e9 }, rgb: [255, 205, 165], sizePx: 1.2, opacity: 0.4, dense: true, crowdsFrom: 7e9, loadAt: 3e8 },
+  // why: it carries on where `web` stops, so it must look the same there, or the join draws a circle that is not in the sky.
+  web_far: { window: { inFrom: 3e8, inTo: 1.2e9 }, rgb: [255, 222, 188], sizePx: 1.3, opacity: 0.55, dense: true, crowdsFrom: 1.2e9, loadAt: 2e8 },
   quasars: { window: { inFrom: 4e9, inTo: 1.2e10 }, rgb: [150, 184, 255], sizePx: 1.5, opacity: 0.5, dense: true, crowdsFrom: 1.5e10, loadAt: 1e9 },
 };
 
@@ -102,8 +103,8 @@ export const SCENES: readonly Scene[] = [
   { upTo: 600_000, title: "The Milky Way", text: "Our whole Galaxy. The blue dots are clusters in its flat disc. The amber dots are balls of very old stars around it." },
   { upTo: 5e7, title: "The galaxies near us", text: "Every dot is now a whole galaxy. We know how far each one is to about one part in five." },
   { upTo: 4e8, title: "Clusters of galaxies", text: "Galaxies gather in crowds. The biggest hold more than a thousand." },
-  { upTo: 7e9, title: "The cosmic web", text: "One thin slice of the sky. Galaxies line up in walls and threads with great gaps between. The dark wedges have not been surveyed yet. They are not empty." },
-  { upTo: Infinity, title: "The edge of what we can see", text: "The blue dots are quasars: giant black holes, shining as they feed. The ring is where the oldest light comes from." },
+  { upTo: 7e9, title: "The cosmic web", text: "One thin slice of the sky. Galaxies line up in walls and threads with great gaps between. Some directions look fuller because telescopes have spent longer there." },
+  { upTo: Infinity, title: "The edge of what we can see", text: "The blue dots are quasars: giant black holes, shining as they feed. The outer ring is where the oldest light comes from. The dark band inside it is not empty: things there are too faint for these surveys." },
 ];
 export function sceneAt(reachLy: number): Scene {
   return SCENES.find((s) => reachLy < s.upTo) ?? SCENES[SCENES.length - 1];

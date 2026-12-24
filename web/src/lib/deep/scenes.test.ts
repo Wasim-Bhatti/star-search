@@ -18,6 +18,12 @@ describe("windows", () => {
   it("ask for each file before the layer can be seen", () => {
     for (const id of IDS) expect(strengthAt(LAYER_STYLES[id], LAYER_STYLES[id].loadAt)).toBe(0);
   });
+  it("draw no circle of our own where one file of galaxies hands over to the next", () => {
+    const { web, web_far } = LAYER_STYLES;
+    expect([web_far.rgb, web_far.sizePx]).toEqual([web.rgb, web.sizePx]);
+    // The join is 2.6 billion light years away, so it can be seen from about 2 billion of reach.
+    for (const r of REACHES.filter((x) => x > 2e9)) expect(strengthAt(web_far, r)).toBeCloseTo(strengthAt(web, r), 9);
+  });
   it("keep strengths between 0 and 1, and never stronger on a smaller screen", () => {
     for (const id of IDS)
       for (const r of REACHES) {

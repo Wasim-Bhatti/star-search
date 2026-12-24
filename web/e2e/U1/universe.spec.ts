@@ -68,13 +68,20 @@ for (const width of [1440, 390]) {
   });
 }
 
-test("the unsurveyed wedge is dark and the surveyed sky beside it is not", async ({ page }) => {
+test("no direction of the web is blank, and no circle of our own is drawn in it", async ({ page }) => {
   await openMap(page, 1440, 900);
   await wheelTo(page, 1_500_000_000);
   await layersDrawn(page, "web");
   await page.waitForTimeout(500);
-  // Longitude 90 to 120 is to the left of us: DESI's first year has a hole there. To the right it has none.
-  expect(await light(page, 560, 455, 40)).toBeLessThan((await light(page, 860, 400, 40)) / 2);
+  // Longitude 90 to 120 is to the left of us. DESI's first release has a hole there, and until
+  // 2026-12-24 this test asked for it to be dark. SDSS had looked: it must not be.
+  expect(await light(page, 560, 455, 40)).toBeGreaterThan(12);
+  // Just inside and just outside 2.6 billion light years, where one file hands over to the next.
+  await wheelTo(page, 4_000_000_000);
+  await layersDrawn(page, "web_far");
+  await page.waitForTimeout(500);
+  const [inside, outside] = [await light(page, 885, 400, 24), await light(page, 965, 400, 24)];
+  expect(outside).toBeGreaterThan(inside / 4);
 });
 
 test("a click on Andromeda opens its panel with its distance and its source", async ({ page }) => {

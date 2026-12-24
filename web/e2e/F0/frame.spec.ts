@@ -206,7 +206,7 @@ test.describe("policy, fonts and pages", () => {
   });
 
   test("the built pages have no inline script or style and load nothing from another site", () => {
-    for (const p of ["index.html", "how-it-works/index.html", "about-the-data/index.html"]) {
+    for (const p of ["index.html", "how-it-works/index.html", "about-the-data/index.html", "how-accurate/index.html"]) {
       expect(findProblems(readFileSync(join("dist", p), "utf8")), p).toEqual([]);
     }
   });
@@ -222,7 +222,7 @@ test.describe("policy, fonts and pages", () => {
     expect(await page.evaluate(() => document.fonts.check('24px "Newsreader"'))).toBe(true);
   });
 
-  for (const path of ["/how-it-works", "/about-the-data"]) {
+  for (const path of ["/how-it-works", "/about-the-data", "/how-accurate"]) {
     test(`${path} is a plain page with no violations`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       const w = await watch(page);

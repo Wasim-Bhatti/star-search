@@ -51,7 +51,7 @@ describe("distance", () => {
     const s = summaryOf("Algol");
     const d = figure(s, "distance");
     expect(d.value).toBe("90 light years");
-    expect(d.note).toMatch(/^Sure: /);
+    expect(d.note).toBe("Sure. Give or take 4%."); // 26.55 to 28.68 parsecs is 3.9% either way
     expect(d.status).toBe("measured");
     expect(d.source).toBe("Hipparcos");
     expect(d.sourceFull).toBe("Hipparcos (van Leeuwen 2007)");
@@ -63,7 +63,7 @@ describe("distance", () => {
     expect(d.value).toBe("about 500 light years");
     expect(d.status).toBe("rough");
     expect(d.note).toMatch(/^Rough: /);
-    expect(d.note).toMatch(/between 440 and 570 light years/); // 135.5 and 174.8 parsecs
+    expect(d.note).toMatch(/probably between 440 and 570 light years/); // 135.5 and 174.8 parsecs
     expect(s.kind).toBe("Variable star, about 500 light years away (rough)");
   });
   it("does not give a distance to a star whose distance is unknown, and says it is shown by direction only", () => {
@@ -80,14 +80,40 @@ describe("distance", () => {
   });
   it("writes large and small distances with commas and no false precision", () => {
     expect(figure(summaryOf("HIP 56550"), "distance").value).toBe("7,200 light years"); // 2192.7 pc
-    expect(figure(summaryOf("Proxima Centauri"), "distance").value).toBe("4.2 light years"); // 1.302 pc
+    expect(figure(summaryOf("Proxima Centauri"), "distance").value).toBe("4.25 light years"); // 1.302 pc, known to a hundredth of 1%, so three figures
   });
-  it("adds a line to Alpha Centauri B (Toliman): its stated distance error is too small", () => {
-    const s = summaryOf("Toliman");
-    expect(s.warnings).toHaveLength(1);
-    expect(s.warnings[0]).toMatch(/too small/);
-    expect(s.warnings[0]).toMatch(/close pair/);
-    expect(summaryOf("Algol").warnings).toEqual([]);
+  it("says why a distance deserves extra care, from the catalogue's own note and never from a list here", () => {
+    expect(figure(summaryOf("Toliman"), "distance").note).toMatch(/A close companion is the usual reason/);
+    expect(figure(summaryOf("Algol"), "distance").note).not.toMatch(/companion/);
+    const disagree = describeStar({ ...figureInput(stars, rowOf("Algol"), text, features), distNote: "disagree" });
+    expect(figure(disagree, "distance").note).toMatch(/do not agree with each other/);
+  });
+  it("gives a very well measured distance three figures, and says less than 1%", () => {
+    const d = figure(describeStar({ ...figureInput(stars, rowOf("Algol"), text, features), distPc: 1.3462, distLoPc: 1.3438, distHiPc: 1.3485 }), "distance");
+    expect(d.value).toBe("4.39 light years");
+    expect(d.note).toBe("Sure. Give or take less than 1%.");
+  });
+});
+
+describe("margins and published times", () => {
+  const algol = figureInput(stars, rowOf("Algol"), text, features);
+  it("a small margin is a percentage, a big one is times more or less", () => {
+    const of = (radiusFactor: number) => figure(describeStar({ ...algol, vsxType: null, radius: 40, radiusSource: "Derived", radiusFactor }), "width").note;
+    expect(of(1.08)).toBe("Give or take 8%.");
+    expect(of(1.48)).toBe("Uncertain: the truth may be up to 1.5 times more or less.");
+    expect(figure(describeStar({ ...algol, vsxType: null, luminosity: 9, luminosityFactor: 1.12, luminositySource: "TIC" }), "brightness").note).toBe("Give or take 12%.");
+  });
+  it("does not claim a margin for the width of two stars seen as one", () => {
+    const of = (vsxType: string | null) => figure(describeStar({ ...algol, vsxType, radius: 4, radiusSource: "TIC", radiusFactor: 1.07 }), "width").note;
+    for (const pair of ["EA/SD", "EB", "EW:", "ELL/RS", "RS+EA", "EA/GS+SRA"]) expect(of(pair), pair).toMatch(/close pair/);
+    for (const single of [null, "DSCT", "EP", "SRC"]) expect(of(single), String(single)).toBe("Give or take 7%.");
+  });
+  it("puts the published time beside ours when they differ, and explains a half", () => {
+    const at = (ours: number, published: number) =>
+      figure(describeStar({ ...algol, hasLightCurve: true, vsxPeriodD: published, lightChange: { amplitude: 0.1, periodD: ours, illustrative: false } }), "repeats").note;
+    expect(at(2.867, 2.8673)).toBe("Measured by us from one stretch of about 27 days.");
+    expect(at(1.5, 3)).toMatch(/published time is 3 days\. That is twice ours/);
+    expect(at(1.5, 4.1)).toMatch(/published time is 4\.1 days\. We do not know which is right/);
   });
 });
 
@@ -106,6 +132,12 @@ describe("temperature", () => {
     expect(t.status).toBe("estimate");
     expect(t.source).toBe("Spectral type");
     expect(t.sourceFull).toMatch(/^estimate from spectral type/);
+  });
+  it("says which clue an estimate came from: 960 stars once said spectral type when it was their colour", () => {
+    const t = figure(describeStar({ ...figureInput(stars, rowOf("Toliman"), text, features), teffSource: "estimate from Gaia BP-RP colour (Mamajek dwarf sequence 2022.04.16)" }), "temperature");
+    expect(t.value).toBe("about 5,170 K, estimated from its colour");
+    expect(t.note).toMatch(/typical value for a star of its colour/);
+    expect(t.note).not.toMatch(/no one|nobody/i);
   });
   it("says a temperature worked out from colours was worked out", () => {
     const t = figure(summaryOf("Polaris"), "temperature");
@@ -226,7 +258,7 @@ describe("every one of the 50 stars", () => {
   });
   it("never shows a value that looks like a fault, an invented zero, or a dash", () => {
     for (const { s } of all) {
-      const all = [s.kind, s.name, ...s.warnings, ...s.rows.flatMap((r) => [r.label, r.value, r.note ?? "", r.source])].join("\n");
+      const all = [s.kind, s.name, ...s.rows.flatMap((r) => [r.label, r.value, r.note ?? "", r.source])].join("\n");
       expect(all).not.toMatch(/NaN|undefined|Infinity|null|\[object|e\+\d|—|–/);
       expect(all).not.toMatch(/\b0 light years|\b0 K\b|\b0 times/);
     }

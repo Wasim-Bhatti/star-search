@@ -94,7 +94,7 @@ test.describe("what the panel says", () => {
     await expect(page.getByRole("button", { name: "Find stars like this" })).toHaveCount(0);
     await expect(page.locator(`${PANEL} .lc__chart`)).toHaveCount(0);
     await expect(rowOf(page, "dims")).toHaveCount(0);
-    await expect(page.locator(`${PANEL} .star-panel__kind`)).toHaveText("Star, 27 light years away");
+    await expect(page.locator(`${PANEL} .star-panel__kind`)).toHaveText("Star, 27.1 light years away");
   });
 
   test("a star of unknown distance is picked on the outer ring and has no distance", async ({ page }) => {
@@ -137,7 +137,8 @@ test.describe("what the panel says", () => {
     await choose(page, "Toliman");
     await expect(rowOf(page, "temperature")).toContainText("estimated from its spectral type");
     await expect(rowOf(page, "temperature").locator("[data-source]")).toHaveText("Spectral type");
-    await expect(page.locator(`${PANEL} .star-panel__warning`)).toContainText("too small");
+    await expect(rowOf(page, "distance")).toContainText("did not move quite like a single star");
+    await expect(page.getByRole("link", { name: "How accurate are these?" })).toHaveAttribute("href", "/how-accurate");
   });
 
   test("Betelgeuse: a rough distance is said to be rough, and its width and brightness are not yet known", async ({ page }) => {

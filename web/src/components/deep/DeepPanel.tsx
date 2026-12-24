@@ -11,7 +11,7 @@ import "./deep.css";
 
 export type DeepChoice = DeepHit & { readonly name?: string; readonly what?: string };
 
-const KINDS = {
+export const KINDS = {
   clusters: {
     kind: "Star cluster",
     text: "A family of stars that were born together from one cloud of gas, and still travel together.",
@@ -21,8 +21,8 @@ const KINDS = {
   globulars: {
     kind: "Globular cluster",
     text: "A ball of very old stars, often hundreds of thousands of them, circling our Galaxy.",
-    sure: "Worked out from how bright its stars look. Good to about one part in ten.",
-    source: "Harris 1997",
+    sure: "Several ways of measuring it, put together. For most it is good to about one part in twenty.",
+    source: "Baumgardt & Vasiliev 2021",
   },
   galaxies: {
     kind: "Galaxy",

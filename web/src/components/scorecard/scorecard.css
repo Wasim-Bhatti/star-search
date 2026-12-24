@@ -1,0 +1,36 @@
+/*
+ * Study tier: PLUMBING
+ *
+ * The list of checks on the page "How accurate is it?".
+ */
+
+.page .scores {
+  list-style: none;
+  padding-left: 0;
+}
+
+.page .scores li {
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.page .scores li + li {
+  margin-top: 0;
+}
+
+.page .scores h3 {
+  margin-top: 0;
+}
+
+.page .scores p + p {
+  margin-top: 0.35rem;
+}
+
+.page .scores__answer {
+  color: var(--text);
+}
+
+.page .scores__against {
+  color: var(--muted);
+  font-size: var(--size-body);
+}

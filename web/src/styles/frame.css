@@ -158,6 +158,13 @@
   white-space: nowrap;
 }
 
+/* Three links push the search box off the middle unless the screen is very wide. The star panel links there too. */
+@media (min-width: 600px) and (max-width: 1699px) {
+  .links__list a.links__third {
+    display: none;
+  }
+}
+
 @media (max-width: 899px) {
   .topbar {
     display: flex;
@@ -413,7 +420,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1.25rem;
   min-height: var(--bar-h);
+}
+
+.page__bar .name {
+  white-space: nowrap;
 }
 
 .page h1 {

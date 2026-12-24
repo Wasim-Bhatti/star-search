@@ -24,7 +24,7 @@ describe("columns.json", () => {
   it("accepts the fixture index", () => {
     const i = index();
     expect(i.rows).toBe(50);
-    expect(i.columns.size).toBe(37);
+    expect(i.columns.size).toBe(41);
     expect(i.text).toEqual(["name", "proper", "spect", "tyc", "gaia_dr3", "vsx_name", "tess_sectors"]);
   });
 

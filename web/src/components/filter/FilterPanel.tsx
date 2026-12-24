@@ -89,7 +89,7 @@ export function FilterPanel({ limits, answer, problem, onLimits, onDownload, onC
       <div class="panel__body filter__body">
         <p class="filter__count" role="status">
           {problem !== "" ? problem : answer === null ? "Loading the numbers." : none ? `All ${answer.count.toLocaleString("en-GB")} stars. Set a limit to see which fit.` : answer.count === 1 ? "1 star fits." : `${answer.count.toLocaleString("en-GB")} stars fit.`}
-          {answer !== null && !none && answer.unknown > 0 ? <span class="filter__unknown"> {answer.unknown.toLocaleString("en-GB")} more are left out because nobody has measured what you ask about.</span> : null}
+          {answer !== null && !none && answer.unknown > 0 ? <span class="filter__unknown"> {answer.unknown.toLocaleString("en-GB")} more are left out because our sources do not have what you ask about.</span> : null}
         </p>
         <div class="filter__quick" role="group" aria-label="Try one of these">
           {QUICK.map((q) => (

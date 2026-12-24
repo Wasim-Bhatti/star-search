@@ -24,8 +24,8 @@ export type LabelSource = {
   range(row: number, out: { lo: number; hi: number }): boolean;
 };
 
-/** From us to the middle of the Milky Way (GRAVITY Collaboration 2019: 8,178 parsecs). */
-const GALACTIC_CENTRE_LY = 26_670;
+/** From us to the middle of the Milky Way (GRAVITY Collaboration 2022: 8,277 parsecs). */
+const GALACTIC_CENTRE_LY = 27_000;
 const range = { lo: 0, hi: 0 };
 const EACH_ZOOM = "Each zoom: about ten times farther.";
 /** Roughly how wide one letter of a ring's small label is, and how tall the line. */

@@ -62,6 +62,7 @@ export function Frame({ search, tools, tag, children, bottomStart, bottomEnd, pa
               <div id="links-list" class="links__list" {...popover}>
                 <a href="/how-it-works">How it works</a>
                 <a href="/about-the-data">About the data</a>
+                <a class="links__third" href="/how-accurate">How accurate is it?</a>
               </div>
             </nav>
             {tag}

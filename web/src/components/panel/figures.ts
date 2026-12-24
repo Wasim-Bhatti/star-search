@@ -23,10 +23,11 @@
 //   source column shows a short name (Hipparcos, TIC, Gaia DR3, Derived, AT-HYG, VSX, Star
 //   Search) and keeps the catalogue's own full label beside it for the raw data and the copy.
 //   The trade-off: short names lose the edition ("TIC (version 20190415)"), so the full label
-//   travels with every row. The close-binary warning is the one place this file knows
-//   about particular stars: the data has no flag for "close pair", so the warning is
-//   given to the two Alpha Centauri catalogue numbers named in `MAP_DATA.md` (pitfalls), and
-//   nothing else; it should become a column when the data lead adds one.
+//   travels with every row. Every figure with a known margin states it in the same words, "give
+//   or take", and says "about two in three" nowhere, because a margin is only read if it is short:
+//   the page About the data explains what it means. The margins are measured, not claimed
+//   (`calibrate.py`). Until 2026-12-24 two star numbers were written here to warn about one
+//   famous pair; the catalogue now says which stars need care (`dist_note`), so none are.
 //
 // Cost: `describeStar` and `rawData` are O(1) per star (a fixed number of rows); `figureInput`
 // reads a fixed number of array cells. Nothing is allocated per star other than the result.
@@ -39,8 +40,8 @@ const NO_SOURCE = "none yet";
 
 /** The columns to load before `figureInput` (the panel loads these when the map starts, in the background). */
 export const PANEL_COLUMNS = [
-  "star_id", "hip", "hd", "tic_id", "dist_pc", "dist_lo_pc", "dist_hi_pc", "dist_class", "dist_source",
-  "teff_k", "teff_source", "teff_is_estimate", "radius_rsun", "radius_source", "lum_lsun", "lum_source",
+  "star_id", "hip", "hd", "tic_id", "dist_pc", "dist_lo_pc", "dist_hi_pc", "dist_class", "dist_source", "dist_note",
+  "teff_k", "teff_source", "teff_is_estimate", "radius_rsun", "radius_factor", "radius_source", "lum_lsun", "lum_factor", "lum_source",
   "abs_mag", "abs_mag_err", "vsx_type", "vsx_period_d", "mag", "mag_band", "has_light_curve",
 ] as const satisfies readonly ColumnName[];
 
@@ -58,12 +59,17 @@ export type FigureInput = {
   distHiPc: number | null;
   distClass: number;
   distSource: string | null;
+  /** "companion", "disagree" or null: why the distance deserves extra care. */
+  distNote: string | null;
   teff: number | null;
   teffSource: string | null;
   tempEstimated: boolean;
   radius: number | null;
+  /** The truth is within this many times either way for about two stars in three. */
+  radiusFactor: number | null;
   radiusSource: string | null;
   luminosity: number | null;
+  luminosityFactor: number | null;
   luminositySource: string | null;
   absMag: number | null;
   absMagErr: number | null;
@@ -98,8 +104,6 @@ export type StarSummary = {
   /** "Variable star, 90 light years away": the panel's first line. */
   kind: string;
   rows: FigureRow[];
-  /** Extra lines under the table, such as the close-binary warning. */
-  warnings: string[];
 };
 
 const positive = (x: number | null | undefined): x is number => typeof x === "number" && Number.isFinite(x) && x > 0;
@@ -111,6 +115,10 @@ export function shortSource(label: string | null | undefined): string {
   if (/^Gaia\b/.test(label)) return "Gaia DR3";
   if (/^Hipparcos\b/.test(label)) return "Hipparcos";
   if (/^AT-HYG\b/.test(label)) return "AT-HYG";
+  if (/^10 parsec census\b/.test(label)) return "10 parsec census";
+  if (/^Fifth Catalogue\b/.test(label)) return "CNS5";
+  if (/\(JMDC\b/.test(label)) return "Measured (JMDC)";
+  if (/\(JSDC\b/.test(label)) return "Colours (JSDC)";
   if (/^derived from\b/i.test(label)) return /colou?r|BT-VT|B-V|Tycho/i.test(label) ? "Derived from colours" : "Derived";
   if (/^derived\b/i.test(label)) return "Derived";
   if (/^estimate/i.test(label)) return /spectral type/i.test(label) ? "Spectral type" : "Estimated";
@@ -177,10 +185,20 @@ const isVariableType = (code: string): boolean => code.replace(/:$/, "") !== "CS
 const ly = (pc: number): number => pc * LY_PER_PC;
 const lightYears = (pc: number): string => `${plainNumber(ly(pc), 2)} light years`;
 
-/** The two Alpha Centauri catalogue numbers (Hipparcos) named in `MAP_DATA.md`'s pitfalls. */
-const CLOSE_PAIR_HIP: ReadonlySet<number> = new Set([71681, 71683]);
-const CLOSE_PAIR_WARNING =
-  "This star is one of a close pair that is very bright. Bright close pairs confuse the distance measurement, so its stated error is too small: trust the distance less than \"sure\" suggests.";
+/** Why some distances deserve extra care (`dist_note`, decided in `base_catalogue.py`). */
+const DISTANCE_NOTES: Readonly<Partial<Record<string, string>>> = {
+  companion: "It did not move quite like a single star while it was measured. A close companion is the usual reason, though a very bright or restless star can do it too. Our margin allows for it.",
+  disagree: "The two telescopes that measured this distance do not agree with each other. We use the one with the smaller margin, but treat it with care.",
+};
+
+/** A margin as words: how far the truth may be either way, for about two stars in three. */
+function giveOrTake(share: number): string {
+  const percent = share * 100;
+  return percent < 1 ? "Give or take less than 1%." : `Give or take ${plainNumber(percent, percent < 10 ? 1 : 2)}%.`;
+}
+/** The same for a margin held as "within this many times", which is the honest shape for a big one. */
+const withinFactor = (factor: number | null): string | undefined =>
+  factor === null || factor < 1 ? undefined : factor < 1.3 ? giveOrTake(factor - 1) : `Uncertain: the truth may be up to ${plainNumber(factor, 2)} times more or less.`;
 
 function distanceRow(i: FigureInput): FigureRow {
   if (i.distClass === DIST_UNKNOWN || !positive(i.distPc)) {
@@ -190,17 +208,24 @@ function distanceRow(i: FigureInput): FigureRow {
     };
   }
   const source = { source: shortSource(i.distSource), ...(i.distSource !== null ? { sourceFull: i.distSource } : {}) };
+  const share = positive(i.distLoPc) && positive(i.distHiPc) ? (i.distHiPc - i.distLoPc) / 2 / i.distPc : null;
+  // Under 1% the reason changes nothing a visitor would do, so it is left to the raw data.
+  const because = i.distNote === null || (share !== null && share < 0.01) ? undefined : DISTANCE_NOTES[i.distNote];
+  const why = because === undefined ? "" : ` ${because}`;
   if (i.distClass === DIST_ROUGH) {
     const range =
       positive(i.distLoPc) && positive(i.distHiPc) && i.distHiPc > i.distLoPc
-        ? ` It may be between ${plainNumber(ly(i.distLoPc), 2)} and ${lightYears(i.distHiPc)}.`
+        ? ` It is probably between ${plainNumber(ly(i.distLoPc), 2)} and ${lightYears(i.distHiPc)}.`
         : "";
     return {
       id: "distance", label: "How far away", value: `about ${lightYears(i.distPc)}`, status: "rough", ...source,
-      note: `Rough: it could be out by up to about a third.${range}`,
+      note: `Rough: it could be out by up to about a third.${range}${why}`,
     };
   }
-  return { id: "distance", label: "How far away", value: lightYears(i.distPc), status: "measured", ...source, note: "Sure: measured to within about 10%." };
+  return {
+    id: "distance", label: "How far away", value: `${plainNumber(ly(i.distPc), share !== null && share < 0.01 ? 3 : 2)} light years`, status: "measured", ...source,
+    note: `Sure. ${share === null ? "Measured to within about 10%." : giveOrTake(share)}${why}`,
+  };
 }
 
 function temperatureRow(i: FigureInput): FigureRow {
@@ -208,9 +233,10 @@ function temperatureRow(i: FigureInput): FigureRow {
   const base = { source: shortSource(i.teffSource), ...(i.teffSource !== null && i.teffSource !== "unknown" ? { sourceFull: i.teffSource } : {}) };
   const number = `about ${plainNumber(i.teff, 3)} K`;
   if (i.tempEstimated) {
+    const byColour = /colou?r/i.test(i.teffSource ?? "");
     return {
-      id: "temperature", label: "Surface temperature", value: `${number}, estimated from its spectral type`, status: "estimate", ...base,
-      note: "No one has measured it. It is a typical value for stars of its type.",
+      id: "temperature", label: "Surface temperature", value: `${number}, estimated from its ${byColour ? "colour" : "spectral type"}`, status: "estimate", ...base,
+      note: `Our sources have no measurement of it. This is a typical value for a star of its ${byColour ? "colour" : "type"}.`,
     };
   }
   if (base.source === "Derived from colours" || base.source === "Derived") {
@@ -219,15 +245,21 @@ function temperatureRow(i: FigureInput): FigureRow {
   return { id: "temperature", label: "Surface temperature", value: number, status: "measured", ...base };
 }
 
+/** VSX types that are two stars seen as one point of light: eclipsing (E...) and stretched (ELL) pairs. */
+const isClosePair = (code: string | null): boolean => code !== null && code.split(/[+|]/).some((p) => /^(?:E|EA|EB|EW|ELL)(?:[/:]|$)/.test(p));
+const PAIR_NOTE = "This is a close pair, and we can only treat its light as if it came from one star. Take this as a rough idea of the brighter one.";
+
 function widthRow(i: FigureInput): FigureRow {
+  const note = isClosePair(i.vsxType) ? PAIR_NOTE : withinFactor(i.radiusFactor);
   if (!positive(i.radius)) return { id: "width", label: "Width", value: NOT_YET_KNOWN, status: "unknown", source: NO_SOURCE };
   return {
     id: "width", label: "Width", value: `about ${plainNumber(i.radius, 2)} times the Sun's width`, status: statusOf(i.radiusSource), source: shortSource(i.radiusSource),
-    ...(i.radiusSource !== null ? { sourceFull: i.radiusSource } : {}),
+    ...(i.radiusSource !== null ? { sourceFull: i.radiusSource } : {}), ...(note !== undefined ? { note } : {}),
   };
 }
 
 function brightnessRow(i: FigureInput): FigureRow {
+  const margin = isClosePair(i.vsxType) ? "This is the light of a close pair together." : withinFactor(i.luminosityFactor);
   if (!positive(i.luminosity)) {
     return {
       id: "brightness", label: "True brightness", value: NOT_YET_KNOWN, status: "unknown", source: NO_SOURCE,
@@ -236,7 +268,7 @@ function brightnessRow(i: FigureInput): FigureRow {
   }
   return {
     id: "brightness", label: "True brightness", value: `about ${plainNumber(i.luminosity, 2)} times the Sun's light`, status: statusOf(i.luminositySource),
-    source: shortSource(i.luminositySource), ...(i.luminositySource !== null ? { sourceFull: i.luminositySource } : {}),
+    source: shortSource(i.luminositySource), ...(i.luminositySource !== null ? { sourceFull: i.luminositySource } : {}), ...(margin !== undefined ? { note: margin } : {}),
   };
 }
 
@@ -262,6 +294,8 @@ function magnitudeAt33Row(i: FigureInput): FigureRow {
 /** The sample's brightness came through AT-HYG; the full catalogue's is Hipparcos's, or Gaia's for the stars that has not. */
 function brightnessSource(i: FigureInput): Pick<FigureRow, "source" | "sourceFull"> {
   if (i.preview) return { source: "AT-HYG", sourceFull: "AT-HYG (the Astronomy Nexus catalogue of nearby stars)" };
+  if (i.magBand !== null && /Bright Star/.test(i.magBand)) return { source: "Bright Star Catalogue" };
+  if (i.magBand !== null && /census/.test(i.magBand)) return { source: "10 parsec census" };
   return i.magBand !== null && /\bG\b/.test(i.magBand) ? { source: "Gaia DR3" } : { source: "Hipparcos" };
 }
 
@@ -299,6 +333,13 @@ function lightChangeRow(i: FigureInput): FigureRow {
   };
 }
 
+/** Where astronomers have published another time, say so beside ours: half and double have a known cause. */
+function besidePublished(ours: number, published: number | null): string {
+  if (!positive(published) || Math.abs(ours / published - 1) <= 0.02) return "";
+  const said = ` The published time is ${plainNumber(published, 3)} days.`;
+  return Math.abs((2 * ours) / published - 1) <= 0.02 ? `${said} That is twice ours: two dips that look alike were probably counted as one.` : `${said} We do not know which is right.`;
+}
+
 /** How often its light repeats, by our own measurement; no row when we found no steady repeat. */
 function repeatRow(i: FigureInput): FigureRow[] {
   const days = i.lightChange?.periodD;
@@ -307,7 +348,7 @@ function repeatRow(i: FigureInput): FigureRow[] {
     {
       id: "repeats", label: "Its light repeats every", value: days >= 1 ? `${plainNumber(days, 3)} days` : `${plainNumber(days * 24, 3)} hours`, status: "measured", source: "Star Search",
       ...(i.lightChange?.illustrative === true ? { illustrative: true } : {}),
-      note: "Measured by us from one stretch of about 27 days.",
+      note: `Measured by us from one stretch of about 27 days.${besidePublished(days, i.vsxPeriodD)}`,
     },
   ];
 }
@@ -321,8 +362,7 @@ export function describeStar(i: FigureInput): StarSummary {
     first.status === "unknown" ? "distance not known" : first.status === "rough" ? `${first.value} away (rough)` : `${first.value} away`;
   const rows = [first, temperatureRow(i), widthRow(i), brightnessRow(i), magnitudeAt33Row(i), looksRow(i), variableRow(i)];
   if (i.hasLightCurve) rows.push(...repeatRow(i), lightChangeRow(i));
-  const warnings = i.hip !== null && CLOSE_PAIR_HIP.has(i.hip) && first.status !== "unknown" ? [CLOSE_PAIR_WARNING] : [];
-  return { name: i.name, kind: `${noun}, ${away}`, rows, warnings };
+  return { name: i.name, kind: `${noun}, ${away}`, rows };
 }
 
 /** What `rawData` returns: every figure as the file holds it, and every sentence of the table with its source. */
@@ -342,10 +382,10 @@ export function rawData(i: FigureInput, s: StarSummary): RawData {
     catalogue: {
       hip: i.hip, hd: i.hd, tic_id: i.tic,
       dist_pc: numberOrNull(i.distPc), dist_lo_pc: numberOrNull(i.distLoPc), dist_hi_pc: numberOrNull(i.distHiPc),
-      dist_class: ["sure", "rough", "unknown"][i.distClass] ?? "unknown", dist_source: i.distSource,
+      dist_class: ["sure", "rough", "unknown"][i.distClass] ?? "unknown", dist_source: i.distSource, dist_note: i.distNote,
       teff_k: numberOrNull(i.teff), teff_source: i.teffSource, teff_is_estimate: i.tempEstimated ? 1 : 0,
-      radius_rsun: numberOrNull(i.radius), radius_source: i.radiusSource,
-      lum_lsun: numberOrNull(i.luminosity), lum_source: i.luminositySource,
+      radius_rsun: numberOrNull(i.radius), radius_factor: numberOrNull(i.radiusFactor), radius_source: i.radiusSource,
+      lum_lsun: numberOrNull(i.luminosity), lum_factor: numberOrNull(i.luminosityFactor), lum_source: i.luminositySource,
       abs_mag: numberOrNull(i.absMag), abs_mag_err: numberOrNull(i.absMagErr),
       vsx_type: i.vsxType, vsx_period_d: numberOrNull(i.vsxPeriodD),
       mag: numberOrNull(i.mag), mag_band: i.magBand, has_light_curve: i.hasLightCurve ? 1 : 0,
@@ -359,7 +399,7 @@ export function rawData(i: FigureInput, s: StarSummary): RawData {
   };
 }
 
-const category = (stars: Catalogue, name: "dist_source" | "teff_source" | "radius_source" | "lum_source" | "vsx_type" | "mag_band", row: number): string | null =>
+const category = (stars: Catalogue, name: "dist_source" | "dist_note" | "teff_source" | "radius_source" | "lum_source" | "vsx_type" | "mag_band", row: number): string | null =>
   stars.label(name, row);
 const finite = (x: number | undefined): number | null => (x !== undefined && Number.isFinite(x) ? x : null);
 const idOrNull = (x: number | undefined): number | null => (x !== undefined && Number.isFinite(x) && x > 0 ? x : null);
@@ -385,12 +425,15 @@ export function figureInput(stars: Catalogue, row: number, text: TextColumns, fe
     distHiPc: finite(stars.column("dist_hi_pc")[row]),
     distClass: stars.derived.distClass[row],
     distSource: category(stars, "dist_source", row),
+    distNote: category(stars, "dist_note", row),
     teff: finite(stars.column("teff_k")[row]),
     teffSource: category(stars, "teff_source", row),
     tempEstimated: stars.column("teff_is_estimate")[row] === 1,
     radius: finite(stars.column("radius_rsun")[row]),
+    radiusFactor: finite(stars.column("radius_factor")[row]),
     radiusSource: category(stars, "radius_source", row),
     luminosity: finite(stars.column("lum_lsun")[row]),
+    luminosityFactor: finite(stars.column("lum_factor")[row]),
     luminositySource: category(stars, "lum_source", row),
     absMag: finite(stars.column("abs_mag")[row]),
     absMagErr: finite(stars.column("abs_mag_err")[row]),

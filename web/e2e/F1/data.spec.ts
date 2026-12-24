@@ -228,7 +228,7 @@ const busy = (page: Page) =>
 test.describe("speed", () => {
   test.setTimeout(120_000);
 
-  test(`the base catalogue (${ROWS} rows, 37 columns) decodes in under ${BUDGET_MS} ms at 4x CPU slowdown (first view; all columns reported)`, async ({ page }, info) => {
+  test(`the base catalogue (${ROWS} rows, 41 columns) decodes in under ${BUDGET_MS} ms at 4x CPU slowdown (first view; all columns reported)`, async ({ page }, info) => {
     type Result = { rate: number; allColumnsColdMs: number[]; allColumnsWarmMedianMs: number; firstViewColdMs: number[]; busyMs: number };
     const results: Result[] = [];
     const TRIALS = 7;
@@ -260,8 +260,8 @@ test.describe("speed", () => {
     // The shipped path loads the five first-view columns, and the rest one by one when a panel needs them.
     expect(median(slow.firstViewColdMs), "median cold decode of the 5 first-view columns at 4x").toBeLessThan(BUDGET_MS);
     expect(Math.max(...slow.firstViewColdMs), "worst cold first-view decode at 4x (a loaded machine gets 1.5 times the budget)").toBeLessThan(BUDGET_MS * 1.5);
-    // All 37 columns in one call is a stress case: every column loop starts cold. It is reported, with a loose limit.
-    expect(median(slow.allColumnsColdMs), "median cold decode of all 37 columns at 4x").toBeLessThan(BUDGET_MS * 2.5);
+    // All 41 columns in one call is a stress case: every column loop starts cold. It is reported, with a loose limit.
+    expect(median(slow.allColumnsColdMs), "median cold decode of all 41 columns at 4x").toBeLessThan(BUDGET_MS * 2.5);
     info.annotations.push({ type: "cold-4x-median-ms", description: `first view ${median(slow.firstViewColdMs)}, all columns ${median(slow.allColumnsColdMs)}` });
   });
 

@@ -25,7 +25,7 @@ describe("findProblems", () => {
 });
 
 describe("built pages", () => {
-  const pages = ["index.html", "how-it-works/index.html", "about-the-data/index.html"];
+  const pages = ["index.html", "how-it-works/index.html", "about-the-data/index.html", "how-accurate/index.html"];
   const built = existsSync(new URL("../dist/index.html", import.meta.url));
   it.runIf(built).each(pages)("%s has no inline script or style and loads nothing from another site", (page) => {
     const html = readFileSync(new URL(`../dist/${page}`, import.meta.url), "utf8");

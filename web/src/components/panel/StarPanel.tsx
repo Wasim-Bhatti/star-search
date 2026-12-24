@@ -310,11 +310,9 @@ export function StarPanel({ stars, source, row, onClose, alike, onAlike, onChoos
                   ))}
                 </tbody>
               </table>
-              {summary.warnings.map((w) => (
-                <p class="star-panel__warning" key={w}>
-                  {w}
-                </p>
-              ))}
+              <p class="star-panel__accuracy">
+                <a href="/how-accurate">How accurate are these?</a>
+              </p>
             </section>
             <section class="star-panel__section star-panel__actions" aria-label="What you can do with this star">
               {input.hasLightCurve ? (
