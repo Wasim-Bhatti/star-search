@@ -22,6 +22,7 @@ venv/
 plots/
 !tests/data/
 !tests/data/*.fits
+!web/src/lib/open/fixtures/*.fits
 
 # Terraform
 .terraform/
