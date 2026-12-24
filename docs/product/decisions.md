@@ -15,6 +15,11 @@ His decisions in force for Star Search, in his words where he gave them. Every d
 - 2026-12-23. The scope of the beta, on being offered the stars alone or everything from the stars to the edge of what can be seen: "let's get ambitious. I want it all." So: stars, planets, the Milky Way, galaxies, the cosmic web, the matching engine and the research tools, on one map.
 - 2026-12-15. Big stars such as Arcturus and Betelgeuse draw larger than Algol-sized ones. Built in `8e8b63b`.
 
+- 2026-12-24. Accuracy comes first: "This is our #1 goal. Accuracy." The plan offered was accepted: fix what the audit found "and make sure we add really good testing measures and record how we do it in our documentation as we go". So: [`../quality/accuracy.md`](../quality/accuracy.md).
+- 2026-12-24. The site will have two ways of looking, **Explore** and **Science**: "Sounds great." Not built yet.
+- 2026-12-24. Changing the centre of the map and going back is wanted, "accurate in anyway we can". Planned, not built.
+- 2026-12-24. Wasim: "I am an astronomer." He can judge the science. An outside review still needs somebody who did not make it.
+
 ## Who writes the code, and his review
 
 - 2026-12-13. Agents write all of the code, including the algorithms. The code he must study is marked.
@@ -26,6 +31,8 @@ His decisions in force for Star Search, in his words where he gave them. Every d
 - 2026-12-13. "Push deadlines way earlier. We can do much more quicker."
 - 2026-12-14. Hosting on Vercel on his Pro plan. The map is a static Vite build of TypeScript and Preact, not Next.js: Next.js's empty frame used 91% of the map's JavaScript budget, Preact's 4%.
 - 2026-12-15. The Vercel project's Root Directory is `web` ("go ahead"). Done.
+
+- 2026-12-24. The public address comes after the accuracy fixes, "as long as we know how to get it deployed successfully". So: [`../quality/release-checklist.md`](../quality/release-checklist.md), "Putting a version in front of people".
 
 ## Waiting for him
 

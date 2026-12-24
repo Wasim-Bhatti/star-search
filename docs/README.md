@@ -16,8 +16,9 @@ What Star Search is, how it is built, what is being built next, how to check it,
 |---|---|---|---|---|
 | The map around us | [`product/specs/sky-map.md`](product/specs/sky-map.md), [`design/map-concept.md`](design/map-concept.md) | `web/src/lib/{render,deep,arrange,search,filter}/`, `web/src/components/{map,arrange,search,filter,deep}/` | beside the code; `web/e2e/` | Built on the real catalogues, from the nearest star to the oldest light |
 | One star's panel, portrait and light curve | [`product/specs/star-panel.md`](product/specs/star-panel.md) | `web/src/lib/{pick,portrait,lightcurve}/`, `web/src/components/{panel,portrait,lightcurve}/` | beside the code; `web/e2e/` | Built |
-| Star data for the map | [`data/MAP_DATA.md`](data/MAP_DATA.md), [`data/SOURCES.md`](data/SOURCES.md) | `src/starsearch/{data,mapdata}/` | `tests/` | 17,765 stars, 503,940 things beyond them, 15,583 light curves |
+| Star data for the map | [`data/MAP_DATA.md`](data/MAP_DATA.md), [`data/SOURCES.md`](data/SOURCES.md) | `src/starsearch/{data,mapdata}/` | `tests/` | 17,837 stars, 709,054 things beyond them, 15,571 light curves |
 | Matching by light | [`product/specs/matching.md`](product/specs/matching.md) | `src/starsearch/algorithms/` | `tests/` | Built and run over every star with a light curve (CORE, awaiting review) |
+| Knowing it is true | [`quality/accuracy.md`](quality/accuracy.md), [`quality/claims.json`](quality/claims.json) | `src/starsearch/truth/`, `src/starsearch/mapdata/calibrate.py`, `web/how-accurate/` | `tests/test_truth.py`, `tests/test_calibration.py`, `web/src/app/claims.test.ts` | Built 2026-12-24 |
 | Credits and text pages | [`data/SOURCES.md`](data/SOURCES.md) | `web/src/components/credits/`, `web/how-it-works/`, `web/about-the-data/` | beside the code | Built |
 | Access for agents | [`architecture/agent-access.md`](architecture/agent-access.md) | not built | none | After the first public map |
 

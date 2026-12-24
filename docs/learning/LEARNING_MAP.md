@@ -91,9 +91,15 @@ nothing else changed.
 | 28 | `web/src/components/panel/figures.ts` | SUPPORTING | 2026-12-15 | Its "Approach and trade-offs" | | The rule: a figure is shown only if the file holds it, and as exactly what it is; missing and impossible (zero or less) are both "not yet known", with the source "none yet". Two figures for a distance word (sure within about 10%, rough up to about a third); no number at all for an unknown distance; why the close-pair warning is a two-number list until the data has a flag |
 | 29 | `src/starsearch/data/primary.py` | SUPPORTING | 2026-12-23 | Its "Approach and trade-offs" docstring | | Why five primary catalogues replaced one merged file; why the nearby stars come from a vetted census and not from every large parallax; how one star in two catalogues is kept from being drawn twice |
 | 30 | `src/starsearch/mapdata/stellar_size.py` | SUPPORTING | 2026-12-23 | Its "Approach and trade-offs" docstring | | Luminosity from absolute magnitude and temperature, radius from the Stefan-Boltzmann law; why a giant's value is rough; why a white dwarf gets none |
-| 31 | `src/starsearch/mapdata/deep.py` | SUPPORTING | 2026-12-23 | Its "Approach and trade-offs" docstring | | What "distance" means once space has stretched; why the cosmic web is a thin cone and not the whole sky; what the black wedges are |
+| 31 | `src/starsearch/mapdata/deep.py` | SUPPORTING | 2026-12-23 | Its "Approach and trade-offs" docstring | | What "distance" means once space has stretched; why the cosmic web is a thin cone and not the whole sky; why a cut of our own must never look like structure |
 | 32 | `web/src/lib/deep/scenes.ts` | SUPPORTING | 2026-12-23 | Its "Approach and trade-offs" header | | Which layer shows at which scale, and why the windows overlap |
 | 33 | `web/src/lib/search/search.ts` | SUPPORTING | 2026-12-23 | Its "Approach and trade-offs" header | | A plain scan of 30,000 names and not a trie; why misspellings are not repaired |
+| 34 | `src/starsearch/mapdata/distance.py` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" docstring | | Why a published error is not the real one; adding errors in quadrature; how we found 0.56 mas; what RUWE tells you |
+| 35 | `src/starsearch/data/censuses.py` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" docstring | | Why Gaia misses close pairs; how a missing star is added without drawing one twice |
+| 36 | `src/starsearch/mapdata/widths.py` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" docstring | | Five sources for one number and how to rank them; margins as factors; why a direct measurement still needs a second opinion |
+| 37 | `src/starsearch/mapdata/calibrate.py` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" docstring | | Measuring your own error against something better, the habit behind every good evaluation |
+| 38 | `src/starsearch/truth/score.py` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" docstring | | The difference between testing code and testing truth; what a benchmark can and cannot show |
+| 39 | `tests/test_truth.py` | SUPPORTING (raised from the default: it is the specification of what "accurate" means here) | 2026-12-24 | Its "Approach and trade-offs" docstring | | Why a check that cannot fail is worth nothing, and how to prove yours can |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -118,6 +124,15 @@ above.
 | `src/starsearch/data/planets.py` | PLUMBING | Joins known planets to our stars by catalogue number |
 | `src/starsearch/mapdata/stellar_size.py` | SUPPORTING | Width and true brightness, and which source wins |
 | `src/starsearch/mapdata/deep.py` | SUPPORTING | Everything beyond the stars, and what distance means there |
+| `src/starsearch/mapdata/distance.py` | SUPPORTING | The realistic error of a parallax, and which measurement wins |
+| `src/starsearch/data/censuses.py` | SUPPORTING | The neighbours Gaia missed, and not drawing one twice |
+| `src/starsearch/mapdata/widths.py` | SUPPORTING | Which width to show, and its margin |
+| `src/starsearch/mapdata/calibrate.py` | SUPPORTING | Where the margins come from |
+| `src/starsearch/truth/score.py` | SUPPORTING | What we show, checked against outside measurements |
+| `tests/test_truth.py` | SUPPORTING | The specification of "accurate", with errors put in on purpose |
+| `src/starsearch/data/angular.py`, `src/starsearch/truth/__init__.py`, `benchmarks.py` | PLUMBING | Fetches diameters; freezes the outside measurements |
+| `tests/test_distance.py`, `test_censuses.py`, `test_widths.py`, `test_calibration.py` | PLUMBING | Hand-worked checks of the above |
+| `web/src/components/scorecard/*`, `web/src/app/claims.ts`, `web/scripts/smoke.mjs` | PLUMBING | The accuracy page, the finder of strong sentences, the check of a deployed address |
 | `src/starsearch/mapdata/light.py`, `check_periods.py` | PLUMBING | Runs C4 to C6 over every star; compares the periods with published ones |
 | `tests/test_primary.py`, `test_planets.py`, `test_stellar_size.py`, `test_deep.py`, `test_light.py` | PLUMBING | Offline tests of the above |
 | `web/src/lib/deep/scenes.ts`, `web/src/lib/search/search.ts` | SUPPORTING | What shows at each scale; how a typed name finds a thing |

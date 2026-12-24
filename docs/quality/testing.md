@@ -6,15 +6,17 @@ How to check a change. A result here is only as fresh as its date.
 
 | Check | Command | Expected | Last seen |
 |---|---|---|---|
-| Python tests | `python -m pytest` | 384 passed, 4 deselected | 2026-12-23 |
+| Python tests | `python -m pytest` | 486 passed, 4 deselected | 2026-12-24 |
+| **Truth** | `python -m starsearch.truth.score` | 11 checks pass their marks; one (`periods`) is below what we would call good | 2026-12-24. How it works: [`accuracy.md`](accuracy.md) |
 | Speed | `python -m pytest -m slow` | 1 passed; 200,000 points in about 0.14 s | 2026-12-14 |
 | Python lint | `python -m ruff check .` | clean | 2026-12-16, orchestrator |
 | Types (in `web/`) | `npm run typecheck` | exit 0 | 2026-12-16, orchestrator |
-| Unit tests | `npm test` | 994 passed | 2026-12-23 |
+| Unit tests | `npm test` | 1,007 passed, the claims list among them | 2026-12-24 |
 | Build | `npm run build` | exit 0 | same |
-| JavaScript budget | `npm run measure` | under 150 kB gzip; 59.0 kB (39.4%) | 2026-12-23 |
+| JavaScript budget | `npm run measure` | under 150 kB gzip; 59.8 kB (39.9%) | 2026-12-24 |
 | Contrast | `npm run contrast` | every pair "ok" | same |
-| Browser | `CHROMIUM_PATH=<chromium> npx playwright test` | 208 passed, 1 skipped | 2026-12-23. In the full run the speed test in F2 failed its own calibration once ("the 4x throttle is really on") on a shared two-core machine; alone it passed three times in three, at about 1 ms a frame |
+| Browser | `CHROMIUM_PATH=<chromium> npx playwright test` | 217 passed, 1 skipped, and F6's speed test failed once on its frame count (it passes most runs; see [`known-issues.md`](known-issues.md)) | 2026-12-24. In the full run the speed test in F2 failed its own calibration once ("the 4x throttle is really on") on a shared two-core machine; alone it passed three times in three, at about 1 ms a frame |
+| A visit | `node scripts/smoke.mjs <address>` | "The site works." | 2026-12-24, on the real data served locally. Not yet on a deployed address |
 
 The skipped browser test is the WebKit check: the installed WebKit is older than this Playwright expects.
 

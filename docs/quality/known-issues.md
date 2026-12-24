@@ -8,10 +8,21 @@ What is wrong, unfinished or unproven. Each has a plan or a named owner.
 |---|---|---|
 | CORE C1 to C6 are unreviewed | Nothing built on them may reach `main` | Wasim's review |
 | 16% of our periods for steady stars differ from the published ones, and nobody has looked at which side is right | The page says so in "About the data" | Look at the 63 by hand |
-| Eclipsing pairs with two like dips come out at half their orbit (28% of the pairs we checked) | Said on "How it works" | More sectors, or the colour of each dip |
+| Eclipsing pairs with two like dips come out at half their orbit (28% of the pairs we checked). Against TESS's own list of pairs, 67 of 112 match | Said on "How it works"; "How accurate is it?" calls it not good enough yet | More sectors, or the colour of each dip. Changes C4, which is CORE |
+| About eight companions of near stars have only an infrared brightness and are not on the map: GJ 10065 B, 11048, 11871 B, 11906 B, 12178 B, 12528 B, 12586, 11006 | Small gaps between 33 and 82 light years | A brightness in visible light from another list |
+| Between 82 and 100 light years nobody has listed the stars Gaia failed on | Some are missing and we cannot say which | Gaia DR4's solutions for pairs |
+| Nine named stars (Alnilam, Sadr, Arneb, Wezen, Aludra, Meissa, Hatysa, Menkib, Almaaz) went from placed to "direction only" when Hipparcos's errors were made realistic | They sit on the outer ring. This follows the rule Wasim accepted, under 3 times the error | Better distances from their star groups, or his word on the rule |
+| Distances in the cosmic web use redshifts as seen from the Sun, not corrected for our own motion (370 km/s against the oldest light) or the galaxies' | Too near by a middling 14% below redshift 0.01, 6% to 0.02, 2.5% to 0.05, under 1% beyond 0.1 (measured 2026-12-24). Clusters also stretch towards us | Move redshifts to the frame of the oldest light; say what cannot be corrected |
+| Dust between the stars is ignored in "true brightness" and in the widths worked out from it | Far stars come out too faint: 5,206 stars use our own sum, 3,061 of them beyond 326 light years | A map of the dust in three dimensions, or say so in the panel |
+| Distance is one over the parallax, with no correction for the bias that brings, nor for Gaia's small zero-point | Matters for the 1,247 "rough" stars | Published distances that allow for it (Bailer-Jones et al. 2021) |
+| The star data shipped on 2026-12-24 came from a download cache brought up to date by hand for the last 16 new stars, not from one clean run | The steps are not in the repository, so nobody else can repeat it exactly | One run with an empty cache, and a record of every answer's checksum |
+| The pass marks in `score.py` were set after seeing the first scores | They guard against getting worse; they are not targets | Set goals first, as `periods` has |
+| Close pairs get one width and one temperature, as if one star | Said in the panel for the pairs VSX lists | Catalogues of the separate stars |
+| 2,736 of the 3,854 stars marked "did not move like a single star" are marked from Gaia's RUWE alone | Shown only where the margin is 1% or more | Gaia DR4 |
+| The benchmark for temperature and true brightness has no hot stars and few red dwarfs | Said on the page | A benchmark for each |
 | A few bright stars (Polaris among them) saturate TESS's camera or change too little, and get no period | Their panel says no steady repeat was found | None yet |
-| The rebuild asks MAST and Gaia for everything again, up to an hour, and keeps no cache | Slow to repeat | Keep the downloads (`--keep-downloads` keeps only some) |
-| `constraints.txt` was made on Python 3.13; CI runs 3.12 | The first CI run may need one version changed | See the first run |
+| F6's speed test fails now and then on slow machines, here too: over nine runs each, old and new code gave the same times (0.2 to 1 ms a frame, slowed four times). On GitHub it failed for `a51dc16` (9 frames drawn, over 10 wanted; our own work was about 0.1 ms a frame) | CI is red though the site is not slow | Proposed: keep the limit on time per frame, stop counting frames there. Wasim to decide: it changes a test |
+| Vercel's login protection covers everything except custom domains | The main address will not be public even after a release | Wasim: a domain of his own, or protection for previews only |
 | Temperatures come from several sources, so the chart shows a faint edge at 3,000 kelvin where one ends and an estimate begins | Marked with + on the chart | One source for the red dwarfs |
 | The outline for an unknown width (3.8 rows) is larger than the Sun's disc (2.3 rows) | An unknown star can look bigger than a known one | To be decided with the designer |
 | The designer's concept script (`docs/design/concept/source/build-concept-v2.mjs`) still has the old portrait size and grain rules | The boards differ from the built portraits | Designer |

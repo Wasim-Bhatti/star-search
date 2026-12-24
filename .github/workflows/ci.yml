@@ -48,3 +48,8 @@ jobs:
       - run: npm run contrast
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test
+      # The tests above use 50 sample stars. This opens the real thing, as a visitor would.
+      - run: |
+          node scripts/serve-dist.mjs 4198 &
+          sleep 2
+          node scripts/smoke.mjs http://127.0.0.1:4198

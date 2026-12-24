@@ -157,6 +157,19 @@ The sections below record how the first catalogue was made. Since then:
 - **`web/public/data/deep/`**: everything beyond the stars, from `src/starsearch/mapdata/deep.py`. Two uint16 a thing: direction, and log10 of its distance between `log10_min_ly` and `log10_max_ly`.
 - **The site reads `/data/map/`**; the tests serve the 50-star fixtures at the same address (`serve-dist.mjs --sample`).
 
+## What changed on 2026-12-24
+
+Why, and how each number was found: [`../quality/accuracy.md`](../quality/accuracy.md).
+
+- **17,837 stars.** 72 were missing: 56 near ones from the 10 parsec census and CNS5 (`data/censuses.py`; ids from 2,000,000 and 2,100,000), and 16 that can be seen by eye but were never in Hipparcos (`primary.unlisted`; ids from 2,200,000).
+- **Distance classes use the realistic error**, not the published one (`mapdata/distance.py`). New column `plx_err_used_mas`; `plx_err_mas` is still what the catalogue printed. `plx_over_err`, `dist_lo_pc` and `dist_hi_pc` now use the realistic one. 16,445 sure, 1,247 rough, 145 unknown.
+- **`dist_note`**: `companion` (did not move like a single star) or `disagree` (Gaia and Hipparcos contradict each other); 255 = neither.
+- **`radius_factor`, `lum_factor`**: the truth is within this many times either way for about two stars in three.
+- **Widths** in order: measured directly (JMDC), Gaia FLAME, from colours (JSDC), the TIC, our own sum (`mapdata/widths.py`).
+- **35 light curves are refused** because the star's own light is lost in its neighbours' glare (`light.lost_in_glare`). 15,571 stars are measured, 4,931 with a repeat.
+- **`deep/`**: `web`, `web_far` and `quasars` join DESI and SDSS; each lists `uncovered_deg`, the directions with almost no data (none today). Thinning is smooth from redshift 0.2 to 0.4. Quasars start at redshift 0.1. Clusters are only the reliable ones.
+- **`scorecard.json`**, beside `map/` and `deep/`: the results of the truth checks.
+
 ## The base catalogue, built 2026-12-14
 
 `python -m starsearch.mapdata.build --out <folder>` built it live on 2026-12-14 in about

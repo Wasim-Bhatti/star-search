@@ -8,22 +8,22 @@ One map with Earth at the centre, from the nearest star to the oldest light. Eve
 
 | Reach, light years | What shows | From |
 |---|---|---|
-| 1 to 10,000 | 17,765 stars: all in the published census within 100 light years, and all visible to the eye | Gaia, Hipparcos |
-| 300 to 1 million | 7,046 star clusters | Hunt and Reffert 2023 |
-| 4,000 to 5 million | 145 globular clusters | Harris |
+| 1 to 10,000 | 17,837 stars: all in the published censuses within 100 light years, and all visible to the eye | Gaia, Hipparcos, the 10 parsec census, CNS5 |
+| 300 to 1 million | 4,084 star clusters, the ones their authors call reliable | Hunt and Reffert 2023 |
+| 4,000 to 5 million | 161 globular clusters | Baumgardt and Vasiliev 2021 |
 | 500,000 to 900 million | 55,877 galaxies | Cosmicflows-4 |
-| 150 million up | 364,222 galaxies of the cosmic web, in one thin slice of sky | DESI DR1 |
-| 4 billion up | 76,650 quasars, and where the oldest light comes from | DESI DR1, Planck 2018 |
+| 150 million up | 528,365 galaxies of the cosmic web, in one thin slice of sky | DESI DR1 and SDSS DR17 |
+| 4 billion up | 120,567 quasars, the farthest known galaxy, and where the oldest light comes from | DESI DR1, SDSS DR17, Naidu 2025, Planck 2018 |
 
 ## Rules
 
 - Earth is at the centre. The ladder runs from 1 to 100 billion light years.
 - Beyond our own group of galaxies, a distance is the one today (comoving), not how long the light took.
-- Nothing is moved, thinned or invented. A layer fades in and out with the zoom; a dot is drawn fainter where thousands share a pixel.
+- Nothing is moved or invented. Far galaxies are thinned at random, smoothly with distance, and never by a sudden step: a cut of ours must not look like structure. A layer fades in and out with the zoom; a dot is drawn fainter where thousands share a pixel.
 - A star whose distance is rough is a hollow ring; a labelled rough star shows its range line. A star of unknown distance sits on the outer ring, in its direction, and has no true brightness.
 - Names never overlap. A ring's distance steps aside for a star's name.
 - The nearby galaxies give way to the web early: their distances are each uncertain by about a fifth, which far out smears every group into a streak pointing at us.
-- The dark wedges in the web are directions not yet surveyed, and the page says so.
+- Every direction in the web has been surveyed by DESI or SDSS, and a test holds it. Some were watched for longer and look fuller; the page says so. The dark band inside the oldest light is not empty, and the page says that too.
 - The page says "Illustrative" while it runs on sample data (the tests do; the site does not).
 - On a chart, names, picking and rings follow the stars to their places.
 - Drawn with WebGL2. Without it, a still Canvas 2D map of the stars appears, without the outer layers. A lost WebGL context is recovered.

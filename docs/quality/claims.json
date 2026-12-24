@@ -1,0 +1,480 @@
+{
+ "about": "Every strong sentence the site says in public, and what it rests on. web/src/app/claims.test.ts fails if one is missing. 'rests_on' is test, source, design or our count.",
+ "claims": [
+  {
+   "says": "Star Search is one map that starts at the nearest star and keeps going until there is nothing farther to see.",
+   "rests_on": "source",
+   "evidence": "The outermost ring is the last-scattering surface at redshift 1,090: no light reaches us from beyond it."
+  },
+  {
+   "says": "This page says how it is made, and what it cannot tell you.",
+   "rests_on": "design",
+   "evidence": "Describes the page itself."
+  },
+  {
+   "says": "Everything else is placed at its real distance from us, in its real direction around our Galaxy.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/data/derive.test.ts and web/src/lib/deep/deep.test.ts check the placing rule; tests/test_truth.py checks the distances."
+  },
+  {
+   "says": "The rule never changes, however far out you go.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/deep/deep.test.ts: the outer places use the same rule as the stars."
+  },
+  {
+   "says": "Inside 100 light years the map holds the published lists of the Sun's neighbours.",
+   "rests_on": "design",
+   "evidence": "src/starsearch/data/primary.py reads GCNS, Hipparcos, the 10 parsec census and CNS5."
+  },
+  {
+   "says": "Farther out it holds only stars you could see by eye.",
+   "rests_on": "design",
+   "evidence": "The selection rule in base_catalogue.is_selected: within 100 light years, or magnitude 6.5 or brighter."
+  },
+  {
+   "says": "quasars, the brightest things that keep on shining, and last the place the oldest light comes from.",
+   "rests_on": "source",
+   "evidence": "Quasars are the most luminous steady sources known; gamma-ray bursts outshine them, but only for moments, hence 'keep on'."
+  },
+  {
+   "says": "A hollow ring means we know it only roughly.",
+   "rests_on": "design",
+   "evidence": "The drawing rule for the class 'rough', a realistic error of 10 to 33%."
+  },
+  {
+   "says": "A faint dot on the outer ring means we do not know it, only which way to look.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/data/derive.test.ts: the class 'unknown' has a direction and no distance."
+  },
+  {
+   "says": "That is why the edge is about 45 billion light years away in a universe 13.8 billion years old.",
+   "rests_on": "test",
+   "evidence": "tests/test_deep.py checks the Planck 2018 distances; redshift 1,090 gives 45.3. The age is Planck 2018's 13.8 billion years."
+  },
+  {
+   "says": "All of it at once would be a solid blur.",
+   "rests_on": "design",
+   "evidence": "The reason for the 4 degree slice, given in src/starsearch/mapdata/deep.py."
+  },
+  {
+   "says": "Between the last quasars and the oldest light is a wide dark band.",
+   "rests_on": "our count",
+   "evidence": "Our farthest quasar is at redshift 5, about 26 billion light years; the ring is at 45.3."
+  },
+  {
+   "says": "It is not empty.",
+   "rests_on": "source",
+   "evidence": "JWST has confirmed galaxies out to redshift 14.44 (Naidu et al. 2025), about 33.9 billion light years."
+  },
+  {
+   "says": "A few have been found one at a time with bigger telescopes, and the farthest of those, MoM-z14, is marked.",
+   "rests_on": "source",
+   "evidence": "Naidu et al. 2025. Still the record in the review arXiv 2610.18960 (October 2026). Check again at each release."
+  },
+  {
+   "says": "It is drawn by a fixed rule from the star's temperature, its width and its brightness, so the same star always gives the same picture.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/portrait/portrait.test.ts"
+  },
+  {
+   "says": "Where the telescope did not look, the chart is empty.",
+   "rests_on": "design",
+   "evidence": "The chart draws the measured points and does not join them."
+  },
+  {
+   "says": "It tries thousands of times and folds the measurements on top of each other at each one.",
+   "rests_on": "design",
+   "evidence": "src/starsearch/algorithms/period.py."
+  },
+  {
+   "says": "\"Find stars like this\" shows the ten stars whose three things are closest.",
+   "rests_on": "design",
+   "evidence": "src/starsearch/algorithms/nearest.py, with ten asked for in mapdata/light.py."
+  },
+  {
+   "says": "What it cannot tell you",
+   "rests_on": "design",
+   "evidence": "A heading, not a claim."
+  },
+  {
+   "says": "TESS watches a star for about 27 days at a time, and we use one of those stretches.",
+   "rests_on": "source",
+   "evidence": "The length of a TESS sector (Ricker et al. 2015). One sector per star: mapdata/light.py."
+  },
+  {
+   "says": "So a repeat longer than 13 days is missed.",
+   "rests_on": "design",
+   "evidence": "LONGEST_D in src/starsearch/algorithms/period.py: two repeats must fit in one stretch."
+  },
+  {
+   "says": "Two equal eclipses look like one eclipse that comes twice as often.",
+   "rests_on": "source",
+   "evidence": "True of any period search on light alone."
+  },
+  {
+   "says": "For some pairs of stars the time we give is half the real one.",
+   "rests_on": "test",
+   "evidence": "tests/test_truth.py, the check 'periods'."
+  },
+  {
+   "says": "Most of the stars inside 100 light years come from the Gaia Catalogue of Nearby Stars, by Smart and others (2021), Astronomy and Astrophysics 649, A6.",
+   "rests_on": "our count",
+   "evidence": "The counts by source in the shipped manifest.json."
+  },
+  {
+   "says": "The stars you can see by eye, and the brightest neighbours, which Gaia finds too bright to measure well, come from Hipparcos.",
+   "rests_on": "design",
+   "evidence": "src/starsearch/data/primary.py; their distance is Gaia's where Gaia's is the better one."
+  },
+  {
+   "says": "Gaia cannot measure some of our closest neighbours, because a companion pulls them about.",
+   "rests_on": "source",
+   "evidence": "Reyle et al. 2021 list systems within 10 parsecs that have no Gaia parallax."
+  },
+  {
+   "says": "Those come from two hand-made lists: every star known in 2021 within 33 light years, by Reylé and others (2021), Astronomy and Astrophysics 650, A201, and the Fifth Catalogue of Nearby Stars, by Golovin and others (2023), Astronomy and Astrophysics 670, A19.",
+   "rests_on": "test",
+   "evidence": "tests/test_truth.py, the check 'neighbours'; the scope is the papers' own."
+  },
+  {
+   "says": "Gaia DR3 is data from the European Space Agency mission Gaia, processed by the Gaia Data Processing and Analysis Consortium.",
+   "rests_on": "source",
+   "evidence": "The credit and licence ESA asks for, on the Gaia pages."
+  },
+  {
+   "says": "Its licence is CC BY-NC 3.0 IGO.",
+   "rests_on": "source",
+   "evidence": "The credit and licence ESA asks for, on the Gaia pages."
+  },
+  {
+   "says": "Hipparcos, new reduction, by F. van Leeuwen (2007), in Astronomy and Astrophysics 474, 653.",
+   "rests_on": "source",
+   "evidence": "The reference VizieR gives for I/311."
+  },
+  {
+   "says": "Names come from the International Astronomical Union's list of star names, the Bright Star Catalogue by Hoffleit and Warren (1991), and the Fifth Catalogue of Nearby Stars.",
+   "rests_on": "test",
+   "evidence": "tests/test_truth.py, the check 'names'."
+  },
+  {
+   "says": "Mamajek's table of dwarf stars, version 2022.04.16, which follows Pecaut and Mamajek (2013), Astrophysical Journal Supplement 208, 9.",
+   "rests_on": "source",
+   "evidence": "The header of the table itself."
+  },
+  {
+   "says": "The width of a star is a direct measurement where one can be trusted, from the list kept by Duvert (2016), VizieR II/345.",
+   "rests_on": "test",
+   "evidence": "tests/test_widths.py says when a measurement is trusted."
+  },
+  {
+   "says": "Otherwise it is worked out from the star's colours, by Bourgès and others (2017), VizieR II/346, by Gaia, or by the TESS Input Catalog.",
+   "rests_on": "test",
+   "evidence": "tests/test_widths.py checks the order of the sources."
+  },
+  {
+   "says": "Where none of them has it, we work it out from brightness and temperature.",
+   "rests_on": "test",
+   "evidence": "tests/test_stellar_size.py"
+  },
+  {
+   "says": "Where everything farther comes from",
+   "rests_on": "design",
+   "evidence": "A heading, not a claim."
+  },
+  {
+   "says": "Star clusters: Hunt and Reffert (2023), Astronomy and Astrophysics 673, A114, from Gaia DR3.",
+   "rests_on": "source",
+   "evidence": "The reference VizieR gives for J/A+A/673/A114."
+  },
+  {
+   "says": "We use the ones they trust most.",
+   "rests_on": "design",
+   "evidence": "Their own cut, CST above 5 and CMDCl50 above 0.5, in mapdata/deep.py. False until 24 December 2026: we used nearly all of them."
+  },
+  {
+   "says": "The balls of old stars around our Galaxy, called globular clusters: Baumgardt and Vasiliev (2021), Monthly Notices of the Royal Astronomical Society 505, 5957.",
+   "rests_on": "source",
+   "evidence": "The source galpy names for each distance (arXiv 2105.09526)."
+  },
+  {
+   "says": "We read their list from the galpy software, by Bovy (2015), Astrophysical Journal Supplement 216, 29.",
+   "rests_on": "design",
+   "evidence": "GLOBULARS_URL in mapdata/deep.py, fixed to galpy 1.12.2."
+  },
+  {
+   "says": "The distance to the middle of the Milky Way: the GRAVITY Collaboration (2022), Astronomy and Astrophysics 657, L12.",
+   "rests_on": "source",
+   "evidence": "Their table 1: 8,277 parsecs."
+  },
+  {
+   "says": "Galaxies and their distances: Cosmicflows-4, by Tully and others (2023), Astrophysical Journal 944, 94.",
+   "rests_on": "source",
+   "evidence": "The reference VizieR gives for J/ApJ/944/94."
+  },
+  {
+   "says": "Their names: the 2MASS Redshift Survey, by Huchra and others (2012), Astrophysical Journal Supplement 199, 26.",
+   "rests_on": "source",
+   "evidence": "The reference VizieR gives for J/ApJS/199/26."
+  },
+  {
+   "says": "The cosmic web and the quasars: Data Release 1 of the Dark Energy Spectroscopic Instrument (DESI), licence CC BY 4.0, read from NOIRLab's Astro Data Lab.",
+   "rests_on": "source",
+   "evidence": "The DESI data licence page."
+  },
+  {
+   "says": "The same two layers, where DESI has not looked: the Sloan Digital Sky Survey, Data Release 17, by Abdurro'uf and others (2022), Astrophysical Journal Supplement 259, 35, from the same archive.",
+   "rests_on": "test",
+   "evidence": "tests/test_deep.py checks the joining; tests/test_truth.py, the check 'surveyed'."
+  },
+  {
+   "says": "The SDSS web site is www.sdss4.org.",
+   "rests_on": "source",
+   "evidence": "The credit SDSS-IV asks for."
+  },
+  {
+   "says": "The farthest galaxy marked, MoM-z14: Naidu and others (2025), arXiv 2505.11263.",
+   "rests_on": "source",
+   "evidence": "Their paper gives redshift 14.44."
+  },
+  {
+   "says": "We turn that into a distance with the Planck 2018 description of the universe, through the Astropy software.",
+   "rests_on": "test",
+   "evidence": "tests/test_deep.py"
+  },
+  {
+   "says": "We use the 120 second measurements from the Science Processing Operations Center.",
+   "rests_on": "design",
+   "evidence": "src/starsearch/data/tess_coverage.py asks for these only."
+  },
+  {
+   "says": "Stars are matched to TESS with the TESS Input Catalog, by Stassun and others (2019), Astronomical Journal 158, 138.",
+   "rests_on": "source",
+   "evidence": "The reference MAST gives for the catalogue."
+  },
+  {
+   "says": "It is described by Watson, Henden and Price (2006), Society for Astronomical Sciences Annual Symposium 25, 47.",
+   "rests_on": "source",
+   "evidence": "The reference VizieR gives for B/vsx."
+  },
+  {
+   "says": "We read most of the catalogues on this page through VizieR, the catalogue access tool of the CDS in Strasbourg, France.",
+   "rests_on": "our count",
+   "evidence": "The addresses in the shipped manifest.json."
+  },
+  {
+   "says": "We measured how the light of 15,571 stars changes, and found a steady repeat in 4,931 of them.",
+   "rests_on": "our count",
+   "evidence": "python -m starsearch.mapdata.check_periods, 24 December 2026."
+  },
+  {
+   "says": "For 390 stars of the kinds that keep one steady beat, our time is the same as the published one for 65 in every 100.",
+   "rests_on": "our count",
+   "evidence": "python -m starsearch.mapdata.check_periods, the row 'steady', 24 December 2026."
+  },
+  {
+   "says": "For 19 it is exactly half or double.",
+   "rests_on": "our count",
+   "evidence": "python -m starsearch.mapdata.check_periods, the row 'steady', 24 December 2026."
+  },
+  {
+   "says": "For 16 it is different.",
+   "rests_on": "our count",
+   "evidence": "python -m starsearch.mapdata.check_periods, the row 'steady', 24 December 2026."
+  },
+  {
+   "says": "Half is common for pairs of stars that pass in front of each other, because two dips that look alike count as one that comes twice as often.",
+   "rests_on": "test",
+   "evidence": "tests/test_truth.py, the check 'periods': half is the commonest disagreement."
+  },
+  {
+   "says": "Of the ten stars we call most like a given one, 43 in every 100 are the same kind of star.",
+   "rests_on": "our count",
+   "evidence": "Counted over VSX families on 23 December 2026; the method is in docs/data/MAP_DATA.md."
+  },
+  {
+   "says": "Picking at random would give 15.",
+   "rests_on": "our count",
+   "evidence": "Counted over VSX families on 23 December 2026; the method is in docs/data/MAP_DATA.md."
+  },
+  {
+   "says": "The same goes for these files: use them for non-commercial work only, and credit the sources on this page.",
+   "rests_on": "source",
+   "evidence": "Gaia's licence is non-commercial and passes on to files made from it."
+  },
+  {
+   "says": "The Hipparcos telescope's own margins turned out to be too small when we compared 90,000 of its stars with Gaia, a newer and sharper telescope.",
+   "rests_on": "test",
+   "evidence": "tests/test_calibration.py holds the result; src/starsearch/mapdata/calibrate.py repeats the comparison."
+  },
+  {
+   "says": "Two wedges of the cosmic web were blank, and we said nobody had looked there.",
+   "rests_on": "our count",
+   "evidence": "The version of 23 December 2026, longitudes 95 to 110 and 210 to 220 degrees."
+  },
+  {
+   "says": "We had used only one survey.",
+   "rests_on": "our count",
+   "evidence": "DESI DR1 alone, until 24 December 2026."
+  },
+  {
+   "says": "Ten star systems within 33 light years were missing, because Gaia cannot measure stars that a close companion pulls about.",
+   "rests_on": "our count",
+   "evidence": "The version of 23 December 2026 against Reyle et al. 2021."
+  },
+  {
+   "says": "Toliman, one of the closest stars of all, was placed 7% too near.",
+   "rests_on": "our count",
+   "evidence": "1.255 parsecs on 23 December 2026; it is 1.346 (Pourbaix and Boffin 2016)."
+  },
+  {
+   "says": "Two more neighbours were 17% and 18% off.",
+   "rests_on": "our count",
+   "evidence": "HIP 1242 (G 158-50) and HIP 65026 (HD 115953) on 23 December 2026."
+  },
+  {
+   "says": "The balls of old stars round our Galaxy came from a list made in 1997.",
+   "rests_on": "our count",
+   "evidence": "Harris, VizieR VII/202, until 24 December 2026; Terzan 3 was 3.5 times too far."
+  },
+  {
+   "says": "These were found and put right in December 2026.",
+   "rests_on": "our count",
+   "evidence": "docs/quality/known-issues.md"
+  },
+  {
+   "says": "A few faint stars seemed to change by more than all of their light.",
+   "rests_on": "test",
+   "evidence": "tests/test_light.py; GJ 896 B once showed 322%."
+  },
+  {
+   "says": "What these checks cannot tell you",
+   "rests_on": "design",
+   "evidence": "A heading, not a claim."
+  },
+  {
+   "says": "We can only check stars that somebody else has measured well.",
+   "rests_on": "design",
+   "evidence": "True of any benchmark."
+  },
+  {
+   "says": "Nobody outside this project has reviewed it yet.",
+   "rests_on": "design",
+   "evidence": "To be changed on the day somebody has."
+  },
+  {
+   "says": "Most of them are small red stars, too faint to see without a telescope.",
+   "rests_on": "source",
+   "evidence": "Reyle et al. 2021: 248 of 375 stars within 10 parsecs are M dwarfs, and the brightest of those is magnitude 6.7."
+  },
+  {
+   "says": "Inside 100 light years are the stars of the published census.",
+   "rests_on": "design",
+   "evidence": "As above: GCNS, with the stars it lacks from two more lists."
+  },
+  {
+   "says": "Farther out are only stars you can see by eye.",
+   "rests_on": "design",
+   "evidence": "The selection rule in base_catalogue.is_selected."
+  },
+  {
+   "says": "Every dot is now a whole galaxy.",
+   "rests_on": "design",
+   "evidence": "At this reach only the galaxies layer is drawn at strength; web/src/lib/deep/scenes.ts."
+  },
+  {
+   "says": "The biggest hold more than a thousand.",
+   "rests_on": "source",
+   "evidence": "The Coma and Virgo clusters each have over a thousand known members."
+  },
+  {
+   "says": "The outer ring is where the oldest light comes from.",
+   "rests_on": "source",
+   "evidence": "The cosmic microwave background, at redshift 1,090."
+  },
+  {
+   "says": "The dark band inside it is not empty: things there are too faint for these surveys.",
+   "rests_on": "source",
+   "evidence": "Naidu et al. 2025 and the other JWST galaxies beyond redshift 10."
+  },
+  {
+   "says": "A ball of very old stars, often hundreds of thousands of them, circling our Galaxy.",
+   "rests_on": "source",
+   "evidence": "Baumgardt and Hilker 2018: typical masses of 100,000 to 1,000,000 Suns."
+  },
+  {
+   "says": "For most it is good to about one part in twenty.",
+   "rests_on": "our count",
+   "evidence": "The errors in the list itself: half are under 2.2%, nine in ten under 5.1%."
+  },
+  {
+   "says": "A whole galaxy: billions of stars, held together by gravity.",
+   "rests_on": "source",
+   "evidence": "True of the galaxies bright enough for this list; the smallest dwarfs have fewer."
+  },
+  {
+   "says": "Centre of the Milky Way: a black hole of 4 million Suns sits here",
+   "rests_on": "source",
+   "evidence": "GRAVITY Collaboration 2022: 4.30 million."
+  },
+  {
+   "says": "MoM-z14: the farthest galaxy with a measured distance",
+   "rests_on": "source",
+   "evidence": "Naidu et al. 2025, redshift 14.44 from its spectrum. Still the record in the review arXiv 2610.18960 (October 2026). Check again at each release."
+  },
+  {
+   "says": "Hyades: the nearest star cluster",
+   "rests_on": "our count",
+   "evidence": "The nearest open cluster in Hunt and Reffert 2023, at 47 parsecs."
+  },
+  {
+   "says": "Omega Centauri: a ball of millions of old stars",
+   "rests_on": "source",
+   "evidence": "Baumgardt and Hilker 2018: 3.5 million Suns of mass."
+  },
+  {
+   "says": "Hercules Cluster: Messier 13, a ball of old stars",
+   "rests_on": "source",
+   "evidence": "The usual names, checked against the catalogue row the landmark is read from."
+  },
+  {
+   "says": "47 Tucanae: a ball of old stars",
+   "rests_on": "source",
+   "evidence": "The usual names, checked against the catalogue row the landmark is read from."
+  },
+  {
+   "says": "Triangulum Galaxy: Messier 33",
+   "rests_on": "source",
+   "evidence": "The usual names, checked against the catalogue row the landmark is read from."
+  },
+  {
+   "says": "Whirlpool Galaxy: Messier 51",
+   "rests_on": "source",
+   "evidence": "The usual names, checked against the catalogue row the landmark is read from."
+  },
+  {
+   "says": "Pinwheel Galaxy: Messier 101",
+   "rests_on": "source",
+   "evidence": "The usual names, checked against the catalogue row the landmark is read from."
+  },
+  {
+   "says": "Sombrero Galaxy: Messier 104",
+   "rests_on": "source",
+   "evidence": "The usual names, checked against the catalogue row the landmark is read from."
+  },
+  {
+   "says": "Andromeda Galaxy: the nearest big galaxy",
+   "rests_on": "source",
+   "evidence": "Messier 31, the nearest large galaxy to the Milky Way."
+  },
+  {
+   "says": "Virgo Cluster: Messier 87, the heart of the nearest big galaxy cluster",
+   "rests_on": "source",
+   "evidence": "The Virgo Cluster, centred on Messier 87."
+  },
+  {
+   "says": "Coma Cluster: a cluster of over a thousand galaxies",
+   "rests_on": "source",
+   "evidence": "Abell 1656, with over a thousand members known."
+  }
+ ]
+}
