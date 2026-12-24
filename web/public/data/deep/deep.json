@@ -3,8 +3,8 @@
  "version": 1,
  "log10_min_ly": 1.0,
  "log10_max_ly": 11.0,
- "distance": "the distance today (comoving), Planck 2018 cosmology where a redshift was used",
- "built_at": "2026-12-23T07:34:15Z",
+ "distance": "the distance today (comoving); Planck 2018 cosmology for redshifts",
+ "built_at": "2026-12-24T06:17:30Z",
  "oldest_light_ly": 45284923486.106995,
  "cone_latitude_deg": [
   54,
@@ -12,25 +12,27 @@
  ],
  "credits": [
   "Star clusters: Hunt & Reffert 2023, A&A 673, A114 (VizieR J/A+A/673/A114), from Gaia DR3.",
-  "Globular clusters: W. E. Harris, catalogue of 1997 (VizieR VII/202).",
-  "Milky Way centre: GRAVITY Collaboration 2019, A&A 625, L10.",
+  "Globular clusters: Baumgardt & Vasiliev 2021, MNRAS 505, 5957, and Vasiliev & Baumgardt 2021, MNRAS 505, 5978, read from the galpy software's list (Bovy 2015).",
+  "Milky Way centre: GRAVITY Collaboration 2022, A&A 657, L12.",
   "Galaxy distances: Tully et al. 2023, Cosmicflows-4, ApJ 944, 94 (VizieR J/ApJ/944/94).",
   "Galaxy names and brightness: Huchra et al. 2012, 2MASS Redshift Survey, ApJS 199, 26.",
   "Cosmic web and quasars: DESI Data Release 1 (DESI Collaboration 2026), CC BY 4.0, read from NOIRLab's Astro Data Lab. This research used data obtained with the Dark Energy Spectroscopic Instrument (DESI). DESI construction and operations is managed by the Lawrence Berkeley National Laboratory.",
+  "Cosmic web and quasars, where DESI has not looked: Sloan Digital Sky Survey, Data Release 17 (Abdurro'uf et al. 2022, ApJS 259, 35), www.sdss.org, from the same archive.",
+  "The farthest galaxy: Naidu et al. 2025 (arXiv 2505.11263).",
   "Redshift to distance: Planck 2018 cosmology, through Astropy."
  ],
  "layers": [
   {
    "id": "clusters",
    "file": "clusters.bin",
-   "count": 7046,
-   "bytes": 28184
+   "count": 4084,
+   "bytes": 16336
   },
   {
    "id": "globulars",
    "file": "globulars.bin",
-   "count": 145,
-   "bytes": 580
+   "count": 161,
+   "bytes": 644
   },
   {
    "id": "galaxies",
@@ -41,20 +43,23 @@
   {
    "id": "web",
    "file": "web.bin",
-   "count": 195401,
-   "bytes": 781604
+   "count": 237952,
+   "bytes": 951808,
+   "uncovered_deg": []
   },
   {
    "id": "web_far",
    "file": "web_far.bin",
-   "count": 168821,
-   "bytes": 675284
+   "count": 290413,
+   "bytes": 1161652,
+   "uncovered_deg": []
   },
   {
    "id": "quasars",
    "file": "quasars.bin",
-   "count": 76650,
-   "bytes": 306600
+   "count": 120567,
+   "bytes": 482268,
+   "uncovered_deg": []
   }
  ],
  "landmarks": [
@@ -62,8 +67,8 @@
    "name": "Centre of the Milky Way",
    "what": "a black hole of 4 million Suns sits here",
    "l": 0.0,
-   "ly": 26670.0,
-   "source": "GRAVITY 2019"
+   "ly": 27000.0,
+   "source": "GRAVITY 2022"
   },
   {
    "name": "Hyades",
@@ -96,23 +101,23 @@
   {
    "name": "Omega Centauri",
    "what": "a ball of millions of old stars",
-   "l": 309.1,
-   "ly": 16630.0,
-   "source": "Harris 1997"
+   "l": 309.102,
+   "ly": 17710.0,
+   "source": "Baumgardt & Vasiliev 2021"
   },
   {
    "name": "Hercules Cluster",
    "what": "Messier 13, a ball of old stars",
-   "l": 59.01,
-   "ly": 22830.0,
-   "source": "Harris 1997"
+   "l": 59.008,
+   "ly": 24200.0,
+   "source": "Baumgardt & Vasiliev 2021"
   },
   {
    "name": "47 Tucanae",
    "what": "a ball of old stars",
-   "l": 305.9,
-   "ly": 14020.0,
-   "source": "Harris 1997"
+   "l": 305.895,
+   "ly": 14740.0,
+   "source": "Baumgardt & Vasiliev 2021"
   },
   {
    "name": "Large Magellanic Cloud",
@@ -197,6 +202,13 @@
    "l": 58.086,
    "ly": 307900000.0,
    "source": "Cosmicflows-4"
+  },
+  {
+   "name": "MoM-z14",
+   "what": "the farthest galaxy with a measured distance",
+   "l": 236.728,
+   "ly": 33860000000.0,
+   "source": "Naidu 2025"
   }
  ]
 }

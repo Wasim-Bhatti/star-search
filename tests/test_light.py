@@ -105,3 +105,11 @@ def test_packed_curves_come_back_within_a_thousandth_of_their_range(tmp_path):
 def test_thinning_takes_medians_and_keeps_whole_gaps_as_gaps():
     flux = np.array([1.0, 9.0, 2.0, np.nan, np.nan, np.nan, 5.0, np.nan])
     np.testing.assert_array_equal(lightcurve_files.thin(flux, 3), [2.0, np.nan, 5.0])
+
+
+def test_a_star_lost_in_its_neighbours_glare_is_refused():
+    t = np.linspace(0, 27, 5000)
+    eclipses = np.where((t % 2.5) < 0.4, 0.2, 1.0)  # as deep as U Cephei's
+    assert not light.lost_in_glare(eclipses)
+    noise_over_almost_nothing = 1.0 + np.random.default_rng(1).normal(0, 1.2, 5000)
+    assert light.lost_in_glare(noise_over_almost_nothing)

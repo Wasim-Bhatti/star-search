@@ -63,18 +63,19 @@ def query(
     raise OSError("no VizieR mirror answered: " + "; ".join(errors))
 
 
-def hipparcos_parallaxes(get=None) -> tuple[dict[int, tuple[float, float]], str]:
+def hipparcos_parallaxes(get=None) -> tuple[dict[int, tuple[float, float, int, float]], str]:
     """All Hipparcos parallaxes (new reduction, van Leeuwen 2007, VizieR I/311/hip2).
 
-    Returns {HIP: (parallax_mas, error_mas)} and the URL used.
+    Returns {HIP: (parallax_mas, error_mas, solution type Sn, goodness of fit F2)} and the URL.
     """
     rows, url = query(
-        {"-source": "I/311/hip2", "-out": "HIP,Plx,e_Plx", "-out.max": "unlimited"}, get
+        {"-source": "I/311/hip2", "-out": "HIP,Plx,e_Plx,Sn,F2", "-out.max": "unlimited"}, get
     )
     out = {}
     for r in rows:
         if r.get("HIP") and r.get("Plx") and r.get("e_Plx"):
-            out[int(r["HIP"])] = (float(r["Plx"]), float(r["e_Plx"]))
+            fit = (int(r["Sn"]), float(r["F2"])) if r.get("Sn") and r.get("F2") else (5, 0.0)
+            out[int(r["HIP"])] = (float(r["Plx"]), float(r["e_Plx"]), *fit)
     return out, url
 
 

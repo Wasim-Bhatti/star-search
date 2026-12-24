@@ -7,6 +7,11 @@ Sources and the credit each asks for:
 
 - Gaia Catalogue of Nearby Stars: Gaia Collaboration, Smart et al. 2021, A&A 649, A6
   (VizieR J/A+A/649/A6). Which stars are within 100 light years.
+- The 10 parsec sample: Reyle et al. 2021, A&A 650, A201 (VizieR J/A+A/650/A201). Nearby
+  stars Gaia could not measure, and the best distance to some that it could.
+- Measured star widths: JMDC, Duvert 2016 (VizieR II/345), and widths from colours: JSDC
+  version 2, Bourges et al. 2017 (VizieR II/346). "This research has made use of the Jean-Marie
+  Mariotti Center JMDC and JSDC catalogues."
 - Bright Star Catalogue, 5th edition: Hoffleit and Warren 1991 (VizieR V/50), and the
   Fifth Catalogue of Nearby Stars: Golovin et al. 2023, A&A 670, A19. Names and numbers.
 - Star names approved by the International Astronomical Union: IAU Catalog of Star Names,

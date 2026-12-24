@@ -63,7 +63,9 @@ def test_selection_keeps_near_and_naked_eye_stars_only(stars):
 @pytest.mark.parametrize(
     "name,ly,klass",
     [
-        ("Rigel", 863, "sure"),
+        # Rigel was "sure" until 2026-12-24. Against Gaia, Hipparcos turned out to need 0.56 mas
+        # more error than it prints; with that, Rigel's 863 light years is good to 17%.
+        ("Rigel", 863, "rough"),
         ("Deneb", 1412, "rough"),
         ("Betelgeuse", 498, "rough"),
         ("Polaris", 433, "sure"),

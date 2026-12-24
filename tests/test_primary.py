@@ -93,3 +93,35 @@ def test_separation_shrinks_with_declination():
         3600 * math.cos(math.radians(60))
     )
     assert primary.separation_arcsec((359.9999, 0), (0.0001, 0)) == pytest.approx(0.72, abs=0.01)
+
+
+def test_a_bright_star_hipparcos_never_listed_is_found_and_measured_by_gaia():
+    bsc = [
+        {"HR": "3206", "HD": "68243", "Name": "Gam1Vel", "Vmag": "4.27", "SpType": "B1IV",
+         "RAJ2000": "08 09 29.3", "DEJ2000": "-47 20 45"},
+        # Chi Cygni at its brightest: Hipparcos has it, far fainter, under the same number.
+        {"HR": "7564", "HD": "187796", "Name": "Chi Cyg", "Vmag": "4.23", "SpType": "S7",
+         "RAJ2000": "19 50 33.9", "DEJ2000": "+32 54 51"},
+    ]  # fmt: skip
+    hips = [hip(97629, 297.6414, 32.9141, 7.91, HD="187796")]
+    missing = primary.not_in_hipparcos(bsc, hips)
+    assert [r["HD"] for r in missing] == ["68243"]
+    answer = (
+        b"source_id,ra,dec,pmra,pmdec,phot_g_mean_mag,parallax,parallax_error\n"
+        b"5519266900766220800,122.372,-47.3452,-6.1,9.9,4.196,2.605,0.123\n"
+    )
+    (star,) = primary.unlisted(missing, ask=lambda _: answer)
+    assert star["label"] == "Gamma1 Vel" and star["gaia"] == 5519266900766220800
+    (row,) = primary.assemble([], {}, [], {}, [], [], [], [star])
+    assert (row["id"], row["hd"], row["mag"], row["mag_src"]) == ("2203206", "68243", "4.27", "B")
+    assert "cen_plx" not in row  # its distance comes from Gaia's own row, with its fit's quality
+
+
+def test_a_cached_answer_to_another_question_is_refused(tmp_path):
+    from starsearch.mapdata.build import keeper
+
+    keep = keeper(tmp_path)
+    assert keep("x", lambda: 1, [1, 2]) == 1
+    assert keep("x", lambda: 9, [1, 2]) == 1
+    with pytest.raises(ValueError, match="another question"):
+        keep("x", lambda: 9, [1, 2, 3])

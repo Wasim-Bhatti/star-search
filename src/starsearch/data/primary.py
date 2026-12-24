@@ -13,14 +13,19 @@ Approach and trade-offs:
       with a large parallax instead would let in thousands of faults;
     - bright: Hipparcos, which measured every star the eye can see, including the few that
       are too bright for Gaia;
+    - missed: two hand-checked censuses of our nearest neighbours, for the stars Gaia could
+      not measure (``censuses.py``);
     - names: the IAU's approved star names, the Bright Star Catalogue (Bayer letters and
       Flamsteed numbers) and the Fifth Catalogue of Nearby Stars (Gliese numbers).
+
+    A few stars bright enough to see were never in Hipparcos (Gamma1 Velorum is one). They are
+    found by comparing with the Bright Star Catalogue and measured by Gaia (``unlisted``).
 
     Hipparcos and Gaia are joined by Gaia's own table of matches, then by position for the
     few it leaves out, so that no star is drawn twice. A star only Gaia saw has no V
     magnitude, so V is worked out from Gaia's G and colour by Gaia's published formula and
     marked as such. The rows come out in the shape ``base_catalogue.build`` already reads,
-    so every rule after this point is unchanged. The cost: five requests in place of one,
+    so every rule after this point is unchanged. The cost: six requests in place of one,
     and the faint companions AT-HYG listed without a measured distance are gone.
 """
 
@@ -33,7 +38,7 @@ import re
 import urllib.parse
 from collections.abc import Iterable, Mapping
 
-from starsearch.data import gaia, vizier
+from starsearch.data import censuses, gaia, vizier
 from starsearch.data.http import fetch
 
 LY_PER_PC = 3.26156
@@ -47,7 +52,8 @@ ARCHIVE_ROW_LIMIT = 50_000
 IAU_NAMES_URL = "https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt"
 CREDIT = (
     "Gaia Catalogue of Nearby Stars (J/A+A/649/A6), Hipparcos (I/239), IAU star names, "
-    "Bright Star Catalogue (V/50), Fifth Catalogue of Nearby Stars (J/A+A/670/A19)"
+    "10 parsec sample (J/A+A/650/A201), Bright Star Catalogue (V/50), "
+    "Fifth Catalogue of Nearby Stars (J/A+A/670/A19)"
 )
 
 GREEK = {
@@ -132,12 +138,13 @@ def _row(**kw: object) -> dict[str, str]:
 
 def assemble(
     hip_rows: Iterable[Mapping[str, str]],
-    hip_plx: Mapping[int, tuple[float, float]],
+    hip_plx: Mapping[int, tuple],
     near_rows: Iterable[Mapping[str, str]],
     hip_to_gaia: Mapping[int, int],
     bsc_rows: Iterable[Mapping[str, str]],
     iau: Iterable[Mapping],
     cns_rows: Iterable[Mapping[str, str]],
+    census: Iterable[Mapping] = (),
 ) -> list[dict[str, str]]:
     """Join the catalogues into one row per star, in the shape ``base_catalogue`` reads.
 
@@ -146,6 +153,8 @@ def assemble(
     near = {
         int(r["GaiaEDR3"]): r for r in near_rows if (num(r.get("Dist50")) or 9) <= NEAR_PC / 1e3
     }
+    census = list(census)
+    listed = {c["hip"] for c in census if c["hip"]}
     by_hd = {r["HD"]: parse_bsc_name(r.get("Name", "")) for r in bsc_rows if r.get("HD")}
     gj_by_gaia, gj_by_hip = {}, {}
     for r in cns_rows:
@@ -174,10 +183,10 @@ def assemble(
         if ra is None or dec is None or v is None:
             continue
         hip = int(r["HIP"])
-        plx, err = hip_plx.get(hip, (None, None))
+        plx, err = hip_plx.get(hip, (None, None))[:2]
         g = hip_to_gaia.get(hip)
         close = plx is not None and err and plx >= NEAR_PLX_MAS and plx / err >= 10
-        if not (v <= BRIGHT_V or close or g in near):
+        if not (v <= BRIGHT_V or close or g in near or hip in listed):
             continue
         pmra, pmdec = num(r.get("pmRA")) or 0.0, num(r.get("pmDE")) or 0.0
         pos = moved(ra, dec, pmra, pmdec, 8.75)
@@ -259,8 +268,65 @@ def assemble(
                 absmag=None,
             )  # fmt: skip
         )
+    _add_census(out, census)
     _give_names(out, iau)
     return out
+
+
+def _add_census(rows: list[dict[str, str]], census: list[Mapping]) -> None:
+    """Give our stars the census's distance where it has a better one, and add the stars we
+    lack. Each of our stars answers for at most one census star, found by its number first and
+    otherwise by lying within 5 arcseconds at a similar brightness."""
+    by_gaia = {r["gaia"]: r for r in rows if r["gaia"]}
+    by_hip = {r["hip"]: r for r in rows if r["hip"]}
+    cells: dict[tuple[int, int], list[dict[str, str]]] = {}
+    for r in rows:
+        cells.setdefault((int(float(r["ra"]) * 15), int(float(r["dec"]) // 1)), []).append(r)
+    taken: set[str] = set()
+
+    def give(row: dict[str, str], c: Mapping) -> None:
+        taken.add(row["id"])
+        if c["own"]:
+            row.update(cen_plx=repr(c["plx"]), cen_err=repr(c["err"]), cen_source=c["source"])
+
+    left = []
+    for c in census:
+        row = by_hip.get(str(c["hip"])) or by_gaia.get(str(c["gaia"]))
+        if row is not None and row["id"] not in taken:
+            give(row, c)
+        elif row is None:
+            left.append(c)
+    for c in sorted(left, key=lambda c: c["g"] if c["g"] is not None else c["v"]):
+        ra, dec = moved(c["ra"], c["dec"], c["pmra"], c["pmdec"], 2000.0 - c["epoch"])
+        colour = c["bp"] - c["rp"] if None not in (c["bp"], c["rp"]) else None
+        worked = v_from_gaia(c["g"], colour) if None not in (c["g"], colour) else None
+        v = c["v"] if c["v"] is not None else worked
+        mag = v if v is not None else c["g"]
+        close = [
+            (separation_arcsec((ra, dec), (float(r["ra"]) * 15, float(r["dec"]))), r["id"], r)
+            for i in (-1, 0, 1)
+            for j in (-1, 0, 1)
+            for r in cells.get((int(ra) + i, int(dec // 1) + j), [])
+            if r["id"] not in taken and abs(float(r["mag"]) - mag) < 2.5
+        ]
+        if close and min(close, key=lambda t: t[:2])[0] < 5.0:
+            give(min(close, key=lambda t: t[:2])[2], c)
+            continue
+        row = _row(
+            id=c["hip"] or c["id"], hip=c["hip"], hd=c.get("hd"), gaia=c["gaia"], tyc="", proper="",
+            bayer="", flam="", con="", gl=c["gj"], label=c["label"],
+            ra=repr(ra / 15.0), dec=repr(dec), mag=round(mag, 3),
+            mag_src=c.get("band", "C") if c["v"] is not None else "GV" if v is not None else "G",
+            ci="", bp_rp=round(colour, 4) if colour is not None else None, spect=c["spect"],
+            pmra=c["pmra"], pmdec=c["pmdec"], rv=c["rv"], dist=1000.0 / c["plx"],
+            dist_src="CENSUS", absmag=None,
+        )  # fmt: skip
+        # why: a parallax copied from Gaia or Hipparcos comes in from there, with its fit's quality.
+        if not (c["copied"] and (c["gaia"] or c["hip"])):
+            row.update(cen_plx=repr(c["plx"]), cen_err=repr(c["err"]), cen_source=c["source"])
+        rows.append(row)
+        cells.setdefault((int(ra), int(dec // 1)), []).append(row)
+        taken.add(row["id"])
 
 
 def _give_names(rows: list[dict[str, str]], iau: Iterable[Mapping]) -> None:
@@ -284,6 +350,81 @@ def _give_names(rows: list[dict[str, str]], iau: Iterable[Mapping]) -> None:
                 star = min(near, key=lambda t: t[:2])[2]
         if star is not None and not star["proper"]:
             star["proper"] = n["name"]
+
+
+UNLISTED_ID_BASE = 2_200_000
+
+
+def _degrees(ra: str, dec: str) -> tuple[float, float]:
+    h, m, s = (float(x) for x in ra.split())
+    d, dm, ds = (abs(float(x)) for x in dec.split())
+    return 15 * (h + m / 60 + s / 3600), (-1 if dec.startswith("-") else 1) * (
+        d + dm / 60 + ds / 3600
+    )
+
+
+def not_in_hipparcos(bsc: Iterable[Mapping[str, str]], hips: list[Mapping[str, str]]) -> list:
+    """Bright Star Catalogue entries Hipparcos has under no HD number and at no nearby place.
+
+    A star that is only sometimes bright is in Hipparcos under a fainter magnitude, so it is
+    found there by its number and is not mistaken for a missing one."""
+    known = {r["HD"] for r in hips if r.get("HD")}
+    cells: dict[tuple[int, int], list[tuple[float, float, float]]] = {}
+    for r in hips:
+        if r.get("RAICRS") and r.get("Vmag"):
+            ra, dec = float(r["RAICRS"]), float(r["DEICRS"])
+            cells.setdefault((int(ra), int(dec // 1)), []).append((ra, dec, float(r["Vmag"])))
+    out = []
+    for r in bsc:
+        v = num(r.get("Vmag"))
+        if v is None or v > BRIGHT_V or not r.get("HD") or not r.get("RAJ2000"):
+            continue
+        ra, dec = _degrees(r["RAJ2000"], r["DEJ2000"])
+        near = [
+            s
+            for i in (-1, 0, 1)
+            for j in (-1, 0, 1)
+            for s in cells.get((int(ra) + i, int(dec // 1) + j), [])
+            if separation_arcsec((ra, dec), s[:2]) < 20 and abs(s[2] - v) < 1.5
+        ]
+        if r["HD"] not in known and not near:
+            out.append(dict(r) | {"ra": ra, "dec": dec, "v": v})
+    return out
+
+
+def unlisted(stars: list[dict], ask=None) -> list[dict]:
+    """The same stars as Gaia measured them, in the shape of a census entry."""
+    out = []
+    for r in stars:
+        adql = (
+            "SELECT TOP 1 source_id, ra, dec, pmra, pmdec, phot_g_mean_mag, parallax, "
+            "parallax_error FROM gaiadr3.gaia_source WHERE 1 = CONTAINS(POINT('ICRS', ra, dec), "
+            f"CIRCLE('ICRS', {r['ra']:.6f}, {r['dec']:.6f}, 0.003)) AND phot_g_mean_mag BETWEEN "
+            f"{r['v'] - 1.5:.2f} AND {r['v'] + 1.0:.2f} ORDER BY phot_g_mean_mag"
+        )
+        body = urllib.parse.urlencode(
+            {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": adql}
+        ).encode()
+        answer = ask(body) if ask else fetch(
+            gaia.TAP_SYNC, data=body, method="POST", timeout=300, retries=4, backoff_s=30
+        )[1]  # fmt: skip
+        for g in csv.DictReader(io.StringIO(answer.decode())):
+            if not g["parallax"]:
+                continue
+            flam, bayer, con = parse_bsc_name(r.get("Name", ""))
+            name = f"{bayer or flam} {con}" if bayer or flam else f"HD {r['HD']}"
+            out.append(
+                {
+                    "id": UNLISTED_ID_BASE + int(r["HR"]), "label": name, "gj": "", "hip": None,
+                    "gaia": int(g["source_id"]), "ra": float(g["ra"]), "dec": float(g["dec"]),
+                    "epoch": 2016.0, "pmra": num(g["pmra"]) or 0.0, "pmdec": num(g["pmdec"]) or 0.0,
+                    "v": r["v"], "g": num(g["phot_g_mean_mag"]), "bp": None, "rp": None,
+                    "spect": r.get("SpType", ""), "rv": None, "plx": float(g["parallax"]),
+                    "err": float(g["parallax_error"]), "source": "Gaia DR3", "own": False,
+                    "copied": True, "hd": r["HD"], "band": "B",
+                }
+            )  # fmt: skip
+    return out
 
 
 def hip_to_gaia(get=None) -> dict[int, int]:
@@ -331,19 +472,22 @@ def download() -> tuple[list[dict[str, str]], list[dict]]:
         }
         | everything
     )
-    bsc, u4 = vizier.query({"-source": "V/50/catalog", "-out": "HR,Name,HD"} | everything)
-    cns, u5 = vizier.query(
-        {"-source": "J/A+A/670/A19/cns5", "-out": "GJ,Comp,GaiaDR3,HIP"} | everything
+    bsc, u4 = vizier.query(
+        {"-source": "V/50/catalog", "-out": "HR,Name,HD,Vmag,SpType,RAJ2000,DEJ2000"} | everything
     )
+    census_extra = unlisted(not_in_hipparcos(bsc, hip_rows))
+    print("bright stars Hipparcos never listed:", [c["label"] for c in census_extra])
+    reyle, cns, census_sources = censuses.download()
+    census = [*censuses.reyle_stars(reyle), *censuses.cns5_stars(cns), *census_extra]
     iau = parse_iau_names(fetch(IAU_NAMES_URL, timeout=120, retries=1)[1].decode("utf-8"))
     xmatch = hip_to_gaia()
-    rows = assemble(hip_rows, plx, near, xmatch, bsc, iau, cns)
+    rows = assemble(hip_rows, plx, near, xmatch, bsc, iau, cns, census)
     sources = [
         {"name": "Hipparcos main catalogue (I/239/hip_main)", "url": u1, "rows": len(hip_rows)},
         {"name": "Hipparcos parallaxes (I/311/hip2)", "url": u2, "rows": len(plx)},
         {"name": "Gaia Catalogue of Nearby Stars (J/A+A/649/A6)", "url": u3, "rows": len(near)},
         {"name": "Bright Star Catalogue (V/50)", "url": u4, "rows": len(bsc)},
-        {"name": "Fifth Catalogue of Nearby Stars (J/A+A/670/A19)", "url": u5, "rows": len(cns)},
+        *census_sources,
         {"name": "IAU Catalog of Star Names", "url": IAU_NAMES_URL, "rows": len(iau)},
         {"name": "gaiadr3.hipparcos2_best_neighbour", "url": gaia.TAP_SYNC, "rows": len(xmatch)},
     ]

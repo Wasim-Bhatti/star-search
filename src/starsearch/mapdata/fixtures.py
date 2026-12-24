@@ -13,6 +13,10 @@ temperatures, faint neighbours), packs them in the browser format, fetches three
 light curves (Algol, Polaris, Proxima Centauri) from the public TESS bucket, writes
 their display copies, and writes period, amplitude and matches files that are clearly
 labelled **illustrative**, because the real ones come from CORE code not yet run.
+
+The committed fixtures were cut on 2026-12-14. ``--add-columns`` gives them any column added to
+the format since, empty except for Alpha Centauri B's note, and leaves every value the browser
+tests are written against as it was.
 """
 
 from __future__ import annotations
@@ -21,6 +25,8 @@ import argparse
 import csv
 import json
 import random
+import shutil
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -65,11 +71,32 @@ def amplitude_provisional(flux_rel: np.ndarray) -> float:
     return float(np.percentile(flux_rel, 95) - np.percentile(flux_rel, 5))
 
 
+def add_columns(stars: Path) -> list[str]:
+    """Bring an older fixtures folder up to the format; returns the columns it added."""
+    index = json.loads((stars / "columns.json").read_text(encoding="utf-8"))
+    names = json.loads((stars / "text.json").read_text(encoding="utf-8"))["proper"]
+    have = {c["name"] for c in index["columns"]}
+    empty = [dict.fromkeys([*pack.COLUMNS, *pack.TEXT]) for _ in names]
+    empty[names.index("Toliman")]["dist_note"] = "companion"
+    with tempfile.TemporaryDirectory() as tmp:
+        fresh = pack.pack(empty, Path(tmp))
+        added = [c for c in fresh["columns"] if c["name"] not in have]
+        for c in added:
+            shutil.copy(Path(tmp) / c["file"], stars / c["file"])
+    index["columns"] += added
+    (stars / "columns.json").write_text(json.dumps(index, indent=1) + "\n", encoding="utf-8")
+    return [c["name"] for c in added]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--catalogue", type=Path, required=True)
+    parser.add_argument("--catalogue", type=Path)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--add-columns", action="store_true")
     args = parser.parse_args(argv)
+    if args.add_columns:
+        print("added", add_columns(args.out / "stars"))
+        return 0
     rows = list(csv.DictReader((args.catalogue / "base_catalogue.csv").open(encoding="utf-8")))
     stars = choose(rows)
     manifest = json.loads((args.catalogue / "manifest.json").read_text(encoding="utf-8"))

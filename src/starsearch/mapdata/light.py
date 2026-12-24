@@ -41,6 +41,21 @@ SHARED_LIGHT_RAD = np.radians(120 / 3600)
 AMPLITUDE = "highest minus lowest point of the folded light curve, as a share of the usual light"
 
 
+#: Middle nine tenths of the light spread over more than this many times the star's usual light.
+LOST_IN_GLARE = 1.5
+
+
+def lost_in_glare(relative: np.ndarray) -> bool:
+    """True where the curve cannot be this star's own light.
+
+    TESS takes the sky's glow away. For a faint star beside a bright one what is left can be near
+    nothing, and noise divided by nearly nothing swings wildly: GJ 896 B once "changed by 322%"
+    on the site, and Upsilon Carinae's partner by a million times. The largest honest swing here
+    is U Cephei's, 0.8."""
+    low, high = np.nanpercentile(relative, [5, 95])
+    return bool(high - low > LOST_IN_GLARE)
+
+
 def fetch_copy(tic_id: int, sector: int, path: Path) -> str | None:
     """Stores one star's copy; returns what went wrong, or None."""
     try:
@@ -182,7 +197,12 @@ def main(argv: list[str] | None = None) -> int:
     print(f"could not fetch {len(failed)}", flush=True)
     if args.fetch_only:
         return 0
-    ready = [j for j in jobs if j[2].exists()]
+    copied = [j for j in jobs if j[2].exists()]
+    glare = {j[0] for j in copied if lost_in_glare(read_copy(j[2])[2])}
+    failed |= {tic: "its own light is lost in the glare of its neighbours" for tic in glare}
+    (args.out / "failed.json").write_text(json.dumps(failed, indent=1), encoding="utf-8")
+    print(f"lost in glare: {len(glare)}")
+    ready = [j for j in copied if j[0] not in glare]
     with ProcessPoolExecutor() as pool:
         records = list(pool.map(measure, *zip(*ready, strict=True), chunksize=32))
     lines = "".join(json.dumps(r) + "\n" for r in records)

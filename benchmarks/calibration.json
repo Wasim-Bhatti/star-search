@@ -1,0 +1,138 @@
+{
+ "hipparcos": {
+  "extra_mas": 0.566,
+  "ordinary": {
+   "stars": 87102,
+   "within_1_published": 0.582,
+   "within_1": 0.683,
+   "within_2": 0.951
+  },
+  "disturbed": {
+   "stars": 2968,
+   "within_1_published": 0.518,
+   "within_1": 0.723,
+   "within_2": 0.959
+  }
+ },
+ "radius": {
+  "Gaia DR3 FLAME": [
+   {
+    "stars": 111,
+    "middle": 1.042,
+    "p68": 1.079,
+    "p95": 1.206
+   },
+   {
+    "stars": 68,
+    "middle": 0.981,
+    "p68": 1.059,
+    "p95": 1.204
+   },
+   {
+    "stars": 10,
+    "middle": 0.964,
+    "p68": 1.109,
+    "p95": 1.247
+   }
+  ],
+  "From colours (JSDC v2, Bourges et al. 2017)": [
+   {
+    "stars": 144,
+    "middle": 0.983,
+    "p68": 1.094,
+    "p95": 1.277
+   },
+   {
+    "stars": 172,
+    "middle": 0.987,
+    "p68": 1.095,
+    "p95": 1.227
+   },
+   {
+    "stars": 67,
+    "middle": 1.023,
+    "p68": 1.077,
+    "p95": 1.171
+   }
+  ],
+  "TIC (version 20190415)": [
+   {
+    "stars": 151,
+    "middle": 0.99,
+    "p68": 1.061,
+    "p95": 1.162
+   },
+   {
+    "stars": 133,
+    "middle": 0.971,
+    "p68": 1.066,
+    "p95": 1.215
+   },
+   {
+    "stars": 36,
+    "middle": 0.941,
+    "p68": 1.102,
+    "p95": 1.442
+   }
+  ],
+  "Derived (absolute magnitude, Mamajek bolometric correction, Stefan-Boltzmann)": [
+   {
+    "stars": 185,
+    "middle": 1.012,
+    "p68": 1.078,
+    "p95": 1.385
+   },
+   {
+    "stars": 184,
+    "middle": 0.987,
+    "p68": 1.08,
+    "p95": 1.803
+   },
+   {
+    "stars": 74,
+    "middle": 0.919,
+    "p68": 1.273,
+    "p95": 2.346
+   }
+  ]
+ },
+ "luminosity": {
+  "Gaia DR3 FLAME": {
+   "stars": 96,
+   "middle": 1.017,
+   "p68": 1.068,
+   "p95": 1.281
+  },
+  "From colours (JSDC v2, Bourges et al. 2017)": null,
+  "TIC (version 20190415)": {
+   "stars": 73,
+   "middle": 1.003,
+   "p68": 1.031,
+   "p95": 1.093
+  },
+  "Derived (absolute magnitude, Mamajek bolometric correction, Stefan-Boltzmann)": {
+   "stars": 175,
+   "middle": 1.006,
+   "p68": 1.067,
+   "p95": 1.199
+  }
+ },
+ "luminosity_cool": {
+  "Gaia DR3 FLAME": null,
+  "From colours (JSDC v2, Bourges et al. 2017)": null,
+  "TIC (version 20190415)": null,
+  "Derived (absolute magnitude, Mamajek bolometric correction, Stefan-Boltzmann)": {
+   "stars": 13,
+   "middle": 0.959,
+   "p68": 1.167,
+   "p95": 1.236
+  }
+ },
+ "estimates": {
+  "stars": 443,
+  "middle": 1.005,
+  "p68": 1.084,
+  "p95": 1.289,
+  "within_20": 0.928
+ }
+}

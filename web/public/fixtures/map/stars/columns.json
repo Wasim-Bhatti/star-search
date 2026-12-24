@@ -358,6 +358,41 @@
     "VAR:"
    ],
    "bytes": 50
+  },
+  {
+   "name": "plx_err_used_mas",
+   "file": "plx_err_used_mas.bin",
+   "dtype": "<f4",
+   "unit": "mas",
+   "description": "the realistic error we use (distance.py)",
+   "bytes": 200
+  },
+  {
+   "name": "radius_factor",
+   "file": "radius_factor.bin",
+   "dtype": "<f4",
+   "unit": "",
+   "description": "true width within this many times either way, 2 in 3 stars",
+   "bytes": 200
+  },
+  {
+   "name": "lum_factor",
+   "file": "lum_factor.bin",
+   "dtype": "<f4",
+   "unit": "",
+   "description": "the same margin for the luminosity",
+   "bytes": 200
+  },
+  {
+   "name": "dist_note",
+   "file": "dist_note.bin",
+   "dtype": "u1",
+   "unit": "",
+   "description": "why to take extra care: companion, or disagree; null = none",
+   "categories": [
+    "companion"
+   ],
+   "bytes": 50
   }
  ],
  "text": {

@@ -44,8 +44,56 @@ def test_names():
     assert deep.tidy_name("2MASX_J00") == ""
 
 
-def test_the_desi_question_is_built_only_from_known_words():
-    q = deep.desi_query("GALAXY", 0.2, 1.6, 25)
-    assert "zwarn=0" in q and "random_id < 25" in q and "glat between 54 and 58" in q
-    with pytest.raises(ValueError):
-        deep.desi_query("STAR'; drop", 0, 1)
+def test_the_survey_questions_are_built_only_from_known_words():
+    q = deep.desi_query("GALAXY", 0.2, 1.6)
+    assert "zwarn=0" in q and "glat between 54 and 58" in q
+    s = deep.sdss_query("QSO", 0.8, 5.0)
+    assert "zwarning=0" in s and "scienceprimary=1" in s and "glat between 54 and 58" in s
+    for ask in (deep.desi_query, deep.sdss_query):
+        with pytest.raises(ValueError):
+            ask("STAR'; drop", 0, 1)
+
+
+def test_a_galaxy_in_both_surveys_is_counted_once():
+    desi = np.array([[100.0, 55.0, 0.1], [200.0, 56.0, 0.2]])
+    sdss = np.array([[100.0, 55.0 + 1 / 3600, 0.1], [100.0, 55.0 + 9 / 3600, 0.1]])
+    together = deep.join(desi, sdss)
+    assert len(together) == 3  # one arcsecond apart is the same galaxy, nine is another
+    assert len(deep.join(desi, np.empty((0, 3)))) == 2
+
+
+def test_thinning_is_fair_and_the_same_every_time():
+    rng = np.random.default_rng(1)
+    rows = np.column_stack([rng.uniform(0, 360, 40_000), rng.uniform(54, 58, 40_000)])
+    far = np.column_stack([rows, np.full(40_000, 0.9)])
+    kept = deep.thinned(far)
+    assert len(kept) == pytest.approx(10_000, rel=0.03)
+    assert np.array_equal(kept, deep.thinned(far[::-1]))
+    assert kept[:, 0].mean() == pytest.approx(180, abs=4)
+    assert len(deep.thinned(np.column_stack([rows, np.full(40_000, 0.2)]))) == 40_000
+
+
+def test_thinning_draws_no_edge():
+    # A sudden change in how many we keep would look like a wall in the universe.
+    z = np.linspace(0.0, 1.6, 1601)
+    share = deep.kept_share(z)
+    assert share[0] == 1.0 and share[-1] == 0.25
+    assert np.abs(np.diff(share)).max() < 0.005
+
+
+def test_a_direction_nobody_looked_in_is_reported():
+    rng = np.random.default_rng(2)
+    glon = rng.uniform(0, 360, 50_000)
+    assert deep.uncovered(glon) == []
+    assert deep.uncovered(glon[(glon < 96) | (glon >= 100)]) == [[96, 98], [98, 100]]
+
+
+def test_globular_cluster_names_and_distances():
+    listed = {
+        "_collections": {"MWglobularclusters": ["NGC104", "Terzan3"]},
+        "NGC104": {"ra": 6.024, "dec": -72.081, "distance": 4.52},
+        "Terzan3": {"ra": 247.16, "dec": -35.34, "distance": 7.64},
+    }
+    a, b = deep.globular_clusters(listed)
+    assert (a["name"], b["name"]) == ("NGC 104", "Terzan 3")
+    assert a["ly"] == pytest.approx(14_742, abs=2) and a["l"] == pytest.approx(305.9, abs=0.05)

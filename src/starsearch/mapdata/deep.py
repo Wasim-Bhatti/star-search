@@ -21,11 +21,18 @@ Approach and trade-offs:
     clusters look stretched along the line of sight.
 
     Folding the whole sky flat would smear the web into fog. So the DESI layers take one
-    thin cone, 4 degrees thick, 54 to 58 degrees above the disc, where DESI's first year
-    covers most longitudes. The walls and gaps are then real structure, and the black wedges
-    are sky DESI had not yet observed, not empty space. Past about 2.5 billion light years
-    one galaxy in four is kept (by DESI's own random number, not by choice), because the
-    screen cannot show more.
+    thin cone, 4 degrees thick, 54 to 58 degrees above the disc. No one survey covers all of
+    it: DESI's first release has two wedges with almost nothing, which the older SDSS had
+    filled long before, and SDSS has a hole that DESI fills. Until 2026-12-24 we showed DESI
+    alone and called its wedges sky "nobody has surveyed", which was false. The two are now
+    joined, a galaxy in both counted once (within 2 arcseconds), and ``uncovered`` reports
+    any direction still without data, so the page's words can be tested against the file.
+    The surveys do not go equally deep everywhere, so some directions look fuller: that is
+    observing time, not structure. Far out there are more galaxies than a screen can show, so
+    fewer and fewer are kept, at random: all of them up to redshift 0.2 (2.6 billion light
+    years), falling smoothly to one in four by 0.4. A sudden change would draw a circle round
+    us that is not in the sky, and until 2026-12-24 ours did, as did starting the quasars at
+    redshift 0.8. A cut of our own must never look like structure.
 
     Each object is two 16-bit numbers: its angle (steps of 0.0055 degrees) and the logarithm
     of its distance (steps of 0.02 percent), finer than a pixel at any zoom. That is 4 bytes
@@ -38,6 +45,7 @@ import argparse
 import csv
 import io
 import json
+import re
 import time
 import urllib.parse
 from pathlib import Path
@@ -49,29 +57,46 @@ from astropy.cosmology import Planck18
 
 from starsearch.data import vizier
 from starsearch.data.http import fetch
+from starsearch.mapdata.build import keeper
 
 LY_PER_PC = 3.26156
+#: Globular clusters with the distances of Baumgardt & Vasiliev 2021, which VizieR does not
+#: hold. Pinned to one release of galpy, so the file cannot change under us.
+GLOBULARS_URL = (
+    "https://raw.githubusercontent.com/jobovy/galpy/v1.12.2/galpy/orbit/named_objects.json"
+)
+SAME_OBJECT_ARCSEC = 2.0
+#: Fixed, so that two builds from the same archives keep the same one galaxy in four.
+THINNING_SEED = 20261224
 DATALAB_TAP = "https://datalab.noirlab.edu/tap/sync"
 #: Every distance is stored between these, in light years, on a log scale.
 LOG_MIN, LOG_MAX = 1.0, 11.0
 CONE_B = (54, 58)
-THIN_BEYOND_Z = 0.2
-KEEP_PERCENT = 25
+THIN_FROM_Z, THIN_TO_Z = 0.2, 0.4
+KEEP_AT_LEAST = 0.25
+QUASARS_FROM_Z = 0.1
 #: The Milky Way's centre, measured by watching a star orbit its black hole.
-GALACTIC_CENTRE_PC = 8178.0
+GALACTIC_CENTRE_PC = 8277.0
+#: The farthest galaxy with a distance measured from its spectrum: MoM-z14, redshift 14.44
+#: (Naidu et al. 2025), and where it is on the sky in degrees.
+FARTHEST_Z, FARTHEST_RA_DEC = 14.44, (150.0933, 2.2732)
 #: The distance today to the gas that sent the oldest light we can see (redshift 1,090).
 OLDEST_LIGHT_Z = 1090.0
 
 CREDITS = [
     "Star clusters: Hunt & Reffert 2023, A&A 673, A114 (VizieR J/A+A/673/A114), from Gaia DR3.",
-    "Globular clusters: W. E. Harris, catalogue of 1997 (VizieR VII/202).",
-    "Milky Way centre: GRAVITY Collaboration 2019, A&A 625, L10.",
+    "Globular clusters: Baumgardt & Vasiliev 2021, MNRAS 505, 5957, and Vasiliev & Baumgardt "
+    "2021, MNRAS 505, 5978, read from the galpy software's list (Bovy 2015).",
+    "Milky Way centre: GRAVITY Collaboration 2022, A&A 657, L12.",
     "Galaxy distances: Tully et al. 2023, Cosmicflows-4, ApJ 944, 94 (VizieR J/ApJ/944/94).",
     "Galaxy names and brightness: Huchra et al. 2012, 2MASS Redshift Survey, ApJS 199, 26.",
     "Cosmic web and quasars: DESI Data Release 1 (DESI Collaboration 2026), CC BY 4.0, read "
     "from NOIRLab's Astro Data Lab. This research used data obtained with the Dark Energy "
     "Spectroscopic Instrument (DESI). DESI construction and operations is managed by the "
     "Lawrence Berkeley National Laboratory.",
+    "Cosmic web and quasars, where DESI has not looked: Sloan Digital Sky Survey, Data Release "
+    "17 (Abdurro'uf et al. 2022, ApJS 259, 35), www.sdss.org, from the same archive.",
+    "The farthest galaxy: Naidu et al. 2025 (arXiv 2505.11263).",
     "Redshift to distance: Planck 2018 cosmology, through Astropy.",
 ]
 
@@ -124,8 +149,18 @@ def _f(x: str | None) -> float | None:
 
 
 def open_clusters(rows) -> list[dict]:
-    """Bound groups of stars born together. 'o' open cluster, 'm' moving group, 'g' globular."""
-    keep = [r for r in rows if r["Type"] in "om" and (_f(r["dist50"]) or 0) > 0]
+    """Bound groups of stars born together. 'o' open cluster, 'm' moving group, 'g' globular.
+
+    Only the ones their authors call reliable: a signal above 5 (``CST``) and colours that look
+    like one family of stars more likely than not (``CMDCl50``). That is about four in seven."""
+    keep = [
+        r
+        for r in rows
+        if r["Type"] in "om"
+        and (_f(r["dist50"]) or 0) > 0
+        and (_f(r["CST"]) or 0) > 5
+        and (_f(r["CMDCl50"]) or 0) > 0.5
+    ]
     sky = SkyCoord(
         [float(r["RA_ICRS"]) for r in keep] * u.deg, [float(r["DE_ICRS"]) for r in keep] * u.deg
     )
@@ -136,12 +171,17 @@ def open_clusters(rows) -> list[dict]:
     ]  # fmt: skip
 
 
-def globular_clusters(rows) -> list[dict]:
+def globular_clusters(listed: dict) -> list[dict]:
+    """Balls of old stars. ``listed`` is galpy's file: distances in kiloparsecs, some with an
+    error. (Until 2026-12-24 these came from a list of 1997: Terzan 3 was 3.5 times too far.)"""
+    names = listed["_collections"]["MWglobularclusters"]
+    rows = [listed[n] for n in names]
+    sky = SkyCoord([r["ra"] for r in rows] * u.deg, [r["dec"] for r in rows] * u.deg)
     return [
-        {"name": r["ID"], "l": float(r["GLON"]), "ly": float(r["Rsun"]) * 1000 * LY_PER_PC}
-        for r in rows
-        if _f(r.get("Rsun")) and _f(r.get("GLON")) is not None
-    ]
+        {"name": re.sub(r"(?<=[A-Za-z])(?=\d)", " ", n), "l": float(g),
+         "ly": r["distance"] * 1000 * LY_PER_PC}
+        for n, r, g in zip(names, rows, sky.galactic.l.deg, strict=True)
+    ]  # fmt: skip
 
 
 def galaxies(cf4, survey) -> list[dict]:
@@ -172,22 +212,68 @@ def datalab(adql: str) -> list[list[float]]:
     url = DATALAB_TAP + "?" + urllib.parse.urlencode(
         {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "MAXREC": "2000000", "QUERY": adql}
     )  # fmt: skip
-    text = fetch(url, timeout=600, retries=2, max_bytes=200_000_000)[1].decode("utf-8")
+    for attempt in range(6):
+        text = fetch(url, timeout=600, retries=2, max_bytes=200_000_000)[1].decode("utf-8")
+        if not text.lstrip().startswith("<"):
+            break
+        # why: when the archive is busy it answers "200, all is well" with an error inside.
+        time.sleep(20 * (attempt + 1))
+    else:
+        raise OSError("the Data Lab archive is too busy; try again later")
     rows = csv.reader(io.StringIO(text))
     next(rows)
     return [[float(x) for x in r] for r in rows]
 
 
-def desi_query(kind: str, z_low: float, z_high: float, percent: int = 100) -> str:
+def desi_query(kind: str, z_low: float, z_high: float) -> str:
     """Good redshifts only (zwarn = 0), each object once, main survey, inside the thin cone."""
     if kind not in ("GALAXY", "QSO"):
         raise ValueError(kind)
-    thin = f" and random_id < {percent}" if percent < 100 else ""
     return (
-        f"select glon, z from desi_dr1.zpix where spectype='{kind}' and zwarn=0 "
+        f"select glon, glat, z from desi_dr1.zpix where spectype='{kind}' and zwarn=0 "
         f"and zcat_primary='t' and survey='main' and glat between {CONE_B[0]} and {CONE_B[1]} "
-        f"and z > {z_low} and z <= {z_high}{thin}"
+        f"and z > {z_low} and z <= {z_high}"
     )
+
+
+def sdss_query(kind: str, z_low: float, z_high: float) -> str:
+    """The same question put to SDSS: good redshifts, each object's best spectrum only."""
+    if kind not in ("GALAXY", "QSO"):
+        raise ValueError(kind)
+    return (
+        f"select glon, glat, z from sdss_dr17.specobj where class='{kind}' and zwarning=0 "
+        f"and scienceprimary=1 and glat between {CONE_B[0]} and {CONE_B[1]} "
+        f"and z > {z_low} and z <= {z_high}"
+    )
+
+
+def join(first: np.ndarray, second: np.ndarray) -> np.ndarray:
+    """Rows of (l, b, z) from both surveys, leaving out of ``second`` what ``first`` has."""
+    if not len(first) or not len(second):
+        return np.vstack([first.reshape(-1, 3), second.reshape(-1, 3)])
+    a = SkyCoord(first[:, 0] * u.deg, first[:, 1] * u.deg, frame="galactic")
+    b = SkyCoord(second[:, 0] * u.deg, second[:, 1] * u.deg, frame="galactic")
+    _, gap, _ = b.match_to_catalog_sky(a)
+    return np.vstack([first, second[gap.arcsec > SAME_OBJECT_ARCSEC]])
+
+
+def kept_share(z: np.ndarray) -> np.ndarray:
+    """How many of the galaxies at redshift ``z`` are kept: all of them, sliding to a quarter."""
+    return np.interp(z, [THIN_FROM_Z, THIN_TO_Z], [1.0, KEEP_AT_LEAST])
+
+
+def thinned(rows: np.ndarray) -> np.ndarray:
+    """A fair random share of the rows, set by redshift alone, and the same every time."""
+    rows = rows[np.lexsort(rows.T)]
+    chance = np.random.default_rng(THINNING_SEED).random(len(rows))
+    return rows[chance < kept_share(rows[:, 2])]
+
+
+def uncovered(glon: np.ndarray, width_deg: int = 2, share: float = 0.05) -> list[list[int]]:
+    """Directions [from, to) in degrees holding under ``share`` of the usual number of objects."""
+    count = np.histogram(np.asarray(glon) % 360.0, bins=np.arange(0, 361, width_deg))[0]
+    bare = count < share * np.median(count)
+    return [[k * width_deg, (k + 1) * width_deg] for k in np.flatnonzero(bare).tolist()]
 
 
 #: Places a visitor will know. The distance always comes from a catalogue row, never typed here:
@@ -218,11 +304,11 @@ LANDMARKS = [
 def landmarks(layers: dict[str, list[dict]]) -> list[dict]:
     out = [
         {"name": "Centre of the Milky Way", "what": "a black hole of 4 million Suns sits here",
-         "l": 0.0, "ly": GALACTIC_CENTRE_PC * LY_PER_PC, "source": "GRAVITY 2019"}
+         "l": 0.0, "ly": GALACTIC_CENTRE_PC * LY_PER_PC, "source": "GRAVITY 2022"}
     ]  # fmt: skip
     source = {
         "clusters": "Hunt & Reffert 2023",
-        "globulars": "Harris 1997",
+        "globulars": "Baumgardt & Vasiliev 2021",
         "galaxies": "Cosmicflows-4",
     }
     for name, what, layer, key in LANDMARKS:
@@ -234,10 +320,15 @@ def landmarks(layers: dict[str, list[dict]]) -> list[dict]:
         out.append(
             {"name": name, "what": what, "l": hit["l"], "ly": hit["ly"], "source": source[layer]}
         )
+    far = SkyCoord(*FARTHEST_RA_DEC, unit="deg").galactic
+    out.append(
+        {"name": "MoM-z14", "what": "the farthest galaxy with a measured distance",
+         "l": float(far.l.deg), "ly": comoving_ly_exact(FARTHEST_Z), "source": "Naidu 2025"}
+    )  # fmt: skip
     return out
 
 
-def write(out: Path, layers: dict[str, list[dict]], desi: dict[str, np.ndarray]) -> dict:
+def write(out: Path, layers: dict[str, list[dict]], web: dict[str, np.ndarray]) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     index: dict = {
         "format": "star-search-deep", "version": 1,
@@ -253,13 +344,14 @@ def write(out: Path, layers: dict[str, list[dict]], desi: dict[str, np.ndarray])
         index["layers"].append(
             {"id": name, "file": f"{name}.bin", "count": len(rows), "bytes": pairs.nbytes}
         )
-    for name, rows in desi.items():
-        ly = comoving_ly(rows[:, 1])
+    for name, rows in web.items():
+        ly = comoving_ly(rows[:, 2])
         pairs = encode(rows[:, 0], ly)
         pairs.tofile(out / f"{name}.bin")
         index["layers"].append(
-            {"id": name, "file": f"{name}.bin", "count": len(rows), "bytes": pairs.nbytes}
-        )
+            {"id": name, "file": f"{name}.bin", "count": len(rows), "bytes": pairs.nbytes,
+             "uncovered_deg": uncovered(rows[:, 0])}
+        )  # fmt: skip
     index["landmarks"] = [
         {**m, "l": round(m["l"], 3), "ly": float(f"{m['ly']:.4g}")} for m in landmarks(layers)
     ]
@@ -284,30 +376,44 @@ def comoving_ly_exact(z: float) -> float:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--cache", type=Path, help="keep and reuse downloads in this folder")
     args = parser.parse_args(argv)
-    whole = {"-out.max": "unlimited"}
-    clusters, _ = vizier.query(
-        {"-source": "J/A+A/673/A114/clusters", "-out": "Name,Type,N,RA_ICRS,DE_ICRS,dist50"} | whole
+    keep = keeper(args.cache)
+
+    def table(name: str, source: str, columns: str) -> list[dict[str, str]]:
+        ask = {"-source": source, "-out": columns, "-out.max": "unlimited"}
+        return keep(name, lambda: vizier.query(ask))[0]
+
+    clusters = table(
+        "clusters", "J/A+A/673/A114/clusters", "Name,Type,N,RA_ICRS,DE_ICRS,dist50,CST,CMDCl50"
     )
-    globs, _ = vizier.query({"-source": "VII/202/catalog", "-out": "ID,GLON,Rsun"} | whole)
-    cf4, _ = vizier.query(
-        {"-source": "J/ApJ/944/94", "-out": "PGC,DM,e_DM,Vcmb,RAJ2000,DEJ2000,GLON"} | whole
+    globs = json.loads(
+        keep("globulars", lambda: fetch(GLOBULARS_URL, timeout=120, retries=1)[1]).decode("utf-8")
     )
-    survey, _ = vizier.query(
-        {"-source": "J/ApJS/199/26/table3", "-out": "RAJ2000,DEJ2000,Kcmag,CAT"} | whole
-    )
+    cf4 = table("cf4", "J/ApJ/944/94", "PGC,DM,e_DM,Vcmb,RAJ2000,DEJ2000,GLON")
+    survey = table("survey", "J/ApJS/199/26/table3", "RAJ2000,DEJ2000,Kcmag,CAT")
     layers = {
         "clusters": open_clusters(clusters),
         "globulars": globular_clusters(globs),
         "galaxies": galaxies(cf4, survey),
     }
     print({k: len(v) for k, v in layers.items()})
-    desi = {
-        "web": np.array(datalab(desi_query("GALAXY", 0.003, THIN_BEYOND_Z))),
-        "web_far": np.array(datalab(desi_query("GALAXY", THIN_BEYOND_Z, 1.6, KEEP_PERCENT))),
-        "quasars": np.array(datalab(desi_query("QSO", 0.8, 5.0))),
+
+    def both(kind: str, z_low: float, z_high: float) -> np.ndarray:
+        name = f"{kind}_{z_low}_{z_high}"
+        desi_rows = np.array(keep(f"desi_{name}", lambda: datalab(desi_query(kind, z_low, z_high))))
+        sdss_rows = np.array(keep(f"sdss_{name}", lambda: datalab(sdss_query(kind, z_low, z_high))))
+        joined = join(desi_rows, sdss_rows)
+        print(f"{kind} {z_low}-{z_high}: DESI {len(desi_rows)}, SDSS {len(sdss_rows)}, "
+              f"together {len(joined)}")  # fmt: skip
+        return joined
+
+    web = {
+        "web": both("GALAXY", 0.003, THIN_FROM_Z),
+        "web_far": thinned(both("GALAXY", THIN_FROM_Z, 1.6)),
+        "quasars": both("QSO", QUASARS_FROM_Z, 5.0),
     }
-    index = write(args.out, layers, desi)
+    index = write(args.out, layers, web)
     print(json.dumps([(x["id"], x["count"], x["bytes"]) for x in index["layers"]]))
     for m in index["landmarks"]:
         print(f"{m['name']:28} {m['ly']:.4g} ly  l={m['l']}")

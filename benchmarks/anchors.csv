@@ -1,0 +1,10 @@
+name,layer,parsecs,error_pc,how,source
+Centre of the Milky Way,landmark,8277,34,a star's orbit round the black hole,"GRAVITY Collaboration 2022, A&A 657, L12"
+Pleiades,landmark,136.2,1.2,radio telescopes joined across the Earth,"Melis et al. 2014, Science 345, 1029"
+Large Magellanic Cloud,landmark,49590,550,pairs of eclipsing stars,"Pietrzynski et al. 2019, Nature 567, 200"
+Small Magellanic Cloud,landmark,62440,940,pairs of eclipsing stars,"Graczyk et al. 2020, ApJ 904, 13"
+Andromeda Galaxy,landmark,761000,11000,pulsing stars,"Li et al. 2021, ApJ 920, 84"
+Triangulum Galaxy,landmark,840000,11000,pulsing stars,"Breuval et al. 2023, ApJ 951, 118"
+Whirlpool Galaxy,landmark,8580000,100000,the brightest red giants,"McQuinn et al. 2016, ApJ 826, 21"
+Sombrero Galaxy,landmark,9550000,340000,the brightest red giants,"McQuinn et al. 2016, AJ 152, 144"
+Messier 106,galaxies,7576000,112000,gas orbiting a black hole,"Reid, Pesce and Riess 2019, ApJL 886, L27"
