@@ -16,8 +16,10 @@ His decisions in force for Star Search, in his words where he gave them. Every d
 - 2026-12-15. Big stars such as Arcturus and Betelgeuse draw larger than Algol-sized ones. Built in `8e8b63b`.
 
 - 2026-12-24. Accuracy comes first: "This is our #1 goal. Accuracy." The plan offered was accepted: fix what the audit found "and make sure we add really good testing measures and record how we do it in our documentation as we go". So: [`../quality/accuracy.md`](../quality/accuracy.md).
-- 2026-12-24. The site will have two ways of looking, **Explore** and **Science**: "Sounds great." Not built yet.
-- 2026-12-24. Changing the centre of the map and going back is wanted, "accurate in anyway we can". Planned, not built.
+- 2026-12-24. The site will have two ways of looking, **Explore** and **Science**: "Sounds great." Built in the 3D view.
+- 2026-12-24. Changing the centre of the map and going back is wanted, "accurate in anyway we can". Built in the 3D view.
+- 2026-12-24. "we need it to be 3D ... essentially an incredibly cool game that can run on the browser, but also be used as a learning and proper scientific tool." "This is supposed to be an incredible timeless tool for humans to explore and find out more about our universe." Blender may be used for models "at any point". So: the page `/space`.
+- 2026-12-24. The reviewing is his: "leave those parts to me and still keep them coming, if more is required for my learning". He starts when the platform is at a level where it matters more for both sides.
 - 2026-12-24. Wasim: "I am an astronomer." He can judge the science. An outside review still needs somebody who did not make it.
 
 ## Who writes the code, and his review
@@ -36,5 +38,6 @@ His decisions in force for Star Search, in his words where he gave them. Every d
 
 ## Waiting for him
 
+0. Whether the 3D view becomes the front door (`/`), with the flat map beside it.
 1. Review CORE C1 to C6 (140 lines): [`../learning/LEARNING_MAP.md`](../learning/LEARNING_MAP.md).
 2. Try the preview on his own devices: [`../quality/release-checklist.md`](../quality/release-checklist.md).

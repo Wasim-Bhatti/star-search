@@ -35,6 +35,9 @@ reviewed before any CORE code reaches `main`:
 | C4 | `find_period` (with `to_grid`, `spectrum`, `fold_scatter`, `folded`, `_best_near`) | 50 | [C4](walkthroughs/2026-12-23-period.md) |
 | C5 | `fingerprint` (with `wave`) | 10 | [C5 and C6](walkthroughs/2026-12-23-fingerprint.md) |
 | C6 | `nearest` (with `same_footing`) | 16 | [C5 and C6](walkthroughs/2026-12-23-fingerprint.md) |
+| C7 | `place`, `seenFrom`, `magnitudeAt`, `directionError` (TypeScript) | 30 | [Any centre](walkthroughs/2026-12-24-any_centre.md) |
+| C8 | `planFlight` (with `fromEnd`) (TypeScript) | 32 | [Flight](walkthroughs/2026-12-24-flight.md) |
+| C9 | `planetPlace` (with `eccentricAnomaly`, `pointOn`, `elementsOn`) (TypeScript) | 40 | [Where are the planets?](walkthroughs/2026-12-24-where_are_the_planets.md) |
 
 Study them in that order. The public map will be built on them only after this table is
 empty, or `docs/product/roadmap.md` says which unreviewed CORE code a public page uses.
@@ -100,6 +103,23 @@ nothing else changed.
 | 37 | `src/starsearch/mapdata/calibrate.py` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" docstring | | Measuring your own error against something better, the habit behind every good evaluation |
 | 38 | `src/starsearch/truth/score.py` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" docstring | | The difference between testing code and testing truth; what a benchmark can and cannot show |
 | 39 | `tests/test_truth.py` | SUPPORTING (raised from the default: it is the specification of what "accurate" means here) | 2026-12-24 | Its "Approach and trade-offs" docstring | | Why a check that cannot fail is worth nothing, and how to prove yours can |
+| 40 | `web/src/lib/space/frame.ts` | CORE | 2026-12-24 | [Any centre](walkthroughs/2026-12-24-any_centre.md) | | Places as x, y, z; brightness from somewhere else; how our own distance error turns into a wrong direction for somebody else |
+| 41 | `web/src/lib/space/flight.ts` | CORE | 2026-12-24 | [Flight](walkthroughs/2026-12-24-flight.md) | | The shortest path when "short" depends on how far you are zoomed; hyperbolic functions; losing digits and how to keep them |
+| 42 | `web/src/lib/space/planets.ts` | CORE | 2026-12-24 | [Where are the planets?](walkthroughs/2026-12-24-where_are_the_planets.md) | | Six numbers per orbit; Kepler's equation; Newton's method |
+| 43 | `web/src/lib/space/engine.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | Keeping the frame loop out of the page framework; when not to draw |
+| 44 | `web/src/lib/space/gl/points.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | One law of brightness and one exposure in place of layers switched on and off; unpacking on the graphics card |
+| 45 | `web/src/lib/space/gl/discs.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | A galaxy as a solid you can fly round: sampling along the line of sight, and why a thin sheet fails edge-on |
+| 46 | `web/src/lib/space/gl/backdrop.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | Volume rendering: adding up starlight while dust takes it away |
+| 47 | `web/src/lib/space/gl/bodies.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | A ball with no triangles; limb darkening; granules |
+| 48 | `web/src/lib/space/starlook.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | From temperature, size and light to a surface: which rules are real and where we bent them |
+| 49 | `web/src/lib/space/arms.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | Measured arms on our side, a guess on the far one, and keeping the two apart |
+| 50 | `web/src/lib/space/worlds.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | Poles and spins, so that day and night are right for the moment |
+| 51 | `web/src/lib/space/camera.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | One camera from a planet to the oldest light; why the eye is subtracted in 64-bit numbers |
+| 52 | `src/starsearch/mapdata/space.py` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" docstring | | Taking our own motion out of a redshift; a fair sample with no steps; a galaxy's tilt from its shape |
+| 53 | `src/starsearch/mapdata/pictures.py` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" docstring | | Marking what nobody has photographed; averaging a map without losing pixels |
+| 54 | `web/src/components/space/facts.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | Plain words worked out from numbers, and always saying what is drawn |
+| 55 | `web/src/components/space/SpaceApp.tsx` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | Two ways of reading over one set of numbers |
+| 56 | `web/src/lib/space/{space,shipped}.test.ts`, `tests/test_space.py` | SUPPORTING (raised from the default: they hold the outside answers) | 2026-12-24 | Their "Approach and trade-offs" headers | | Checking against somebody else's code; turning a sentence into a number and testing it |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -178,6 +198,10 @@ above.
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-24** The 3D view (rows 40 to 56): new files. `frame.ts`, `flight.ts` and `planets.ts`:
+  CORE, because each is a short idea worth being able to explain, with a slow reference or an
+  outside answer to check it. The drawing and the words: SUPPORTING. Wasim to confirm or raise.
+  The "reviewed by Wasim" column is left empty.
 - **2026-12-23** The matching engine (C4, C5, C6), the full star list, the outer universe,
   search and matches: new files, tiers as in the table above, proposed by the agent that
   wrote them. `period.py` and `fingerprint.py`: CORE (the folder default). Wasim to confirm

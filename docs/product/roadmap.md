@@ -22,8 +22,7 @@ To carry on from another computer: check out `phase-2` and follow the README. Th
 
 | What | Why |
 |---|---|
-| Any star or galaxy as the centre, and one press to come back; then the third dimension | Accepted 2026-12-24. What moves with the centre and what cannot (our surveys look out from Earth) must be said on the map |
-| Explore and Science: one map, two depths | Accepted 2026-12-24 |
+| The 3D view, second part: how sure each direction is when seen from elsewhere (`directionError` is written and tested), motion through time, pairs of stars, pulsating stars at their real beat, a black hole at the centre, spacecraft | [`specs/space.md`](specs/space.md), "Not built yet" |
 | A review by an astronomer outside the project | The one check we cannot do ourselves |
 | A seventh number for the fingerprint, colour or true brightness | A stretched pair, a spotted star and a magnetic star make the same plain wave; light alone cannot part them |
 | More than one sector a star | Periods over 13 days, and surer ones under it |
@@ -46,6 +45,7 @@ Each was verified by the orchestrator before its commit.
 
 | What | Commit |
 |---|---|
+| The 3D view at `/space`: everything in its true place, any star as the centre, the sky from there, star surfaces, 17 worlds, half a million galaxies, the oldest light, three journeys, Explore and Science | 2026-12-24 |
 | Accuracy: 72 stars added that were missing, realistic errors for every distance, a margin on every width and brightness, SDSS joined to DESI, modern globular distances, checks against outside measurements, a public page of the results | 2026-12-24 |
 | The full star list straight from Gaia and Hipparcos (17,765 stars), widths and true brightness, known planets; the Milky Way, galaxies, cosmic web and quasars; search, filter, links and download; the charts in the app; C4, C5 and C6 run over 15,583 stars, checked against published periods and types | 2026-12-23 |
 | Base catalogue of 11,756 stars with distance, position, brightness, temperature, motion and variable-star labels; TESS coverage (10,685 have a light curve); map files for the browser | 2026-12-14 |

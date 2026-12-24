@@ -467,3 +467,14 @@ record; version 2 above supersedes it. Points 1 to 3 are resolved by version 2.
 10. **Performance budget.** The concept's "star file for one sector under 400 KB" fits
     the estimate above (about 0.48 MB raw for 20,000 stars before compression). The
     Earth-centred map's deeper stages need tiles; one file will not do.
+
+## The 3D view: `web/public/data/space/` and `web/public/data/pictures/`
+
+Built by `python -m starsearch.mapdata.space --out ... --stars web/public/data/map/stars --cache ...` and `python -m starsearch.mapdata.pictures --out ... --cache ...`.
+
+- `space.json`: the layers and their counts, landmarks with all three coordinates, constellation figures as runs of our star numbers, credits.
+- `hot`, `cosmos`, `quasars`, `clusters`, `globulars`, `galaxies` (`.bin`): 6 bytes an object, three little-endian 16-bit numbers. Longitude = (n + 0.5) / 65536 x 360. Latitude = n / 65535 x 180 - 90. Distance = 10^(1 + n / 65535 x 10) light years. `clusters`, `globulars` and `galaxies` are in the same order as the flat map's files, so `data/deep/names.json` names them too.
+- `shapes.bin`: 5 signed bytes per row of `galaxies`. The disc's axis (x, y, z, 127 = 1), 20 x log10(radius / 100 light years) or 0 where no size is listed, and 10 x type + stage.
+- `*.webp`: maps with longitude 0 in the middle, growing to the right for worlds and to the left for the sky. `earth_more`: red is city light, green is cloud, blue is water. `oldest_light`: grey, 128 is the average, one step is 300/127 millionths of a degree. `pictures.json` holds the share of each world nobody has photographed.
+
+Redshifts here are corrected for our motion against the oldest light (370 km/s); the flat map's are not yet.
