@@ -1,20 +1,14 @@
 {
  "format": "star-search-pictures",
- "version": 1,
+ "version": 2,
  "worlds": {
   "mercury": {
-   "unseen_share": 0.0
-  },
-  "moon": {
    "unseen_share": 0.0
   },
   "mars": {
    "unseen_share": 0.0
   },
   "jupiter": {
-   "unseen_share": 0.0
-  },
-  "saturn": {
    "unseen_share": 0.0
   },
   "io": {
@@ -37,11 +31,19 @@
   },
   "pluto": {
    "unseen_share": 0.319
+  },
+  "charon": {
+   "unseen_share": 0.34
   }
  },
+ "clouds": "2026-03-20",
  "credits": [
-  "Maps of Mercury, the Moon, Mars, Jupiter, Saturn, Pluto and the moons: US Geological Survey Astrogeology Science Center, from NASA's MESSENGER, Lunar Reconnaissance Orbiter, Viking, Cassini, Galileo, Voyager and New Horizons missions.",
-  "Earth: NASA Visible Earth (Blue Marble, city lights, clouds), copies from three-globe.",
+  "Maps of Mercury, Mars, Jupiter, Pluto, Charon and the moons: US Geological Survey Astrogeology Science Center, from NASA's MESSENGER, Viking, Cassini, Galileo, Voyager and New Horizons missions.",
+  "Earth: NASA Blue Marble Next Generation, city lights (VIIRS Black Marble 2016) and the clouds of 2026-03-20 (VIIRS on NOAA-20 and NOAA-21), from NASA's Global Imagery Browse Services, part of the Earth Science Data and Information System (ESDIS).",
+  "The Moon: NASA's Scientific Visualization Studio CGI Moon Kit (Lunar Reconnaissance Orbiter camera and laser altimeter).",
+  "Heights of Mars and Mercury: Mars Global Surveyor laser altimeter and MESSENGER (NASA, USGS), served by CDS, Strasbourg.",
+  "Natural colours: NASA/JPL Photojournal PIA00317, PIA00716, PIA02308, PIA02873, PIA03456, PIA06254, PIA11141, PIA11364, PIA19048, PIA19968, PIA20291. Saturn's rings: PIA08389 and PIA11142 (NASA/JPL/Space Science Institute).",
+  "The Sun's spots: magnetic map 2317 (courtesy of NASA/SDO and the HMI science team).",
   "The whole sky: colour map of Gaia DR3 (ESA/Gaia/DPAC) made by CDS, CNRS and the University of Strasbourg, Open Database Licence 1.0.",
   "The oldest light: Planck 2018 Commander map (ESA and the Planck Collaboration), from NASA/IPAC Infrared Science Archive."
  ]

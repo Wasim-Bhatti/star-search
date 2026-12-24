@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Produced with astropy.io.votable version 8.0.3
+     http://www.astropy.org/ -->
+<VOTABLE version="1.4" xmlns="http://www.ivoa.net/xml/VOTable/v1.3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.ivoa.net/xml/VOTable/v1.3 http://www.ivoa.net/xml/VOTable/VOTable-1.4.xsd">
+ <RESOURCE type="results">
+  <TABLE>
+   <FIELD ID="id" arraysize="1" datatype="unicodeChar" name="id"/>
+   <FIELD ID="ra" datatype="double" name="ra" unit="deg"/>
+   <FIELD ID="dec" datatype="double" name="dec" unit="deg"/>
+   <FIELD ID="z" datatype="double" name="z"/>
+   <DATA>
+    <TABLEDATA>
+     <TR>
+      <TD>a</TD>
+      <TD>150</TD>
+      <TD>2.2</TD>
+      <TD>0.1</TD>
+     </TR>
+     <TR>
+      <TD>b</TD>
+      <TD>53.1625</TD>
+      <TD>-27.7914</TD>
+      <TD>1</TD>
+     </TR>
+     <TR>
+      <TD>c</TD>
+      <TD>12.5</TD>
+      <TD>80</TD>
+      <TD>6</TD>
+     </TR>
+    </TABLEDATA>
+   </DATA>
+  </TABLE>
+ </RESOURCE>
+</VOTABLE>
