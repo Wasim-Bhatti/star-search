@@ -14,6 +14,7 @@
 //   The packed layers go to the card as they are in the file, six bytes each, and are unpacked
 //   there. All positions are sent once; only the eye moves.
 import type { Look } from "../camera";
+import type { Vec3 } from "../frame";
 import { Program, type GL } from "./kit";
 
 const LAW = `
@@ -36,7 +37,7 @@ void show(vec3 at, vec3 colour, float power) {
   float seen = pow(min(light, 1e8), 0.42);
   if (s.z <= 0.0 || seen < 0.004) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
   gl_Position = vec4(s.xy * uFocal + uShift * s.z, 0.0, s.z);
-  float size = clamp(1.7 + 1.5 * max(0.0, seen - 0.35), 1.7, uMost);
+  float size = clamp(1.9 + 1.5 * max(0.0, seen - 0.35), 1.9, uMost);
   gl_PointSize = size * 1.6 * uPixel;
   vColour = vec4(colour * colour * min(seen, 1.0 + 0.35 * seen) , 1.0);
 }`;
@@ -45,6 +46,26 @@ in vec3 aAt; in vec4 aColour; in float aPower; in float aShow;
 ${LAW}
 uniform int uSkip;
 void main() { show(aAt, aColour.rgb, gl_VertexID == uSkip ? 0.0 : aPower * aShow); }`;
+/** A star as the line it swept since the last picture: two ends, one now and one then. */
+const STREAK = `
+in vec3 aAt; in vec4 aColour; in float aPower;
+uniform vec3 uEye, uBefore, uRight, uUp, uAhead; uniform vec2 uFocal, uShift, uHalf; uniform float uReach, uGain;
+out vec4 vColour;
+vec4 put(vec3 v) { vec3 s = vec3(dot(v, uRight), dot(v, uUp), dot(v, uAhead)); return vec4(s.xy * uFocal + uShift * s.z, 0.0, s.z); }
+void main() {
+  vec3 now = aAt - uEye, then = aAt - uBefore;
+  vec4 a = put(now), b = put(then);
+  float d = max(min(length(now), length(then)), 1e-9), ratio = uReach / d;
+  float seen = min(pow(min(uGain * aPower * ratio * ratio, 1e8), 0.42), 2.5);
+  float far = a.w > 0.0 && b.w > 0.0 ? length((a.xy / a.w - b.xy / b.w) * uHalf) : 0.0;
+  if (far < 1.5 || seen < 0.03) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+  gl_Position = gl_VertexID == 0 ? a : b;
+  // The same light spread over a longer line is fainter, though not by as much: this is for the eye.
+  vColour = vec4(aColour.rgb * aColour.rgb * seen * (gl_VertexID == 0 ? 1.0 : 0.15) * 2.4 / (1.0 + 0.02 * far), 1.0);
+}`;
+const LINE = `
+in vec4 vColour; out vec4 o;
+void main() { o = vColour; }`;
 const PACKED = `
 in uvec3 aRow;
 ${LAW}
@@ -78,6 +99,8 @@ export class PointLayers {
   private readonly gl: GL;
   private readonly star: Program;
   private readonly packed: Program;
+  private readonly streak: Program;
+  private streaks: WebGLVertexArrayObject | null = null;
   private stars: { vao: WebGLVertexArrayObject; count: number; show: WebGLBuffer } | null = null;
   private readonly layers = new Map<string, { vao: WebGLVertexArrayObject; count: number }>();
   private readonly log: readonly [number, number];
@@ -87,6 +110,7 @@ export class PointLayers {
     this.log = log;
     this.star = new Program(gl, STAR, DOT);
     this.packed = new Program(gl, PACKED, DOT);
+    this.streak = new Program(gl, STREAK, LINE);
   }
 
   private column(p: Program, name: string, data: ArrayBufferView, size: number, type: number, mode: "float" | "share" | "whole"): WebGLBuffer {
@@ -111,6 +135,13 @@ export class PointLayers {
     const show = this.column(this.star, "aShow", new Uint8Array(power.length).fill(255), 1, gl.UNSIGNED_BYTE, "share");
     gl.bindVertexArray(null);
     this.stars = { vao, count: power.length, show };
+    this.streaks = gl.createVertexArray();
+    gl.bindVertexArray(this.streaks);
+    this.column(this.streak, "aAt", at, 3, gl.FLOAT, "float");
+    this.column(this.streak, "aColour", colour, 4, gl.UNSIGNED_BYTE, "share");
+    this.column(this.streak, "aPower", power, 1, gl.FLOAT, "float");
+    for (const name of ["aAt", "aColour", "aPower"]) gl.vertexAttribDivisor(gl.getAttribLocation(this.streak.handle, name), 1);
+    gl.bindVertexArray(null);
   }
 
   setLayer(id: string, rows: Uint16Array): void {
@@ -131,6 +162,38 @@ export class PointLayers {
     this.star.use({ ...common(v, e), uSkip: skip });
     this.gl.bindVertexArray(this.stars.vao);
     this.gl.drawArrays(this.gl.POINTS, 0, this.stars.count);
+  }
+
+  private own: { vao: WebGLVertexArrayObject; count: number } | null = null;
+  /** The visitor's own points: all one colour, so that they are never mistaken for ours. */
+  setOwn(at: Float32Array): void {
+    const { gl } = this;
+    const count = at.length / 3;
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const colour = new Uint8Array(count * 4);
+    for (let i = 0; i < count; i++) colour.set([255, 176, 82, 255], i * 4);
+    this.column(this.star, "aAt", at, 3, gl.FLOAT, "float");
+    this.column(this.star, "aColour", colour, 4, gl.UNSIGNED_BYTE, "share");
+    this.column(this.star, "aPower", new Float32Array(count).fill(1), 1, gl.FLOAT, "float");
+    this.column(this.star, "aShow", new Uint8Array(count).fill(255), 1, gl.UNSIGNED_BYTE, "share");
+    gl.bindVertexArray(null);
+    this.own = { vao, count };
+  }
+  drawOwn(v: PointView, reach: number): void {
+    if (this.own === null || this.own.count === 0) return;
+    // A crowd of points is dimmed, or their sum would be a white blot.
+    this.star.use({ ...common(v, { reach, gain: 2.2 / (1 + this.own.count / 4000) ** 0.8, most: 8 }), uSkip: -1 });
+    this.gl.bindVertexArray(this.own.vao);
+    this.gl.drawArrays(this.gl.POINTS, 0, this.own.count);
+  }
+
+  /** The real stars rushing past: each drawn from where it was to where it is. */
+  drawStreaks(v: PointView, before: Vec3, e: Exposure, width: number, height: number): void {
+    if (this.stars === null || this.streaks === null) return;
+    this.streak.use({ ...common(v, e), uBefore: before, uHalf: [width / 2, height / 2] });
+    this.gl.bindVertexArray(this.streaks);
+    this.gl.drawArraysInstanced(this.gl.LINES, 0, 2, this.stars.count);
   }
 
   drawLayer(id: string, v: PointView, e: Exposure, tint: readonly [number, number, number]): void {

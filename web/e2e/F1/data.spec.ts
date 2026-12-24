@@ -58,7 +58,7 @@ async function watch(page: Page): Promise<Watch> {
 const cspViolations = (page: Page) => page.evaluate(() => (window as unknown as { __csp?: string[] }).__csp ?? []);
 
 async function openWithAdapter(page: Page): Promise<void> {
-  await page.goto("/");
+  await page.goto("/map");
   await page.evaluate(script);
   expect(await page.evaluate(() => typeof window.StarData?.loadCatalogue)).toBe("function");
 }
@@ -239,7 +239,7 @@ test.describe("speed", () => {
         for (let trial = 0; trial < TRIALS; trial++) {
           // A fresh page each time, so the first call is a cold start with nothing optimised yet.
           const p = await page.context().newPage();
-          await p.goto("/");
+          await p.goto("/map");
           await p.evaluate(script);
           await makeSyntheticBase(p, ROWS);
           await throttle(p, rate);
@@ -266,7 +266,7 @@ test.describe("speed", () => {
   });
 
   test("columns of typed arrays against a list of objects, same 11,756 rows, at 4x slowdown", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/map");
     await page.evaluate(script);
     await makeSyntheticBase(page, ROWS);
     const client = await throttle(page, 4);

@@ -64,7 +64,7 @@ test(`12,000 stars zoom with a few ms of script per frame at 4x CPU slowdown (ta
       });
   });
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
+  await page.goto("/map");
   await page.waitForSelector(".map[data-state=ready]", { timeout: 60_000 });
   expect(await page.evaluate(() => document.querySelector(".map")!.getAttribute("data-renderer"))).toBe("webgl");
 

@@ -43,9 +43,10 @@ export class Program {
       if (u === undefined) continue; // the compiler drops what a shader does not use
       if (typeof v === "object" && "unit" in v) gl.uniform1i(u.loc, v.unit);
       else if (typeof v === "number") (u.type === gl.INT || u.type === gl.BOOL ? gl.uniform1i : gl.uniform1f).call(gl, u.loc, v);
+      else if (u.type === gl.INT) gl.uniform1iv(u.loc, v);
       else if (u.type === gl.FLOAT_MAT3) gl.uniformMatrix3fv(u.loc, false, v);
       else if (u.type === gl.FLOAT) gl.uniform1fv(u.loc, v);
-      else if (v.length % 4 === 0 && u.type === gl.FLOAT_VEC4) gl.uniform4fv(u.loc, v);
+      else if (u.type === gl.FLOAT_VEC4) gl.uniform4fv(u.loc, v);
       else if (u.type === gl.FLOAT_VEC3) gl.uniform3fv(u.loc, v);
       else gl.uniform2fv(u.loc, v);
     }
@@ -90,7 +91,7 @@ function smoothEdges(gl: GL, wrap: number = gl.CLAMP_TO_EDGE): void {
 /** Fetches a picture from this site and puts it on the card, with smaller copies for far away. */
 export async function loadPicture(gl: GL, path: string): Promise<WebGLTexture> {
   if (!/^\/data\/pictures\/[a-z0-9_]+\.webp$/.test(path)) throw new Error("not one of our pictures");
-  const res = await fetch(path, { credentials: "omit", redirect: "error" });
+  const res = await fetch(path, { credentials: "same-origin", redirect: "error" });
   if (!res.ok) throw new Error(`${path}: the server answered ${res.status}`);
   const image = await createImageBitmap(await res.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
   const texture = gl.createTexture();
@@ -100,6 +101,9 @@ export async function loadPicture(gl: GL, path: string): Promise<WebGLTexture> {
   gl.generateMipmap(gl.TEXTURE_2D);
   smoothEdges(gl, gl.REPEAT);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  // Towards the edge of a ball a pixel covers a long, thin strip of the map. This keeps it sharp.
+  const more = gl.getExtension("EXT_texture_filter_anisotropic");
+  if (more !== null) gl.texParameterf(gl.TEXTURE_2D, more.TEXTURE_MAX_ANISOTROPY_EXT, 8);
   return texture;
 }
 
@@ -157,6 +161,16 @@ vec4 noise4(vec3 p) {
 float fbm(vec3 p, int octaves) {
   float sum = 0.0, size = 0.5;
   for (int i = 0; i < octaves; i++) { sum += size * (noise4(p).x * 2.0 - 1.0); p = p * 2.03 + 17.1; size *= 0.5; }
+  return sum;
+}
+/** The same sum with each finer part left out before it gets smaller than a pixel (\`wide\`, in units of p). */
+float fbmFine(vec3 p, int octaves, float wide) {
+  float sum = 0.0, size = 0.5;
+  for (int i = 0; i < octaves; i++) {
+    float keep = 1.0 - smoothstep(0.25, 0.7, wide);
+    if (keep <= 0.0) break;
+    sum += keep * size * (noise4(p).x * 2.0 - 1.0); p = p * 2.03 + 17.1; size *= 0.5; wide *= 2.03;
+  }
   return sum;
 }
 float ridges(vec3 p, int octaves) {

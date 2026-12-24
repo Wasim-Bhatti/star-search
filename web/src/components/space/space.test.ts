@@ -65,7 +65,7 @@ describe("the words", () => {
     for (const list of planets.values()) for (const p of list) {
       const { style, words } = impression(p.name, p.radiusEarth ?? 2, p.kelvin ?? 300);
       expect(words.length).toBeGreaterThan(8);
-      expect([...style.colourA, ...style.colourB, ...style.air, style.seed].every((x) => x >= 0 && Number.isFinite(x))).toBe(true);
+      expect([...style.colourA, ...style.colourB, ...(style.air?.depth ?? []), style.seed].every((x) => x >= 0 && Number.isFinite(x))).toBe(true);
       expect(impression(p.name, p.radiusEarth ?? 2, p.kelvin ?? 300).style).toEqual(style); // the same each visit
     }
   });

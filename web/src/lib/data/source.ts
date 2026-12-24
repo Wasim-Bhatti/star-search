@@ -89,7 +89,8 @@ export function fetchSource(base: string, fetchFn: typeof fetch = (...a) => fetc
     checkPath(path);
     let res: Response;
     try {
-      res = await fetchFn(base + path, { credentials: "omit", redirect: "error", referrerPolicy: "no-referrer" });
+      // why same-origin: behind a login (a protected address) a request without the cookie is refused
+      res = await fetchFn(base + path, { credentials: "same-origin", redirect: "error", referrerPolicy: "no-referrer" });
     } catch {
       throw new DataError(path, "network", "the request failed or was redirected");
     }

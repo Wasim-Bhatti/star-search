@@ -45,7 +45,7 @@ describe("loadNotice", () => {
   it("asks the site's own folder without cookies or redirects", async () => {
     const f = ok(fixture);
     await loadNotice("/fixtures/map/", f as unknown as typeof fetch);
-    expect(f).toHaveBeenCalledWith("/fixtures/map/stars/NOTICE.txt", { credentials: "omit", redirect: "error", referrerPolicy: "no-referrer" });
+    expect(f).toHaveBeenCalledWith("/fixtures/map/stars/NOTICE.txt", { credentials: "same-origin", redirect: "error", referrerPolicy: "no-referrer" });
   });
   it("turns a failed request, a bad status, a big file and bad bytes into a DataError", async () => {
     await expect(loadNotice("/x/", (async () => Promise.reject(new TypeError("no"))) as unknown as typeof fetch)).rejects.toThrow(DataError);

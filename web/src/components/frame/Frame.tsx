@@ -54,7 +54,12 @@ export function Frame({ search, tools, tag, children, bottomStart, bottomEnd, pa
             </div>
           </div>
           <div class="topbar__end">
-            <a class="to-space tool" href="/space" aria-label="See it in 3D">3D</a>
+            <a class="to-space tool" href="/" aria-label="See it in 3D"
+              onClick={(e) => {
+                // Take the star along: the 3D view opens on it.
+                const star = /[#&]star=(\d{1,9})(?:&|$)/.exec(location.hash)?.[1];
+                if (star !== undefined) e.currentTarget.href = `/#star-${star}`;
+              }}><Icon name="ball" />3D</a>
             {tools}
             <nav class="links" aria-label="More about Star Search">
               <RoundButton class="links__open" label="More about Star Search" {...target("links-list")}>

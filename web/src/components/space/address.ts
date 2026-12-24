@@ -16,6 +16,8 @@ export function toCode(t: Target, stars: Catalogue): string {
     case "planet": return `star-${stars.column("star_id")[t.row]}-${t.index}`;
     case "deep": return `${t.layer}-${t.index}`;
     case "mark": return `mark-${t.index}`;
+    case "field": return "scene-deep";
+    case "own": return "scene-neighbours"; // somebody's own table is not in the address
     case "scene": return `scene-${t.id}`;
   }
 }

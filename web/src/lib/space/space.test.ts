@@ -219,7 +219,7 @@ describe("the camera", () => {
     const from: Pose = { focus: [1.5e-5, 0, 0], dist: 1e-8, yaw: 3, pitch: -0.2, basis: basisFor(ECLIPTIC_POLE) };
     const to: Pose = { focus: place(121, -21, 2.5e6), dist: 2e5, yaw: -3, pitch: 0.7, basis: GALAXY_UP };
     const f = flyTo(from, to);
-    expect(f.seconds).toBeLessThan(10);
+    expect(f.length).toBeGreaterThan(20);
     expect(f.at(1)).toEqual(to);
     expect(f.at(0).dist).toBeCloseTo(from.dist, 12);
     for (let t = 0; t <= 1; t += 0.05) {

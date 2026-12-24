@@ -37,12 +37,12 @@ describe("paths", () => {
 });
 
 describe("fetchSource", () => {
-  it("fetches base + path exactly, with no cookies, no referrer and no redirects", async () => {
+  it("fetches base + path exactly, with cookies for our own site only, no referrer and no redirects", async () => {
     const fake = vi.fn(respond('{"a":1}'));
     const s = fetchSource(FIXTURES_BASE, fake as unknown as typeof fetch);
     expect(await s.json("stars/columns.json", 100)).toEqual({ a: 1 });
     expect(fake).toHaveBeenCalledWith("/fixtures/map/stars/columns.json", {
-      credentials: "omit", redirect: "error", referrerPolicy: "no-referrer",
+      credentials: "same-origin", redirect: "error", referrerPolicy: "no-referrer",
     });
   });
 

@@ -354,13 +354,13 @@
   color: var(--muted);
 }
 
-/* Legend: wide screens only; narrower screens keep it on the "How it works" page. */
+/* Legend: only where the map has room for it; it is also on the "How it works" page. */
 
 .legend {
   display: none;
 }
 
-@media (min-width: 1200px) {
+@container stage (min-width: 1000px) {
   .legend {
     position: absolute;
     left: var(--gutter);
@@ -466,7 +466,7 @@
   }
 }
 
-@media (min-width: 900px) {
+@container stage (min-width: 1290px) {
   .travel {
     bottom: var(--gutter);
   }

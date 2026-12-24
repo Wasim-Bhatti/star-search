@@ -61,7 +61,7 @@ export function parseNotice(raw: string): NoticeBlock[] {
 export async function loadNotice(base: string = DATA_BASE, fetchFn: typeof fetch = (...a) => fetch(...a)): Promise<NoticeBlock[]> {
   let res: Response;
   try {
-    res = await fetchFn(base + FILE, { credentials: "omit", redirect: "error", referrerPolicy: "no-referrer" });
+    res = await fetchFn(base + FILE, { credentials: "same-origin", redirect: "error", referrerPolicy: "no-referrer" });
   } catch {
     throw new DataError(FILE, "network", "the request failed or was redirected");
   }

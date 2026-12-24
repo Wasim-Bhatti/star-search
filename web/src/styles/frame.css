@@ -20,6 +20,8 @@
 }
 
 .stage {
+  /* The top bar goes by the room beside the star panel, not by the screen. */
+  container: stage / inline-size;
   position: relative;
   min-width: 0;
   min-height: 0;
@@ -33,7 +35,7 @@
 }
 
 /* Top bar.
- * Wide (900 and up): name left, search field centred, links and tag right.
+ * The widths are the stage's own. Wide (900 and up): name left, search field centred, links and tag right.
  * Narrower: one flex row. Order, left to right: name, tag, links, search; below 600 the
  * links fold into a menu button and go after the search. */
 
@@ -68,6 +70,7 @@
   justify-content: center;
   min-width: var(--tap);
   min-height: var(--tap);
+  padding: 0 0.75rem;
   border: var(--hairline) solid var(--accent);
   border-radius: var(--radius-pill);
   color: var(--accent);
@@ -142,7 +145,7 @@
   display: none;
 }
 
-@media (max-width: 899px) {
+@container stage (max-width: 899px) {
   .pill.tool--words {
     display: none;
   }
@@ -176,13 +179,13 @@
 }
 
 /* Three links push the search box off the middle unless the screen is very wide. The star panel links there too. */
-@media (min-width: 600px) and (max-width: 1699px) {
+@container stage (min-width: 600px) and (max-width: 1699px) {
   .links__list a.links__third {
     display: none;
   }
 }
 
-@media (max-width: 899px) {
+@container stage (max-width: 899px) {
   .topbar {
     display: flex;
     gap: var(--gap);
@@ -213,13 +216,13 @@
   }
   .search__field:popover-open {
     position: fixed;
-    inset: calc(var(--bar-h) - 0.25rem) var(--gutter) auto var(--gutter);
+    inset: calc(var(--bar-h) - 0.25rem) calc(100vw - 100cqw + var(--gutter)) auto var(--gutter);
     width: auto;
     background: var(--ground);
   }
 }
 
-@media (max-width: 599px) {
+@container stage (max-width: 599px) {
   .links {
     order: 4;
   }
@@ -231,7 +234,7 @@
   }
   .links__list:popover-open {
     position: fixed;
-    inset: calc(var(--bar-h) - 0.25rem) var(--gutter) auto auto;
+    inset: calc(var(--bar-h) - 0.25rem) calc(100vw - 100cqw + var(--gutter)) auto auto;
     flex-direction: column;
     align-items: stretch;
     padding: 0.5rem;
@@ -242,14 +245,14 @@
 }
 
 /* Phones: a smaller name makes room for the 3D button. */
-@media (max-width: 430px) {
+@container stage (max-width: 430px) {
   .name {
     font-size: 1.0625rem;
   }
 }
 
 /* Smallest: the tag drops under the name so the name and two buttons stay on one line */
-@media (max-width: 360px) {
+@container stage (max-width: 360px) {
   .topbar {
     min-height: calc(var(--bar-h) + 1.25rem);
     align-items: flex-start;

@@ -1,6 +1,6 @@
 // Study tier: PLUMBING
 //
-// Entry point of the 3D page: draws the app into the empty #app element of space/index.html.
+// Entry point of the 3D page: draws the app into the empty #app element of index.html.
 import { render } from "preact";
 import { SpaceApp } from "./components/space/SpaceApp";
 

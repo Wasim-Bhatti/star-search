@@ -1,6 +1,6 @@
 // Study tier: PLUMBING
 //
-// Entry point: draws the app into the empty #app element of index.html.
+// Entry point: draws the app into the empty #app element of map/index.html.
 import { render } from "preact";
 import { App } from "./app/App";
 

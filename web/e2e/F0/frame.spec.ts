@@ -47,7 +47,7 @@ for (const width of WIDTHS) {
 
     test("draws the frame with no policy violation, no outside request, no sideways scroll", async ({ page }) => {
       const w = await watch(page);
-      await page.goto("/");
+      await page.goto("/map");
       await page.waitForSelector(".topbar");
       await page.evaluate(() => document.fonts.ready);
       expect(await violations(page, w)).toEqual([]);
@@ -60,7 +60,7 @@ for (const width of WIDTHS) {
     });
 
     test("name, tag and buttons fit, and every control is at least 44 px", async ({ page }) => {
-      await page.goto("/");
+      await page.goto("/map");
       await expect(page.getByRole("heading", { name: "Star Search" })).toBeVisible();
       await expect(page.getByText("Illustrative", { exact: true })).toBeVisible();
       const boxes = await page.evaluate(() =>
@@ -83,7 +83,7 @@ for (const width of WIDTHS) {
     });
 
     test("has no accessibility violations (axe, WCAG 2.2 AA)", async ({ page }) => {
-      await page.goto("/");
+      await page.goto("/map");
       await page.waitForSelector(".topbar");
       const r = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
@@ -97,7 +97,7 @@ test.describe("wide screen", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
   test("search field is centred and the two links are text", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/map");
     const field = (await page.locator(".search__field").boundingBox())!;
     expect(Math.abs(field.x + field.width / 2 - 720)).toBeLessThan(2);
     await expect(page.getByRole("link", { name: "How it works" })).toBeVisible();
@@ -106,7 +106,7 @@ test.describe("wide screen", () => {
   });
 
   test("the panel is 500 px wide at the right and the map makes room", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/map");
     await page.evaluate(() => {
       // F3 will open a real panel; here the same classes are put in place by hand.
       const frame = document.querySelector(".frame")!;
@@ -122,7 +122,7 @@ test.describe("wide screen", () => {
   });
 
   test("the pill and round buttons are at least 44 px high and the tab order starts at the search", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/map");
     await page.evaluate(() => {
       document.querySelector(".bottombar__start")!.innerHTML = '<button class="pill" type="button">Arranged Around us</button>';
       document.querySelector(".bottombar__end")!.innerHTML = '<button class="round" aria-label="Zoom in" type="button">+</button>';
@@ -142,7 +142,7 @@ test.describe("wide screen", () => {
 test.describe("medium and narrow screens", () => {
   test("at 768 the search is a round button that opens the field, and the links stay as text", async ({ page }) => {
     await page.setViewportSize({ width: 768, height: 900 });
-    await page.goto("/");
+    await page.goto("/map");
     await expect(page.locator(".search__field")).toBeHidden();
     await expect(page.getByRole("link", { name: "How it works" })).toBeVisible();
     await page.getByRole("button", { name: "Find a star" }).click();
@@ -158,7 +158,7 @@ test.describe("medium and narrow screens", () => {
 
   test("at 390 the links fold into a menu button", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
+    await page.goto("/map");
     await expect(page.getByRole("link", { name: "How it works" })).toBeHidden();
     await page.getByRole("button", { name: "More about Star Search" }).click();
     await expect(page.getByRole("link", { name: "How it works" })).toBeVisible();
@@ -170,7 +170,7 @@ test.describe("medium and narrow screens", () => {
 
   test("at 320 the tag sits under the name and the name and three buttons share a line", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
-    await page.goto("/");
+    await page.goto("/map");
     const name = (await page.locator(".name").boundingBox())!;
     const tag = (await page.locator(".tag").boundingBox())!;
     expect(tag.y).toBeGreaterThan(name.y + name.height - 2);
@@ -181,7 +181,7 @@ test.describe("medium and narrow screens", () => {
 
   test("at 390 a panel is a bottom sheet, half the height at most", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
+    await page.goto("/map");
     await page.evaluate(() => {
       document.querySelector(".frame")!.insertAdjacentHTML("beforeend", '<aside class="panel"><span class="panel__grip"></span><div class="panel__head"><h2 class="panel__title">Algol</h2></div><div class="panel__body"></div></aside>');
       (document.querySelector(".panel__body") as HTMLElement).style.height = "900px"; // set from script, which the policy allows
@@ -196,7 +196,7 @@ test.describe("medium and narrow screens", () => {
 
 test.describe("policy, fonts and pages", () => {
   test("the server sends the headers from vercel.json", async ({ request }) => {
-    const r = await request.get("/");
+    const r = await request.get("/map");
     const h = r.headers();
     expect(h["content-security-policy"]).toBe(headerValue("Content-Security-Policy"));
     expect(h["content-security-policy"]).not.toContain("unsafe-inline");
@@ -216,7 +216,7 @@ test.describe("policy, fonts and pages", () => {
     expect(html).toContain('href="/fonts/Satoshi-Variable.woff2"');
     expect(html).not.toContain("Newsreader");
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
+    await page.goto("/map");
     await page.evaluate(() => document.fonts.ready);
     expect(await page.evaluate(() => document.fonts.check('16px "Satoshi"'))).toBe(true);
     expect(await page.evaluate(() => document.fonts.check('24px "Newsreader"'))).toBe(true);
@@ -238,7 +238,7 @@ test.describe("policy, fonts and pages", () => {
 
   test("the links on the map page lead to the two pages", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
+    await page.goto("/map");
     await page.getByRole("link", { name: "How it works" }).click();
     await expect(page).toHaveURL(/\/how-it-works$/);
     await page.goBack();

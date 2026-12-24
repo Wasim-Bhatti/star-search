@@ -64,10 +64,8 @@ export function project(look: Look, focal: number, p: Vec3): { x: number; y: num
 export const MAX_PITCH = (89 * Math.PI) / 180;
 export const clampPitch = (p: number): number => Math.max(-MAX_PITCH, Math.min(MAX_PITCH, p));
 
-const smooth = (t: number): number => t * t * t * (t * (6 * t - 15) + 10);
-
 /** The way from one pose to another: call with 0 to 1. The last pose is exactly `to`. */
-export function flyTo(from: Pose, to: Pose): { seconds: number; at(t: number): Pose } {
+export function flyTo(from: Pose, to: Pose): { length: number; at(t: number): Pose } {
   const line = minus(from.focus, to.focus);
   const span = length(line);
   // why at least a hair: a pose of distance zero ("stand here") has no width to fly with.
@@ -76,10 +74,10 @@ export function flyTo(from: Pose, to: Pose): { seconds: number; at(t: number): P
   // The shortest way round for the angle.
   const turn = ((((to.yaw - from.yaw) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
   return {
-    seconds: Math.min(9, 1.2 + 0.32 * flight.length),
+    length: flight.length,
     at(t) {
       if (t >= 1) return to;
-      const s = smooth(Math.max(0, t));
+      const s = Math.max(0, t);
       const v = flight.at(s);
       const up = unit(plus(scaled(from.basis[2], 1 - s), scaled(to.basis[2], s)));
       const flat = plus(scaled(from.basis[0], 1 - s), scaled(to.basis[0], s));

@@ -1,6 +1,6 @@
 // Study tier: PLUMBING
 //
-// Build settings for the Star Search map. Five plain HTML pages (the map, the 3D view
+// Build settings for the Star Search map. Five plain HTML pages (the 3D view, the flat map
 // and three text pages) are built to `dist/`. Nothing is inlined, so the security policy can forbid
 // inline scripts and styles. `version.json` says which commit was built, so that after a push we
 // can see whether the address a visitor opens really shows the new version.
@@ -40,8 +40,8 @@ export default defineConfig({
     modulePreload: { polyfill: false }, // the polyfill is extra script that current browsers do not need
     rolldownOptions: {
       input: {
-        main: resolve(root, "index.html"),
-        space: resolve(root, "space/index.html"),
+        space: resolve(root, "index.html"),
+        map: resolve(root, "map/index.html"),
         howItWorks: resolve(root, "how-it-works/index.html"),
         aboutTheData: resolve(root, "about-the-data/index.html"),
         howAccurate: resolve(root, "how-accurate/index.html"),

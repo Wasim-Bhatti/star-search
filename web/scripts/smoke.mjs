@@ -57,6 +57,9 @@ try {
   const version = await page.evaluate(() => fetch("/version.json").then((r) => (r.ok ? r.json() : null), () => null));
   check(version !== null, `it says which version it is: ${version?.commit ?? "no version.json"}`);
   if (wanted) check(Boolean(version?.commit?.startsWith(wanted.slice(0, 7))), `that is the version asked for, ${wanted.slice(0, 7)}`);
+  await page.locator(".space__where", { hasText: "You are" }).waitFor({ timeout: 90_000 });
+  check((await lit(".space__picture")) > 0.0005, "the front page draws the 3D view");
+  await page.goto(`${origin}/map`, { waitUntil: "load", timeout: 60_000 });
   await page.locator("#map canvas").first().waitFor({ timeout: 30_000 });
   await page.waitForTimeout(3000);
   check((await lit()) > 0.001, "the map draws stars");
@@ -77,7 +80,7 @@ try {
   }
   check((await arrived).ok(), "the outer universe loads");
   check((await lit()) > 0.01, "and is drawn");
-  await page.goto(`${origin}/space#body-Saturn`, { waitUntil: "load", timeout: 60_000 });
+  await page.goto(`${origin}/#body-Saturn`, { waitUntil: "load", timeout: 60_000 });
   await page.getByRole("heading", { name: "Saturn" }).waitFor({ timeout: 40_000 });
   await page.waitForLoadState("networkidle");
   await page.waitForTimeout(3000);

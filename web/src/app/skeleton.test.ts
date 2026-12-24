@@ -34,7 +34,7 @@ describe("skeleton", () => {
       ...walk(join(web, "scripts")),
       ...walk(join(web, "e2e")).filter((f) => /\.(ts)$/.test(f)),
       ...["vite.config.ts", "vitest.config.ts", "playwright.config.ts", "index.html",
-        "space/index.html", "how-it-works/index.html", "about-the-data/index.html", "how-accurate/index.html"].map((f) => join(web, f)),
+        "index.html", "map/index.html", "how-it-works/index.html", "about-the-data/index.html", "how-accurate/index.html"].map((f) => join(web, f)),
     ];
     const missing = files.filter((f) => {
       const head = readFileSync(f, "utf8").slice(0, 400);

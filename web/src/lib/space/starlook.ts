@@ -51,7 +51,9 @@ export function starLook(s: StarNumbers, seed: number): StarLook {
   // radius, too small to see from any distance that shows the whole Sun. Bent: the power 0.6
   // brings that down to about 50 across, and a red supergiant's to a handful.
   const across = (700 * s.radiusSuns * gravity * 5772) / s.kelvin;
-  const cells = Math.max(2.2, Math.min(46, across ** 0.6 * 0.9));
+  // For stars like the Sun, where the cells are a thousandth of the width, they are left at their
+  // true size and only appear when you come close.
+  const cells = across > 500 ? Math.min(900, across) : Math.max(2.2, Math.min(46, across ** 0.6 * 0.9));
   // Real rule: gas boils at the surface of stars cooler than about 7,500 K; hotter ones are still.
   const boil = kind === "white dwarf" ? 0.03 : (1 - between(s.kelvin, 6400, 8200)) * (kind === "giant" || kind === "supergiant" ? 1.15 : 0.75) + 0.02;
   // Real rule: small, cool stars are the most spotted; giants and hot stars show few.

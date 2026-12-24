@@ -12,7 +12,10 @@
 import type { Planet } from "../../lib/data";
 import type { SceneId } from "../../lib/space/engine";
 import { formatLy } from "../../lib/render";
-import { impression } from "../../lib/space/worlds";
+import { FAMOUS } from "../../lib/space/gl/discs";
+import { lightTook, type FieldInfo } from "../../lib/space/field";
+import type { Interior } from "../../lib/space/interiors";
+import { impression, type Body } from "../../lib/space/worlds";
 import { kindOf, KIND_WORDS, type StarNumbers } from "../../lib/space/starlook";
 
 export type Card = { readonly title: string; readonly what: string; readonly lines: readonly string[]; readonly honest: string };
@@ -96,7 +99,64 @@ export function galaxyCard(name: string, code: number, radiusLy: number | null, 
     ],
     honest: radiusLy === null
       ? "Its place is measured. Its look is only a sketch."
-      : "Its place, size, type and tilt are measured. The arms and colours are drawn in, and a photograph cannot tell us which edge of it is the nearer one.",
+      : (FAMOUS.some(([n]) => n === name)
+        ? "Its place, size and tilt are measured, and the picture is its own photograph, laid on its true plane."
+        : "Its place, size, type and tilt are measured. The picture is borrowed: a photograph of a real galaxy of the same type.") + " No photograph can tell us which edge of it is the nearer one. In wide views galaxies are drawn up to 24 times too big, so that you can see them.",
+  };
+}
+
+/** Worlds whose map is grey: their colours come from one photograph. */
+const TINTED = new Set(["Mercury", "Europa", "Ganymede", "Callisto", "Enceladus", "Pluto", "Triton", "Charon"]);
+export function bodyCard(b: Body, au: number, wideInEarths: number): Card {
+  const minutes = au * 8.3168;
+  const light = minutes < 90 ? `about ${Math.round(minutes)} minutes` : `about ${(minutes / 60).toLocaleString("en-GB", { maximumSignificantDigits: 2 })} hours`;
+  const made = b.name === "Earth"
+    ? "Ground, city lights and clouds are satellite photographs. The clouds are those of 20 March 2026, not today's. City lights are drawn much brighter than you would see them. The air is worked out from how it scatters light."
+    : b.wears.map === undefined
+      ? "Drawn to look as it does to the eye: its cloud tops show almost nothing."
+      : b.name === "Saturn"
+        ? "The colour of each band and of each ring is taken from photographs by the Cassini spacecraft."
+        : TINTED.has(b.name)
+          ? "Its face is made from spacecraft photographs, joined into one map. The map is grey; its colours are taken from one natural-colour photograph, so they are right for the whole and a guess for each spot."
+          : "Made from spacecraft photographs, joined into one map.";
+  return {
+    title: b.name,
+    what: b.line,
+    lines: [
+      ...(b.name === "Earth" ? [] : [wideInEarths > 1 ? `It is ${about(wideInEarths)} times as wide as the Earth.` : `It is ${Math.round(wideInEarths * 100)}% as wide as the Earth.`]),
+      `Sunlight takes ${light} to get here.`,
+    ],
+    honest: `${made} The side in daylight is right for this moment.${b.orbit !== undefined && b.name !== "Moon" ? " Where it is on its orbit today is not worked out." : ""}`,
+  };
+}
+
+const HOW: Record<Interior["how"], string> = { quakes: "Listened to", gravity: "Weighed", ringing: "Listened to", theory: "Worked out" };
+/** What is inside: the layers from the middle outwards, how we know, and who found out. */
+export function insideCard(name: string, i: Interior, radiusKm: number): Card & { readonly layers: readonly { readonly name: string; readonly what: string; readonly span: string }[] } {
+  const whole = i.layers[i.layers.length - 1].to;
+  let from = 0;
+  const layers = i.layers.map((l) => {
+    const [a, b] = [(from / whole) * radiusKm, (l.to / whole) * radiusKm];
+    from = l.to;
+    const km = (x: number): string => Number(x.toPrecision(3)).toLocaleString("en-GB");
+    return { name: l.name, what: l.what, span: a === 0 ? `${km(b)} km from the middle to its top` : `${km(b - a)} km thick` };
+  });
+  return { title: `Inside ${name === "Sun" ? "the Sun" : name === "Moon" ? "the Moon" : name}`, what: `${HOW[i.how]}, never seen.`, lines: [], honest: `${i.words} The colours are ours: brighter means hotter. Source: ${i.source}.`, layers };
+}
+
+/** A galaxy of the deep field, or a star that stood in the way. */
+export function fieldCard(name: string, f: { ly: number; info: FieldInfo; star: boolean; read: boolean } | null): Card {
+  if (f === null) return { title: name, what: "", lines: [], honest: "" };
+  if (f.star) return { title: name, what: "It only happens to stand in the way.", lines: [], honest: "Nobody has measured how far away it is. We put it 30,000 light years out, which is a guess." };
+  const took = lightTook(f.info, f.ly);
+  return {
+    title: name,
+    what: "One of over 8,000 galaxies in a single photograph.",
+    lines: [
+      `Its light set out ${formatLy(Number(took.toPrecision(2)))} years ago. The universe is 13.8 billion years old, so we see it as it was ${took > 6.9e9 ? "in the first half of all time" : "in the second half of all time"}.`,
+      `Space has stretched since then. It is now about ${lightYears(f.ly)} away.`,
+    ],
+    honest: f.read ? "Its distance is measured from the lines in its light. It is drawn 1,900 times too wide, like all of this field." : "Its distance is judged from its colours, which is usually right to a few percent, and sometimes badly wrong. It is drawn 1,900 times too wide, like all of this field.",
   };
 }
 
@@ -106,8 +166,9 @@ export const SCENE_WORDS: Record<SceneId, { what: string; honest: string }> = {
   neighbours: { what: "The stars around us, each at its measured distance.", honest: "Colours are the stars' own. The band of light behind is the Milky Way as the Gaia spacecraft mapped it." },
   sky: { what: "Every star people can see with their own eyes and whose distance is known, and thousands more.", honest: "They thin out with distance only because faint, far stars are not in our list. Space does not." },
   galaxy: { what: "Our galaxy: hundreds of billions of stars, and we are inside it.", honest: "This is a model. On our side the arms follow what radio telescopes have traced. The far side is a guess in the same style. Nobody has seen our galaxy from outside." },
-  group: { what: "The galaxies nearest to ours.", honest: "Places, sizes and tilts are measured. The arms and colours are drawn in." },
-  web: { what: "Half a million galaxies, in walls and threads.", honest: "The straight edges are where the three surveys we use stop, and not the edge of anything real. Long streaks that point at us are not real: galaxies in a crowd move fast, and that blurs their distances." },
+  group: { what: "The galaxies nearest to ours.", honest: "Places, sizes and tilts are measured. Eight famous galaxies wear their own photographs. The others borrow that of a real galaxy of the same type." },
+  web: { what: "Half a million galaxies, in walls and threads.", honest: "The nearest are drawn up to 24 times too big, so that you can see them. The straight edges are where the three surveys we use stop, and not the edge of anything real. Long streaks that point at us are not real: galaxies in a crowd move fast, and that blurs their distances." },
+  deep: { what: "One small, dark spot of sky, a tenth as wide as the full Moon, as the Hubble telescope saw it. Scroll or pinch to fly into it.", honest: "This is one photograph, the Hubble Ultra Deep Field, with its depth given back. Every galaxy is cut out of it and hung at its own distance. About one distance in fifty is measured from the galaxy's spectrum. The others are judged from its colours, and a few of them will be badly wrong. Sideways everything is stretched 1,900 times, or the whole field would be a thread too thin to see." },
   all: { what: "All that light has had time to reach us from.", honest: "The outer shell is a real map of the oldest light, made by the Planck spacecraft, with its tiny differences in warmth made visible. The two pale fans are quasars, the bright hearts of far galaxies. They fan out because the survey we use looked in those directions, and dust in our own galaxy hides others." },
 };
 
@@ -115,5 +176,5 @@ export const SUN_CARD: Card = {
   title: "The Sun",
   what: "Our star.",
   lines: ["It holds almost everything in the Solar System: more than 99.8% of the weight.", "About a million Earths would fit inside it.", "Its light takes a little over eight minutes to reach us."],
-  honest: "Its size, colour and tilt are measured. Today's spots are not shown: this pattern is drawn.",
+  honest: "Its size, colour and tilt are measured. The spots are real ones, from a map of its magnetic field that NASA's SDO spacecraft made between 23 October and 19 November 2026. The boiling skin is drawn. To the eye, the Sun is white; air turns it yellow and red when it is low.",
 };

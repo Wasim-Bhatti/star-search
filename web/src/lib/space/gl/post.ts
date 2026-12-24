@@ -26,11 +26,13 @@ void main() {
 }`;
 const FINISH = `
 in vec2 vUv; out vec4 o;
-uniform sampler2D uLight; uniform sampler2D uGlow; uniform float uGlowShare; uniform float uFade; uniform vec2 uSize;
+uniform sampler2D uLight; uniform sampler2D uGlow; uniform float uGlowShare; uniform float uFade; uniform vec2 uMiddle; uniform float uWarp;
 vec3 film(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
 float grain(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 void main() {
   vec3 c = texture(uLight, vUv).rgb + texture(uGlow, vUv).rgb * uGlowShare;
+  // On a long trip the picture itself streams outwards from the point we fly to.
+  if (uWarp > 0.0) for (int i = 1; i <= 8; i++) c += texture(uGlow, mix(vUv, uMiddle * 0.5 + 0.5, float(i) * 0.045 * uWarp)).rgb * 0.035 * uWarp;
   vec2 q = vUv - 0.5;
   c *= 1.0 - 0.35 * dot(q, q);
   c = film(c * 0.8 * uFade);
@@ -82,7 +84,7 @@ export class Finisher {
   }
 
   /** Glow, squeeze, and out to the canvas. */
-  end(width: number, height: number, glowShare: number, fade: number): void {
+  end(width: number, height: number, glowShare: number, fade: number, warp = 0, middle: readonly [number, number] = [0, 0]): void {
     const { gl, light, glow } = this;
     if (light === null) return;
     gl.disable(gl.BLEND);
@@ -103,7 +105,7 @@ export class Finisher {
     }
     gl.disable(gl.BLEND);
     this.into(null, width, height);
-    this.finish.use({ uLight: bind(gl, 0, light.texture), uGlow: bind(gl, 1, glow[0].texture), uGlowShare: glowShare, uFade: fade, uSize: [width, height] });
+    this.finish.use({ uLight: bind(gl, 0, light.texture), uGlow: bind(gl, 1, glow[0].texture), uGlowShare: glowShare, uFade: fade, uWarp: warp, uMiddle: middle });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 }

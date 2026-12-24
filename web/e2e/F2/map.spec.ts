@@ -259,6 +259,28 @@ test.describe("the scale bar, rings and ladder agree with the camera", () => {
   }
 });
 
+test("with a star's panel open, nothing in the two bars is cut off or covered", async ({ page }) => {
+  await openMap(page, 1536, 800);
+  await page.getByRole("combobox").fill("Algol");
+  await expect(page.getByRole("option").first()).toContainText("Algol");
+  await page.getByRole("combobox").press("Enter");
+  await expect(page.locator(".star-panel")).toBeVisible();
+  for (const width of [900, 1024, 1200, 1280, 1366, 1536, 1600]) {
+    await page.setViewportSize({ width, height: 800 });
+    const wrong = await page.evaluate(() => {
+      const edge = document.querySelector(".stage")!.getBoundingClientRect().right;
+      const shown = [...document.querySelectorAll<HTMLElement>(".topbar :is(a, button, .search__field), .bottombar :is(a, button), .travel, .legend")]
+        .filter((e) => e.checkVisibility()).map((e) => ({ e, r: e.getBoundingClientRect(), says: (e.textContent || e.ariaLabel || "").slice(0, 24) }));
+      return shown.flatMap(({ e, r, says }, i) => [
+        ...(r.right > edge + 1 ? [`${says} is cut off`] : []),
+        ...shown.slice(i + 1).filter((o) => !e.contains(o.e) && !o.e.contains(e)
+          && Math.min(r.right, o.r.right) - Math.max(r.left, o.r.left) > 1 && Math.min(r.bottom, o.r.bottom) - Math.max(r.top, o.r.top) > 1).map((o) => `${says} covers ${o.says}`),
+      ]);
+    });
+    expect(wrong, `at ${width} pixels`).toEqual([]);
+  }
+});
+
 test.describe("labels", () => {
   for (const [width, height] of WIDTHS) {
     test(`none overlap each other or a control, and there are at most ${width < 600 ? 12 : width < 1200 ? 18 : 24}, at ${width} px`, async ({ page }) => {

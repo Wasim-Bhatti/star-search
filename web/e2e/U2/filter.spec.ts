@@ -70,12 +70,12 @@ test("a link opens the same star, chart and filter; a broken one opens the plain
   await stars.loadColumns(["star_id"]);
   const vega = stars.column("star_id")[proper.indexOf("Vega")];
   await page.goto("about:blank");
-  await page.goto(`/#star=${vega}&view=colour&eye=1`);
+  await page.goto(`/map#star=${vega}&view=colour&eye=1`);
   await expect(page.locator(".star-panel__title")).toHaveText("Vega");
   await expect(page.locator(".chart")).toHaveAttribute("data-kind", "colour");
   await expect(page.locator(".tool--words[aria-pressed=true]")).toContainText("fit");
   await page.goto("about:blank");
-  await page.goto("/#star=<img>&view=nowhere&distance=lots");
+  await page.goto("/map#star=<img>&view=nowhere&distance=lots");
   await expect(page.locator(".map")).toHaveAttribute("data-state", "ready");
   await expect(page.locator(".frame")).toHaveAttribute("data-panel", "closed");
   await expect(page.locator(".tool--words[aria-pressed=true]")).toHaveCount(0);

@@ -54,7 +54,7 @@ export async function starsOnly(page: Page): Promise<void> {
   await page.route("**/data/deep/deep.json", (r) => r.fulfill({ body: "{}", contentType: "application/json" }));
 }
 
-export async function openMap(page: Page, width: number, height: number, path = "/"): Promise<void> {
+export async function openMap(page: Page, width: number, height: number, path = "/map"): Promise<void> {
   await page.setViewportSize({ width, height });
   await page.goto(path);
   await page.waitForSelector(".map[data-state=ready]");

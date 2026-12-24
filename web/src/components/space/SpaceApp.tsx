@@ -16,7 +16,8 @@ import { DIST_ROUGH } from "../../lib/data";
 import { DEEP_BASE, loadDeepSky, type DeepSky } from "../../lib/deep";
 import { formatLy } from "../../lib/render";
 import { buildEntries, type Entry } from "../../lib/search";
-import { Universe, SCENES3, type Report, type SceneId, type Target } from "../../lib/space/engine";
+import { sameTarget, Universe, SCENES3, type Report, type SceneId, type Target } from "../../lib/space/engine";
+import { loadField } from "../../lib/space/field";
 import { length } from "../../lib/space/frame";
 import { massGuess } from "../../lib/space/starlook";
 import { loadSpace, SPACE_BASE, type Space } from "../../lib/space/universe";
@@ -26,15 +27,16 @@ import { Icon, PillButton, RoundButton } from "../frame";
 import { planetsOf, StarPanel } from "../panel";
 import { SearchBox } from "../search/SearchBox";
 import { fromCode, toCode } from "./address";
-import { galaxyCard, planetCard, SCENE_WORDS, starCard, SUN_CARD, type Card } from "./facts";
+import { bodyCard, fieldCard, galaxyCard, insideCard, planetCard, SCENE_WORDS, starCard, SUN_CARD, type Card } from "./facts";
 import { JOURNEYS, type Journey, type Stop } from "./journeys";
+import { OwnTable, type Opened } from "./OwnTable";
 import "./space.css";
 
 const popover = { popover: "auto" } as Record<string, string>;
 const opens = (id: string) => ({ popovertarget: id }) as Record<string, string>;
 const COLUMNS = ["glon_deg", "glat_deg", "dist_pc", "dist_class", "mag", "teff_k", "star_id", "radius_rsun", "lum_lsun", "hip"] as const;
-const STEPS: readonly SceneId[] = ["solar", "neighbours", "sky", "galaxy", "group", "web", "all"];
-const STEP_WORDS: Record<SceneId, string> = { solar: "Planets", neighbours: "Near stars", sky: "Stars", galaxy: "Milky Way", group: "Galaxies", web: "Cosmic web", all: "Everything" };
+const STEPS: readonly SceneId[] = ["solar", "neighbours", "sky", "galaxy", "group", "web", "deep", "all"];
+const STEP_WORDS: Record<SceneId, string> = { solar: "Planets", neighbours: "Near stars", sky: "Stars", galaxy: "Milky Way", group: "Galaxies", web: "Cosmic web", deep: "Deep field", all: "Everything" };
 
 type Ready = { universe: Universe; stars: Catalogue; space: Space; planets: Planets | null; source: Source };
 
@@ -51,8 +53,16 @@ export function SpaceApp() {
   const [figures, setFigures] = useState(false);
   const [trip, setTrip] = useState<{ journey: Journey; at: number } | null>(null);
   const [shut, setShut] = useState(false);
+  const [cloudy, setCloudy] = useState(true);
+  const [ultra, setUltra] = useState(false);
+  /** On a phone the card starts short, so that the picture can be seen. */
+  const [more, setMore] = useState(false);
+  const [own, setOwn] = useState<Opened | null>(null);
+  const [dropped, setDropped] = useState<File | null>(null);
 
   useEffect(() => {
+    // The flat map used to live at this address. Its links still work.
+    if (/^#[a-z]+=/.test(location.hash)) return location.replace(`/map${location.hash}`);
     let live = true;
     let universe: Universe | null = null;
     const source = fetchSource(DATA_BASE);
@@ -68,6 +78,7 @@ export function SpaceApp() {
       }
       const u = universe;
       u.onReport = setReport;
+      u.bringField = () => loadField(fetchSource(SPACE_BASE));
       const fit = new ResizeObserver(([box]) => u.resize(box.contentRect.width, box.contentRect.height));
       fit.observe(canvas.current);
       const box = canvas.current.getBoundingClientRect();
@@ -91,11 +102,9 @@ export function SpaceApp() {
     ready.universe.go(t);
     if (stand) ready.universe.stand(true);
   }, [ready]);
-  useEffect(() => {
-    if (ready !== null) ready.universe.onPick = (t) => { if (t !== null) { setTrip(null); go(t); } };
-  }, [ready, go]);
-
   const target = report?.target ?? null;
+  const picked = report?.picked ?? null;
+  useEffect(() => { if (picked !== null) { setTrip(null); setShut(false); } }, [picked]);
   useEffect(() => {
     if (ready === null || target === null) return;
     const code = toCode(target, ready.stars);
@@ -137,8 +146,13 @@ export function SpaceApp() {
     ready?.universe.setFigures(on);
   };
 
-  const card = useMemo(() => (ready === null || target === null ? null : cardFor(target, ready, names, deepNames)), [ready, target, names, deepNames]);
-  const starRow = target !== null && (target.kind === "star" || target.kind === "planet") ? target.row : -1;
+  /** The card is about what you have picked, or else about what you look at. */
+  const shown = picked ?? target;
+  const card = useMemo(() => (ready === null || shown === null ? null : cardFor(shown, ready, names, deepNames)), [ready, shown, names, deepNames]);
+  const ownRow = shown !== null && shown.kind === "own" && own?.placed ? { row: own.placed.row[shown.index], table: own.table } : null;
+  const starRow = shown !== null && (shown.kind === "star" || shown.kind === "planet") ? shown.row : -1;
+  const layers = ready !== null && report?.inside === true && picked === null ? insideOf(ready, target!, card?.title ?? "") : null;
+  const opens3 = ready !== null && target !== null && picked === null && report?.standing !== true && ready.universe.interior(target) !== null;
   const showPanel = science && starRow >= 0 && !shut && trip === null;
   useEffect(() => {
     const panel = showPanel ? document.querySelector(".space .star-panel") : null;
@@ -147,15 +161,25 @@ export function SpaceApp() {
   const step = stepAt(report);
   useEffect(() => {
     // On a phone the row of steps is wider than the screen: keep the current one in sight.
-    if (step !== null) document.getElementById(`step-${step}`)?.scrollIntoView({ block: "nearest", inline: "center" });
+    // why not scrollIntoView: it also slides every parent, and so pushed the whole page sideways.
+    const button = step === null ? null : document.getElementById(`step-${step}`);
+    const row = button?.parentElement;
+    if (button && row) row.scrollLeft += button.getBoundingClientRect().left + button.offsetWidth / 2 - row.getBoundingClientRect().left - row.clientWidth / 2;
   }, [step]);
-  const standable = target !== null && (target.kind === "sun" || target.kind === "star" || target.kind === "planet" || target.kind === "body");
+  const standable = target !== null && picked === null && report?.inside !== true && (target.kind === "sun" || target.kind === "star" || target.kind === "planet" || target.kind === "body");
   const stop = trip === null ? null : trip.journey.stops[trip.at];
 
   return (
-    <div class="space" data-panel={showPanel ? "open" : "closed"}>
+    <div class="space" data-panel={showPanel ? "open" : "closed"} onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => {
+        e.preventDefault();
+        const file = e.dataTransfer?.files[0];
+        if (file === undefined) return;
+        setDropped(file);
+        document.getElementById("own-table")?.showPopover();
+      }}>
       <canvas ref={canvas} class="space__picture" tabIndex={0} role="application"
-        aria-label="The universe in three dimensions. Arrow keys turn the view, plus and minus zoom. Use the search to go somewhere." />
+        aria-label="The universe in three dimensions. Arrow keys turn the view, plus and minus zoom, W, A, S and D fly. Enter picks the thing in the middle, and Enter again flies there. Or use the search." />
       <canvas ref={ink} class="space__names" aria-hidden="true" />
       <header class="space__top">
         <h1 class="name">Star Search</h1>
@@ -170,21 +194,24 @@ export function SpaceApp() {
           <button type="button" aria-pressed={!science} onClick={() => setScience(false)}>Explore</button>
           <button type="button" aria-pressed={science} onClick={() => { setScience(true); setShut(false); }}>Science</button>
         </div>
-        <nav class="space__menu" aria-label="More about Star Search">
+        <a class="space__flat tool" href={starRow >= 0 && ready !== null ? `/map#star=${ready.stars.column("star_id")[starRow]}` : "/map"} aria-label="See it in 2D, on the flat map"><Icon name="flat" />2D</a>
+        <nav aria-label="More about Star Search">
           <RoundButton label="Menu" {...opens("space-links")}><Icon name="menu" /></RoundButton>
           <div id="space-links" class="space__links" {...popover}>
-            <a href="/">The flat map</a>
+            <button type="button" {...opens("own-table")}>Open your own table</button>
+            <a href="/map">The flat map</a>
             <a href="/how-it-works">How it works</a>
             <a href="/about-the-data">About the data</a>
             <a href="/how-accurate">How accurate is it?</a>
           </div>
         </nav>
+        <div id="own-table" class="space__own" {...popover}><OwnTable universe={ready?.universe ?? null} dropped={dropped} onOpened={setOwn} /></div>
       </header>
 
       {problem !== null ? (
         <div class="space__problem" role="alert">
           <p>{problem}</p>
-          <p><a href="/">Open the flat map</a> {ready !== null ? <button type="button" onClick={() => setProblem(null)}>Close</button> : null}</p>
+          <p><a href="/map">Open the flat map</a> {ready !== null ? <button type="button" onClick={() => setProblem(null)}>Close</button> : null}</p>
         </div>
       ) : null}
       {ready === null && problem === null ? <p class="space__wait" role="status">Placing the stars…</p> : null}
@@ -200,18 +227,35 @@ export function SpaceApp() {
           </div>
         </section>
       ) : showPanel || shut || card === null ? null : (
-        <section class="space__card" aria-live="polite">
-          <RoundButton class="space__shut" label="Close" onClick={() => setShut(true)}><Icon name="close" /></RoundButton>
-          <h2>{card.title}</h2>
-          <p class="space__what">{card.what}</p>
-          {card.lines.length > 0 ? <ul>{card.lines.map((l) => <li key={l}>{l}</li>)}</ul> : null}
-          {ready !== null && starRow >= 0 ? <PlanetButtons ready={ready} row={starRow} current={target} go={go} /> : null}
+        <section class={`space__card${more ? "" : " is-short"}`} aria-live="polite">
+          <RoundButton class="space__shut" label="Close" onClick={() => { setShut(true); ready?.universe.pick(null); }}><Icon name="close" /></RoundButton>
+          {ready !== null && report !== null && report.choices.length > 1 && picked !== null ? (
+            <div class="space__which" role="group" aria-label="Which one did you mean?">
+              {report.choices.map((t) => {
+                const name = ready.universe.nameOf(t) || "A galaxy";
+                return <button key={toCode(t, ready.stars)} type="button" aria-pressed={sameTarget(t, picked)} onClick={() => ready.universe.pick(t, report.choices)}>{name}</button>;
+              })}
+            </div>
+          ) : null}
+          <h2>{layers?.title ?? card.title}</h2>
+          <p class="space__what">{layers?.what ?? card.what}</p>
+          {layers !== null ? (
+            <ol class="space__layers">{layers.layers.map((l) => <li key={l.name}><strong>{l.name}</strong> {l.what}{science ? <span>{l.span}</span> : null}</li>)}</ol>
+          ) : ownRow !== null ? (
+            <dl class="space__cells">{ownRow.table.columns.slice(0, 40).map((c, i) => <div key={i}><dt>{c.name}{c.unit !== "" ? ` (${c.unit})` : ""}</dt><dd>{c.text?.[ownRow.row] ?? c.numbers?.[ownRow.row]?.toString() ?? ""}</dd></div>)}</dl>
+          ) : card.lines.length > 0 ? <ul>{card.lines.map((l) => <li key={l}>{l}</li>)}</ul> : null}
+          {ready !== null && starRow >= 0 && picked === null && layers === null ? <PlanetButtons ready={ready} row={starRow} current={target} go={go} /> : null}
           <div class="space__acts">
-            {standable ? <PillButton aria-pressed={report?.standing === true} onClick={() => ready?.universe.stand(report?.standing !== true)}>{report?.standing === true ? "Step back" : "Look at the sky from here"}</PillButton> : null}
+            {picked !== null ? <PillButton class="pill--go" onClick={() => go(picked)}>Fly there <Icon name="go" /></PillButton> : null}
+            {opens3 ? <PillButton aria-pressed={report?.inside === true} onClick={() => ready?.universe.lookInside(report?.inside !== true)}><Icon name="inside" /> {report?.inside === true ? "Close it" : "Look inside"}</PillButton> : null}
+            {standable ? <PillButton aria-pressed={report?.standing === true} onClick={() => ready?.universe.stand(report?.standing !== true)}><Icon name="eye" /> {report?.standing === true ? "Step back" : "Look at the sky from here"}</PillButton> : null}
+            {target?.kind === "body" && target.name === "Earth" && picked === null && layers === null ? <PillButton aria-pressed={cloudy} onClick={() => { setCloudy(!cloudy); if (ready !== null) { ready.universe.cloudy = !cloudy; ready.universe.wake(); } }}><Icon name="cloud" /> Clouds</PillButton> : null}
+            <PillButton class="space__more" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Less" : "More"}</PillButton>
+            {target?.kind === "sun" && picked === null && layers === null && report?.standing !== true ? <PillButton aria-pressed={ultra} onClick={() => { setUltra(!ultra); if (ready !== null) { ready.universe.ultra = !ultra; ready.universe.wake(); } }}><Icon name="solar" /> Ultraviolet</PillButton> : null}
           </div>
-          {report?.standing === true ? (
+          {report?.standing === true && picked === null ? (
             <p class="space__honest">Each star is where you would see it from here, and as bright. The glow behind them is the Gaia spacecraft's map of the Milky Way as seen from home, made stronger than your eyes could see it.</p>
-          ) : card.honest !== "" ? <p class="space__honest">{card.honest}</p> : null}
+          ) : (layers ?? card).honest !== "" ? <p class="space__honest">{(layers ?? card).honest}</p> : null}
         </section>
       )}
 
@@ -223,12 +267,13 @@ export function SpaceApp() {
       <footer class="space__foot">
         <p class="space__where">{report === null ? "" : where(report)}</p>
         <div class="space__steps" role="group" aria-label="How far out">
-          {STEPS.map((id) => <button key={id} id={`step-${id}`} type="button" aria-pressed={step === id} onClick={() => { setTrip(null); go({ kind: "scene", id }); }}>{STEP_WORDS[id]}</button>)}
+          {STEPS.map((id) => <button key={id} id={`step-${id}`} type="button" aria-pressed={step === id} title={STEP_WORDS[id]} data-small={id === "all" ? "" : undefined}
+            onClick={() => { setTrip(null); go({ kind: "scene", id }); }}><Icon name={id} /><span>{STEP_WORDS[id]}</span></button>)}
         </div>
         <div class="space__tools">
-          <PillButton onClick={() => { setTrip(null); go({ kind: "body", name: "Earth" }); }}>Home</PillButton>
-          <PillButton aria-pressed={figures} onClick={() => figuresOn(!figures)}>Constellations</PillButton>
-          <PillButton {...opens("journeys")}>Journeys</PillButton>
+          <PillButton onClick={() => { setTrip(null); go({ kind: "body", name: "Earth" }); }}><Icon name="home" /> <span>Home</span></PillButton>
+          <PillButton aria-pressed={figures} onClick={() => figuresOn(!figures)}><Icon name="figures" /> <span>Constellations</span></PillButton>
+          <PillButton {...opens("journeys")}><Icon name="journeys" /> <span>Journeys</span></PillButton>
           <div id="journeys" class="space__journeys" {...popover}>
             {JOURNEYS.map((j) => (
               <button key={j.id} type="button" onClick={(e) => { e.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover(); visit(j, 0); }}>
@@ -257,10 +302,12 @@ function PlanetButtons({ ready, row, current, go }: { ready: Ready; row: number;
 
 /** Which step of the scale the view is nearest to. */
 function stepAt(r: Report | null): SceneId | null {
+  if (r !== null && r.stage !== "off") return "deep";
   if (r === null || r.standing || r.target.kind !== "scene") return null;
   let best: SceneId | null = null;
   let gap = Math.log(6);
   for (const id of STEPS) {
+    if (id === "deep") continue; // a place to go, not a distance
     const d = Math.abs(Math.log(r.reachLy / SCENES3[id].dist));
     if (d < gap) [gap, best] = [d, id];
   }
@@ -269,6 +316,8 @@ function stepAt(r: Report | null): SceneId | null {
 
 /** One line on where the eye is: "You are 4.2 light years from the Sun." */
 function where(r: Report): string {
+  if (r.stage === "in" && r.fromSunLy < 1e8) return "You are at home, looking through the telescope.";
+  if (r.stage === "aim") return "Looking ever closer at one small, dark spot of sky.";
   if (r.flying && r.speed > 10) return `Flying at ${formatLy(r.speed)} times the speed of light. Nothing real can do this.`;
   const ly = r.fromSunLy;
   if (r.standing && r.target.kind === "sun") return "You are where the Sun is, with the Sun left out.";
@@ -299,19 +348,7 @@ function cardFor(t: Target, r: Ready, names: { proper: readonly string[]; name: 
     return SUN_CARD;
   if (t.kind === "body") {
     const b = bodyNamed(t.name)!;
-    const au = length(bodyPlace(b, u.days)) / LY_PER_AU;
-    const wide = (b.radiusKm / KM_PER_LY) / EARTH_RADIUS_LY;
-    return {
-      title: b.name,
-      what: b.line,
-      lines: [
-        ...(b.name === "Earth" ? [] : [wide > 1 ? `It is ${wide.toLocaleString("en-GB", { maximumSignificantDigits: 2 })} times as wide as the Earth.` : `It is ${Math.round(wide * 100)}% as wide as the Earth.`]),
-        `Sunlight takes ${lightTime(au)} to get here.`,
-      ],
-      honest: b.picture === null
-        ? "Drawn to look as it does to the eye. The side in daylight is right for this moment."
-        : `Made from spacecraft photographs. The side in daylight is right for this moment.${b.orbit !== undefined && b.name !== "Moon" ? " Where it is on its orbit today is not worked out." : ""}${b.name === "Earth" ? " The clouds are from one day in the past, not today's." : ""}`,
-    };
+    return bodyCard(b, length(bodyPlace(b, u.days)) / LY_PER_AU, (b.radiusKm / KM_PER_LY) / EARTH_RADIUS_LY);
   }
   if (t.kind === "mark") {
     const m = r.space.index.landmarks[t.index];
@@ -323,6 +360,8 @@ function cardFor(t: Target, r: Ready, names: { proper: readonly string[]; name: 
     if (t.layer === "galaxies") return galaxyCard(name, u.galaxyType(t.index), u.galaxyRadius(t.index), ly);
     return { title: name, what: t.layer === "clusters" ? "A family of stars, born together." : "A ball of old stars, held together by its own weight.", lines: [`About ${formatLy(Number(ly.toPrecision(2)))} light years away.`], honest: "Its place is measured. Its own stars are not drawn one by one yet." };
   }
+  if (t.kind === "own") return { title: u.nameOf(t), what: `About ${formatLy(Number(length(u.placeOf(t)).toPrecision(3)))} light years from the Sun.`, lines: [], honest: "This comes from the table you opened. We have not checked it." };
+  if (t.kind === "field") return fieldCard(u.nameOf(t), u.fieldFacts(t.index));
   const star = names === null ? "This star" : names.proper[t.row] || names.name[t.row];
   const n = u.starNumbers(t.row);
   if (t.kind === "planet") {
@@ -332,7 +371,9 @@ function cardFor(t: Target, r: Ready, names: { proper: readonly string[]; name: 
   return starCard(star, n, r.stars.derived.distLy[t.row], u.planetsOf(t.row).length, r.stars.derived.distClass[t.row] === DIST_ROUGH, year);
 }
 
-function lightTime(au: number): string {
-  const minutes = au * 8.3168;
-  return minutes < 90 ? `about ${Math.round(minutes)} minutes` : `about ${(minutes / 60).toLocaleString("en-GB", { maximumSignificantDigits: 2 })} hours`;
+function insideOf(r: Ready, t: Target, title: string): ReturnType<typeof insideCard> | null {
+  const i = r.universe.interior(t);
+  if (i === null) return null;
+  const km = t.kind === "body" ? bodyNamed(t.name)!.radiusKm : 695_700 * (t.kind === "star" ? r.universe.starNumbers(t.row).radiusSuns : 1);
+  return insideCard(t.kind === "sun" ? "Sun" : title, i, km);
 }

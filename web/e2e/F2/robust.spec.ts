@@ -97,7 +97,7 @@ test("a damaged star file gives the plain message and draws nothing", async ({ p
   const w = await watch(page);
   const mag = Buffer.from(await (await page.request.get("/fixtures/map/stars/mag.bin")).body());
   await page.route("**/data/map/stars/mag.bin", (r) => r.fulfill({ body: mag.subarray(0, mag.length - 4), contentType: "application/octet-stream" }));
-  await page.goto("/");
+  await page.goto("/map");
   const alert = page.getByRole("alert");
   await expect(alert).toBeVisible();
   await expect(alert).toHaveText(/not drawing any stars/);
