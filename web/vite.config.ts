@@ -1,7 +1,7 @@
 // Study tier: PLUMBING
 //
-// Build settings for the Star Search map. Four plain HTML pages (the map and three text
-// pages) are built to `dist/`. Nothing is inlined, so the security policy can forbid
+// Build settings for the Star Search map. Five plain HTML pages (the map, the 3D view
+// and three text pages) are built to `dist/`. Nothing is inlined, so the security policy can forbid
 // inline scripts and styles. `version.json` says which commit was built, so that after a push we
 // can see whether the address a visitor opens really shows the new version.
 import { execFileSync } from "node:child_process";
@@ -41,6 +41,7 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         main: resolve(root, "index.html"),
+        space: resolve(root, "space/index.html"),
         howItWorks: resolve(root, "how-it-works/index.html"),
         aboutTheData: resolve(root, "about-the-data/index.html"),
         howAccurate: resolve(root, "how-accurate/index.html"),

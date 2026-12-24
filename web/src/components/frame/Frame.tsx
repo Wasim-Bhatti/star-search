@@ -54,6 +54,7 @@ export function Frame({ search, tools, tag, children, bottomStart, bottomEnd, pa
             </div>
           </div>
           <div class="topbar__end">
+            <a class="to-space tool" href="/space" aria-label="See it in 3D">3D</a>
             {tools}
             <nav class="links" aria-label="More about Star Search">
               <RoundButton class="links__open" label="More about Star Search" {...target("links-list")}>

@@ -11,7 +11,7 @@ const file = (stars: unknown) => ({ format: "star-search-planets", version: 1, s
 describe("planets.json", () => {
   it("keeps what is known and leaves the rest unknown", () => {
     expect(parsePlanets(file({ 70890: [planet] })).get(70890)).toEqual([
-      { name: "Proxima Cen b", year: 2016, method: "Radial Velocity", periodD: 11.18, radiusEarth: null, massEarth: 1.07 },
+      { name: "Proxima Cen b", year: 2016, method: "Radial Velocity", periodD: 11.18, radiusEarth: null, massEarth: 1.07, kelvin: null },
     ]);
     expect(parsePlanets(file({})).size).toBe(0);
   });

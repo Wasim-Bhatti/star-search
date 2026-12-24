@@ -23,18 +23,26 @@ export function SearchBox({ load, onChoose }: Props) {
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(0);
   const asked = useRef(false);
+  const wanted = useRef(false);
+  const latest = useRef(load);
+  latest.current = load;
 
   const begin = () => {
     if (asked.current) return;
-    asked.current = true;
-    load().then(setEntries, () => {
-      asked.current = false;
+    asked.current = wanted.current = true;
+    const mine = load;
+    load().then((list) => mine === latest.current && setEntries(list), () => {
+      if (mine !== latest.current) return;
+      asked.current = false; // coming back to the box tries again
       setFailed(true);
     });
   };
   useEffect(() => {
     asked.current = false;
     setEntries(null);
+    setFailed(false);
+    // why: the list grows as more of the page's data arrives. Somebody already typing must get the new one.
+    if (wanted.current) begin();
   }, [load]);
 
   const results = open && entries !== null ? find(entries, text) : [];

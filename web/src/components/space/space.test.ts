@@ -1,0 +1,72 @@
+// Study tier: PLUMBING
+//
+// The words on the cards, and the address codes: right for real stars, and safe with nonsense.
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { decodeCatalogue, parsePlanets } from "../../lib/data";
+import { impression } from "../../lib/space/worlds";
+import { fromCode, toCode } from "./address";
+import { galaxyCard, lightLeft, lightWords, planetCard, starCard, widthWords } from "./facts";
+
+const at = (p: string) => `public/data/map/${p}`;
+const names = ["glon_deg", "glat_deg", "dist_pc", "dist_class", "mag", "teff_k", "star_id"] as const;
+const stars = decodeCatalogue(JSON.parse(readFileSync(at("stars/columns.json"), "utf8")), Object.fromEntries(names.map((n) => [n, new Uint8Array(readFileSync(at(`stars/${n}.bin`))).buffer])));
+const planets = parsePlanets(JSON.parse(readFileSync(at("planets.json"), "utf8")));
+
+describe("address codes", () => {
+  it("come back as they went out", () => {
+    for (const code of ["sun", "body-Saturn", "star-32349", "star-70890-0", "mark-3", "scene-web"]) {
+      const t = fromCode(code, stars, 21, planets);
+      expect(t, code).not.toBeNull();
+      expect(toCode(t!, stars)).toBe(code);
+    }
+  });
+  it("refuse anything that is not one of ours", () => {
+    for (const code of ["", "star-", "star-1e9", "star-99999999", "star--1", "body-Krypton", "body-__proto__", "scene-constructor", "scene-", "mark-21", "mark-1.5", "<img src=x>", "star-32349%00", "galaxies-5"])
+      expect(fromCode(code, stars, 21, planets), code).toBeNull();
+  });
+  it("read a planet that is not there as its star", () => {
+    expect(fromCode("star-32349-7", stars, 21, planets)).toEqual(fromCode("star-32349", stars, 21, planets));
+  });
+  it("do not go to a star whose distance nobody knows", () => {
+    const row = [...stars.derived.distLy].findIndex((d) => d !== d);
+    expect(fromCode(`star-${stars.column("star_id")[row]}`, stars, 21, planets)).toBeNull();
+  });
+});
+
+describe("the words", () => {
+  it("say when the light left", () => {
+    expect(lightLeft(8.6, 2026)).toContain("about 8.6 years ago");
+    expect(lightLeft(500, 2026)).toContain("year 1530");
+    expect(lightLeft(3000, 2026)).toContain("970 BC");
+    expect(lightLeft(20_000, 2026)).toContain("20,000 years ago");
+  });
+  it("compare sizes with something one can picture", () => {
+    expect(widthWords(0.0084)).toContain("0.92 times as wide as the Earth");
+    expect(widthWords(0.154)).toContain("15%");
+    expect(widthWords(1.1)).toContain("as wide as the Sun");
+    expect(widthWords(764)).toContain("past the orbit of Mars");
+    expect(widthWords(1400)).toContain("Jupiter");
+  });
+  it("say which gives more light", () => {
+    expect(lightWords(25)).toContain("25 times as much light as the Sun");
+    expect(lightWords(0.0017)).toContain("The Sun gives out about 590 times");
+  });
+  it("always say what is measured and what is drawn", () => {
+    const n = { kelvin: 5790, radiusSuns: 1.2, lightSuns: 1.5 };
+    const p = planets.get(70890)![0];
+    for (const c of [starCard("A", n, 4.3, 0, false, 2026), planetCard(p, 230, 0.05, "A"), galaxyCard("M", 3, 7e4, 2.5e6), galaxyCard("M", 0, null, 2.5e6)]) {
+      expect(c.honest).toMatch(/measure/i);
+      expect(c.honest).toMatch(/drawn|invented|sketch/i);
+    }
+    expect(planetCard(p, 230, 0.05, "A").honest).toContain("Artist's impression");
+  });
+  it("give every real planet a look and a description", () => {
+    for (const list of planets.values()) for (const p of list) {
+      const { style, words } = impression(p.name, p.radiusEarth ?? 2, p.kelvin ?? 300);
+      expect(words.length).toBeGreaterThan(8);
+      expect([...style.colourA, ...style.colourB, ...style.air, style.seed].every((x) => x >= 0 && Number.isFinite(x))).toBe(true);
+      expect(impression(p.name, p.radiusEarth ?? 2, p.kelvin ?? 300).style).toEqual(style); // the same each visit
+    }
+  });
+});

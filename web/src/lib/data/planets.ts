@@ -12,6 +12,8 @@ export type Planet = {
   readonly periodD: number | null;
   readonly radiusEarth: number | null;
   readonly massEarth: number | null;
+  /** How warm it would be with no air, in kelvin. */
+  readonly kelvin: number | null;
 };
 export type Planets = ReadonlyMap<number, readonly Planet[]>;
 
@@ -39,6 +41,7 @@ export function parsePlanets(json: unknown): Planets {
           periodD: figure(p.period_d, "period_d", 1e9),
           radiusEarth: figure(p.radius_earth, "radius_earth", 1e4),
           massEarth: figure(p.mass_earth, "mass_earth", 1e6),
+          kelvin: figure(p.temperature_k ?? null, "temperature_k", 1e5),
         };
       }),
     );

@@ -1,0 +1,350 @@
+/* Study tier: PLUMBING
+ *
+ * The 3D page: the picture fills the screen and everything else floats over it on dark, solid
+ * enough ground that words stay readable over a star. Wide screens put the card at the left and
+ * the science panel at the right; narrow ones put the card along the bottom, above the steps.
+ */
+body:has(.space) {
+  overflow: hidden;
+  background: #000;
+}
+.space {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+.space__picture,
+.space__names {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.space__picture {
+  touch-action: none;
+  cursor: grab;
+}
+.space__picture:active {
+  cursor: grabbing;
+}
+.space__picture:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+.space__names {
+  pointer-events: none;
+}
+.space__top {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: var(--z-bars);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: var(--bar-h);
+  padding: 0.5rem var(--gutter);
+  pointer-events: none;
+}
+.space__top > * {
+  pointer-events: auto;
+}
+.space__top .name {
+  margin-right: auto;
+}
+.space__modes,
+.space__steps,
+.space__worlds {
+  display: flex;
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--veil);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.space__modes button,
+.space__steps button,
+.space__worlds button {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 1rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--muted);
+  font: 500 var(--size-small) / 1 var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.space__modes button[aria-pressed="true"],
+.space__steps button[aria-pressed="true"],
+.space__worlds button[aria-pressed="true"] {
+  background: var(--selected);
+  color: var(--accent);
+}
+.space__modes button:hover,
+.space__steps button:hover,
+.space__worlds button:hover {
+  color: var(--text);
+}
+.space :is(button, a):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.space__links,
+.space__journeys {
+  margin: 0;
+  border: var(--hairline) solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--ground);
+  color: var(--text);
+}
+.space__links {
+  inset: calc(var(--bar-h) - 0.25rem) var(--gutter) auto auto;
+  padding: 0.5rem 0;
+}
+.space__links a {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 1.25rem;
+  color: var(--text);
+  text-decoration: none;
+}
+.space__links a:hover {
+  color: var(--accent);
+}
+.space__journeys {
+  inset: auto var(--gutter) 5rem auto;
+  width: min(22rem, calc(100vw - 2 * var(--gutter)));
+  padding: 0.5rem;
+}
+.space__journeys button {
+  display: block;
+  width: 100%;
+  padding: 0.75rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.space__journeys button:hover {
+  background: var(--selected);
+}
+.space__journeys span {
+  display: block;
+  color: var(--muted);
+  font-size: var(--size-small);
+}
+.space__card {
+  position: absolute;
+  z-index: var(--z-panel);
+  left: var(--gutter);
+  bottom: 6rem;
+  width: min(22.5rem, calc(100vw - 2 * var(--gutter)));
+  max-height: calc(100% - 12rem);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 1rem 1.25rem;
+  border: var(--hairline) solid var(--line);
+  border-radius: 0.875rem;
+  background: var(--veil);
+  color: var(--text);
+}
+.space__card h2 {
+  margin: 0 2.5rem 0.25rem 0;
+  font: 500 var(--size-name) / 1.2 var(--font-serif);
+}
+.space__card p {
+  margin: 0.25rem 0;
+}
+.space__card ul {
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.375rem;
+  font-size: var(--size-small);
+  line-height: 1.45;
+}
+.space__what {
+  color: var(--muted);
+}
+.space__say {
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+.space__card .space__honest {
+  margin-top: 0.75rem;
+  padding-top: 0.625rem;
+  border-top: var(--hairline) solid var(--line);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+.space__shut {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}
+.space__acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.space__acts:empty {
+  display: none;
+}
+.space .pill--go {
+  background: var(--accent);
+  color: #1b1810;
+  border-color: var(--accent);
+}
+.space__worlds {
+  margin: 0.75rem 0 0;
+  background: none;
+}
+.space__foot {
+  position: absolute;
+  z-index: var(--z-bars);
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem var(--gutter) 1rem;
+  pointer-events: none;
+}
+.space__foot > * {
+  pointer-events: auto;
+}
+.space__where {
+  flex: 1 1 0;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--size-small);
+  text-shadow: 0 0 4px #000, 0 0 2px #000;
+}
+.space__tools {
+  flex: 1 1 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.space__wait,
+.space__problem {
+  position: absolute;
+  inset: 40% 0 auto;
+  z-index: var(--z-panel);
+  text-align: center;
+  color: var(--muted);
+}
+.space__problem {
+  inset: 35% auto auto 50%;
+  translate: -50% 0;
+  width: min(24rem, calc(100vw - 2 * var(--gutter)));
+  padding: 1rem 1.25rem;
+  border: var(--hairline) solid var(--line);
+  border-radius: 0.875rem;
+  background: var(--ground);
+  color: var(--text);
+}
+@media (max-width: 1099px) {
+  .space__foot {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+  .space__steps {
+    order: 3;
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+  .space__card {
+    bottom: 8.5rem;
+  }
+  .space__journeys {
+    bottom: 8.5rem;
+  }
+}
+@media (max-width: 599px) {
+  .space__top .name {
+    font-size: 1rem;
+  }
+  .space__top {
+    gap: 0.5rem;
+  }
+  .space__where {
+    flex: 1 1 100%;
+    text-align: center;
+  }
+  .space__tools {
+    justify-content: center;
+  }
+  .space__foot {
+    padding-bottom: 0.625rem;
+  }
+  .space__steps button {
+    padding: 0 0.75rem;
+  }
+  .space__card {
+    left: 0.5rem;
+    width: calc(100vw - 1rem);
+    max-height: 42%;
+    bottom: 10.75rem;
+    padding: 0.875rem 1rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .space__card {
+    animation: space-rise 260ms ease-out;
+  }
+  @keyframes space-rise {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+}
+.space .pill--go:hover {
+  background: var(--text);
+  border-color: var(--text);
+  color: #1b1810;
+}
+.space__modes button,
+.space__steps button,
+.space__worlds button {
+  flex: none;
+}
+/* The flat map's science panel, set beside the picture instead of beside the map. */
+.space .star-panel {
+  position: absolute;
+  z-index: var(--z-panel);
+  inset: 0 0 0 auto;
+  width: var(--panel-w);
+}
+@media (min-width: 900px) {
+  .space[data-panel="open"] .space__top,
+  .space[data-panel="open"] .space__foot {
+    right: var(--panel-w);
+  }
+}
+@media (max-width: 899px) {
+  .space .star-panel {
+    inset: auto 0 0;
+    width: auto;
+    z-index: var(--z-sheet);
+  }
+}
+@media (min-width: 900px) {
+  .space[data-panel="open"] .space__foot {
+    flex-wrap: wrap;
+  }
+  .space[data-panel="open"] .space__steps {
+    order: 3;
+    flex: 1 1 100%;
+  }
+}

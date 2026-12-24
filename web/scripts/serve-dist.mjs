@@ -31,6 +31,7 @@ const TYPES = {
   ".txt": "text/plain; charset=utf-8",
   ".bin": "application/octet-stream",
   ".svg": "image/svg+xml",
+  ".webp": "image/webp",
 };
 
 // Only the one pattern we use, "/(.*)", is supported: it matches every path.

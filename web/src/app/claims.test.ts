@@ -6,6 +6,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { KINDS } from "../components/deep/DeepPanel";
 import { SCENES } from "../lib/deep/scenes";
+import { SCENE_WORDS, SUN_CARD } from "../components/space/facts";
+import { JOURNEYS } from "../components/space/journeys";
+import { KIND_WORDS } from "../lib/space/starlook";
+import { BODIES } from "../lib/space/worlds";
 import { isStrong, sentencesOf, split } from "./claims";
 
 type Claim = { says: string; rests_on: "test" | "source" | "design" | "our count"; evidence: string };
@@ -15,7 +19,11 @@ const pages = ["how-it-works", "about-the-data", "how-accurate"].flatMap((p) => 
 const map = SCENES.flatMap((s) => split(s.text));
 const panels = Object.values(KINDS).flatMap((k) => [...split(k.text), ...split(k.sure)]);
 const marks = (JSON.parse(readFileSync("public/data/deep/deep.json", "utf8")) as { landmarks: { name: string; what: string }[] }).landmarks.map((m) => `${m.name}: ${m.what}`);
-const said = [...new Set([...pages, ...map, ...panels, ...marks].filter(isStrong))];
+const space = [
+  ...Object.values(SCENE_WORDS).flatMap((s) => [s.what, s.honest]), SUN_CARD.what, ...SUN_CARD.lines, SUN_CARD.honest,
+  ...JOURNEYS.flatMap((j) => [j.line, ...j.stops.map((s) => s.say)]), ...Object.values(KIND_WORDS), ...BODIES.map((b) => b.line),
+].flatMap(split);
+const said = [...new Set([...pages, ...map, ...panels, ...marks, ...space].filter(isStrong))];
 
 describe("what the site claims", () => {
   it("every strong sentence is listed with what it rests on", () => {

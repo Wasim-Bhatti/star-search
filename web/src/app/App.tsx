@@ -95,7 +95,7 @@ export function App() {
   }, []);
   const load = useCallback(
     async () => {
-      if (stars === null) throw new Error("no stars yet");
+      if (stars === null) return new Promise<never>(() => undefined); // still loading: a new `load` follows when the stars are here
       return buildEntries(stars, deep, await planetsOf(source).catch(() => null)); // without the planets, names still work
     },
     [stars, deep],

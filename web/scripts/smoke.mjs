@@ -33,8 +33,8 @@ page.on("pageerror", (e) => errors.push(e.message));
 page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
 
 /** The share of the picture that is not the dark background. */
-async function lit() {
-  const shot = (await page.locator("#map").screenshot()).toString("base64");
+async function lit(what = "#map") {
+  const shot = (await page.locator(what).screenshot()).toString("base64");
   return page.evaluate(async (data) => {
     const image = new Image();
     image.src = `data:image/png;base64,${data}`;
@@ -77,6 +77,11 @@ try {
   }
   check((await arrived).ok(), "the outer universe loads");
   check((await lit()) > 0.01, "and is drawn");
+  await page.goto(`${origin}/space#body-Saturn`, { waitUntil: "load", timeout: 60_000 });
+  await page.getByRole("heading", { name: "Saturn" }).waitFor({ timeout: 40_000 });
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(3000);
+  check((await lit(".space__picture")) > 0.02, "the 3D view draws Saturn");
   check(errors.length === 0, `nothing went wrong on the way${errors.length ? `: ${errors.slice(0, 3).join(" | ")}` : ""}`);
 } catch (e) {
   check(false, `the visit was cut short: ${String(e.message ?? e).split("\n")[0]}`);
