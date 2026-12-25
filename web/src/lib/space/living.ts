@@ -45,17 +45,19 @@ export function mannerOf(type: string): Manner | null {
 export const pairKindOf = (type: string): PairKind => (/EW|\/KW|\/KE|\/K\b/.test(type) ? "touching" : /\/SD/.test(type) ? "one fills its lobe" : "apart");
 
 /** Everything the light strip and the picture need. Angles, sizes and weights are in degrees, Suns and kelvin. */
+export type Eye = { readonly range: readonly [number, number]; readonly by: string };
 export type Couple = {
   readonly pair: Pair; readonly kind: PairKind; readonly kelvin: readonly [number, number];
   /** How far apart the stars are on average, in light years. */ readonly apartLy: number;
   /** Who measured the shape; null when it is our own fit to one light curve. */ readonly by: string | null;
+  /** Magnitudes at its brightest and dimmest in the light the eye sees best, where somebody lists them. */ readonly eye?: Eye;
   /** How far our fit is off the light it was made from, as a share of the light. */ readonly off: number;
 };
 
-type Known = { readonly days: number; readonly wide: readonly [number, number]; readonly suns: readonly [number, number]; readonly kelvin: readonly [number, number]; readonly apart: number; readonly tilt: number; readonly squash: number; readonly kind: PairKind; readonly by: string };
+type Known = { readonly days: number; readonly wide: readonly [number, number]; readonly suns: readonly [number, number]; readonly kelvin: readonly [number, number]; readonly apart: number; readonly tilt: number; readonly squash: number; readonly kind: PairKind; readonly by: string; readonly eye?: Eye };
 /** By Hipparcos number. Widths and distance in Suns' radii; `tilt` is the angle of the orbit to the sky; the hotter star first. */
 export const KNOWN_PAIRS: Readonly<Record<number, Known>> = {
-  14576: { days: 2.867328, wide: [2.73, 3.48], suns: [3.17, 0.7], kelvin: [12_550, 4900], apart: 13.3, tilt: 98.7, squash: 0, kind: "one fills its lobe", by: "Baron et al. 2012, ApJ 752, 20; temperatures: Kolbas et al. 2015, MNRAS 451, 4150" },
+  14576: { days: 2.867328, wide: [2.73, 3.48], suns: [3.17, 0.7], kelvin: [12_550, 4900], apart: 13.3, tilt: 98.7, squash: 0, kind: "one fills its lobe", by: "Baron et al. 2012, ApJ 752, 20; temperatures: Kolbas et al. 2015, MNRAS 451, 4150", eye: { range: [2.1, 3.4], by: "AAVSO" /* V magnitudes; archive.aavso.org/vsots_betaper, read 2026-12-25 */ } },
   65474: { days: 4.0145, wide: [7.47, 3.74], suns: [11.43, 7.21], kelvin: [25_300, 20_900], apart: 28.2, tilt: 63.1, squash: 0, kind: "apart", by: "Tkachenko et al. 2016, MNRAS 458, 1964" },
   24608: { days: 104.02128, wide: [8.83, 11.98], suns: [2.4828, 2.5687], kelvin: [5730, 4970], apart: 0.74272 * AU_IN_SUNS, tilt: 137.156, squash: 0, kind: "apart", by: "Torres et al. 2015, ApJ 807, 26" },
 };
@@ -63,7 +65,7 @@ export function knownCouple(k: Known): Couple {
   const { wide, suns, apart, tilt } = k;
   const weights = suns[1] / suns[0];
   return {
-    kind: k.kind, kelvin: k.kelvin, apartLy: apart * SUN_RADIUS_LY, by: k.by, off: 0,
+    kind: k.kind, kelvin: k.kelvin, apartLy: apart * SUN_RADIUS_LY, by: k.by, eye: k.eye, off: 0,
     pair: { hot: wide[0] / apart, cool: Math.min(wide[1] / apart, k.kind === "one fills its lobe" ? lobe(weights) : 1), tilt: Math.abs(Math.cos((tilt * Math.PI) / 180)), glow: glowOf(k.kelvin[1], k.kelvin[0]), squash: k.squash, weights },
   };
 }
