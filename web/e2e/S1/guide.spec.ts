@@ -1,0 +1,110 @@
+// Study tier: PLUMBING
+//
+// The guide in a real browser: a card's story, sky, neighbours and sources; tonight's list for a
+// chosen place; missions and the field guide that fill in as you go and are still there after a
+// reload; and the game. The sums behind them are tested in `src/lib/guide`.
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+test.use({ timezoneId: "Asia/Karachi", permissions: ["clipboard-read", "clipboard-write"], contextOptions: { reducedMotion: "reduce" }, launchOptions: { executablePath: process.env.CHROMIUM_PATH, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
+
+async function open(page: Page, code: string, title: string): Promise<string[]> {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  await page.goto(`/${code}`);
+  await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible({ timeout: 40_000 });
+  return errors;
+}
+const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
+const readable = async (page: Page, part: string): Promise<void> => {
+  const { violations } = await new AxeBuilder({ page }).include(part).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
+};
+
+test("a card quotes its article, with a link to the very version that was read", async ({ page }) => {
+  // Not a star: the sample stars have numbers of their own, so none of them has an article here.
+  await open(page, "#body-Jupiter", "Jupiter");
+  await expect(page.locator(".space__card")).toContainText("fifth planet from the Sun", { timeout: 20_000 });
+  await expect(page.locator('.space__card a[href*="oldid="]').first()).toHaveAttribute("href", /^https:\/\/en\.wikipedia\.org\/w\/index\.php\?.*oldid=\d+/);
+});
+
+test("a card says where to look for it, what is near it, and who measured it", async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors = await open(page, "#star-586693", "Sirius");
+  await tab(page, "In your sky").click();
+  await expect(page.locator(".space__card")).toContainText("It stands in the constellation Canis Major");
+  await expect(page.locator(".space__card")).toContainText("Seen from Karachi");
+  await tab(page, "Sources").click();
+  await expect(page.getByRole("link", { name: /Hipparcos reduction/ })).toHaveAttribute("href", /^https:\/\/doi\.org\/10\./);
+  await page.getByRole("button", { name: "Copy as BibTeX" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/@article\{[\s\S]*doi\s*=/);
+  await readable(page, ".space__card");
+  await tab(page, "Nearby").click();
+  await page.locator(".space__card [role=tabpanel] ul button").first().click();
+  await expect(page.getByRole("heading", { name: "Sirius", exact: true })).toHaveCount(0, { timeout: 20_000 });
+  expect(errors).toEqual([]);
+});
+
+test("tonight's list goes by the place you choose, and remembers it", async ({ page }) => {
+  test.setTimeout(120_000);
+  await open(page, "#body-Earth", "Earth");
+  await page.getByRole("button", { name: "Tonight" }).click();
+  const box = page.locator("#tonight");
+  await expect(box).toContainText(/Dark from \d\d:\d\d to \d\d:\d\d/, { timeout: 20_000 });
+  await expect(box).toContainText("Seen from Karachi");
+  await readable(page, "#tonight");
+  await box.getByRole("region", { name: "Bright stars" }).getByRole("button").first().click();
+  await expect(page.getByRole("heading", { name: "Earth", exact: true })).toHaveCount(0, { timeout: 20_000 });
+});
+
+test("a mission is done by going there, however you go, and stays done", async ({ page }) => {
+  test.setTimeout(150_000);
+  await open(page, "#star-1440825", "Proxima Centauri");
+  await expect(page.getByRole("status").filter({ hasText: "Mission done" })).toContainText("The star next door", { timeout: 20_000 });
+  await page.reload();
+  await page.getByRole("button", { name: "Logbook" }).click({ timeout: 40_000 });
+  const book = page.locator("#logbook");
+  await expect(book).toContainText("1 of 12 done", { timeout: 20_000 });
+  await readable(page, "#logbook");
+  // One slip must not empty it.
+  await book.getByRole("button", { name: "Start again" }).click();
+  await book.getByRole("button", { name: "Keep it" }).click();
+  await expect(book).toContainText("1 of 12 done");
+  await tab(page, "Field guide").click();
+  await expect(book).toContainText("You have been to 1 of 22 kinds");
+  await book.getByRole("button", { name: "Show me: Globular cluster" }).click();
+  await expect(page.getByText("New in your field guide: Globular cluster.")).toBeVisible({ timeout: 40_000 });
+});
+
+test("the game asks, answers with the numbers and their source, and keeps the score", async ({ page }) => {
+  test.setTimeout(120_000);
+  await open(page, "#body-Earth", "Earth");
+  await page.getByRole("button", { name: "Logbook" }).click();
+  await tab(page, "Which one?").click();
+  const game = page.locator("#logbook");
+  const choices = game.locator(".guide__pair button");
+  await expect(choices).toHaveCount(2, { timeout: 20_000 });
+  await choices.first().click();
+  await expect(game.getByText(/^(Right\.|No, it is)/).first()).toBeVisible();
+  await expect(game.getByText("Source:")).toBeVisible();
+  await expect(choices.first()).toContainText(/\d/);
+  await game.getByRole("button", { name: "Next one" }).click();
+  await expect(game.getByText("Both are known well enough to tell.")).toBeVisible();
+});
+
+test("everything fits a phone", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "#star-586693", "Sirius");
+  for (const name of ["Tonight", "Logbook"]) {
+    const button = page.getByRole("button", { name, exact: true });
+    const at = (await button.boundingBox())!;
+    expect(at.x + at.width, `${name} is on the screen`).toBeLessThanOrEqual(390);
+    await button.click();
+    const panel = page.locator(`#${name.toLowerCase()}`);
+    await expect(panel.getByRole("heading").first()).toBeVisible({ timeout: 20_000 });
+    expect(await panel.evaluate((e) => e.scrollWidth <= e.clientWidth), `${name} has no sideways scroll`).toBe(true);
+    await page.keyboard.press("Escape");
+  }
+});

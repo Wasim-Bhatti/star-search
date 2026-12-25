@@ -8,6 +8,10 @@ import { KINDS } from "../components/deep/DeepPanel";
 import { SCENES } from "../lib/deep/scenes";
 import { bodyCard, clusterCard, fieldCard, galaxyCard, holeCard, sleeperCard, SCENE_WORDS, SUN_CARD } from "../components/space/facts";
 import { JOURNEYS } from "../components/space/journeys";
+import { KINDS as FIELD_GUIDE } from "../lib/guide/kinds";
+import { MISSIONS } from "../lib/guide/missions";
+import { TOPICS } from "../lib/guide/quiz";
+import { WORLD_AID } from "../lib/guide/subject";
 import { INTERIORS, starInterior } from "../lib/space/interiors";
 import { parseMeasured } from "../lib/space/models/measured";
 import { KIND_WORDS, type StarKind } from "../lib/space/starlook";
@@ -33,7 +37,9 @@ const space = [
   ...[clusterCard("x", true, 1, NONE), clusterCard("x", false, 1, NONE), clusterCard("x", true, 1, { half: 5, age: 0, suns: 1e6 }), clusterCard("x", false, 1, { half: 5, age: 8, suns: 1000 }), sleeperCard(SLEEPER, true), sleeperCard(SLEEPER, false), holeCard("x", 1e8, null), holeCard("x", 1e8, "X"), holeCard("x", 1e8, "X", 0.2), holeCard("x", 1e8, "X", 1.2)].flatMap((c) => [c.what, ...c.lines.slice(1), c.honest]),
   ...[[true, false], [false, true], [false, false]].flatMap(([star, read]) => { const c = fieldCard("x", { ly: 1, star, read, info: { tookLy: [0, 1], tookYears: [0, 1] } as never }); return [c.what, c.honest]; }),
 ].flatMap(split);
-const said = [...new Set([...pages, ...map, ...panels, ...marks, ...space].filter(isStrong))];
+// Missions, the field guide, the game and what you need to see each world. Quotations from articles are not ours to list.
+const guide = [...MISSIONS.flatMap((m) => [m.ask, m.hint, m.learnt]), ...FIELD_GUIDE.map((k) => k.what), ...TOPICS.map((t) => t.why), ...Object.values(WORLD_AID).map((x) => x ?? "")].flatMap(split);
+const said = [...new Set([...pages, ...map, ...panels, ...marks, ...space, ...guide].filter(isStrong))];
 
 describe("what the site claims", () => {
   it("every strong sentence is listed with what it rests on", () => {

@@ -95,11 +95,11 @@ def plain(name: str) -> str:
 def first_sentences(text: str, longest: int = LONGEST) -> str:
     """As many whole sentences from the start as fit; a first one that does not is cut at a word."""
     text = re.sub(r"\(\s*[;,]?\s*\)", "", text.split("\n")[0])  # a sound clip leaves empty brackets
-    text = re.sub(r"\(\s*[;,]?\s*", "(", text)
+    text = re.sub(r"\(\s*[;,]?\s*", "(", re.sub(r"\[\d+\]", "", text))  # and a stray note's number
     text = re.sub(r"\s+", " ", text).replace(" ,", ",").replace(" .", ".").strip()
     out = ""
     # A full stop ends a sentence unless a single letter or a common short form stands before it.
-    short = r"(?<!\b[A-Za-z])(?<!\bapprox)(?<!\blit)(?<!\bSt)(?<!\bDr)(?<!\bca)(?<!\bvs)(?<!\bNo)"
+    short = "".join(rf"(?<!\b{w}\.)" for w in ("[A-Za-z]", "approx", *"lit St Dr ca vs No".split()))
     for s in re.split(rf"{short}(?<=[.!?])\s+(?=[A-Z0-9\"“])", text.replace("e.g. ", "e.g.\u00a0")):
         if len(out) + len(s) + 1 > longest:
             break
@@ -341,6 +341,8 @@ def write(found: dict[str, dict], read: dict[str, dict], day: str, out: Path) ->
     quoted = 0
     for key, f in sorted(found.items()):
         page = read.get(f.get("title", ""))
+        if page and f.get("item", page["item"]) != page["item"]:
+            page = None  # the address leads on to a list, or to the thing it belongs to
         entry = {k: f[k] for k in ("by", "year", "mag") if k in f}
         if page is not None:
             quoted += 1

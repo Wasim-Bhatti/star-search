@@ -48,6 +48,7 @@ Each was verified by the orchestrator before its commit.
 
 | What | Commit |
 |---|---|
+| The guide: a story, your sky, neighbours and papers on every card; tonight's list; a logbook with missions, a field guide and a game | 2026-12-25 |
 | The 3D view as the front page: worlds that match photographs, free steering and hyperdrive, picking, a look inside 18 worlds, the Sun and other stars, the Hubble Ultra Deep Field in 3D, photographs of real galaxies, visitors' own tables | 2026-12-24 |
 | The 3D view, first version: everything in its true place, any star as the centre, the sky from there, star surfaces, 17 worlds, half a million galaxies, the oldest light, three journeys, Explore and Science | 2026-12-24 |
 | Accuracy: 72 stars added that were missing, realistic errors for every distance, a margin on every width and brightness, SDSS joined to DESI, modern globular distances, checks against outside measurements, a public page of the results | 2026-12-24 |

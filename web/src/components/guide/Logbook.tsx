@@ -23,6 +23,7 @@ import { change, now, useGuide } from "./state";
 type Props = { readonly world: World; readonly go: (t: Target) => void; readonly target: Target | null };
 export function Logbook(p: Props) {
   const { logbook } = useGuide();
+  const [sure, setSure] = useState(false);
   return (
     <>
       <h2>Logbook</h2>
@@ -39,7 +40,9 @@ export function Logbook(p: Props) {
         <Tabs.Content value="kinds"><Kinds {...p} /></Tabs.Content>
         <Tabs.Content value="quiz"><WhichOne {...p} /></Tabs.Content>
       </Tabs.Root>
-      <p className="guide__small">Kept in this browser only. <button type="button" className="guide__plain" onClick={() => change({ logbook: { missions: new Set(), kinds: new Set(), best: 0 } })}>Start again</button></p>
+      <p className="guide__small">Kept in this browser only. {sure ? (
+        <>Empty it for good? <button type="button" className="guide__plain" onClick={() => { change({ logbook: { missions: new Set(), kinds: new Set(), best: 0 } }); setSure(false); }}>Empty it</button> <button type="button" className="guide__plain" autoFocus onClick={() => setSure(false)}>Keep it</button></>
+      ) : <button type="button" className="guide__plain" onClick={() => setSure(true)}>Start again</button>}</p>
     </>
   );
 }
@@ -131,7 +134,7 @@ function Game({ world, go }: Props) {
         ))}
       </div>
       <div aria-live="polite">
-        {chosen === null ? <p>Both have been measured, and one is clearly ahead.</p> : (
+        {chosen === null ? <p>Both are known well enough to tell.</p> : (
           <>
             <p><strong>{right ? "Right." : `No, it is ${winner.name}.`}</strong> {question.topic.why}</p>
             <RefLinks refs={[...new Set(question.pair.flatMap((s) => s.refs))]} />

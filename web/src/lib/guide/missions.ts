@@ -60,12 +60,12 @@ export const MISSIONS: readonly Mission[] = [
   },
   {
     id: "another-earth", name: "A planet like ours in size", ask: "Find a planet of another star that is about as wide as the Earth.", hint: "TRAPPIST-1 has seven planets, and most of them will do.",
-    learnt: "Its width is known because it passes in front of its star and dims it a little each time. Nobody has seen its face, and nobody knows whether it has air.",
+    learnt: "Its width is known because it passes in front of its star and dims it a little each time. Nobody has seen its face, and for most such planets nobody knows whether they have air.",
     refs: ["exoplanets"], done: ({ report: r, world: w }) => { const n = numbersOf(r.target, w).radiusEarths; return there(r) && r.target.kind === "planet" && n > 0.8 && n < 1.25; },
   },
   {
     id: "look-home", name: "Look back at the Sun", ask: "Stand on another star, more than 10 light years away, and look at its sky.", hint: "Fly to a star and press \"Look at the sky from here\".",
-    learnt: "From 33 light years away, the Sun is a star of magnitude 4.8: you would only just see it, on a dark night. From most stars in this sky it cannot be seen at all.",
+    learnt: "From 33 light years away, the Sun is a star of magnitude 4.8: you would only just see it, on a dark night. From most stars on this map you would need a telescope to find it.",
     refs: [], done: ({ report: r, world: w }) => r.standing && starAt(r.target) && numbersOf(r.target, w).ly > 10,
   },
   {
@@ -82,7 +82,7 @@ export const MISSIONS: readonly Mission[] = [
   },
   {
     id: "asleep", name: "A hole nobody can see", ask: "Find one of the black holes that sleep near us.", hint: "Search for \"black hole\".",
-    learnt: "It gives no light at all. The Gaia spacecraft watched the star beside it for years and saw that star go round nothing.",
+    learnt: "No light of its own has ever been seen from it. The Gaia spacecraft watched the star beside it for years and saw that star go round nothing.",
     refs: ["gaia4"], done: ({ report: r, world: w }) => there(r) && w.universe.sleeper(r.target) !== null,
   },
   {

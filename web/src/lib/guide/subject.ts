@@ -41,7 +41,7 @@ export const WORLD_AID: Readonly<Partial<Record<string, string>>> = {
   Io: "Binoculars held still show it, as a dot beside Jupiter.", Europa: "Binoculars held still show it, as a dot beside Jupiter.",
   Ganymede: "Binoculars held still show it, as a dot beside Jupiter.", Callisto: "Binoculars held still show it, as a dot beside Jupiter.",
   Titan: "A small telescope shows it, as a dot beside Saturn.", Enceladus: "You need a large telescope, because Saturn outshines it.",
-  Triton: "You need a large telescope, of the kind some amateurs own.", Charon: "Only the telescopes of observatories show it.",
+  Triton: "You need a large telescope, of the kind some amateurs own.", Charon: "It is so close to Pluto that even large telescopes hardly show the two apart.",
 };
 
 /** The named thing a landmark or a target beyond the stars is, as a layer and a row; null for all else. */

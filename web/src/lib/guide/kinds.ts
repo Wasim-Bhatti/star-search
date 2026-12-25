@@ -30,7 +30,7 @@ export const KINDS: readonly Kind[] = [
   { id: "shapeless galaxy", group: "Galaxies", name: "Galaxy with no clear shape", what: "Often small, and often pulled about by a bigger neighbour." },
   { id: "young cluster", group: "Clusters", name: "Open cluster", what: "A loose family of stars, born together." },
   { id: "old cluster", group: "Clusters", name: "Globular cluster", what: "A tight ball of old stars. The biggest hold millions." },
-  { id: "sleeping hole", group: "Black holes", name: "Sleeping black hole", what: "Nothing falls in, so it is dark. Only the wobble of the star beside it gives it away." },
+  { id: "sleeping hole", group: "Black holes", name: "Sleeping black hole", what: "Next to nothing falls in, so it is dark. Only the wobble of the star beside it gives it away." },
   { id: "galaxy heart", group: "Black holes", name: "Black hole of a galaxy", what: "It weighs millions or billions of Suns, and sits in the middle of a galaxy." },
 ];
 

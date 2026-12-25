@@ -157,6 +157,15 @@ nothing else changed.
 | 88 | `src/starsearch/mapdata/measured.py` and `tests/test_measured.py` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [gaia.md, "Black holes"](../data/sources/gaia.md) | | Matching two lists by place without marrying neighbours; five angles of an orbit turned into two directions in space; why one orbit on the sky has a mirror twin |
 | 89 | `web/src/lib/space/models/measured.ts` and `measured.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | From a cluster's weight and age to its number of stars; a star's place on its orbit on any day |
 | 90 | `src/starsearch/mapdata/nebulae.py` and `tests/test_nebulae.py` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [nebulae.md](../data/sources/nebulae.md) | | Choosing between ten lists that disagree; why a thing without a good distance is left out; why an empty answer must be refused |
+| 91 | `src/starsearch/mapdata/guide.py` and `tests/test_guide.py` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [guide.md](../data/sources/guide.md) | | Matching by number and not by place; why a quotation beats a summary; asking a busy server politely |
+| 92 | `web/src/lib/guide/sky.ts` and `web/src/lib/guide/sky.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; STUDY: "Why the stars rise four minutes earlier each day", "Magnitudes, and why a big galaxy is hard to see" | | From a place among the stars to a height over your own horizon; what is left out, and how far off that may be; frozen answers from Astropy as the judge |
+| 93 | `web/src/lib/guide/cite.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [guide.md](../data/sources/guide.md) | | From a source label in the data to a paper; BibTeX |
+| 94 | `web/src/lib/guide/tonight.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | A night that begins and ends by the Sun's depth; a place guessed without asking |
+| 95 | `web/src/lib/guide/quiz.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | When two measurements are far enough apart to call one of them larger: errors as factors, added as squares of logarithms |
+| 96 | `web/src/lib/guide/kinds.ts` and `web/src/lib/guide/missions.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Rules on measured numbers in place of lists of examples |
+| 97 | `web/src/lib/guide/near.ts` and `web/src/lib/guide/guide.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | A plain scan of every place, because it takes milliseconds; two stars of one pair whose distances disagree |
+| 98 | `web/src/lib/guide/articles.ts`, `web/src/lib/guide/subject.ts` and `web/src/lib/guide/logbook.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Many small files found by a hash; one question asked of nine kinds of targets; reading back what may have been tampered with |
+| 99 | `web/src/components/guide/CardTabs.tsx`, `web/src/components/guide/Logbook.tsx`, `web/src/components/guide/Watcher.tsx` and `web/src/components/guide/sources.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [space.md, "The guide"](../product/specs/space.md) | | A part of the page fetched after the first picture; a watcher that needs nobody else to know about missions |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -235,6 +244,10 @@ above.
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-25** The guide, new files: `guide.py`, `lib/guide/` and `components/guide/`. SUPPORTING where
+  they decide what a visitor is told; `nicknames.ts`, `world.testing.ts`, `state.ts`, `index.ts`,
+  `PlacePicker.tsx`, `Tonight.tsx` and `tests/test_http.py` are PLUMBING. No CORE code. Proposed by
+  the agent that wrote them; Wasim to confirm or raise. The "reviewed by Wasim" column is left empty.
 - **2026-12-25** `nebulae.py` and `test_nebulae.py`, new: SUPPORTING (they decide which clouds exist
   on the map, and where). No CORE code. Proposed by the worker; Wasim to confirm or raise.
 - **2026-12-25** New files of the first new catalogues. `measured.py`, `test_measured.py`,

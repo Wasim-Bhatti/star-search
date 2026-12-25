@@ -1125,6 +1125,166 @@
    "says": "Width and weight of globular clusters: Baumgardt and Hilker (2018), Monthly Notices of the Royal Astronomical Society 478, 1520.",
    "rests_on": "source",
    "evidence": "VizieR J/MNRAS/478/1520, fetched 2026-12-25; docs/data/sources/next-catalogues.md."
+  },
+  {
+   "says": "Visit the star nearest to the Sun.",
+   "rests_on": "source",
+   "evidence": "Proxima Centauri, 4.25 light years, Gaia DR3 parallax 768.07 mas; no nearer star is in the 10 parsec census (docs/data/sources/gaia.md)."
+  },
+  {
+   "says": "Voyager 1, which leaves the Solar System at 17 km a second, would need about 75,000.",
+   "rests_on": "source",
+   "evidence": "NASA's page on Voyager 1, linked beside it, gives the speed. 4.246 light years at 17.0 km/s is 74,900 years."
+  },
+  {
+   "says": "Find a star whose light set out before the year 1.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/guide/guide.test.ts: the check compares the distance in light years with today's year."
+  },
+  {
+   "says": "It must be more than about 2,000 light years away.",
+   "rests_on": "design",
+   "evidence": "Follows from the check: farther in light years than the number of today's year."
+  },
+  {
+   "says": "To look far away is always to look back.",
+   "rests_on": "source",
+   "evidence": "Light has a finite speed."
+  },
+  {
+   "says": "You need a red supergiant, 215 times as wide as the Sun or more.",
+   "rests_on": "source",
+   "evidence": "One astronomical unit is 149.6 million km and the Sun's radius 695,700 km (IAU 2015): 215.03."
+  },
+  {
+   "says": "It is what is left of a star like the Sun: about half the Sun's weight in a ball the size of the Earth.",
+   "rests_on": "source",
+   "evidence": "The usual white dwarf weighs 0.6 Suns and is about 0.013 Suns wide, 1.4 Earths (Kepler and others 2007, MNRAS 375, 1315)."
+  },
+  {
+   "says": "TRAPPIST-1 has seven planets, and most of them will do.",
+   "rests_on": "source",
+   "evidence": "NASA Exoplanet Archive, the file on the map: five of the seven are 0.8 to 1.25 Earths wide."
+  },
+  {
+   "says": "Nobody has seen its face, and for most such planets nobody knows whether they have air.",
+   "rests_on": "source",
+   "evidence": "No planet of this size has been pictured as more than a point. For a few very hot ones, such as TRAPPIST-1 b, telescopes found signs that there is little or no air, hence \"most\"."
+  },
+  {
+   "says": "Stand on another star, more than 10 light years away, and look at its sky.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/guide/guide.test.ts: the check asks for more than 10 light years."
+  },
+  {
+   "says": "From 33 light years away, the Sun is a star of magnitude 4.8: you would only just see it, on a dark night.",
+   "rests_on": "source",
+   "evidence": "The Sun's absolute magnitude in V is 4.81 (Willmer 2018, ApJS 236, 47), and absolute magnitude is defined at 10 parsecs, 32.6 light years."
+  },
+  {
+   "says": "From most stars on this map you would need a telescope to find it.",
+   "rests_on": "our count",
+   "evidence": "Beyond 70 light years the Sun is fainter than magnitude 6.5. 81% of the stars with a distance are farther than that, counted on 2026-12-25."
+  },
+  {
+   "says": "Nobody has been there.",
+   "rests_on": "source",
+   "evidence": "No world but the Earth and the Moon has been walked on, and no one has gone deeper than a mine, about 4 km."
+  },
+  {
+   "says": "The deepest hole ever drilled goes 12 km down, and the middle of the Earth is 6,371 km away.",
+   "rests_on": "source",
+   "evidence": "Kola Superdeep Borehole, 12,262 m, on the page linked beside it; the Earth's mean radius from the IAU report (Archinal and others 2018). Some oil wells are longer, but they run sideways."
+  },
+  {
+   "says": "The first picture of such a ring was shown in 2019: the black hole of Messier 87.",
+   "rests_on": "source",
+   "evidence": "ESO press release 1907, 10 April 2019, linked beside it."
+  },
+  {
+   "says": "The Gaia spacecraft watched the star beside it for years and saw that star go round nothing.",
+   "rests_on": "source",
+   "evidence": "Gaia's table of orbits, docs/data/sources/gaia.md."
+  },
+  {
+   "says": "One is on 2 August 2027, at about 10:00 UTC, over Egypt.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/guide/guide.test.ts: the check holds at that hour by the orbits on the map. NASA's eclipse list gives 10:07 as the middle, near Luxor."
+  },
+  {
+   "says": "The Moon is 400 times narrower than the Sun, and about 400 times nearer.",
+   "rests_on": "source",
+   "evidence": "IAU radii 695,700 and 1,737.4 km: 400.4. Mean distances 149.6 million and 384,400 km: 389."
+  },
+  {
+   "says": "Hubble looked at one dark spot, a tenth as wide as the full Moon, for over eleven days in all.",
+   "rests_on": "source",
+   "evidence": "Beckwith and others 2006, linked beside it: 11 square arcminutes, about a million seconds (11.3 days). The full Moon is 31 arcminutes wide."
+  },
+  {
+   "says": "It found about 10,000 galaxies there.",
+   "rests_on": "source",
+   "evidence": "Beckwith and others 2006, linked beside it: at least 10,000 objects."
+  },
+  {
+   "says": "Find the farthest galaxy whose distance is measured.",
+   "rests_on": "source",
+   "evidence": "MoM-z14, redshift 14.44 from its spectrum; the same claim and source as its landmark."
+  },
+  {
+   "says": "Its light set out when the universe was about 280 million years old: 2% of its age now.",
+   "rests_on": "source",
+   "evidence": "Redshift 14.44 in the Planck 2018 cosmology: 280 million of 13,800 million years."
+  },
+  {
+   "says": "Less than about twice as wide as the Earth, and made mostly of rock and metal.",
+   "rests_on": "source",
+   "evidence": "Planets below about 1.6 to 2 Earth widths are dense enough for rock (Rogers 2015, ApJ 801, 41; Fulton and others 2017, AJ 154, 109). The border at two is ours."
+  },
+  {
+   "says": "The first planet found round a star like the Sun, 51 Pegasi b, was one.",
+   "rests_on": "source",
+   "evidence": "Mayor and Queloz 1995, Nature 378, 355; it goes round in 4.2 days."
+  },
+  {
+   "says": "The biggest hold millions.",
+   "rests_on": "source",
+   "evidence": "Baumgardt and Hilker 2018: Omega Centauri weighs 3.6 million Suns, and most of its stars weigh less than the Sun."
+  },
+  {
+   "says": "Next to nothing falls in, so it is dark.",
+   "rests_on": "source",
+   "evidence": "Searches in X-rays and radio found nothing from Gaia BH1 and BH2 (Rodriguez and others 2024, PASP 136, 024203, doi 10.1088/1538-3873/ad228e)."
+  },
+  {
+   "says": "Only the wobble of the star beside it gives it away.",
+   "rests_on": "source",
+   "evidence": "All 26 on the map were found from the orbit of their star, docs/data/sources/gaia.md."
+  },
+  {
+   "says": "It weighs millions or billions of Suns, and sits in the middle of a galaxy.",
+   "rests_on": "source",
+   "evidence": "The weighed ones on our map, docs/data/sources/next-catalogues.md."
+  },
+  {
+   "says": "It is the brightest thing in the night sky after the Moon.",
+   "rests_on": "source",
+   "evidence": "Venus reaches magnitude -4.9; Jupiter, the next, -2.9."
+  },
+  {
+   "says": "The stories in quotation marks are the openings of Wikipedia's articles, word for word, licence CC BY-SA 4.0.",
+   "rests_on": "source",
+   "evidence": "src/starsearch/mapdata/guide.py and docs/data/sources/guide.md: cut at a sentence, empty brackets and note numbers taken out, nothing else changed. The licence stands at the foot of each article."
+  },
+  {
+   "says": "Nicknames, and how bright galaxies and clusters look: OpenNGC, by Mattia Verga, licence CC BY-SA 4.0.",
+   "rests_on": "source",
+   "evidence": "The project's README, read 2026-12-25; docs/data/sources/guide.md."
+  },
+  {
+   "says": "Borders of the constellations: Roman (1987), Publications of the Astronomical Society of the Pacific 99, 695.",
+   "rests_on": "source",
+   "evidence": "VizieR VI/42, fetched 2026-12-25; docs/data/sources/guide.md."
   }
  ]
 }
