@@ -158,14 +158,15 @@ nothing else changed.
 | 88 | `src/starsearch/mapdata/measured.py` and `tests/test_measured.py` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [gaia.md, "Black holes"](../data/sources/gaia.md) | | Matching two lists by place without marrying neighbours; five angles of an orbit turned into two directions in space; why one orbit on the sky has a mirror twin |
 | 89 | `web/src/lib/space/models/measured.ts` and `measured.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | From a cluster's weight and age to its number of stars; a star's place on its orbit on any day |
 | 90 | `src/starsearch/mapdata/nebulae.py` and `tests/test_nebulae.py` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [nebulae.md](../data/sources/nebulae.md) | | Choosing between ten lists that disagree; why a thing without a good distance is left out; why an empty answer must be refused |
-| 91 | `web/src/lib/space/models/pair.ts`: C13, `fitPair` | CORE | 2026-12-25 | [Walkthrough C13](walkthroughs/2026-12-25-pair.md) | | Guess, work out the light, compare, improve: how one dot holds the shape of two stars |
-| 92 | `web/src/lib/space/models/pair.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Slow checks nobody can doubt: counting squares, adding up a volume, finding a made-up pair again |
-| 93 | `web/src/lib/space/living.ts` and `living.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Which sides of a star are dark, from how its light goes up and down; why nothing finer can be known |
-| 94 | `web/src/lib/space/gl/pair.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Two stars pulled out of shape by each other; finding a surface by walking towards it |
-| 95 | `web/src/lib/space/models/clouds.ts` and `clouds.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Three kinds of cloud from their stories; how a star's heat decides between green-blue and red |
-| 96 | `web/src/lib/space/gl/gas.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | A cloud with no surface: adding light through a volume, and dust that hides what is behind |
-| 97 | `web/src/lib/space/sharpness.ts` and `sharpness.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Going down is easy to decide and going up needs a try; waiting longer after each failure |
-| 98 | `web/src/components/space/LightStrip.tsx`, `lightwords.ts`, `cloudcard.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Words made from the same numbers as the picture, so that the two cannot disagree |
+| 91 | `src/starsearch/mapdata/neighbours.py` and `tests/test_neighbours.py` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [neighbours.md](../data/sources/neighbours.md) | | Deciding by place, not by name, that two entries are one galaxy; adding to a list without breaking old links |
+| 92 | `web/src/lib/space/models/pair.ts`: C13, `fitPair` | CORE | 2026-12-25 | [Walkthrough C13](walkthroughs/2026-12-25-pair.md) | | Guess, work out the light, compare, improve: how one dot holds the shape of two stars |
+| 93 | `web/src/lib/space/models/pair.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Slow checks nobody can doubt: counting squares, adding up a volume, finding a made-up pair again |
+| 94 | `web/src/lib/space/living.ts` and `living.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Which sides of a star are dark, from how its light goes up and down; why nothing finer can be known |
+| 95 | `web/src/lib/space/gl/pair.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Two stars pulled out of shape by each other; finding a surface by walking towards it |
+| 96 | `web/src/lib/space/models/clouds.ts` and `clouds.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Three kinds of cloud from their stories; how a star's heat decides between green-blue and red |
+| 97 | `web/src/lib/space/gl/gas.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | A cloud with no surface: adding light through a volume, and dust that hides what is behind |
+| 98 | `web/src/lib/space/sharpness.ts` and `sharpness.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Going down is easy to decide and going up needs a try; waiting longer after each failure |
+| 99 | `web/src/components/space/LightStrip.tsx`, `lightwords.ts`, `cloudcard.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Words made from the same numbers as the picture, so that the two cannot disagree |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -244,6 +245,9 @@ above.
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-25** `neighbours.py` and `test_neighbours.py`, new: SUPPORTING (they decide which dwarf
+  galaxies exist on the map, and what 7,600 others are called). No CORE code. Proposed by the worker;
+  Wasim to confirm or raise.
 - **2026-12-25** `nebulae.py` and `test_nebulae.py`, new: SUPPORTING (they decide which clouds exist
   on the map, and where). No CORE code. Proposed by the worker; Wasim to confirm or raise.
 - **2026-12-25** New files of the first new catalogues. `measured.py`, `test_measured.py`,

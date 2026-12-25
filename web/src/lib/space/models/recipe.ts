@@ -15,6 +15,10 @@
 //     gas: young stars, dust and pink clouds grow along the same row, by eye and not by a fit;
 //     black hole: 0.49% of the bulge's weight (Kormendy & Ho 2013, as in Kormendy 2019, arXiv:1909.10821),
 //       good to ten times either way when, as here, the weight itself is judged from the size.
+//       None is guessed below a billion Suns of stars: the evidence that most galaxies have one
+//       reaches down to there (Greene, Strader & Ho 2020, ARA&A 58, 257).
+//     dwarfs: a small round galaxy has no bright heart. One Plummer ball fits it, half of whose light lies
+//       within its half width; our radius for them is twice that (mapdata/neighbours.py).
 //   Measured masses are used where there is one. `holeMeasured` says which, and the card repeats it.
 import { KM_PER_LY } from "../worlds";
 
@@ -24,6 +28,8 @@ export type GalaxyRecipe = {
   /** Share of the light in the middle, and its half width in radii of the disc. */
   readonly bulge: number;
   readonly bulgeWide: number;
+  /** How much light each ball inside the last one adds: 0 where the middle is no brighter than a single ball. */
+  readonly core: number;
   /** Height over width of the ball. */
   readonly flat: number;
   readonly arms: number;
@@ -73,6 +79,7 @@ export function guessType(dice: Dice, slim: number): readonly [number, number] {
 /** `kind` and `stage` as in shapes.bin. */
 export function galaxyRecipe(k: number, stage: number, radiusLy: number, name: string | null, dice: Dice): GalaxyRecipe {
   const s = stage > 0 ? Math.min(stage, 7) : 4;
+  const dwarf = k === 1 && stage === 1;
   const form = k === 1 ? "round" : k === 5 ? "ragged" : "disc";
   const bulge = k === 1 ? 1 : k === 2 ? 0.22 : k === 5 ? 0.04 : BULGE[s - 1];
   const weighed = name === null ? undefined : WEIGHED[name];
@@ -80,7 +87,8 @@ export function galaxyRecipe(k: number, stage: number, radiusLy: number, name: s
   const weight = 6e10 * (radiusLy / 50_000) ** 2 * (k === 1 ? 2.2 : 1);
   return {
     form, bulge,
-    bulgeWide: k === 1 ? 0.3 : between(bulge, 0.05, 0.31, 0.07, 0.11),
+    bulgeWide: dwarf ? 0.5 : k === 1 ? 0.3 : between(bulge, 0.05, 0.31, 0.07, 0.11),
+    core: dwarf ? 0 : 0.165,
     flat: k === 1 ? 0.68 + 0.3 * dice(3) : k === 2 ? 0.6 : 0.72,
     arms: k === 3 || k === 4 ? (k === 4 || dice(4) < 0.6 ? 2 : dice(4) < 0.75 ? 3 : 4) : 0,
     pitch: k === 3 || k === 4 ? OPEN[s - 1] * (0.75 + 0.5 * dice(5)) : 0,
@@ -88,7 +96,7 @@ export function galaxyRecipe(k: number, stage: number, radiusLy: number, name: s
     dust: k === 1 ? 0 : k === 2 ? 0.12 : k === 5 ? 0.35 : between(s, 1, 4, 0.7, 1),
     gas: k === 1 || k === 2 ? 0 : k === 5 ? 1 : between(s, 1, 6, 0.35, 1),
     broken: k === 3 || k === 4 ? Math.min(1, between(s, 1, 7, 0.15, 0.75) + 0.25 * (dice(7) - 0.5)) : 1,
-    holeSuns: weighed?.suns ?? (bulge < 0.05 ? 0 : Number((weight * bulge * 0.0049).toPrecision(1))),
+    holeSuns: weighed?.suns ?? (dwarf || bulge < 0.05 || weight < 1e9 ? 0 : Number((weight * bulge * 0.0049).toPrecision(1))),
     holeMeasured: weighed !== undefined,
     // Most big holes starve: only about one galaxy in ten has a bright middle.
     fed: weighed?.fed ?? (dice(8) < 0.9 ? 0.05 : 0.6),

@@ -62,7 +62,7 @@ export function squint(r: GalaxyRecipe, reach: number): number {
   const miss = reach * 0.35;
   let light = r.form === "round" ? 0 : 0.3 * (1 - 0.6 * r.bulge) * Math.exp(-miss / 0.3) * 1.6;
   const strength = r.form === "round" ? 0.42 : 0.62 * r.bulge;
-  for (let i = 0, a = r.bulgeWide, share = 0.62; i < 8; i++, a *= 0.32, share *= 0.165) light += strength * share * a * a * (4 / 3) / (miss * miss + a * a) ** 2;
+  for (let i = 0, a = r.bulgeWide, share = 0.62; i < 8; i++, a *= 0.32, share *= r.core) light += strength * share * a * a * (4 / 3) / (miss * miss + a * a) ** 2;
   // Deep inside, the glow gives way to the single stars that it is made of.
   return Math.min(1, (0.08 + 0.32 * fade(reach, 0, 0.6)) / light);
 }

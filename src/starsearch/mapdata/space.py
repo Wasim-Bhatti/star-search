@@ -204,7 +204,8 @@ def shapes(cf4_rows, ly, leda, rc3) -> np.ndarray:
     """Five bytes per named galaxy: axis x, y, z (-127 to 127), log radius, type.
 
     Radius is stored as 20 x log10(light years / 100), 0 where no size is listed. The last byte
-    is ten times the type plus, for spirals, the stage: 1 for a tightly wound "Sa", 7 for "Sd"."""
+    is ten times the type plus, for spirals, the stage: 1 for a tightly wound "Sa", 7 for "Sd".
+    ``neighbours.py`` adds one more, 11: a round dwarf without a bright middle."""
     by_pgc = {int(r["PGC"]): r for r in leda}
     older = {int(m[0]): r["type"] for r in rc3 if (m := re.findall(r"\d+", r["PGC"]))}
     out = np.zeros((len(cf4_rows), 5), dtype=np.int16)
@@ -270,7 +271,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     globs = keep("globulars", lambda: fetch(deep.GLOBULARS_URL, timeout=120, retries=1)[1])
     globulars = deep.globular_clusters(json.loads(globs.decode("utf-8")))
-    cf4 = table("cf4", "J/ApJ/944/94", deep.CF4_COLUMNS)
+    cf4 = table("cf4", "J/ApJ/944/94/table2", deep.CF4_COLUMNS)
     survey = table("survey", "J/ApJS/199/26/table3", "RAJ2000,DEJ2000,Kcmag,CAT")
     named = deep.galaxies(cf4, survey)
     leda = table("leda", "VII/237/pgc", "PGC,MType,logD25,logR25,PA", logD25=">0.55")

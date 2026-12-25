@@ -1,7 +1,7 @@
 // Study tier: CORE
 //
 // Learning map: what two stars look like, worked out from the light of one dot.
-//   Row 91 of docs/learning/LEARNING_MAP.md; walkthrough: docs/learning/walkthroughs/2026-12-25-pair.md
+//   Row 92 of docs/learning/LEARNING_MAP.md; walkthrough: docs/learning/walkthroughs/2026-12-25-pair.md
 //
 // What to understand:
 //   1. A telescope sees an eclipsing pair as one dot that dims twice a turn. How deep a dip is tells
