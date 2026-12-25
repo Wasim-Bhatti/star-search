@@ -7,6 +7,9 @@ import { expect, test, type Page } from "@playwright/test";
 
 test.use({ viewport: { width: 900, height: 600 }, contextOptions: { reducedMotion: "reduce" }, launchOptions: { executablePath: process.env.CHROMIUM_PATH, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
 
+// GitHub draws in software, where one page can take half a minute to settle. Tests that need still longer say so.
+test.describe.configure({ timeout: 120_000 });
+
 const open = async (page: Page, code: string, title: string): Promise<void> => {
   await page.goto(`/${code}`);
   await expect(page.locator(".space__where")).toContainText("You are", { timeout: 40_000 });
