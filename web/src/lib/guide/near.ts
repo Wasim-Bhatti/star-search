@@ -98,7 +98,16 @@ export async function around(t: Target, w: World, days: number): Promise<Around 
     const list = nearest(clouds[t.index], clouds.flat(), COUNT, t.index).map(({ index, ly }): Neighbour => ({ target: { kind: "nebula", index }, name: name({ kind: "nebula", index }), ly }));
     return { what: "The nearest nebulae on our map", list, loose: (list[0]?.ly ?? Infinity) < 2 * Math.hypot(margin(t.index), margin(list[0]?.target.kind === "nebula" ? list[0].target.index : t.index)) };
   }
-  if (t.kind === "sun" || t.kind === "star" || t.kind === "planet" || u.sleeper(t) !== null) {
+  const hole = u.sleeper(t);
+  if (hole !== null && hole.feeds !== null) {
+    // why holes and not stars: these are so far off that our list of stars has nothing near them.
+    const { near } = w.space.measured;
+    const first = w.space.index.landmarks.length - near.length;
+    const list = nearest(hole.at, near.flatMap((s) => s.at), COUNT, near.indexOf(hole)).map(({ index, ly }): Neighbour => ({ target: { kind: "mark", index: first + index }, name: near[index].name, ly }));
+    const next = near.find((s) => s.name === list[0]?.name) ?? hole;
+    return { what: "The nearest black holes with a star, on our map", list, loose: (list[0]?.ly ?? Infinity) < 2 * Math.hypot(hole.off * hole.ly, next.off * next.ly) };
+  }
+  if (t.kind === "sun" || t.kind === "star" || t.kind === "planet" || hole !== null) {
     const row = t.kind === "star" || t.kind === "planet" ? t.row : -1;
     if (row >= 0) await w.stars.loadColumns(["dist_lo_pc", "dist_hi_pc"]);
     const at = row >= 0 ? u.starPlace(row) : u.placeOf(t);

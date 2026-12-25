@@ -35,6 +35,7 @@ export const KINDS: readonly Kind[] = [
   { id: "supernova remnant", group: "Nebulae", name: "Supernova remnant", what: "What is left of a star that exploded, still flying apart." },
   { id: "planetary nebula", group: "Nebulae", name: "Planetary nebula", what: "The outer layers that a dying star has blown off. It has nothing to do with planets." },
   { id: "sleeping hole", group: "Black holes", name: "Sleeping black hole", what: "Next to nothing falls in, so it is dark. Only the wobble of the star beside it gives it away." },
+  { id: "feeding hole", group: "Black holes", name: "Feeding black hole", what: "It pulls gas from the star beside it. On its way in the gas gets so hot that it shines in X-rays." },
   { id: "galaxy heart", group: "Black holes", name: "Black hole of a galaxy", what: "It weighs millions or billions of Suns, and sits in the middle of a galaxy." },
 ];
 
@@ -52,7 +53,8 @@ export function planetKind(p: Planet): string | null {
 export function kindHere(r: Pick<Report, "target" | "heart">, w: World): string | null {
   const t = r.target;
   const near = r.heart === "near";
-  if (w.universe.sleeper(t) !== null) return "sleeping hole";
+  const beside = w.universe.sleeper(t);
+  if (beside !== null) return beside.feeds === null ? "sleeping hole" : "feeding hole";
   if (near) return "galaxy heart";
   if (t.kind === "sun") return "Sun-like star";
   if (t.kind === "star") return measured(w, t.row) ? kindOf(w.universe.starNumbers(t.row)) : null;
@@ -103,10 +105,10 @@ export function findOne(kind: string, w: World, not: Target | null, chance: numb
     }
     return at(pick(found));
   }
-  if (kind === "sleeping hole") {
-    const { landmarks } = w.space.index;
-    const n = w.space.measured.near.length;
-    return at(n === 0 ? null : { kind: "mark", index: landmarks.length - n + Math.min(n - 1, Math.floor(chance * n)) });
+  if (kind === "sleeping hole" || kind === "feeding hole") {
+    const { near } = w.space.measured;
+    const first = w.space.index.landmarks.length - near.length;
+    return at(pick(near.flatMap((s, i): Target[] => ((s.feeds !== null) === (kind === "feeding hole") ? [{ kind: "mark", index: first + i }] : []))));
   }
   if (kind === "galaxy heart") return at(pick([...w.space.measured.galaxies.keys()].map((index): Target => ({ kind: "deep", layer: "galaxies", index }))), true);
   const layer = kind === "young cluster" ? "clusters" : kind === "old cluster" ? "globulars" : "galaxies";

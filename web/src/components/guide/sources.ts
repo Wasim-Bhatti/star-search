@@ -69,6 +69,16 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
     ];
   }
   const sleeper = u.sleeper(t);
+  if (sleeper !== null && sleeper.feeds !== null) {
+    const f = sleeper.feeds;
+    return [
+      line("How far away", `${lightYears(sleeper.ly)}, give or take ${Math.max(1, Math.round(sleeper.off * 100))}%`, f.placed, ...refsFor(f.placed)),
+      line("Weight", `${about(sleeper.suns)} Suns, between ${about(sleeper.between[0])} and ${about(sleeper.between[1])}`, f.weighed, ...refsFor(f.weighed)),
+      line("Once round", `${about(sleeper.days, 3)} days`, f.timed, ...refsFor(f.timed)),
+      line("Heat of the star", `${about(sleeper.star.kelvin, 3)} K`, f.heat, ...refsFor(f.heat)),
+      line("Width of the star", `${about(sleeper.star.radiusSuns)} times the Sun's`, f.width, ...refsFor(f.width)),
+    ];
+  }
   if (sleeper !== null) return [
     line("How far away", lightYears(sleeper.ly), "Gaia DR4, orbits of black holes and their stars", "gaia4"),
     line("Weight", `${about(sleeper.suns)} Suns, between ${about(sleeper.between[0])} and ${about(sleeper.between[1])}`, "Gaia DR4, orbits of black holes and their stars", "gaia4"),

@@ -15,7 +15,7 @@ A card asks for one of the 64 files, the one its key falls in, so a visitor fetc
 
 ## How a thing finds its article
 
-By catalogue number, never by place in the sky: Hipparcos for stars (`P528` with `P972` = Q537199), NGC (`P3208`) and PGC (`P4095`) for galaxies and clusters. Planets go by name with everything but letters and digits taken out (`P5653`), because each catalogue spells them its own way. The small galaxies near us go by a list written by hand (`DWARFS`), because Wikidata seldom has a number for them and a name misleads: "Carina II" is a car. Nebulae go by their NGC number, and the rest by a list (`CLOUDS`) in which each article was read first: "HB3" is a supernova remnant to us and a light bulb to Wikipedia. The things in `facts.json` keep the page chosen there by hand.
+By catalogue number, never by place in the sky: Hipparcos for stars (`P528` with `P972` = Q537199), NGC (`P3208`) and PGC (`P4095`) for galaxies and clusters. Planets go by name with everything but letters and digits taken out (`P5653`), because each catalogue spells them its own way. The small galaxies near us go by a list written by hand (`DWARFS`), because Wikidata seldom has a number for them and a name misleads: "Carina II" is a car. Nebulae go by their NGC number, and the rest by a list (`CLOUDS`) in which each article was read first: "HB3" is a supernova remnant to us and a light bulb to Wikipedia. The black holes that feed on a star go by a list too (`FEEDERS`): 16 of the 20 have an article. The things in `facts.json` keep the page chosen there by hand.
 
 Matching by place would find more, and would also give one star the story of another beside it.
 

@@ -53,6 +53,10 @@ export const CLOUD_AID: Readonly<Partial<Record<string, string>>> = {
   "Ring Nebula": "A small telescope shows it, as a tiny grey ring.",
   "Dumbbell Nebula": "Binoculars show it from a dark place, as a small patch of light.",
 };
+/** Black holes whose star a small telescope shows. HD 226868 has magnitude 8.8 in the Hipparcos catalogue. */
+export const HOLE_AID: Readonly<Partial<Record<string, string>>> = {
+  "Cygnus X-1": "Nobody can see the hole. But a small telescope shows the star it feeds on, HD 226868, half a degree from Eta Cygni.",
+};
 const CLOUD_FAINT = "Its light is faint and spread thin. Cameras show it far better than eyes do, even at a telescope.";
 
 /** The named thing a landmark or a target beyond the stars is, as a layer and a row; null for all else. */
@@ -111,7 +115,7 @@ export function inSky(t: Target, w: World): InSky | null {
   if (t.kind === "field") return { at, moves: false, mag: null, wide: true, aid: "Only the largest telescopes show it, after many hours of looking." };
   if (t.kind === "mark") {
     const { name } = w.space.index.landmarks[t.index];
-    const aid = name === "Centre of the Milky Way" ? "Dust hides it from our eyes. Radio, infrared and X-ray telescopes see through." : t.index >= w.space.index.landmarks.length - w.space.measured.near.length ? "Nobody can see the hole. A telescope shows only the star beside it."
+    const aid = name === "Centre of the Milky Way" ? "Dust hides it from our eyes. Radio, infrared and X-ray telescopes see through." : t.index >= w.space.index.landmarks.length - w.space.measured.near.length ? HOLE_AID[name] ?? "Nobody can see the hole. A telescope shows only the star beside it."
       : name === "MoM-z14" ? "Only the largest telescopes show it, after many hours of looking." : null;
     return { at, moves: false, mag: SHINES[name] ?? null, wide: true, aid };
   }

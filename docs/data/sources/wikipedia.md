@@ -6,10 +6,10 @@ Read 2026-12-25.
 
 | Item | Value | Source |
 |---|---|---|
-| What we use | 59 articles of the English Wikipedia, one for each well-known thing | `web/public/data/space/facts.json` names each |
+| What we use | 73 articles of the English Wikipedia, one for each well-known thing | `web/public/data/space/facts.json` names each |
 | How | Read page by page, 56 as stored copies and three (Gaia BH1, BH2 and BH3) from the site itself. The day of each copy is in the file and on the card | |
 | Licence | Text: CC BY-SA 4.0 | Stated at the foot of each article |
-| What we publish | 184 facts in our own words. Beside each, the short sentence of the article it rests on, marked as a quotation, with a link and the date | `Wonders.tsx` |
+| What we publish | 194 facts in our own words. Beside each, the short sentence of the article it rests on, marked as a quotation, with a link and the date | `Wonders.tsx` |
 | Our file's terms | CC BY-SA 4.0, unlike the star files, which are non-commercial | said in the file and on "About the data" |
 
 ## How a fact gets in

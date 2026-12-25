@@ -65,6 +65,23 @@ test("a nebula is found by its number, tells its story, and names its papers", a
   expect(errors).toEqual([]);
 });
 
+test("a black hole that feeds has its story, its place in the sky and its own papers", async ({ page }) => {
+  test.setTimeout(180_000);
+  await open(page, "#mark-47", "Cygnus X-1");
+  const card = page.locator(".space__card");
+  await expect(card).toContainText("Stephen Hawking bet in 1975", { timeout: 20_000 });
+  await expect(page.getByRole("status").filter({ hasText: "Mission done" })).toContainText("A hole at its meal", { timeout: 40_000 });
+  await tab(page, "In your sky").click();
+  await expect(card).toContainText("It stands in the constellation Cygnus");
+  await expect(card).toContainText("a small telescope shows the star it feeds on");
+  await tab(page, "Nearby").click();
+  await expect(card.getByRole("button", { name: /V404 Cygni/ })).toBeVisible();
+  await tab(page, "Sources").click();
+  await expect(card.getByRole("link", { name: /21–solar mass black hole/ })).toHaveAttribute("href", "https://doi.org/10.1126/science.abb3363");
+  await expect(card).not.toContainText("Gaia DR4");
+  await readable(page, ".space__card");
+});
+
 test("tonight's list goes by the place you choose, and remembers it", async ({ page }) => {
   test.setTimeout(120_000);
   await open(page, "#body-Earth", "Earth");
@@ -84,14 +101,14 @@ test("a mission is done by going there, however you go, and stays done", async (
   await page.reload();
   await page.getByRole("button", { name: "Logbook" }).click({ timeout: 40_000 });
   const book = page.locator("#logbook");
-  await expect(book).toContainText("1 of 12 done", { timeout: 20_000 });
+  await expect(book).toContainText("1 of 13 done", { timeout: 20_000 });
   await readable(page, "#logbook");
   // One slip must not empty it.
   await book.getByRole("button", { name: "Start again" }).click();
   await book.getByRole("button", { name: "Keep it" }).click();
-  await expect(book).toContainText("1 of 12 done");
+  await expect(book).toContainText("1 of 13 done");
   await tab(page, "Field guide").click();
-  await expect(book).toContainText("You have been to 1 of 26 kinds");
+  await expect(book).toContainText("You have been to 1 of 27 kinds");
   await book.getByRole("button", { name: "Show me: Globular cluster" }).click();
   await expect(page.getByText("New in your field guide: Globular cluster.")).toBeVisible({ timeout: 40_000 });
 });

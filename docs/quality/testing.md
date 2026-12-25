@@ -11,11 +11,11 @@ How to check a change. A result here is only as fresh as its date.
 | Speed | `python -m pytest -m slow` | 1 passed; 200,000 points in about 0.14 s | 2026-12-14 |
 | Python lint | `python -m ruff check .` | clean | 2026-12-25 |
 | Types (in `web/`) | `npm run typecheck` | exit 0 | 2026-12-16, orchestrator |
-| Unit tests | `npm test` | 1,237 passed, the claims list among them | 2026-12-25 |
+| Unit tests | `npm test` | 1,288 passed, the claims list among them | 2026-12-25 |
 | Build | `npm run build` | exit 0 | same |
-| JavaScript budget | `npm run measure` | under 200 kB gzip; 195.6 kB (98%). The guide, fetched later: 35.1 of 40 kB | 2026-12-25 |
+| JavaScript budget | `npm run measure` | under 200 kB gzip; 198.9 kB (99%). The guide, fetched later: 36.3 of 40 kB | 2026-12-25 |
 | Contrast | `npm run contrast` | every pair "ok" | same |
-| Browser | `CHROMIUM_PATH=<chromium> npx playwright test` | 261 passed, 1 skipped | 2026-12-25, with three workers, in about 5 minutes. On 2026-12-24 F6's speed test failed once on its frame count ([`known-issues.md`](known-issues.md)), and the speed test in F2 failed its own calibration once ("the 4x throttle is really on") on a shared two-core machine; alone it passed three times in three, at about 1 ms a frame |
+| Browser | `CHROMIUM_PATH=<chromium> npx playwright test` | 263 passed, 1 skipped, F6's speed test only when run alone | 2026-12-25, with three workers, in about 7 minutes. On 2026-12-24 F6's speed test failed once on its frame count ([`known-issues.md`](known-issues.md)), and the speed test in F2 failed its own calibration once ("the 4x throttle is really on") on a shared two-core machine; alone it passed three times in three, at about 1 ms a frame |
 | A visit | `node scripts/smoke.mjs <address>` | "The site works." | 2026-12-24, on the real data served locally. Not yet on a deployed address |
 
 The skipped browser test is the WebKit check: the installed WebKit is older than this Playwright expects.

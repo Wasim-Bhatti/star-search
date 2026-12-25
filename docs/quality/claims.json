@@ -1420,6 +1420,61 @@
    "says": "Five points of light, and none of them is a single star.",
    "rests_on": "source",
    "evidence": "Wikipedia, read 2026-12-25: Spica is a triple and Capella a quadruple system, Epsilon Coronae Australis a contact binary; Algol: Baron and others 2012; Gaia BH1: Gaia DR4, orbits of black holes and their stars."
+  },
+  {
+   "says": "Five of them, from one that sleeps to one that weighs millions of Suns.",
+   "rests_on": "source",
+   "evidence": "The five stops of the journey: Gaia BH1, A0620-00, V404 Cygni, Cygnus X-1 and the centre of the Milky Way (GRAVITY Collaboration 2022: 4.3 million Suns)."
+  },
+  {
+   "says": "Only the star that goes round it gives it away.",
+   "rests_on": "source",
+   "evidence": "Gaia DR4, orbits of black holes and their stars: it was found by the wobble of its star, and no light of its own has been seen."
+  },
+  {
+   "says": "Here the star is so near that one round takes less than 8 hours.",
+   "rests_on": "source",
+   "evidence": "Rocha and others 2026, ApJS 287, 20: 0.32301 days, which is 7.75 hours."
+  },
+  {
+   "says": "All that time gas piles up round it.",
+   "rests_on": "source",
+   "evidence": "Wikipedia, V404 Cygni, read 2026-12-25: \"the outbursts were probably caused by material piling up in a disk around the black hole until a tipping point was reached.\""
+  },
+  {
+   "says": "Then much of it falls in at once, as it last did in 2015, and it can outshine all else in X-rays.",
+   "rests_on": "source",
+   "evidence": "Wikipedia, V404 Cygni, read 2026-12-25: \"during these flashes V404 Cygni was the brightest object in the X-ray sky\" Outbursts in 1938, 1956, 1989 and 2015."
+  },
+  {
+   "says": "The first thing in the sky that most astronomers agreed is a black hole.",
+   "rests_on": "source",
+   "evidence": "Wikipedia, Cygnus X-1, read 2026-12-25: \"was the first such source widely accepted to be a black hole.\""
+  },
+  {
+   "says": "It has shone in X-rays ever since it was found in 1964.",
+   "rests_on": "source",
+   "evidence": "Wikipedia, Cygnus X-1, read 2026-12-25: \"typically the brightest persistent source of hard X-rays\" It was discovered in 1964 during a rocket flight."
+  },
+  {
+   "says": "The hole here weighs about 4.3 million Suns, and eats very little.",
+   "rests_on": "source",
+   "evidence": "GRAVITY Collaboration 2022, A&A 657, L12. Wikipedia, Sagittarius A*, read 2026-12-25: \"The average rate of accretion onto Sgr A* is unusually small for a black hole of its mass\""
+  },
+  {
+   "says": "The first one that astronomers agreed on is in the Swan.",
+   "rests_on": "source",
+   "evidence": "Wikipedia, Cygnus X-1, read 2026-12-25: \"a galactic X-ray source located in the constellation Cygnus and was the first such source widely accepted to be a black hole.\""
+  },
+  {
+   "says": "Search for \"Cygnus X-1\".",
+   "rests_on": "test",
+   "evidence": "The search finds it by this name (web/e2e/S1/guide.spec.ts)."
+  },
+  {
+   "says": "That is how most of the known black holes in our galaxy were found.",
+   "rests_on": "source",
+   "evidence": "Corral-Santana and others 2016, A&A 587, A61, list 59 candidates found by a burst of X-rays; Gaia's fourth release has 26 found by the wobble of a star. Wikipedia, Stellar black hole, read 2026-12-25: \"Most of these candidates are members of X-ray binary systems in which the compact object draws matter from its partner via an accretion disk.\""
   }
  ]
 }

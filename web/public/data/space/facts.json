@@ -1152,6 +1152,70 @@
      "quote": "Its name meaning \"little goat\" in Latin, Capella depicted the goat Amalthea that suckled Zeus in classical mythology."
     }
    ]
+  },
+  "Cygnus X-1": {
+   "page": "Cygnus X-1",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "Stephen Hawking bet in 1975 that it was not a black hole, and hoped to lose. In 1990 he gave in.",
+     "quote": "Cygnus X-1 was the subject of a friendly scientific wager between physicists Stephen Hawking and Kip Thorne in 1975, with Hawking—betting that it was not a black hole—hoping to lose. Hawking conceded the bet in 1990"
+    },
+    {
+     "says": "A rocket found it in 1964. It had to be a rocket, because the air stops X-rays.",
+     "quote": "It was discovered in 1964 during a rocket flight"
+    },
+    {
+     "says": "It was the first thing in the sky that most astronomers agreed is a black hole.",
+     "quote": "was the first such source widely accepted to be a black hole."
+    }
+   ]
+  },
+  "V404 Cygni": {
+   "page": "V404 Cygni",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "When it wakes up, it can outshine everything else in the sky in X-rays. It has been fifty times brighter than the Crab Nebula.",
+     "quote": "during these flashes V404 Cygni was the brightest object in the X-ray sky—up to fifty times brighter than the Crab Nebula."
+    },
+    {
+     "says": "Its jets of gas swing back and forth within minutes. Astronomers think that the hole bends space itself out of shape there.",
+     "quote": "Astronomers believe that the wobble is caused by the Lense-Thirring effect due to warping of space/time by the huge gravitational field in the vicinity of the black hole."
+    },
+    {
+     "says": "A third star goes round the two, once in about 70,000 years.",
+     "quote": "the outer tertiary takes 70000 years to orbit the inner binary system."
+    }
+   ]
+  },
+  "A0620-00": {
+   "page": "A0620-00",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "In June 2018 a radio message in memory of Stephen Hawking was sent to it. It is still on its way.",
+     "quote": "On 15 June 2018, a signal was transmitted from the European Space Agency big radio antenna at Cebreros Station (77 kilometers west of Madrid, Spain), in memory of Stephen Hawking"
+    },
+    {
+     "says": "In 1975 it flared up, and for a while no other point in the sky was as bright in X-rays.",
+     "quote": "The second burst, in 1975, was detected by the Ariel 5 satellite. During that time, A0620-00 was the brightest X-ray point source"
+    }
+   ]
+  },
+  "GRS 1915+105": {
+   "page": "GRS 1915+105",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "It shoots out gas that seems to move faster than light. It only looks so: the true speed is about 90% of the speed of light.",
+     "quote": "the apparent superluminal motion is due to a relativistic effect known as relativistic aberration, where the intrinsic velocity of ejecta is actually about 90% the speed of light."
+    },
+    {
+     "says": "It turns at least 950 times a second.",
+     "quote": "The black hole rotates at least 950 times per second"
+    }
+   ]
   }
  }
 }

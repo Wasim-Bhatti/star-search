@@ -84,7 +84,12 @@ export const MISSIONS: readonly Mission[] = [
   {
     id: "asleep", name: "A hole nobody can see", ask: "Find one of the black holes that sleep near us.", hint: "Search for \"black hole\".",
     learnt: "No light of its own has ever been seen from it. The Gaia spacecraft watched the star beside it for years and saw that star go round nothing.",
-    refs: ["gaia4"], done: ({ report: r, world: w }) => there(r) && w.universe.sleeper(r.target) !== null,
+    refs: ["gaia4"], done: ({ report: r, world: w }) => there(r) && w.universe.sleeper(r.target)?.feeds === null,
+  },
+  {
+    id: "feast", name: "A hole at its meal", ask: "Find a black hole that pulls gas from a star.", hint: "The first one that astronomers agreed on is in the Swan. Search for \"Cygnus X-1\".",
+    learnt: "Black holes give no light. Gas on its way into one does: it gets so hot that it shines in X-rays. That is how most of the known black holes in our galaxy were found.",
+    refs: ["corral"], done: ({ report: r, world: w }) => there(r) && (w.universe.sleeper(r.target)?.feeds ?? null) !== null,
   },
   {
     id: "eclipse", name: "Shadow on the Earth", ask: "Move the clock to an eclipse of the Sun.", hint: "Go to the Earth. One is on 2 August 2027, at about 10:00 UTC, over Egypt. Set the day, then let time run slowly.",

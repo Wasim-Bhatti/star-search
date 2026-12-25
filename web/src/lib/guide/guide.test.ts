@@ -74,6 +74,7 @@ describe("references", () => {
     for (const column of ["dist_source", "teff_source", "radius_source", "lum_source"] as const)
       for (const label of w.stars.categories(column)) if (label !== "unknown" && label !== "no parallax error given") expect(refsFor(label), label).not.toEqual([]);
     for (const m of w.space.index.landmarks) expect(refsFor(m.source), m.source).not.toEqual([]);
+    for (const source of (readJson("space/feeding.json") as { sources: string[] }).sources.filter((s) => !/^(?:Avakyan|Fortin|Liu)/.test(s))) expect(refsFor(source), source).not.toEqual([]); // those three give places, which no line shows
     for (const source of (readJson("space/nebulae.json") as { sources: string[] }).sources) expect(refsFor(source), source).not.toEqual([]);
   });
   it("are whole, and read as BibTeX", () => {
@@ -174,13 +175,18 @@ describe("missions", () => {
       "look-home": report(star("Vega"), { standing: true }),
       inside: report({ kind: "body", name: "Earth" }, { inside: true }),
       heart: report({ kind: "deep", layer: "galaxies", index: [...w.space.measured.galaxies.keys()][0] }, { heart: "near" }),
-      asleep: report({ kind: "mark", index: w.space.index.landmarks.length - 1 }),
+      asleep: report(mark("Gaia BH1")),
+      feast: report(mark("Cygnus X-1")),
       eclipse: report({ kind: "body", name: "Earth" }, { clock: { days: day("2027-08-02T10:00:00Z"), rate: 0, live: false } }),
       field: report({ kind: "scene", id: "deep" }, { stage: "in" }),
       farthest: report(mark("MoM-z14")),
     };
     expect(Object.keys(moments).sort()).toEqual(MISSIONS.map((m) => m.id).sort());
     for (const [id, r] of Object.entries(moments)) expect(all(r), id).toContain(id);
+  });
+  it("tell a hole that sleeps from one that eats", () => {
+    expect(all(report(mark("Cygnus X-1")))).toEqual(["feast"]);
+    expect(all(report(mark("Gaia BH3")))).toEqual(["asleep"]);
   });
   it("tell an eclipse from an ordinary new Moon", () => {
     expect(sunToMoon(day("2027-08-02T10:00:00Z"))).toBeLessThan(0.4);
@@ -252,6 +258,13 @@ describe("nearby", () => {
     expect(loose).toBe(true);
     expect((await around(mark("Pleiades"), w, 9855))!.list.length).toBe(6);
     expect(await around(mark("MoM-z14"), w, 9855)).toBeNull();
+  });
+  it("lists other black holes beside one that feeds on a star", async () => {
+    const lmc = (await around(mark("LMC X-1"), w, 9855))!;
+    expect(lmc.list[0].name).toBe("LMC X-3");
+    expect(lmc.loose).toBe(false); // they stand seven degrees apart in our sky, which is far wider than the doubt
+    expect(lmc.list.map((n) => n.name)).not.toContain("LMC X-1");
+    expect((await around(mark("Gaia BH1"), w, 9855))!.what).toContain("stars");
   });
   it("lists the clouds round a cloud", async () => {
     const heart = (await around(cloud("Heart Nebula"), w, 9855))!;

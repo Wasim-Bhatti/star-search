@@ -78,7 +78,7 @@ A star listed as a pair says so on its card: two stars, how long a round takes, 
 
 ## Facts
 
-69 well-known things carry 184 facts, each with the Wikipedia article, the date it was read, and the sentence it rests on ([`../../data/sources/wikipedia.md`](../../data/sources/wikipedia.md)). "Next wonder" takes you to one you have not seen, and the card counts those you have found, in this browser only. Everything else says how it ranks among the things on our own map, when it stands out.
+73 well-known things carry 194 facts, each with the Wikipedia article, the date it was read, and the sentence it rests on ([`../../data/sources/wikipedia.md`](../../data/sources/wikipedia.md)). "Next wonder" takes you to one you have not seen, and the card counts those you have found, in this browser only. Everything else says how it ranks among the things on our own map, when it stands out.
 
 ## The guide
 
@@ -91,14 +91,14 @@ Every card has four parts, and Science mode has the last three under its figures
 | Nearby | The things nearest to it in space, each one press away | The places on the map |
 | Sources | Each number with its paper. Copy the lot as text or as BibTeX | `cite.ts` |
 
-Nebulae have all four parts too, and the search finds them by every name they go by (M42, NGC 1976, Orion Nebula).
+Nebulae have all four parts too, and the search finds them by every name they go by (M42, NGC 1976, Orion Nebula). So do the 20 black holes that feed on a star; 16 of those have an article. Beside them "Nearby" lists other black holes, because our list of stars has nothing near them.
 
 **Tonight** (bottom of the page) lists the worlds, clusters, galaxies, six nebulae and the bright stars that are up in the coming night, over your own place. The place is guessed from the device's time zone, so nobody is asked where they are. It can be changed to any city of the list or to two numbers. It stays in the browser.
 
 **Logbook** (bottom of the page) holds the game. The reward is something to know. There are no points and no clock.
 
-- *Missions:* twelve things to find or do, from the star next door to an eclipse. A mission is done when you are there, however you got there. What there is to learn comes then, with its source.
-- *Field guide:* 26 kinds of things. A kind counts as seen when its measured numbers say so. "Show me" takes you to one.
+- *Missions:* thirteen things to find or do, from the star next door to an eclipse. A mission is done when you are there, however you got there. What there is to learn comes then, with its source.
+- *Field guide:* 27 kinds of things. A kind counts as seen when its measured numbers say so. "Show me" takes you to one.
 - *Which one?* Two things and one question. It is asked only when the measurements leave no doubt: the two must differ by half, and by three times their joint error.
 
 **Rules**

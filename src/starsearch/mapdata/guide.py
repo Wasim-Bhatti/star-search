@@ -126,6 +126,13 @@ LoTr 5|MWP 1|Mz 1|Ou 5|PuWe 1|SuWt 2|WeBo 1""")} | {
     "Tycho's Supernova": "SN 1572", "Vela Supernova Remnant": "Vela supernova remnant",
     "W3": "NGC 896", "W51": "Westerhout 51",
 }  # fmt: skip
+#: Black holes that feed on a star. The other four have no article of their own (2026-12-25).
+FEEDERS = {n: n for n in """Cygnus X-1|V404 Cygni|A0620-00|GRS 1915+105|MAXI J1820+070
+XTE J1118+480|GS 2000+25|GRO J0422+32|LMC X-1|LMC X-3""".replace("\n", "|").split("|")} | {
+    "GRO J1655-40": "GRO J1655−40", "V4641 Sgr": "V4641 Sagittarii",
+    "XTE J1550-564": "XTE J1550−564", "4U 1543-47": "4U 1543−475",
+    "XTE J1650-500": "XTE J1650−500", "GRS 1124-684": "GRS 1124−683",
+}  # fmt: skip
 Ask = Callable[[str, str], str]
 
 
@@ -282,7 +289,7 @@ def ours(web: Path) -> dict:
         **{k: names[k] for k in ("galaxies", "clusters", "globulars")},
         "nebulae": [(c["name"], c["also"], c["kind"]) for c in clouds],
         "planets": [p["name"] for ps in planets.values() for p in ps],
-        "pages": {**WORLDS, **{n: e["page"] for n, e in facts.items()}},
+        "pages": {**WORLDS, **FEEDERS, **{n: e["page"] for n, e in facts.items()}},
     }
 
 

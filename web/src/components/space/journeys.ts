@@ -64,6 +64,18 @@ export const JOURNEYS: readonly Journey[] = [
     ],
   },
   {
+    id: "dark",
+    name: "What black holes eat",
+    line: "Five of them, from one that sleeps to one that weighs millions of Suns.",
+    stops: [
+      { to: { mark: "Gaia BH1" }, say: "This one sleeps. Next to nothing falls in, so it is dark. Only the star that goes round it gives it away." },
+      { to: { mark: "A0620-00" }, say: "Here the star is so near that one round takes less than 8 hours. The hole pulls it into the shape of a drop, and gas spills over at the tip." },
+      { to: { mark: "V404 Cygni" }, say: "This hole rests for decades. All that time gas piles up round it. Then much of it falls in at once, as it last did in 2015, and it can outshine all else in X-rays." },
+      { to: { mark: "Cygnus X-1" }, say: "The first thing in the sky that most astronomers agreed is a black hole. Its star blows off a strong wind, and the hole catches part of it. It has shone in X-rays ever since it was found in 1964." },
+      { to: { mark: "Centre of the Milky Way" }, say: "The middle of our galaxy. The hole here weighs about 4.3 million Suns, and eats very little. Press \"Go to its black hole\" to see it from near." },
+    ],
+  },
+  {
     id: "elsewhere",
     name: "Other people's skies",
     line: "Stand somewhere else and look back.",

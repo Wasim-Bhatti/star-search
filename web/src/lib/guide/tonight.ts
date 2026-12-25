@@ -13,7 +13,7 @@ import { daysSince2000 } from "../space/planets";
 import { DataError, type Source } from "../data";
 import type { Target } from "../space/engine";
 import { aid, compass, nightAt, showing, toSky, worldInSky, type Night, type Place, type Showing, type SkyAt } from "./sky";
-import { CLOUD_AID, SHINES, WORLD_AID, type World } from "./subject";
+import { CLOUD_AID, HOLE_AID, SHINES, WORLD_AID, type World } from "./subject";
 
 /** Where the list is for. `zone` gives the clock its times are told in. */
 export type Spot = Place & { readonly label: string; readonly zone: string };
@@ -76,10 +76,10 @@ export function tonight(w: World, spot: Place, now: number): TonightList | null 
     stars.push(...seen({ kind: "star", row }, name, "", aid(mag[row], false), () => at));
   }
   const far = w.space.index.landmarks.flatMap((m, index) => {
-    const shines = SHINES[m.name];
-    if (shines === undefined) return [];
+    const [shines, need] = [SHINES[m.name], HOLE_AID[m.name]];
+    if (shines === undefined && need === undefined) return [];
     const at = toSky(m.at);
-    return seen({ kind: "mark", index }, m.name, "", aid(shines, true), () => at);
+    return seen({ kind: "mark", index }, m.name, "", need ?? aid(shines!, true), () => at);
   });
   for (let index = 0, c = w.universe.cloud(0); c !== null; c = w.universe.cloud(++index)) {
     const need = CLOUD_AID[c.name];
