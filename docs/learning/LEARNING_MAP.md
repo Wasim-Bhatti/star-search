@@ -177,6 +177,7 @@ nothing else changed.
 | 107 | `web/src/lib/guide/near.ts`, `web/src/lib/guide/pairs.ts` and `web/src/lib/guide/guide.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | A plain scan of every place, because it takes milliseconds; two stars of one pair whose distances disagree; what a table that thinks of one star says wrongly of two |
 | 108 | `web/src/lib/guide/articles.ts`, `web/src/lib/guide/subject.ts` and `web/src/lib/guide/logbook.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Many small files found by a hash; one question asked of a dozen kinds of targets; reading back what may have been tampered with |
 | 109 | `web/src/components/guide/CardTabs.tsx`, `web/src/components/guide/Logbook.tsx`, `web/src/components/guide/Watcher.tsx` and `web/src/components/guide/sources.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [space.md, "The guide"](../product/specs/space.md) | | A part of the page fetched after the first picture; a watcher that needs nobody else to know about missions |
+| 110 | `web/src/lib/space/feeding.ts` and `feeding.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | From nine measured numbers to a star, a stream and a disc; colours that go by what is in view, because no screen can show the true range |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -255,6 +256,8 @@ above.
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-25** `web/src/lib/space/feeding.ts` and its test, new: SUPPORTING (they decide what a feeding
+  black hole looks like). No CORE code. Proposed by the worker; Wasim to confirm or raise.
 - **2026-12-25** `feeding.py` and `test_feeding.py`, new: SUPPORTING (they decide which feeding black
   holes exist on the map, and where). No CORE code. Row 100, because two open branches use 92 to 99.
   Proposed by the worker; Wasim to confirm or raise.

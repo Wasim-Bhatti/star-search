@@ -16,7 +16,7 @@ import { FAMOUS } from "../../lib/space/gl/discs";
 import { lightTook, type FieldInfo } from "../../lib/space/field";
 import type { Interior } from "../../lib/space/interiors";
 import { holeRadiusLy } from "../../lib/space/models/recipe";
-import type { Sleeper } from "../../lib/space/models/measured";
+import type { Feeds, Sleeper } from "../../lib/space/models/measured";
 import { LY_PER_AU } from "../../lib/space/planets";
 import { impression, KM_PER_LY, type Body } from "../../lib/space/worlds";
 import { kindOf, KIND_WORDS, type StarNumbers } from "../../lib/space/starlook";
@@ -133,7 +133,29 @@ export function clusterCard(name: string, old: boolean, ly: number, own: { half:
 }
 
 /** A black hole that Gaia found by the wobble of the star beside it. `near` is true once we stand in front of it. */
+/** A black hole with a star beside it that it feeds on. `f` is what is known of that. */
+function feederCard(s: Sleeper, f: Feeds, near: boolean): Card {
+  const wide = 2 * holeRadiusLy(s.suns) * KM_PER_LY;
+  const [heavy, by] = [`about ${about(s.suns)} times as much as the Sun`, (source: string) => source.split(/[:;,(]/)[0].replace(/^Distance collected by /, "").replace(/ et al\.? /, " and others ").replace(" & ", " and ").trim()];
+  const round = s.days < 2 ? `${about(s.days * 24)} hours` : `${about(s.days)} days`;
+  return {
+    title: s.name,
+    what: "A black hole that pulls gas from a star. The gas circles it in a disc before it falls in, and gets so hot that it shines in X-rays.",
+    lines: near
+      ? [`It is only ${about(wide)} km wide, and weighs ${heavy}.`, "The hump over the dark middle is the far side of the disc. The hole bends its light up and over, so you see what lies behind."]
+      : [
+          `It is about ${lightYears(s.ly)} away, and weighs ${heavy}.`,
+          `Its star is ${about(s.star.radiusSuns)} times as wide as the Sun, and goes round the hole once in ${round}.`,
+          f.wind ? "The star is hot and heavy and blows off a strong wind. The hole catches part of it." : "The star is so close that it is pulled into the shape of a drop. Gas spills over at its tip.",
+        ],
+    honest: near
+      ? "How the light bends is worked out with Einstein's law for a hole that does not spin. The disc's clumps are drawn, and its colours are steps the eye can tell apart: the real gas here is far hotter."
+      : `Measured or worked out from measurements: the weight, between ${about(s.between[0])} and ${about(s.between[1])} Suns (${by(f.weighed)}), the distance (${by(f.placed)}), the orbit and the star. Not known: which way the orbit is turned on the sky, and where the star is on it today. The disc and the falling gas are drawn as in a feast${f.wind ? "" : "; most such holes rest for years between feasts"}.`,
+  };
+}
+
 export function sleeperCard(s: Sleeper, near: boolean): Card {
+  if (s.feeds !== null) return feederCard(s, s.feeds, near);
   const round = s.days < 60 ? `${about(s.days)} days` : s.days < 730 ? `${about(s.days / 30.44)} months` : `${about(s.days / 365.25)} years`;
   const wide = 2 * holeRadiusLy(s.suns) * KM_PER_LY;
   return {

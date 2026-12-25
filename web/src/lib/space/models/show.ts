@@ -21,7 +21,7 @@ import { plainTexture, type GL, type Target } from "../gl/kit";
 import type { PointLayers, PointView } from "../gl/points";
 import { chance } from "../worlds";
 import { family } from "./population";
-import { galaxyRecipe, guessType, HOLE_REACH, holeRadiusLy, type GalaxyRecipe } from "./recipe";
+import { bentShare, dazzle, galaxyRecipe, guessType, HOLE_REACH, holeRadiusLy, type GalaxyRecipe } from "./recipe";
 import type { Solid } from "./solid";
 
 const SHAPE_BYTES = 5;
@@ -69,7 +69,7 @@ export function squint(r: GalaxyRecipe, reach: number): number {
 
 export type GalaxyModel = { readonly index: number; readonly at: Vec3; readonly radiusLy: number; readonly axis: Vec3; readonly recipe: GalaxyRecipe; readonly seed: number; /** Place in the list of famous photographs, or -1. */ readonly own: number };
 export type Cluster = { readonly id: string; readonly at: Vec3; readonly halfLy: number; readonly years: number; readonly count: number; /** Invent no star with more light than this, in Suns: our list of real ones would have it. */ readonly most: number };
-export type Hole = { readonly at: Vec3; readonly suns: number; readonly fed: number; readonly axis: Vec3; readonly seed: number };
+export type Hole = { readonly at: Vec3; readonly suns: number; readonly fed: number; /** It stands in a disc that reaches far beyond what gl/hole.ts draws. */ readonly wide?: boolean; readonly axis: Vec3; readonly seed: number };
 /** Where the eye is, seen from a place: exact even when both are far from home. */
 export type EyeFrom = (at: Vec3) => Vec3;
 export type Hero = { readonly model: GalaxyModel; readonly share: number };
@@ -206,7 +206,7 @@ export class Show {
     const look: Look = v.look;
     const h = {
       from: scaled(own(eye), 1 / wide), right: own(look.right), up: own(look.up), ahead: own(look.ahead), focal: v.focal, shift: v.shift, pixelAngle,
-      fed: hole.fed, seed: hole.seed, share: fade((wide * HOLE_REACH) / length(eye) / pixelAngle, 3, 30),
+      fed: hole.fed, out: hole.wide ? 1e9 : 17, dazzle: hole.wide ? dazzle(length(eye) / wide) : 0, seed: hole.seed, share: bentShare((wide * HOLE_REACH) / length(eye) / pixelAngle),
       own: [...x, ...y, ...z], sky: sky.share,
     };
     solid.slowHole.draw(into, JSON.stringify([h, time, into.width]), this.small ? 0.4 : 0.6, this.small ? 0.75 : 1, (sample, w, hh) => {

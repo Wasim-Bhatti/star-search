@@ -5,7 +5,7 @@
 // every other file, all of it is checked at the door and a wrong one is refused by name.
 import { DataError, type Source } from "../data";
 import { place, type Vec3 } from "./frame";
-import { MEASURED_FILE, NOTHING_MEASURED, parseMeasured, type Measured } from "./models/measured";
+import { FEEDING_FILE, MEASURED_FILE, NOTHING_MEASURED, parseFeeding, parseMeasured, type Measured } from "./models/measured";
 
 export const SPACE_BASE = "/data/space/";
 export const SPACE_LAYERS = ["hot", "cosmos", "quasars", "clusters", "globulars", "galaxies"] as const;
@@ -72,7 +72,7 @@ export function parseSpaceIndex(json: unknown): SpaceIndex {
 }
 
 export type Space = {
-  /** Its landmarks end with the sleeping black holes, in the order of `measured.near`. */
+  /** Its landmarks end with the black holes beside a star, in the order of `measured.near`: first those that sleep, then those that feed. */
   readonly index: SpaceIndex;
   readonly measured: Measured;
   /** A layer as it is in the file: three 16-bit numbers per object. */
@@ -84,12 +84,15 @@ export type Space = {
 };
 
 export async function loadSpace(source: Source): Promise<Space> {
-  const [listed, measured] = await Promise.all([
+  const [listed, known, feeding] = await Promise.all([
     source.json(FILE, 256 * 1024).then(parseSpaceIndex),
     // why no error: these numbers make the models truer, and the page is whole without them.
     source.json(MEASURED_FILE, 256 * 1024).then(parseMeasured).catch((e: unknown) => (console.warn(e), NOTHING_MEASURED)),
+    source.json(FEEDING_FILE, 256 * 1024).then(parseFeeding).catch((e: unknown) => (console.warn(e), [])),
   ]);
-  const index = { ...listed, landmarks: [...listed.landmarks, ...measured.near.map((s) => ({ name: s.name, what: "a sleeping black hole with a star going round it", source: "Gaia DR4", at: s.at, ly: s.ly }))] };
+  // An address such as #mark-47 counts from the front, so without the first list the second would answer to the wrong numbers.
+  const measured = known.near.length === 0 ? known : { ...known, near: [...known.near, ...feeding] };
+  const index = { ...listed, landmarks: [...listed.landmarks, ...measured.near.map((s) => ({ name: s.name, what: s.feeds === null ? "a sleeping black hole with a star going round it" : "a black hole that pulls gas from a star", source: s.feeds?.placed ?? "Gaia DR4", at: s.at, ly: s.ly }))] };
   const asked = new Map<string, Promise<ArrayBuffer>>();
   const bytes = (file: string, size: number): Promise<ArrayBuffer> => {
     let p = asked.get(file);

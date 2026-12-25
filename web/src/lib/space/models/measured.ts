@@ -1,14 +1,16 @@
 // Study tier: SUPPORTING
 //
 // What somebody has measured of clusters and black holes, read from `measured.json` (built by
-// `python -m starsearch.mapdata.measured`), and where the star beside a sleeping black hole is today.
+// `python -m starsearch.mapdata.measured`) and `feeding.json` (`python -m starsearch.mapdata.feeding`),
+// and where the star beside a black hole is today.
 //
 // Approach and trade-offs:
 //   One small file of numbers, checked at the door like every other. The page works without it: then
 //   every model has the usual numbers for its kind, as before, and the cards say so.
 //   The star goes round by the same sum as our planets (`eccentricAnomaly`, CORE C9). The pipeline has
 //   already turned the angles of the orbit into two directions in space, so nothing is left here but
-//   an ellipse. What nobody can see stays unknown: for most of these orbits the mirror image, along
+//   an ellipse. A black hole that feeds has the same numbers and a few more, so it goes through the same
+//   reader. What nobody can see stays unknown: for most of these orbits the mirror image, along
 //   our line of sight, would fit the measurements just as well.
 //   A cluster's number of stars is not in the lists, but its weight is. We let 2,000 stars be born by
 //   the same law the model uses, let them age, and ask how many shine for each Sun of weight left.
@@ -24,6 +26,12 @@ export type Sleeper = {
   readonly star: StarNumbers; /** The star's weight in Suns. */ readonly weight: number;
   readonly days: number; readonly squash: number; readonly au: number; /** Days since 2000 of a closest approach. */ readonly nearest: number;
   /** Towards closest approach, and a quarter turn on. */ readonly axes: readonly [Vec3, Vec3]; /** Whether the mirror image is ruled out. */ readonly sure: boolean;
+  /** What is known of its meals; null for one that sleeps. */ readonly feeds: Feeds | null;
+};
+export type Feeds = {
+  /** Another name, or "". */ readonly also: string; /** How far its orbit is tilted, in degrees: 0 is seen from above. */ readonly tilt: number;
+  /** It eats from the star's wind, and not from a stream. */ readonly wind: boolean;
+  /** Who weighed it, and who says how far it is. */ readonly weighed: string; readonly placed: string;
 };
 export type Weighed = { readonly suns: number; readonly off: number; readonly by: string };
 /** 0 where nobody has measured it. `age` is a power of ten. */
@@ -31,11 +39,15 @@ export type ClusterNumbers = { readonly half: readonly number[]; readonly age: r
 export type Measured = { readonly near: readonly Sleeper[]; readonly galaxies: ReadonlyMap<number, Weighed>; readonly clusters: ClusterNumbers; readonly globulars: ClusterNumbers };
 
 export const MEASURED_FILE = "measured.json";
+export const FEEDING_FILE = "feeding.json";
+/** Only stars this heavy, in Suns, blow a wind that is strong enough to feed a black hole well. In our list the next one has 3.6. */
+const WINDY = 10;
 const EMPTY: ClusterNumbers = { half: [], age: [], suns: [] };
 export const NOTHING_MEASURED: Measured = { near: [], galaxies: new Map(), clusters: EMPTY, globulars: EMPTY };
 
+let reading = MEASURED_FILE; // named in errors; reading never waits, so two files cannot mix
 const fail = (detail: string): never => {
-  throw new DataError(MEASURED_FILE, "type", detail);
+  throw new DataError(reading, "type", detail);
 };
 type Json = { readonly [k: string]: unknown };
 const record = (x: unknown): Json => (typeof x === "object" && x !== null && !Array.isArray(x) ? (x as Json) : fail("expected an object"));
@@ -47,7 +59,38 @@ const direction = (x: unknown): Vec3 => {
   return [real(a, -1, 1), real(b, -1, 1), real(c, -1, 1)];
 };
 
+function besideStar(x: unknown): Sleeper {
+  const r = record(x);
+  const ly = real(r.ly, 1, 1e6);
+  const [a, b] = list(r.axes, 2);
+  const [low, high] = list(r.between, 2);
+  const [kelvin, radiusSuns] = [real(r.kelvin, 1000, 200_000), real(r.wide, 1e-3, 2000)];
+  return {
+    name: words(r.name, 40), ly, at: place(real(r.l, 0, 360), real(r.b, -90, 90), ly), off: real(r.off, 0, 1),
+    suns: real(r.suns, 1, 1000), between: [real(low, 0, 1000), real(high, 0, 1000)] as const,
+    star: { kelvin, radiusSuns, lightSuns: radiusSuns ** 2 * (kelvin / 5772) ** 4 }, weight: real(r.star, 0.01, 300),
+    days: real(r.days, 0.01, 1e6), squash: real(r.squash, 0, 0.999), au: real(r.au, 1e-4, 1e4), nearest: real(r.nearest, -1e6, 1e6),
+    axes: [direction(a), direction(b)] as const, sure: r.sure === true, feeds: null,
+  };
+}
+
+/** The black holes that pull gas from a star, in the order of the file, which never changes. */
+export function parseFeeding(json: unknown): Sleeper[] {
+  reading = FEEDING_FILE;
+  const all = record(json);
+  if (all.format !== "star-search-feeding" || all.version !== 1) fail("not a version 1 star-search-feeding file");
+  const sources = list(all.sources, 60).map((s) => words(s, 400));
+  return list(all.list, 200).map((x) => {
+    const [r, hole] = [record(x), besideStar(x)];
+    const from = record(r.from);
+    const who = (k: string): string => sources[real(from[k], 0, sources.length - 1)] ?? fail("a source is not in the list");
+    const also = r.also === "" ? "" : words(r.also, 40);
+    return { ...hole, feeds: { also, tilt: real(r.tilt, 0, 90), wind: hole.weight > WINDY, weighed: who("suns"), placed: who("ly") } };
+  });
+}
+
 export function parseMeasured(json: unknown): Measured {
+  reading = MEASURED_FILE;
   const all = record(json);
   if (all.format !== "star-search-measured" || all.version !== 1) fail("not a version 1 star-search-measured file");
   const numbers = (x: unknown): ClusterNumbers => {
@@ -56,20 +99,7 @@ export function parseMeasured(json: unknown): Measured {
     return half.length === age.length && age.length === suns.length ? { half, age, suns } : fail("the columns of the clusters differ in length");
   };
   return {
-    near: list(all.near, 200).map((x) => {
-      const r = record(x);
-      const ly = real(r.ly, 1, 1e5);
-      const [a, b] = list(r.axes, 2);
-      const [low, high] = list(r.between, 2);
-      const [kelvin, radiusSuns] = [real(r.kelvin, 1000, 200_000), real(r.wide, 1e-3, 2000)];
-      return {
-        name: words(r.name, 40), ly, at: place(real(r.l, 0, 360), real(r.b, -90, 90), ly), off: real(r.off, 0, 1),
-        suns: real(r.suns, 1, 1000), between: [real(low, 0, 1000), real(high, 0, 1000)] as const,
-        star: { kelvin, radiusSuns, lightSuns: radiusSuns ** 2 * (kelvin / 5772) ** 4 }, weight: real(r.star, 0.01, 300),
-        days: real(r.days, 0.01, 1e6), squash: real(r.squash, 0, 0.999), au: real(r.au, 1e-4, 1e4), nearest: real(r.nearest, -1e6, 1e6),
-        axes: [direction(a), direction(b)] as const, sure: r.sure === true,
-      };
-    }),
+    near: list(all.near, 200).map(besideStar),
     galaxies: new Map(list(all.galaxies, 5000).map((x) => {
       const [row, suns, off, by] = list(x, 4);
       return [real(row, 0, 1e7), { suns: real(suns, 1, 1e12), off: real(off, 0, 1000), by: words(by, 80) }];

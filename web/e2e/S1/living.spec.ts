@@ -43,6 +43,18 @@ test("a link to the Crab Nebula opens there, with its year and its sources", asy
   await expect(page.getByText(/Its lumps and threads are drawn/)).toBeVisible();
   await expect.poll(() => seen(page), { timeout: 60_000 }).toBeGreaterThan(20_000);
 });
+test("a black hole that feeds on a star shows both, and can be found by its second name", async ({ page }) => {
+  test.setTimeout(240_000);
+  await open(page, "#mark-47", "Cygnus X-1");
+  await expect(page.getByText("The star is hot and heavy and blows off a strong wind.")).toBeVisible();
+  await expect.poll(() => seen(page), { timeout: 60_000 }).toBeGreaterThan(25_000);
+  await page.getByRole("combobox").first().fill("V616 Mon");
+  await page.getByRole("option", { name: /A0620-00/ }).first().click();
+  await expect(page.getByRole("heading", { name: "A0620-00", exact: true })).toBeVisible({ timeout: 40_000 });
+  await expect(page.getByText("Gas spills over at its tip.")).toBeVisible();
+  await page.getByRole("button", { name: "Go to its black hole" }).click();
+  await expect(page.getByText("The hump over the dark middle is the far side of the disc.")).toBeVisible({ timeout: 20_000 });
+});
 const crab = async (page: Page): Promise<number> => {
   const { list } = (await (await page.request.get("/data/space/nebulae.json")).json()) as { list: { name: string }[] };
   return list.findIndex((c) => c.name === "Crab Nebula");

@@ -39,6 +39,7 @@ import { drawCaptions, drawLabels, drawRing, onPaper, type Fades, type Label, ty
 import { FOV, Pilot, type Goal } from "./pilot";
 import { daysSince2000, LY_PER_AU, orbitPath, PLANET_NAMES } from "./planets";
 import { evenTime } from "./moons";
+import type { drawMeal } from "./feeding";
 import type { Life } from "./living";
 import type { Cloud, Clouds } from "./models/clouds";
 import type { WorldLooks, Worlds3, WorldShot } from "./three/worlds";
@@ -200,6 +201,14 @@ export class Universe {
   bringField: () => Promise<Field> = () => Promise.reject(new Error("no deep field here"));
   /** Brings the clouds between the stars; the page gives the source, as for the field. */
   source: Source | null = null;
+  /** Draws a black hole's star and disc, once the file with it is here (feeding.ts). */
+  private meal: typeof drawMeal | null = null;
+  private askedMeal = false;
+  private bringMeal(): void {
+    if (this.askedMeal) return;
+    this.askedMeal = true;
+    import("./feeding").then((m) => ((this.meal = m.drawMeal), this.wake()), (e: unknown) => console.warn(e)); // without it the star is a ball beside its hole
+  }
   private clouds: Clouds | null = null;
   private asked = false;
   private async bringClouds(): Promise<void> {
@@ -471,7 +480,7 @@ export class Universe {
   /** What a thing beyond the stars has in its middle, if that is a black hole we can defend. */
   hole(t: Target): (Hole & { readonly source: string | null; readonly where: string; readonly off?: number }) | null {
     const s = this.sleeper(t);
-    if (s !== null) return { at: s.at, suns: s.suns, fed: 0, axis: this.sleeperAxis(s), seed: chance(s.name, 1), source: "Gaia DR4", where: s.name };
+    if (s !== null) return { at: s.at, suns: s.suns, fed: s.feeds === null ? 0 : 1, wide: s.feeds !== null, axis: this.sleeperAxis(s), seed: chance(s.name, 1), source: s.feeds?.weighed ?? "Gaia DR4", where: s.name };
     if (t.kind === "mark" && t.index === 0) {
       const { suns, fed, source } = WEIGHED["Centre of the Milky Way"];
       return { at: this.placeOf(t), suns, fed, source, axis: [0, 0, 1], seed: 0.4, where: "the Milky Way" };
@@ -485,7 +494,7 @@ export class Universe {
     const where = known || this.deepNames?.galaxies?.[model.index] || "this galaxy";
     return { where: / (Galaxy|Cloud)$/.test(where) ? `the ${where}` : where, at: model.at, suns, fed: model.recipe.fed, axis: model.axis, seed: model.seed, source: listed?.by ?? WEIGHED[known]?.source ?? null, off: listed?.off };
   }
-  /** The black hole near us that a landmark is, if it is one of those that Gaia found by the wobble of a star. */
+  /** The black hole that a landmark is, if it is one with a star beside it: asleep, or feeding on that star. */
   sleeper(t: Target): Sleeper | null {
     const { near } = this.space.measured;
     return t.kind === "mark" ? (near[t.index - (this.space.index.landmarks.length - near.length)] ?? null) : null;
@@ -613,6 +622,8 @@ export class Universe {
     const galaxy = this.galaxyModel(t);
     const cluster = this.clusterOf(t);
     const s = this.sleeper(t);
+    // One that feeds: low over the disc, with the star on the right, where no card covers it, and a little nearer than the hole.
+    if (s !== null && s.feeds !== null) return { focus, dist: Math.max(1.7 * s.au * LY_PER_AU + 3.6 * s.star.radiusSuns * SUN_RADIUS_LY, 0.6 * this.fitting(s.au * LY_PER_AU + s.star.radiusSuns * SUN_RADIUS_LY)), yaw: anglesFor(starBeside(s, this.days), basisFor(this.sleeperAxis(s))).yaw - 1.15, pitch: 0.36, basis: basisFor(this.sleeperAxis(s)) };
     // From above the plane of the orbit, so that its true shape shows, and not quite from the pole.
     if (s !== null) return { focus, dist: s.au * LY_PER_AU * 4.4 * (1 + 0.5 * s.squash), yaw: 0.6, pitch: 0.75, basis: basisFor(this.sleeperAxis(s)) };
     const size = t.kind === "deep" && galaxy !== null ? galaxy.radiusLy * 3.4 : cluster !== null ? cluster.halfLy * (cluster.count > 5000 ? 14 : 9) : t.kind === "deep" ? 160 : this.markSize(t.index);
@@ -1305,7 +1316,7 @@ export class Universe {
       });
     }
     const s = this.sleeper(t);
-    if (s !== null) {
+    if (s !== null && s.feeds === null) {
       const size = s.au * LY_PER_AU;
       if (!this.lines.has(s.name)) this.lines.set(s.name, Array.from({ length: 256 }, (_, k) => pathAt(s, (k / 128) * Math.PI)), [0, 0, 0], size, true);
       const share = logStep(Math.max(reach, 1e-12), size * 0.08, size * 0.6) * (1 - logStep(Math.max(reach, 1e-12), size * 60, size * 900));
@@ -1401,7 +1412,15 @@ export class Universe {
       });
     }
     const beside = this.sleeper(t);
-    if (beside !== null) star(plus(beside.at, starBeside(beside, this.days)), beside.star, chance(beside.name, 3) * 30, false);
+    if (beside?.feeds) this.bringMeal();
+    // why pilot.from: a place thousands of light years off, less another, has lost the last few hundred kilometres.
+    if (beside?.feeds && this.meal !== null) {
+      const from = scaled(this.pilot.from(beside.at), -1);
+      const far = length(from);
+      // Not through `add`: here the eye goes in between the star and the hole.
+      if ((beside.au * LY_PER_AU * 5) / far / pixelAngle > 0.8) jobs.push({ far, draw: () => this.meal!(s, this.bodies, from, beside, this.days) });
+    }
+    else if (beside !== null) star(plus(beside.at, starBeside(beside, this.days)), beside.star, chance(beside.name, 3) * 30, false);
     jobs.sort((a, b) => b.far - a.far).forEach((j) => j.draw());
     if (tiled && this.bodies.tiles.advance(gone)) this.moving = true;
   }
