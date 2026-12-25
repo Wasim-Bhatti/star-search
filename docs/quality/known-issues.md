@@ -41,7 +41,6 @@ What is wrong, unfinished or unproven. Each has a plan or a named owner.
 | 2,736 of the 3,854 stars marked "did not move like a single star" are marked from Gaia's RUWE alone | Shown only where the margin is 1% or more | Gaia DR4 |
 | The benchmark for temperature and true brightness has no hot stars and few red dwarfs | Said on the page | A benchmark for each |
 | A few bright stars (Polaris among them) saturate TESS's camera or change too little, and get no period | Their panel says no steady repeat was found | None yet |
-| F6's speed test fails now and then on slow machines, here too: over nine runs each, old and new code gave the same times (0.2 to 1 ms a frame, slowed four times). On GitHub it failed for `a51dc16` (9 frames drawn, over 10 wanted; our own work was about 0.1 ms a frame) | CI is red though the site is not slow | Proposed: keep the limit on time per frame, stop counting frames there. Wasim to decide: it changes a test |
 | Vercel's login protection covers everything except custom domains | The main address will not be public even after a release | Wasim: a domain of his own, or protection for previews only |
 | Temperatures come from several sources, so the chart shows a faint edge at 3,000 kelvin where one ends and an estimate begins | Marked with + on the chart | One source for the red dwarfs |
 | The outline for an unknown width (3.8 rows) is larger than the Sun's disc (2.3 rows) | An unknown star can look bigger than a known one | To be decided with the designer |
