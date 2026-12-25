@@ -6,7 +6,7 @@ How to check a change. A result here is only as fresh as its date.
 
 | Check | Command | Expected | Last seen |
 |---|---|---|---|
-| Python tests | `python -m pytest` | 616 passed, 4 deselected | 2026-12-25 |
+| Python tests | `python -m pytest` | 617 passed, 4 deselected | 2026-12-25 |
 | **Truth** | `python -m starsearch.truth.score` | 11 checks pass their marks; one (`periods`) is below what we would call good | 2026-12-24. How it works: [`accuracy.md`](accuracy.md) |
 | Speed | `python -m pytest -m slow` | 1 passed; 200,000 points in about 0.14 s | 2026-12-14 |
 | Python lint | `python -m ruff check .` | clean | 2026-12-25 |

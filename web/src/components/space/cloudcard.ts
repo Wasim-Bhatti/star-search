@@ -20,8 +20,6 @@ const round = (x: number, digits = 2): string => formatLy(Number(x.toPrecision(d
 
 /** The year in which the list counted the ages. */
 const COUNTED = 2026;
-/** Whose explosion people may have seen, but where astronomers now argue for another cloud (3C 58 and the year 1181). */
-const DOUBTED = new Set(["3C 58"]);
 
 export function cloudCard(c: Cloud | null): Card {
   if (c === null) return { title: "A cloud of gas", what: "Looking up where it is…", lines: [], honest: "" };
@@ -29,7 +27,7 @@ export function cloudCard(c: Cloud | null): Card {
   const lines = [`It is about ${round(c.ly)} light years away${c.off >= 0.1 ? `, give or take ${Math.round(c.off * 100)}%` : ""}.`];
   if (c.long !== null) lines.push(c.short !== null && c.short < c.long * 0.95 ? `It is about ${round(across(c.long))} by ${round(across(c.short))} light years wide.` : `It is about ${round(across(c.long))} light years wide.`);
   if (c.long !== null && c.long >= 30) lines.push(`On our sky it covers ${round(c.long / 31)} times the width of the full Moon.`);
-  if (c.kind === "remnant" && c.age !== null && !DOUBTED.has(c.name)) lines.push(c.from.get("age")?.startsWith("The year in which people saw") ? `People saw the star explode in the year ${COUNTED - c.age}.` : `Seen from here, it exploded about ${round(c.age)} years ago.`);
+  if (c.kind === "remnant" && c.age !== null) lines.push(c.from.get("age")?.startsWith("The year in which people saw") ? `People saw the star explode in the year ${COUNTED - c.age}.` : `Seen from here, it exploded about ${round(c.age)} years ago.`);
   if (c.kelvin !== null) lines.push(`The hottest star in it has a surface of about ${round(c.kelvin)} °C.`);
   const measured = FIELDS.filter(([k]) => c.from.has(k)).map(([k, name]) => `${name}: ${c.from.get(k)}.`).join(" ");
   return {
