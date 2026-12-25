@@ -17,6 +17,7 @@ All anonymous and read-only, one at a time, by `python -m starsearch.mapdata.mea
 | Wikipedia | three articles, as raw text | 200 |
 | VizieR, Harvard mirror | ten tables for the nebulae ([sources/nebulae.md](sources/nebulae.md)) | 200. Three times the answer was a page of regrets with status 200, which reads as an empty table; asking again worked. `nebulae.py` refuses an empty table |
 | VizieR, Harvard mirror | `J/ApJ/893/47`, `J/AJ/144/4`, `VII/237`, `J/ApJ/944/94/table2` ([sources/neighbours.md](sources/neighbours.md)) | 200. Without `/table2` the last one answered with its table of groups instead of galaxies |
+| VizieR, Harvard mirror | `J/A+A/675/A199/lmxbcat`, `J/A+A/671/A149/tablea`, `J/A+A/442/1135/hmxb` ([sources/feeding.md](sources/feeding.md)) | 200. A fourth, `J/A+A/684/A124/lmxbcat`, answered too, with two black holes in the wrong place |
 | Mamajek's own page, `www.pas.rochester.edu` | the table of temperatures | Refused by this workspace's network. The published table is at VizieR, J/ApJS/208/9 |
 
 ## 2026-12-14, later: TIC joins, TESS coverage, fixtures
