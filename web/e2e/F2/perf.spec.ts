@@ -36,7 +36,9 @@ async function metrics(client: CDPSession) {
   return Object.fromEntries(m.map((x) => [x.name, x.value])) as Record<string, number>;
 }
 
-test.setTimeout(180_000);
+// why so long: on GitHub, slowed four times and drawing in software, this takes 2.0 to 2.8 minutes, and once
+// it ran out at 3. This is only the time to finish. How fast a frame must be is JS_ALARM_MS, as before.
+test.setTimeout(300_000);
 
 test(`12,000 stars zoom with a few ms of script per frame at 4x CPU slowdown (target ${JS_BUDGET_MS} ms, alarm ${JS_ALARM_MS} ms)`, async ({ page, browser }, info) => {
   const w = await watch(page);
