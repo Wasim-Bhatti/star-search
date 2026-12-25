@@ -15,7 +15,7 @@ How to check a change. A result here is only as fresh as its date.
 | Build | `npm run build` | exit 0 | same |
 | JavaScript budget | `npm run measure` | under 200 kB gzip; 198.8 kB (99.4%) | 2026-12-25 |
 | Contrast | `npm run contrast` | every pair "ok" | same |
-| Browser | `CHROMIUM_PATH=<chromium> npx playwright test` | 250 passed, 1 skipped | 2026-12-25, in three parts. On 2026-12-24 F6's speed test failed once on its frame count (since 2026-12-25 it repeats a glide until it has timed more than ten frames), and the speed test in F2 failed its own calibration once ("the 4x throttle is really on") on a shared two-core machine; alone it passed three times in three, at about 1 ms a frame |
+| Browser | `CHROMIUM_PATH=<chromium> npx playwright test` | 250 passed, 1 skipped | 2026-12-25, in three parts. On 2026-12-24 F6's speed test failed once on its frame count (since 2026-12-25 it repeats a glide until it has timed more than ten frames), and the speed test in F2 failed its own calibration once ("the 4x throttle is really on") on a shared two-core machine; alone it passed three times in three, at about 1 ms a frame. Since 2026-12-25 it takes the shortest of five timings, so one busy moment no longer decides |
 | A visit | `node scripts/smoke.mjs <address>` | "The site works." | 2026-12-24, on the real data served locally. Not yet on a deployed address |
 
 The skipped browser test is the WebKit check: the installed WebKit is older than this Playwright expects.
