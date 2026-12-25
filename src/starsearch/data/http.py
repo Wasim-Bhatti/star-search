@@ -4,8 +4,8 @@ Study tier: PLUMBING
 
 It allows only https URLs, sends an honest User-Agent, caps how many bytes it reads,
 times out, and retries a few times with a growing pause when a service answers 429,
-502, 503 or 504 or drops the connection. Every data provider we use asks for exactly
-this kind of behaviour.
+502, 503 or 504 or drops the connection, waiting as long as the service asks. Every data
+provider we use asks for exactly this kind of behaviour.
 """
 
 from __future__ import annotations
@@ -29,6 +29,7 @@ def fetch(
     max_bytes: int = MAX_BYTES,
     retries: int = 0,
     backoff_s: float = 10.0,
+    agent: str = USER_AGENT,
 ) -> tuple[int, bytes]:
     """Fetch a URL and return (status, body), reading at most ``max_bytes``.
 
@@ -40,9 +41,7 @@ def fetch(
         raise ValueError("only https URLs are allowed")
     attempt = 0
     while True:
-        req = urllib.request.Request(
-            url, data=data, method=method, headers={"User-Agent": USER_AGENT}
-        )
+        req = urllib.request.Request(url, data=data, method=method, headers={"User-Agent": agent})
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:  # https only
                 body = resp.read(max_bytes + 1)
@@ -52,6 +51,11 @@ def fetch(
         except urllib.error.HTTPError as exc:
             if exc.code not in RETRY_STATUSES or attempt >= retries:
                 raise
+            asked = exc.headers.get("Retry-After", "")
+            if asked.isdigit():  # the service says how long to wait, which beats our guess
+                time.sleep(min(int(asked), 120))
+                attempt += 1
+                continue
         except (urllib.error.URLError, TimeoutError, ConnectionError):
             if attempt >= retries:
                 raise

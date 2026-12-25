@@ -1,0 +1,403 @@
+"""The guide: which things on the map have an encyclopedia article, and what it says first.
+
+Study tier: SUPPORTING
+
+Approach and trade-offs:
+    Wikidata (CC0) knows which English Wikipedia article is about which catalogue number, so the
+    match is made by number: Hipparcos for stars, NGC, IC and PGC for galaxies and clusters. Only
+    planets, which every catalogue spells its own way, are matched by name, with everything but
+    letters and digits taken out. Matching by position would find more, and would also give one
+    star the story of another beside it.
+
+    From each article we keep its first sentences word for word, with the number of the exact
+    version they were read in, because a quotation can be checked and a summary by a machine
+    cannot. The price is that some read stiffly. The hand-written facts (`facts.json`) stay the
+    better reading where there are any.
+
+    The number of languages that have an article says how well known a thing is. It is a poor
+    measure of how interesting it is and a good one of whether somebody has heard of it.
+
+    Nicknames, and how bright galaxies and clusters look, come from OpenNGC (CC BY-SA 4.0), so what
+    is built here carries that licence, as Wikipedia's words do.
+
+Usage: ``python -m starsearch.mapdata.guide --cache data/cache/guide``. Asking takes about an
+hour the first time, because Wikipedia allows an unnamed program only a few questions a minute.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import io
+import json
+import re
+import time
+import urllib.error
+import urllib.parse
+from collections.abc import Callable, Iterable
+from datetime import UTC, datetime
+from pathlib import Path
+
+import numpy as np
+
+from starsearch.data.http import fetch
+from starsearch.data.vizier import parse_tsv
+
+SHARDS = 64
+AGENT = "astronomy-data-build/1.0"
+WIKIDATA = "https://query.wikidata.org/sparql"
+WIKIPEDIA = "https://en.wikipedia.org/w/api.php"
+OPENNGC = "https://raw.githubusercontent.com/mattiaverga/OpenNGC/master/database_files/NGC.csv"
+BORDERS = "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=VI/42/data&-out.max=unlimited"
+#: A quotation this long still fits a card on a phone.
+LONGEST = 420
+MAG = re.compile(r"-?\d+(\.\d+)?")
+
+ARTICLE = """?a schema:about ?s; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?t.
+  ?s wikibase:sitelinks ?n."""
+FOUND = """OPTIONAL { ?s wdt:P61 ?b. ?b rdfs:label ?bl. FILTER(LANG(?bl) = "en") }
+  OPTIONAL { ?s wdt:P575 ?d }"""
+WHO = '(GROUP_CONCAT(DISTINCT ?bl; separator="|") AS ?by) (MIN(YEAR(?d)) AS ?y)'
+QUESTIONS = {
+    "hip": f"""SELECT ?s ?t ?n ?code WHERE {{ ?s p:P528 ?c. ?c ps:P528 ?code; pq:P972 wd:Q537199.
+  {ARTICLE} }}""",
+    "ngc": f"SELECT ?s ?t ?n ?code {WHO} WHERE {{ ?s wdt:P3208 ?code. {ARTICLE} {FOUND} }}"
+    " GROUP BY ?s ?t ?n ?code",
+    "pgc": f"SELECT ?s ?t ?n ?code {WHO} WHERE {{ ?s wdt:P4095 ?code. {ARTICLE} {FOUND} }}"
+    " GROUP BY ?s ?t ?n ?code",
+    "planet": f"SELECT ?s ?t ?n ?code {WHO} WHERE {{ ?s wdt:P5653 ?code. {ARTICLE} {FOUND} }}"
+    " GROUP BY ?s ?t ?n ?code",
+}
+#: Articles whose title is not the name on our card.
+WORLDS = {
+    "The Sun": "Sun", "Mercury": "Mercury (planet)", "Venus": "Venus", "Earth": "Earth",
+    "Moon": "Moon", "Mars": "Mars", "Jupiter": "Jupiter", "Saturn": "Saturn",
+    "Uranus": "Uranus", "Neptune": "Neptune", "Pluto": "Pluto", "Charon": "Charon (moon)",
+    "Io": "Io (moon)", "Europa": "Europa (moon)", "Ganymede": "Ganymede (moon)",
+    "Callisto": "Callisto (moon)", "Enceladus": "Enceladus", "Titan": "Titan (moon)",
+    "Triton": "Triton (moon)",
+}  # fmt: skip
+Ask = Callable[[str, str], str]
+
+
+def shard_of(key: str) -> int:
+    """Which file a thing is in: the FNV-1a hash of its key. `articles.ts` does the same."""
+    h = 0x811C9DC5
+    for b in key.encode():
+        h = ((h ^ b) * 0x01000193) & 0xFFFFFFFF
+    return h % SHARDS
+
+
+def plain(name: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", name.lower())
+
+
+def first_sentences(text: str, longest: int = LONGEST) -> str:
+    """As many whole sentences from the start as fit; a first one that does not is cut at a word."""
+    text = re.sub(r"\(\s*[;,]?\s*\)", "", text.split("\n")[0])  # a sound clip leaves empty brackets
+    text = re.sub(r"\(\s*[;,]?\s*", "(", text)
+    text = re.sub(r"\s+", " ", text).replace(" ,", ",").replace(" .", ".").strip()
+    out = ""
+    # A full stop ends a sentence unless a single letter or a common short form stands before it.
+    short = r"(?<!\b[A-Za-z])(?<!\bapprox)(?<!\blit)(?<!\bSt)(?<!\bDr)(?<!\bca)(?<!\bvs)(?<!\bNo)"
+    for s in re.split(rf"{short}(?<=[.!?])\s+(?=[A-Z0-9\"“])", text.replace("e.g. ", "e.g.\u00a0")):
+        if len(out) + len(s) + 1 > longest:
+            break
+        out = f"{out} {s}".strip()
+    # An article's first line can break off in the middle of a sentence: leave that one out.
+    if out[-1:] in (",", ";", ":") and re.search(r"[.!?] ", out):
+        out = re.sub(r"(?<=[.!?]) [^.!?]*$", "", out)
+    if out == "":
+        out = text[: longest - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…" if text else ""
+    return out.replace("\u00a0", " ")
+
+
+def openngc(text: str) -> dict[str, dict]:
+    """By the name we use (NGC 1, IC 2, Messier 3): PGC number, V or B magnitude, nicknames."""
+    out: dict[str, dict] = {}
+    for r in csv.DictReader(io.StringIO(text), delimiter=";"):
+        m = re.fullmatch(r"(NGC|IC)0*(\d+)", r["Name"])
+        if m is None or r["Type"] in ("Dup", "NonEx"):
+            continue
+        pgc = re.search(r"\bPGC 0*(\d+)", r["Identifiers"])
+        v, b = r["V-Mag"], r["B-Mag"]
+        mag = v or b
+        e = {
+            "name": f"{m[1]} {m[2]}",
+            "pgc": int(pgc[1]) if pgc else None,
+            "mag": round(float(mag), 1) if MAG.fullmatch(mag) else None,
+            "also": [n.strip() for n in r["Common names"].split(",") if n.strip()],
+        }
+        out[e["name"]] = e
+        if r["M"]:
+            out[f"Messier {int(r['M'])}"] = e
+        if e["pgc"] is not None:
+            out.setdefault(f"PGC {e['pgc']}", e)
+    return out
+
+
+def article(r: dict) -> dict:
+    """One row of an answer from Wikidata, as we keep it."""
+    out = {"title": r["t"], "item": r["s"].rsplit("/", 1)[-1], "known": int(r["n"])}
+    by = [b for b in (r.get("by") or "").split("|") if b]
+    if by and len(by) <= 3:
+        out["by"] = " and ".join([", ".join(by[:-1]), by[-1]] if len(by) > 1 else by)
+    if re.fullmatch(r"1\d{3}|20\d\d", r.get("y") or ""):
+        out["year"] = int(r["y"])
+    return out
+
+
+def best(rows: Iterable[dict], number: Callable[[dict], object]) -> dict:
+    """By catalogue number: the article in the most languages, where several claim the number."""
+    out: dict = {}
+    for r in rows:
+        n = number(r)
+        if n is not None and (n not in out or int(r["n"]) > out[n]["known"]):
+            out[n] = article(r)
+    return out
+
+
+def match(answers: dict[str, list[dict]], ngc: dict[str, dict], ours: dict) -> dict[str, dict]:
+    """By key ("star:32349", "galaxies:NGC 1300", "planet:Kepler-10 b"): the article."""
+
+    def hip(r: dict) -> int | None:
+        m = re.fullmatch(r"(?:HIP )?(\d+)", r["code"].strip())
+        return int(m[1]) if m else None
+
+    def number(r: dict) -> int | None:
+        return int(r["code"]) if r["code"].isdigit() else None
+
+    by_hip, by_ngc = best(answers["hip"], hip), best(answers["ngc"], number)
+    by_pgc = best(answers["pgc"], number)
+    found: dict[str, dict] = {}
+    for star, h, name in ours["stars"]:
+        if h in by_hip:
+            found[f"star:{star}"] = {**by_hip[h], "name": name}
+        if name in ours["pages"]:  # Wikidata gives the number of Sirius to its brighter half only
+            found[f"star:{star}"] = {"title": ours["pages"][name], "name": name, "known": 0}
+    for layer in ("galaxies", "clusters", "globulars"):
+        for name in ours[layer]:
+            entry = ngc.get(name)
+            official = entry["name"] if entry else name
+            m = re.fullmatch(r"NGC (\d+)", official)
+            a = by_ngc.get(int(m[1])) if m else None
+            if a is None and layer == "galaxies":
+                p = re.fullmatch(r"PGC (\d+)", name)
+                a = by_pgc.get(entry["pgc"] if entry else int(p[1]) if p else None)
+            if a is None and not (entry and entry["also"]):
+                continue
+            extra = {k: entry[k] for k in ("mag", "also") if entry and entry[k]}
+            found[f"{layer}:{name}"] = {**(a or {}), **extra, "name": name}
+    names: dict[str, dict] = {}
+    for r in answers["planet"]:
+        for spelling in (r["t"], r["code"].split("--")[0]):
+            names.setdefault(plain(spelling), article(r))
+    for name in ours["planets"]:
+        a = names.get(plain(name))
+        if a is not None:
+            found[f"planet:{name}"] = {**a, "name": name}
+    stars = {name for _, _, name in ours["stars"]}
+    for name, title in ours["pages"].items():
+        if name in stars:
+            continue
+        found[f"name:{name}"] = {"title": title, "name": name, "known": 0}
+    return found
+
+
+def ours(web: Path) -> dict:
+    """Names and numbers of the things on the map, from the files the site ships."""
+    stars = web / "map" / "stars"
+    text = json.loads((stars / "text.json").read_text("utf-8"))
+    names = json.loads((web / "deep" / "names.json").read_text("utf-8"))
+    ids, hips = (np.fromfile(stars / f"{c}.bin", "<u4").tolist() for c in ("star_id", "hip"))
+    planets = json.loads((web / "map" / "planets.json").read_text("utf-8"))["stars"]
+    facts = json.loads((web / "space" / "facts.json").read_text("utf-8"))["entries"]
+    shown = [p or n for p, n in zip(text["proper"], text["name"], strict=True)]
+    return {
+        "stars": list(zip(ids, hips, shown, strict=True)),
+        **{k: names[k] for k in ("galaxies", "clusters", "globulars")},
+        "planets": [p["name"] for ps in planets.values() for p in ps],
+        "pages": {**WORLDS, **{n: e["page"] for n, e in facts.items()}},
+    }
+
+
+def question(titles: list[str]) -> str:
+    """The address that answers with the first section of up to twenty articles."""
+    q = {
+        "action": "query", "format": "json", "formatversion": "2", "redirects": "1",
+        "prop": "extracts|revisions|pageprops", "exintro": "1", "explaintext": "1",
+        "exlimit": "20", "rvprop": "ids|timestamp", "ppprop": "wikibase_item|disambiguation",
+        "titles": "|".join(titles),
+    }  # fmt: skip
+    return f"{WIKIPEDIA}?{urllib.parse.urlencode(q)}"
+
+
+def pages(titles: list[str], answer: dict) -> dict[str, dict]:
+    """By the title we asked for: the page we got, following Wikipedia's own redirects."""
+    query = answer["query"]
+    renamed = {r["from"]: r["to"] for k in ("normalized", "redirects") for r in query.get(k, [])}
+    by_title = {p["title"]: p for p in query["pages"]}
+    out = {}
+    for title in titles:
+        final, seen = title, set()
+        while final in renamed and final not in seen:
+            seen.add(final)
+            final = renamed[final]
+        p = by_title.get(final, {})
+        props = p.get("pageprops", {})
+        out[title] = {
+            "title": final,
+            "extract": p.get("extract", ""),
+            "item": props.get("wikibase_item", ""),
+            "revision": p.get("revisions", [{}])[0].get("revid", 0),
+            "list": "disambiguation" in props,
+        }
+    return out
+
+
+def read_articles(
+    titles: list[str], read: Callable[[str], str], kept: Path, say: Callable[[str], None]
+) -> dict[str, dict]:
+    """The first sentences of each article and the version they stand in, twenty at a time.
+
+    Every page read is kept in one file, by its title, so a run that is cut short goes on where it
+    stopped, whatever has been added to the list since.
+    """
+    have: dict[str, dict] = json.loads(kept.read_text("utf-8")) if kept.exists() else {}
+    missing = [t for t in titles if t not in have]
+    for i in range(0, len(missing), 20):
+        some = missing[i : i + 20]
+        have |= pages(some, json.loads(read(question(some))))
+        kept.write_text(json.dumps(have, ensure_ascii=False), "utf-8")
+        say(f"{len(titles) - len(missing) + min(i + 20, len(missing))} of {len(titles)} articles")
+    out = {}
+    for title in titles:
+        p = have[title]
+        says = first_sentences(p["extract"])
+        if len(says) >= 30 and not p["list"] and p["revision"] > 0:
+            out[title] = {k: p[k] for k in ("title", "revision", "item")} | {"says": says}
+    return out
+
+
+def borders(text: str) -> list[list]:
+    """Constellation borders (Roman 1987): right ascension from and to (hours), declination, name.
+
+    In the order of the table: the first row whose span holds a place, going from the north pole
+    southwards, names its constellation. Places are of the year 1875.
+    """
+    rows = [[*(round(float(r[c]), 4) for c in ("RA_low", "RA_up", "DE_low")), r["const"]]
+            for r in parse_tsv(text)]  # fmt: skip
+    if len(rows) != 357:
+        raise ValueError(f"{len(rows)} borders, expected 357")
+    return rows
+
+
+def zones(text: str, links: str) -> dict[str, list[float]]:
+    """Latitude and longitude of the city that names each time zone, old names included."""
+    out: dict[str, list[float]] = {}
+    for line in text.splitlines():
+        if line.startswith("#") or line.count("\t") < 2:
+            continue
+        _, place, name = line.split("\t")[:3]
+        lat, lon = re.fullmatch(r"([+-]\d+)([+-]\d+)", place).groups()
+        out[name] = [_degrees(lat, 2), _degrees(lon, 3)]
+    for line in links.splitlines():
+        m = re.fullmatch(r"L (\S+) (\S+)", line)
+        if m and m[1] in out and "/" in m[2]:
+            out.setdefault(m[2], out[m[1]])
+    return dict(sorted(out.items()))
+
+
+def _degrees(text: str, whole: int) -> float:
+    sign, digits = (-1 if text[0] == "-" else 1), text[1:]
+    minutes = int(digits[whole : whole + 2])
+    return round(sign * (int(digits[:whole]) + minutes / 60), 1)
+
+
+def slowly(url: str) -> str:
+    """Asks, and then waits a second, so that we never ask faster than one question a second."""
+    _, body = fetch(url, timeout=90, retries=40, agent=AGENT)
+    time.sleep(1.0)
+    return body.decode("utf-8")
+
+
+def keeper(cache: Path) -> Ask:
+    """Asks once and keeps the answer."""
+    cache.mkdir(parents=True, exist_ok=True)
+
+    def ask(name: str, url: str) -> str:
+        file = cache / f"{name}.txt"
+        if not file.exists():
+            file.write_text(slowly(url), "utf-8")
+        return file.read_text("utf-8")
+
+    return ask
+
+
+def write(found: dict[str, dict], read: dict[str, dict], day: str, out: Path) -> tuple[int, int]:
+    """Writes the shards and the list of names; returns how many entries and how many quotations."""
+    shards: list[dict] = [{} for _ in range(SHARDS)]
+    names = []
+    quoted = 0
+    for key, f in sorted(found.items()):
+        page = read.get(f.get("title", ""))
+        entry = {k: f[k] for k in ("by", "year", "mag") if k in f}
+        if page is not None:
+            quoted += 1
+            entry |= {k: page[k] for k in ("title", "revision", "item", "says")}
+        if entry:
+            shards[shard_of(key)][key] = entry
+        title = re.sub(r" \(.*\)$", "", page["title"]) if page else ""
+        others = dict.fromkeys([title, *f.get("also", [])])
+        also = [n for n in others if n and plain(n) != plain(f["name"])]
+        if not key.startswith("name:") and (also or f.get("known", 0) >= 20):
+            names.append([key, f.get("known", 0), *also])
+    names.sort(key=lambda n: (-n[1], n[0]))
+    folder = out / "articles"
+    folder.mkdir(parents=True, exist_ok=True)
+    head = {"format": "star-search-guide", "version": 1, "read": day}
+    for i, s in enumerate(shards):
+        _save(folder / f"{i}.json", {**head, "entries": s})
+    _save(out / "names.json", {**head, "names": names})
+    return sum(map(len, shards)), quoted
+
+
+def _save(path: Path, data: dict) -> None:
+    path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", "utf-8")
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--cache", type=Path, default=Path("data/cache/guide"))
+    p.add_argument("--web", type=Path, default=Path("web/public/data"))
+    p.add_argument("--most", type=int, default=10_000, help="read only this many articles")
+    args = p.parse_args()
+    ask = keeper(args.cache)
+    answers = {}
+    for name, asked in QUESTIONS.items():
+        url = f"{WIKIDATA}?format=json&{urllib.parse.urlencode({'query': asked})}"
+        rows = json.loads(ask(f"wikidata-{name}", url))["results"]["bindings"]
+        answers[name] = [{k: v["value"] for k, v in r.items()} for r in rows]
+    found = match(answers, openngc(ask("openngc", OPENNGC)), ours(args.web))
+    # The best known first, so that a run that is cut short has read what most people look for.
+    known: dict[str, int] = {}
+    for f in found.values():
+        if "title" in f:
+            fame = 999 if f["known"] == 0 else f["known"]  # 0: our own list of famous things
+            known[f["title"]] = max(known.get(f["title"], 0), fame)
+    titles = sorted(known, key=lambda t: (-known[t], t))[: args.most]
+    print(len(found), "things,", len(titles), "articles", flush=True)
+    read = read_articles(titles, slowly, args.cache / "pages.json", lambda s: print(s, flush=True))
+    out = args.web / "guide"
+    day = datetime.now(UTC).date().isoformat()
+    count, quoted = write(found, read, day, out)
+    rows = borders(ask("borders", BORDERS))
+    _save(out / "borders.json", {"format": "star-search-borders", "version": 1, "rows": rows})
+    zone = Path("/usr/share/zoneinfo")
+    places = zones((zone / "zone.tab").read_text("utf-8"), (zone / "tzdata.zi").read_text("utf-8"))
+    _save(out / "zones.json", {"format": "star-search-zones", "version": 1, "zones": places})
+    print(count, "entries,", quoted, "with a quotation")
+
+
+if __name__ == "__main__":
+    main()

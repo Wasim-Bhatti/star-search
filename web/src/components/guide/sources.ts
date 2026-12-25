@@ -1,0 +1,117 @@
+// Study tier: SUPPORTING
+//
+// Every number on a card, with where it comes from: the lines of the "Sources" tab.
+//
+// Approach and trade-offs:
+//   For stars the lines are those of the science panel, word for word, so the two cannot say
+//   different things. For everything else they are put together here from the same places the card
+//   and the engine read. What is worked out by us says from what, and what is a guess says so:
+//   a list of sources that leaves out the guesses would be worse than none.
+import { describeStar, figureInput, loadPanelData, type PanelData } from "../panel";
+import { formatLy } from "../../lib/render";
+import type { Target } from "../../lib/space/engine";
+import { bodyNamed } from "../../lib/space/worlds";
+import { refsFor, type Cited, type RefId } from "../../lib/guide/cite";
+import type { Entry } from "../../lib/guide/articles";
+import { deepRow, numbersOf, SHINES, type World } from "../../lib/guide/subject";
+
+const line = (what: string, value: string, from: string, ...refs: readonly RefId[]): Cited => ({ what, value, from, refs });
+const about = (x: number, figures = 2): string => (x >= 1e6 ? formatLy(Number(x.toPrecision(figures))) : Number(x.toPrecision(figures)).toLocaleString("en-GB"));
+const lightYears = (ly: number): string => `about ${about(ly, 3)} light years`;
+
+/** The lines for one star, from the panel's own table. */
+export function starLines(w: World, row: number, data: PanelData): Cited[] {
+  return describeStar(figureInput(w.stars, row, data.text, data.features)).rows
+    .filter((r) => r.status !== "unknown")
+    .map((r) => line(r.label, r.value, r.sourceFull ?? r.source, ...refsFor(r.sourceFull ?? r.source)));
+}
+
+/** Everything the card says in numbers about `t`, and who measured it. `entry` is its entry in the guide, when that has come. */
+export async function citedFor(t: Target, w: World, entry: Entry | null): Promise<Cited[]> {
+  return [...(await ownLines(t, w)), ...guideLines(t, w, entry)];
+}
+
+async function ownLines(t: Target, w: World): Promise<Cited[]> {
+  const u = w.universe;
+  if (t.kind === "star") return starLines(w, t.row, await loadPanelData(w.stars, w.source));
+  if (t.kind === "planet") {
+    const p = u.planetsOf(t.row)[t.index];
+    const from = "NASA Exoplanet Archive, table of composite parameters";
+    const star = starLines(w, t.row, await loadPanelData(w.stars, w.source)).filter((l) => l.what === "How far away");
+    return [
+      ...(p.radiusEarth === null ? [] : [line("Width", `${about(p.radiusEarth)} times the Earth's`, p.method === "Transit" ? from : `${from}. This planet was found by "${p.method}", so its width is worked out from its weight`, "exoplanets")]),
+      ...(p.massEarth === null ? [] : [line("Weight", `${about(p.massEarth)} times the Earth's`, `${from}${p.method === "Radial Velocity" ? ". For a planet found by its star's wobble this is the least it can weigh, unless its tilt is known" : ""}`, "exoplanets")]),
+      ...(p.periodD === null ? [] : [line("Its year", `${about(p.periodD, 3)} days`, from, "exoplanets")]),
+      ...(p.kelvin === null ? [] : [line("Warmth without air", `${about(p.kelvin, 3)} K`, from, "exoplanets")]),
+      line("Found by", `${p.method}${p.year === null ? "" : `, ${Math.round(p.year)}`}`, from, "exoplanets"),
+      ...star.map((l) => ({ ...l, what: "How far away its star is" })),
+    ];
+  }
+  if (t.kind === "body" || t.kind === "sun") {
+    const b = t.kind === "body" ? bodyNamed(t.name)! : null;
+    return [
+      ...(b === null ? [] : [
+        line("Where it is", "worked out for the time shown", b.orbit === undefined ? "E. M. Standish's formulas for the planets' orbits (JPL), checked against Horizons" : "Our own fit to positions from JPL's Horizons", "orbits"),
+        line("Mean radius", `${b.radiusKm.toLocaleString("en-GB")} km`, "IAU Working Group on Cartographic Coordinates and Rotational Elements", "poles"),
+      ]),
+      line("Tilt and turning", "worked out for the time shown", "IAU Working Group on Cartographic Coordinates and Rotational Elements", "poles"),
+    ];
+  }
+  const sleeper = u.sleeper(t);
+  if (sleeper !== null) return [
+    line("How far away", lightYears(sleeper.ly), "Gaia DR4, orbits of black holes and their stars", "gaia4"),
+    line("Weight", `${about(sleeper.suns)} Suns, between ${about(sleeper.between[0])} and ${about(sleeper.between[1])}`, "Gaia DR4, orbits of black holes and their stars", "gaia4"),
+    line("Once round", `${about(sleeper.days, 4)} days`, "Gaia DR4, orbits of black holes and their stars", "gaia4"),
+  ];
+  if (t.kind === "field") return [
+    line("The picture", "every galaxy cut out of one photograph", "Hubble Ultra Deep Field", "hudf"),
+    line("How far away", lightYears(u.fieldFacts(t.index)?.ly ?? NaN), "Rafelski and others 2015, from its spectrum or its colours", "field"),
+  ];
+  if (t.kind === "scene" || t.kind === "own") return [];
+  return deepLines(t, w);
+}
+
+/** Clusters, galaxies and the landmarks among them. */
+function deepLines(t: Target & { kind: "deep" | "mark" }, w: World): Cited[] {
+  const u = w.universe;
+  const { ly } = numbersOf(t, w);
+  const mark = t.kind === "mark" ? w.space.index.landmarks[t.index] : null;
+  const cluster = deepRow(t, w);
+  const hole = u.hole(t);
+  const holeLine = hole === null ? [] : [line("The black hole in its middle", `${hole.source === null ? "perhaps" : "about"} ${about(hole.suns)} Suns`, hole.source ?? "Our own guess from the size of the galaxy, which could be ten times out", ...heartRefs(w, t, hole.source))];
+  if (cluster !== null && cluster.layer !== "galaxies") {
+    const ball = cluster.layer === "globulars";
+    const n = u.clusterNumbers(cluster.layer, cluster.index);
+    const [by, ref] = ball ? ["Baumgardt & Hilker 2018", "globularMasses" as const] : ["Hunt & Reffert 2024", "clusterMasses" as const];
+    return [
+      line("How far away", lightYears(ly), ball ? "Baumgardt & Vasiliev 2021" : "Hunt & Reffert 2023, from Gaia DR3", ball ? "globulars" : "clusters"),
+      ...(n.half > 0 ? [line("Half its stars lie within", lightYears(n.half), by, ref)] : []),
+      ...(n.suns > 0 ? [line("Weight", `about ${about(n.suns)} Suns`, by, ref)] : []),
+      ...(n.age > 0 ? [line("Age", `about ${about(10 ** n.age)} years`, by, ref)] : []),
+    ];
+  }
+  const far = line("How far away", lightYears(ly), mark?.source ?? "Cosmicflows-4", ...refsFor(mark?.source ?? "Cosmicflows-4"));
+  if (t.kind === "mark") return [far, ...holeLine];
+  const [radius, type] = [u.galaxyRadius(t.index), u.galaxyType(t.index)];
+  return [
+    far,
+    ...(radius === null ? [] : [line("Width of its bright disc", lightYears(2 * radius), "HyperLEDA's width on the sky, at the distance above", "leda")]),
+    ...(type === 0 ? [] : [line("Type and tilt", ["", "round", "lens-shaped", "spiral", "barred spiral", "no clear shape"][type] ?? "", "HyperLEDA, or the RC3 catalogue (de Vaucouleurs and others 1991) where that has none", "leda")]),
+    ...holeLine,
+  ];
+}
+/** The collection a weight was read in, or the paper itself where we know it. */
+function heartRefs(w: World, t: Target, source: string | null): RefId[] {
+  if (source === null) return [];
+  if (/^GRAVITY/.test(source)) return ["heart"];
+  return t.kind === "deep" && w.space.measured.galaxies.has(t.index) ? ["holes"] : [];
+}
+
+/** What the guide itself adds: brightness, who found it. */
+function guideLines(t: Target, w: World, entry: Entry | null): Cited[] {
+  const mag = entry?.mag ?? (t.kind === "mark" || t.kind === "deep" ? SHINES[w.universe.nameOf(t)] ?? null : null);
+  return [
+    ...(mag === null ? [] : [line("How bright it looks", `magnitude ${mag.toFixed(1)}, all its light together`, "OpenNGC", "ngc")]),
+    ...(entry !== null && (entry.by ?? entry.year) !== null ? [line("Who found it", [entry.by, entry.year].filter((x) => x !== null).join(", "), entry.article?.item ? `Wikidata, item ${entry.article.item}` : "Wikidata")] : []),
+  ];
+}

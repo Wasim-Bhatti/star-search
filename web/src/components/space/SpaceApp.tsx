@@ -25,7 +25,6 @@ import { loadSpace, SPACE_BASE, type Space } from "../../lib/space/universe";
 import { bodyNamed, bodyPlace, EARTH_RADIUS_LY, KM_PER_LY, orbitLy } from "../../lib/space/worlds";
 import { LY_PER_AU } from "../../lib/space/planets";
 import { Icon, PillButton, RoundButton } from "../frame";
-import { Wonders } from "./Wonders";
 import { planetsOf, StarPanel } from "../panel";
 import { SearchBox } from "../search/SearchBox";
 import { fromCode, toCode } from "./address";
@@ -68,6 +67,8 @@ const NONE: Stories = new Map();
 const STEPS: readonly SceneId[] = ["solar", "neighbours", "sky", "galaxy", "group", "web", "deep", "all"];
 const STEP_WORDS: Record<SceneId, string> = { solar: "Planets", neighbours: "Near stars", sky: "Stars", galaxy: "Milky Way", group: "Galaxies", web: "Cosmic web", deep: "Deep field", all: "Everything" };
 
+/** The guide (story, sky, sources, logbook) is fetched once the first picture is up. */
+type Guide = typeof import("../guide");
 type Ready = { universe: Universe; stars: Catalogue; space: Space; planets: Planets | null; source: Source };
 
 export function SpaceApp() {
@@ -92,6 +93,9 @@ export function SpaceApp() {
   const [own, setOwn] = useState<Opened | null>(null);
   const [dropped, setDropped] = useState<File | null>(null);
   const [stories, setStories] = useState<Stories>(NONE);
+  const [guide, setGuide] = useState<Guide | null>(null);
+  /** Which of the two panels at the bottom is open. */
+  const [panel, setPanel] = useState<"tonight" | "logbook" | null>(null);
 
   useEffect(() => {
     // The flat map used to live at this address. Its links still work.
@@ -134,6 +138,7 @@ export function SpaceApp() {
       if (asked !== null) u.go(asked);
       shown = true;
       askWorlds();
+      import("../guide").then((g) => { if (live) setGuide(() => g); }, (e: unknown) => console.warn("The guide did not load", e)); // the cards work without it
       loadStories(fetchSource(SPACE_BASE)).then((s) => { if (live) setStories(s); }, () => undefined); // the cards work without them
       stars.text().then((t) => { if (live) { u.setText(t); setNames(t); } }, () => undefined);
       loadDeepSky(fetchSource(DEEP_BASE)).then(async (d) => { const n = await d.names(); if (live) { u.deepNames = n; setDeep(d); setDeepNames(n); } }, () => undefined);
@@ -172,8 +177,10 @@ export function SpaceApp() {
     const { landmarks } = ready.space.index;
     const { near } = ready.space.measured;
     const holes = near.map((s, i): Entry => ({ target: { kind: "landmark", index: landmarks.length - near.length + i }, label: s.name, note: `sleeping black hole, about ${formatLy(Number(s.ly.toPrecision(2)))} light years`, keys: keysFor(s.name, s.name.replace("Gaia ", ""), "black hole"), rank: 10 }));
-    return [...await buildEntries(ready.stars, deep, ready.planets), ...holes];
-  }, [ready, deep]);
+    const entries = [...await buildEntries(ready.stars, deep, ready.planets), ...holes];
+    if (guide === null) return entries;
+    return guide.knownThings(guide.guideSource).then((known) => guide.withNicknames(entries, known, { stars: ready.stars, deepNames }), () => entries);
+  }, [ready, deep, deepNames, guide]);
   const choose = (entry: Entry) => {
     setTrip(null);
     const t = entry.target;
@@ -203,6 +210,13 @@ export function SpaceApp() {
   const near = report?.heart === "near" && picked === null;
   const card = useMemo(() => (ready === null || shown === null ? null : cardFor(shown, ready, names, deepNames, near)), [ready, shown, names, deepNames, near, report?.loaded]);
   const counted = useMemo(() => (ready === null || shown === null || near ? null : countedFor(shown, ready)), [ready, shown, near, report?.loaded]);
+  const world = useMemo(() => (ready === null ? null : { ...ready, names, deepNames }), [ready, names, deepNames]);
+  /** From a list: close whatever it stood in, and go. */
+  const hop = (t: Target) => {
+    setTrip(null);
+    document.querySelector<HTMLElement>(".space__panel:popover-open")?.hidePopover();
+    go(t);
+  };
   const nextWonder = (found: ReadonlySet<string>) => {
     if (ready === null) return;
     const open = [...stories.keys()].map((n) => ({ n, t: wonderAt(n, ready, names?.proper ?? []) })).filter((w) => w.t !== null && w.n !== card?.title);
@@ -307,7 +321,6 @@ export function SpaceApp() {
             <dl className="space__cells">{ownRow.table.columns.slice(0, 40).map((c, i) => <div key={i}><dt>{c.name}{c.unit !== "" ? ` (${c.unit})` : ""}</dt><dd>{c.text?.[ownRow.row] ?? c.numbers?.[ownRow.row]?.toString() ?? ""}</dd></div>)}</dl>
           ) : card.lines.length > 0 ? <ul>{card.lines.map((l) => <li key={l}>{l}</li>)}</ul> : null}
           {ready !== null && starRow >= 0 && picked === null && layers === null ? <PlanetButtons ready={ready} row={starRow} current={target} go={go} /> : null}
-          {layers === null && report?.standing !== true ? <Wonders key={card.title} name={card.title} stories={stories} counted={counted} here={picked === null && report?.flying === false} onNext={nextWonder} /> : null}
           <div className="space__acts">
             {picked !== null ? <PillButton className="pill--go" onClick={() => go(picked)}>Fly there <Icon name="go" /></PillButton> : null}
             {opens3 ? <PillButton aria-pressed={report?.inside === true} onClick={() => ready?.universe.lookInside(report?.inside !== true)}><Icon name="inside" /> {report?.inside === true ? "Close it" : "Look inside"}</PillButton> : null}
@@ -317,6 +330,7 @@ export function SpaceApp() {
             <PillButton className="space__more" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Less" : "More"}</PillButton>
             {target?.kind === "sun" && picked === null && layers === null && report?.standing !== true ? <PillButton aria-pressed={ultra} onClick={() => { setUltra(!ultra); if (ready !== null) { ready.universe.ultra = !ultra; ready.universe.wake(); } }}><Icon name="solar" /> Ultraviolet</PillButton> : null}
           </div>
+          {guide !== null && world !== null && report !== null && layers === null && !near && !report.standing ? <guide.CardTabs world={world} target={shown!} title={card.title} go={hop} report={report} stories={stories} counted={counted} here={picked === null && !report.flying} onNext={nextWonder} /> : null}
           {report?.standing === true && picked === null ? (
             <p className="space__honest">Each star is where you would see it from here, and as bright. The glow behind them is the Gaia spacecraft's map of the Milky Way as seen from home, made stronger than your eyes could see it.</p>
           ) : (layers ?? card).honest !== "" ? <p className="space__honest">{(layers ?? card).honest}</p> : null}
@@ -325,7 +339,9 @@ export function SpaceApp() {
 
       {showPanel && ready !== null ? (
         <StarPanel stars={ready.stars} source={ready.source} row={starRow} onClose={() => setShut(true)} returnFocus={canvas}
-          alike={null} onAlike={(a) => a !== null && a.rows.length > 0 && go({ kind: "star", row: a.rows[0] })} onChoose={(row) => go({ kind: "star", row })} onCompare={() => undefined} />
+          alike={null} onAlike={(a) => a !== null && a.rows.length > 0 && go({ kind: "star", row: a.rows[0] })} onChoose={(row) => go({ kind: "star", row })} onCompare={() => undefined}>
+          {guide !== null && world !== null && report !== null ? <guide.CardTabs plain world={world} target={shown!} title={card?.title ?? ""} go={hop} report={report} stories={stories} counted={counted} here={false} onNext={nextWonder} /> : null}
+        </StarPanel>
       ) : null}
 
       <aside aria-label="Lock and time" className="space__aids pointer-events-none absolute inset-x-0 z-10 flex flex-col items-center gap-2 *:pointer-events-auto">
@@ -353,8 +369,16 @@ export function SpaceApp() {
               </button>
             ))}
           </div>
+          <PillButton {...opens("tonight")}><Icon name="tonight" /> <span>Tonight</span></PillButton>
+          <PillButton {...opens("logbook")}><Icon name="logbook" /> <span>Logbook</span></PillButton>
+          {(["tonight", "logbook"] as const).map((id) => (
+            <div key={id} id={id} className="space__panel" {...popover} onToggle={(e) => { const open = e.newState === "open"; setPanel((p) => (open ? id : p === id ? null : p)); }}>
+              {panel !== id ? null : guide === null || world === null ? <p>One moment…</p> : id === "tonight" ? <guide.Tonight world={world} go={hop} /> : <guide.Logbook world={world} go={hop} target={target} />}
+            </div>
+          ))}
         </div>
       </footer>
+      {guide !== null && world !== null && report !== null ? <guide.Watcher world={world} report={report} /> : null}
     </div>
   );
 }

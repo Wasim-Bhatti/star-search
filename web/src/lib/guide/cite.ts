@@ -1,0 +1,119 @@
+// Study tier: SUPPORTING
+//
+// Where the numbers come from, as references somebody can put in a paper: the papers and
+// catalogues behind the map, which of them stands behind which number, and how to write them down.
+//
+// Approach and trade-offs:
+//   The data files name a source in a few words ("Hipparcos (van Leeuwen 2007)"). Here each such
+//   name leads to the full reference once, so a card, the science panel and a copied list can
+//   never cite the same paper differently. A name nobody has matched gives no reference at all,
+//   and a test fails if the shipped files hold one: a missing citation should be noticed by us
+//   and not by a reader. Titles, first authors, years and page numbers of everything with a DOI
+//   were read from Crossref's or arXiv's own records on 25 December 2026, not typed from memory.
+//   What has no DOI is named as its keeper asks (VizieR, AAVSO, ESA, JPL; see docs/data).
+export type Ref = {
+  readonly authors: string;
+  readonly year: number;
+  readonly title: string;
+  /** "Astronomy & Astrophysics 674, A1", or who publishes it. */
+  readonly where: string;
+  readonly doi?: string;
+  readonly url?: string;
+};
+export const REFS = {
+  gaia3: { authors: "Gaia Collaboration, Vallenari, A., et al.", year: 2023, title: "Gaia Data Release 3: Summary of the content and survey properties", where: "Astronomy & Astrophysics 674, A1", doi: "10.1051/0004-6361/202243940" },
+  gspphot: { authors: "Andrae, R., et al.", year: 2023, title: "Gaia Data Release 3: Analysis of the Gaia BP/RP spectra using the General Stellar Parameterizer from Photometry", where: "Astronomy & Astrophysics 674, A27", doi: "10.1051/0004-6361/202243462" },
+  apsis: { authors: "Fouesneau, M., et al.", year: 2023, title: "Gaia Data Release 3: Apsis. II. Stellar parameters", where: "Astronomy & Astrophysics 674, A28", doi: "10.1051/0004-6361/202243919" },
+  gaia4: { authors: "Gaia Collaboration", year: 2026, title: "Gaia Data Release 4", where: "ESA, table gaiadr4.bh_two_body_orbit", url: "https://www.cosmos.esa.int/web/gaia/dr4" },
+  hipparcos: { authors: "van Leeuwen, F.", year: 2007, title: "Validation of the new Hipparcos reduction", where: "Astronomy & Astrophysics 474, 653", doi: "10.1051/0004-6361:20078357" },
+  cns5: { authors: "Golovin, A., et al.", year: 2023, title: "The Fifth Catalogue of Nearby Stars (CNS5)", where: "Astronomy & Astrophysics 670, A19", doi: "10.1051/0004-6361/202244250" },
+  census: { authors: "Reylé, C., et al.", year: 2021, title: "The 10 parsec sample in the Gaia era", where: "Astronomy & Astrophysics 650, A201", doi: "10.1051/0004-6361/202140985" },
+  tic: { authors: "Stassun, K. G., et al.", year: 2019, title: "The Revised TESS Input Catalog and Candidate Target List", where: "The Astronomical Journal 158, 138", doi: "10.3847/1538-3881/ab3467" },
+  dwarfs: { authors: "Pecaut, M. J., & Mamajek, E. E.", year: 2013, title: "Intrinsic colors, temperatures, and bolometric corrections of pre-main-sequence stars", where: "The Astrophysical Journal Supplement Series 208, 9", doi: "10.1088/0067-0049/208/1/9" },
+  blackbody: { authors: "Ballesteros, F. J.", year: 2012, title: "New insights into black bodies", where: "EPL (Europhysics Letters) 97, 34008", doi: "10.1209/0295-5075/97/34008" },
+  jmdc: { authors: "Duvert, G.", year: 2016, title: "JMDC: JMMC Measured Stellar Diameters Catalogue", where: "VizieR catalogue II/345", url: "https://cdsarc.cds.unistra.fr/viz-bin/cat/II/345" },
+  jsdc: { authors: "Bourgés, L., et al.", year: 2017, title: "JMMC Stellar Diameters Catalogue, JSDC version 2", where: "VizieR catalogue II/346", url: "https://cdsarc.cds.unistra.fr/viz-bin/cat/II/346" },
+  bright: { authors: "Hoffleit, D., & Warren, W. H., Jr.", year: 1991, title: "The Bright Star Catalogue, 5th revised edition", where: "VizieR catalogue V/50", url: "https://cdsarc.cds.unistra.fr/viz-bin/cat/V/50" },
+  vsx: { authors: "Watson, C. L., Henden, A. A., & Price, A.", year: 2006, title: "The International Variable Star Index (VSX)", where: "Society for Astronomical Sciences Annual Symposium 25, 47", url: "https://www.aavso.org/vsx/" },
+  tess: { authors: "Ricker, G. R., et al.", year: 2014, title: "Transiting Exoplanet Survey Satellite", where: "Journal of Astronomical Telescopes, Instruments, and Systems 1, 014003", doi: "10.1117/1.JATIS.1.1.014003" },
+  exoplanets: { authors: "Akeson, R. L., et al.", year: 2013, title: "The NASA Exoplanet Archive: Data and Tools for Exoplanet Research", where: "Publications of the Astronomical Society of the Pacific 125, 989", doi: "10.1086/672273" },
+  flows: { authors: "Tully, R. B., et al.", year: 2023, title: "Cosmicflows-4", where: "The Astrophysical Journal 944, 94", doi: "10.3847/1538-4357/ac94d8" },
+  redshifts: { authors: "Huchra, J. P., et al.", year: 2012, title: "The 2MASS Redshift Survey: Description and Data Release", where: "The Astrophysical Journal Supplement Series 199, 26", doi: "10.1088/0067-0049/199/2/26" },
+  leda: { authors: "Paturel, G., et al.", year: 2003, title: "HYPERLEDA", where: "Astronomy & Astrophysics 412, 45", doi: "10.1051/0004-6361:20031411" },
+  clusters: { authors: "Hunt, E. L., & Reffert, S.", year: 2023, title: "Improving the open cluster census: II. An all-sky cluster catalogue with Gaia DR3", where: "Astronomy & Astrophysics 673, A114", doi: "10.1051/0004-6361/202346285" },
+  clusterMasses: { authors: "Hunt, E. L., & Reffert, S.", year: 2024, title: "Improving the open cluster census: III", where: "Astronomy & Astrophysics 686, A42", doi: "10.1051/0004-6361/202348662" },
+  globulars: { authors: "Baumgardt, H., & Vasiliev, E.", year: 2021, title: "Accurate distances to Galactic globular clusters through a combination of Gaia EDR3, HST and literature data", where: "Monthly Notices of the Royal Astronomical Society 505, 5957", doi: "10.1093/mnras/stab1474" },
+  globularMasses: { authors: "Baumgardt, H., & Hilker, M.", year: 2018, title: "A catalogue of masses, structural parameters, and velocity dispersion profiles of 112 Milky Way globular clusters", where: "Monthly Notices of the Royal Astronomical Society 478, 1520", doi: "10.1093/mnras/sty1057" },
+  heart: { authors: "GRAVITY Collaboration, Abuter, R., et al.", year: 2022, title: "Mass distribution in the Galactic Center based on interferometric astrometry of multiple stellar orbits", where: "Astronomy & Astrophysics 657, L12", doi: "10.1051/0004-6361/202142465" },
+  holes: { authors: "van den Bosch, R. C. E.", year: 2016, title: "Unification of the fundamental plane and Super Massive Black Hole Masses", where: "The Astrophysical Journal 831, 134", doi: "10.3847/0004-637X/831/2/134" },
+  farthest: { authors: "Naidu, R. P., et al.", year: 2025, title: "A Cosmic Miracle: A Remarkably Luminous Galaxy at z = 14.44 Confirmed with JWST", where: "arXiv 2505.11263", url: "https://arxiv.org/abs/2505.11263" },
+  poles: { authors: "Archinal, B. A., et al.", year: 2018, title: "Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015", where: "Celestial Mechanics and Dynamical Astronomy 130, 22", doi: "10.1007/s10569-017-9805-5" },
+  orbits: { authors: "NASA Jet Propulsion Laboratory", year: 2026, title: "Horizons System: positions of the planets and moons", where: "Solar System Dynamics group", url: "https://ssd.jpl.nasa.gov/horizons/" },
+  field: { authors: "Rafelski, M., et al.", year: 2015, title: "UVUDF: Ultraviolet Through Near-infrared Catalog and Photometric Redshifts of Galaxies in the Hubble Ultra Deep Field", where: "The Astronomical Journal 150, 31", doi: "10.1088/0004-6256/150/1/31" },
+  hudf: { authors: "Beckwith, S. V. W., et al.", year: 2006, title: "The Hubble Ultra Deep Field", where: "The Astronomical Journal 132, 1729", doi: "10.1086/507302" },
+  ngc: { authors: "Verga, M.", year: 2026, title: "OpenNGC: a licence-friendly NGC/IC objects database (CC BY-SA 4.0)", where: "github.com/mattiaverga/OpenNGC", url: "https://github.com/mattiaverga/OpenNGC" },
+  borders: { authors: "Roman, N. G.", year: 1987, title: "Identification of a constellation from a position", where: "Publications of the Astronomical Society of the Pacific 99, 695", doi: "10.1086/132034" },
+} as const satisfies Record<string, Ref>;
+export type RefId = keyof typeof REFS;
+
+/** Which references stand behind a source as the data files name it. The first rule that fits holds. */
+const NAMED: readonly (readonly [RegExp, readonly RefId[]])[] = [
+  [/^10 parsec census|census/, ["census"]],
+  [/^Fifth Catalogue/, ["cns5"]],
+  [/^Gaia DR3 GSP-Phot/, ["gaia3", "gspphot"]],
+  [/^Gaia DR3 FLAME/, ["gaia3", "apsis"]],
+  [/^Gaia DR3|^G$|Gaia G/, ["gaia3"]],
+  [/Gaia DR4/, ["gaia4"]],
+  [/^Hipparcos/, ["hipparcos"]],
+  [/\(JMDC\b/, ["jmdc"]],
+  [/\(JSDC\b/, ["jsdc"]],
+  [/^TIC\b/, ["tic"]],
+  [/Ballesteros/, ["blackbody"]],
+  [/Mamajek/, ["dwarfs"]],
+  [/Bright Star/, ["bright"]],
+  [/\(VSX\)/, ["vsx"]],
+  [/^Star Search$/, ["tess"]], // our own measurement, on light that TESS collected
+  [/^Hunt/, ["clusters"]],
+  [/^Baumgardt/, ["globulars"]],
+  [/^Cosmicflows/, ["flows"]],
+  [/^GRAVITY/, ["heart"]],
+  [/^Naidu/, ["farthest"]],
+];
+export const refsFor = (label: string): readonly RefId[] => NAMED.find(([rule]) => rule.test(label))?.[1] ?? [];
+
+/** One line of the card's list of sources. */
+export type Cited = { readonly what: string; readonly value: string; readonly from: string; readonly refs: readonly RefId[] };
+/** Each reference once, in the order the lines need them. */
+export const listOf = (lines: readonly Cited[]): RefId[] => [...new Set(lines.flatMap((l) => l.refs))];
+
+export const linkOf = (r: Ref): string => (r.doi !== undefined ? `https://doi.org/${r.doi}` : (r.url ?? ""));
+export const written = (r: Ref): string => `${r.authors} (${r.year}). ${r.title}. ${r.where}. ${linkOf(r)}`;
+
+const BRACES: Readonly<Record<string, string>> = { "&": "\\&", "%": "\\%", _: "\\_", "#": "\\#", $: "\\$" };
+const tex = (s: string): string => s.replace(/[&%_#$]/g, (c) => BRACES[c]);
+/** A BibTeX entry. The key is the family name and the year, as most people write them. */
+export function bibtex(id: RefId): string {
+  const r: Ref = REFS[id];
+  const people = r.authors.replace(/, et al\.$/, " and others");
+  const key = `${r.authors.split(/[ ,]/)[0].normalize("NFD").replace(/[^A-Za-z]/g, "")}${r.year}${id}`;
+  const m = /^(.*?) (\d+), (\S+)$/.exec(r.where);
+  const fields = [
+    ["author", m === null || /Collaboration|NASA/.test(people) ? `{${people.replace(" and others", ", et al.")}}` : people.replace(/, & /g, " and ")],
+    ["title", `{${r.title}}`],
+    ["year", String(r.year)],
+    ...(m === null ? [["howpublished", r.where]] : [["journal", m[1]], ["volume", m[2]], ["pages", m[3]]]),
+    ...(r.doi !== undefined ? [["doi", r.doi]] : [["url", r.url ?? ""]]),
+  ];
+  return `@${m === null ? "misc" : "article"}{${key},\n${fields.map(([k, v]) => `  ${k} = {${k === "doi" || k === "url" ? v : tex(v)}}`).join(",\n")}\n}`;
+}
+
+/** Everything a paper needs about one view: the numbers, where each comes from, and how to come back here. */
+export function asText(title: string, lines: readonly Cited[], address: string, day: string): string {
+  const refs = listOf(lines);
+  const nr = (id: RefId): string => `[${refs.indexOf(id) + 1}]`;
+  return [
+    `${title}, as shown by Star Search on ${day}`, address, "",
+    ...lines.map((l) => `${l.what}: ${l.value}. Source: ${l.from}${l.refs.length > 0 ? ` ${l.refs.map(nr).join("")}` : ""}`), "",
+    ...refs.map((id) => `${nr(id)} ${written(REFS[id])}`),
+  ].join("\n");
+}
