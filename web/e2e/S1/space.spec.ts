@@ -241,3 +241,19 @@ test("the clock runs, stops, goes to any day and comes back to now", async ({ pa
   expect(violations.map((v) => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test("the card and the clock never cover each other, whatever the width", async ({ page }) => {
+  for (const [width, height] of [[390, 844], [700, 900], [919, 768], [920, 768], [1024, 768], [1100, 768], [1280, 720], [1600, 900]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/map"); // away and back, so that each width is opened afresh
+    await page.goto("/#body-Earth");
+    const clock = page.getByRole("group", { name: "Time" });
+    await expect(clock).toBeVisible();
+    await expect(async () => {
+      const [a, b] = [(await page.locator(".space__card").boundingBox())!, (await clock.boundingBox())!];
+      const apart = a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
+      expect(apart, `${width} wide: card ${JSON.stringify(a)}, clock ${JSON.stringify(b)}`).toBe(true);
+      expect(b.x + b.width, `${width} wide: the clock is on the screen`).toBeLessThanOrEqual(width);
+    }).toPass({ timeout: 5_000 });
+  }
+});

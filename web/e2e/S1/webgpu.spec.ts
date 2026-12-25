@@ -38,3 +38,20 @@ test("the Earth is drawn with WebGPU: blue and white, dark on its night side", a
   expect(earth.most).toBeGreaterThan(200); // clouds in the sun
   expect(errors).toEqual([]);
 });
+
+test("a window that says its screen is tiny while it opens still gets the WebGPU worlds", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.addInitScript(() => {
+    let [w, h] = [0, 0];
+    Object.defineProperty(window.screen, "width", { get: () => w });
+    Object.defineProperty(window.screen, "height", { get: () => h });
+    Object.assign(window, { growScreen: () => { [w, h] = [1400, 900]; } });
+  });
+  await page.goto("/#body-Earth");
+  test.skip(!(await page.evaluate(async () => "gpu" in navigator && (await navigator.gpu.requestAdapter()) !== null)), "no WebGPU in this browser");
+  await expect(page.getByRole("group", { name: "Time" })).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator(".space")).toHaveAttribute("data-worlds", "webgl");
+  await page.evaluate(() => (window as unknown as { growScreen: () => void }).growScreen());
+  await page.setViewportSize({ width: 720, height: 500 });
+  await expect(page.locator(".space")).toHaveAttribute("data-worlds", "webgpu", { timeout: 60_000 });
+});

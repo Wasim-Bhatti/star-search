@@ -598,9 +598,15 @@ body:has(.space) {
     clip-path: inset(50%);
   }
 }
-@media (min-width: 1100px) {
+@media (min-width: 920px) {
   .space .space__aids {
-    left: 21rem; /* clear of the card */
+    left: calc(22.5rem + var(--gutter)); /* clear of the card */
+  }
+}
+@media (min-width: 600px) and (max-width: 919px) {
+  .space:has([aria-label="Time"]) .space__card {
+    bottom: 14.5rem; /* above the clock: there is no room beside it */
+    max-height: calc(100% - 20rem);
   }
 }
 @media (max-width: 599px) {

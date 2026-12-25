@@ -6,7 +6,7 @@ For any coding agent working on Star Search (Claude, Codex or another). Every on
 
 **Star Search** matches stars by how their light changes: give it one star and it finds others whose brightness rises and falls the same way, explored through an Earth-centred sky map. It is a research and study project. Wasim wants to understand its ideas well enough to explain them in an interview, so **when shipping and understanding pull apart, understanding wins.**
 
-- **Stack:** Python 3.11+ (NumPy, astropy, SciPy, pytest, Ruff pinned) for data and algorithms in `src/starsearch/`. The map in `web/`: Vite, TypeScript, Preact and plain WebGL2, static, on Vercel. No Next.js.
+- **Stack:** Python 3.11+ (NumPy, astropy, SciPy, pytest, Ruff pinned) for data and algorithms in `src/starsearch/`. The map in `web/`: Vite, TypeScript, React, Tailwind, our own WebGL2 engine, and Three.js on WebGPU for the worlds. Static, on Vercel. No Next.js.
 - **Commands:** `python -m pytest`, `python -m ruff check .`; in `web/`: `npm run typecheck`, `npm test`, `npm run build`, `npm run measure`, `npm run contrast`, `npx playwright test`. What each should print: `docs/quality/testing.md`.
 - **Branch:** `phase-2`.
 
@@ -25,7 +25,7 @@ Rules only this project has. The whole rule, with the templates, is `docs/learni
 - **Data:** follow each provider's rate limits and give the credit it asks for (`docs/data/SOURCES.md`). Before adding a source, write its page under `docs/data/sources/` from the provider's current documentation. Tests must not need the network.
 - **Explain as you go:** a concept explained in a session gets an entry in `docs/learning/STUDY.md`; PLUMBING you add gets two or three sentences in your report.
 - **Cost:** ask before creating any AWS resource and say what it costs when idle. Nothing that bills while idle. Everything in `us-east-1`.
-- **The map's JavaScript budget is 150 kB gzip,** held by `npm run measure`.
+- **The JavaScript limits are 200 kB gzip before a page works, and 260 kB for the WebGPU part that loads after the first picture,** held by `npm run measure`.
 
 <!-- core:start (identical in every repository; master: claude-eo/docs/standards/agents-core.md) -->
 

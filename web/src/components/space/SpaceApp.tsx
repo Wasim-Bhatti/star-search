@@ -82,18 +82,28 @@ export function SpaceApp() {
       const u = universe;
       u.onReport = setReport;
       u.bringField = () => loadField(fetchSource(SPACE_BASE));
-      const fit = new ResizeObserver(([box]) => u.resize(box.contentRect.width, box.contentRect.height));
+      // Three.js and WebGPU come after the first picture, and only where they can work. The first
+      // renderer goes on drawing the worlds until then, on phones, and wherever this fails.
+      let asked3 = false;
+      const askWorlds = () => {
+        if (asked3 || !("gpu" in navigator) || Math.min(screen.width, screen.height) < 700) return;
+        asked3 = true;
+        import("../../lib/space/three/worlds").then(({ Worlds3 }) => (live && worlds.current !== null ? Worlds3.start(worlds.current, () => u.wake(), () => { u.useWorlds(null); setWebgpu(false); }) : null))
+          .then((w) => { if (live) u.useWorlds(w); setWebgpu(w !== null); }, (e: unknown) => console.warn("WebGPU worlds are not available", e));
+      };
+      const fit = new ResizeObserver(([box]) => {
+        u.resize(box.contentRect.width, box.contentRect.height);
+        if (shown) askWorlds(); // why: a window that is still opening can say its screen is tiny, like a phone's
+      });
+      let shown = false;
       fit.observe(canvas.current);
       const box = canvas.current.getBoundingClientRect();
       u.resize(box.width, box.height);
       setReady({ universe: u, stars, space, planets, source });
       const asked = fromCode(location.hash.slice(1), stars, space.index.landmarks.length, planets);
       if (asked !== null) u.go(asked);
-      // Three.js and WebGPU come after the first picture, and only where they can work. The first
-      // renderer goes on drawing the worlds until then, on phones, and wherever this fails.
-      if ("gpu" in navigator && Math.min(screen.width, screen.height) >= 700)
-        import("../../lib/space/three/worlds").then(({ Worlds3 }) => (live && worlds.current !== null ? Worlds3.start(worlds.current, () => u.wake(), () => { u.useWorlds(null); setWebgpu(false); }) : null))
-          .then((w) => { if (live) u.useWorlds(w); setWebgpu(w !== null); }, (e: unknown) => console.warn("WebGPU worlds are not available", e));
+      shown = true;
+      askWorlds();
       stars.text().then((t) => { if (live) { u.setText(t); setNames(t); } }, () => undefined);
       loadDeepSky(fetchSource(DEEP_BASE)).then(async (d) => { const n = await d.names(); if (live) { u.deepNames = n; setDeep(d); setDeepNames(n); } }, () => undefined);
     };
