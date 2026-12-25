@@ -22,13 +22,16 @@ const PATHS = {
   inside: "M12 12V4a8 8 0 1 0 8 8ZM15 9V4.600A8 8 0 0 1 19.400 9ZM12 12a3 3 0 0 0-3 3",
   eye: "M3 12c2.500-4 5.500-6 9-6s6.500 2 9 6c-2.500 4-5.500 6-9 6s-6.500-2-9-6ZM12 9.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5Z",
   cloud: "M7 18a4 4 0 0 1-.5-7.970A5.500 5.500 0 0 1 17 9.500a4.300 4.300 0 0 1 .5 8.500Z",
+  play: "M8 5.500l10 6.500-10 6.500Z",
+  pause: "M8.500 5.500v13M15.500 5.500v13",
+  lock: "M12 8.500a3.500 3.500 0 1 1 0 7 3.500 3.500 0 0 1 0-7ZM12 2.500v4M12 17.500v4M2.500 12h4M17.500 12h4",
   flat: "M3 7l6-2.500 6 2.500 6-2.500v12.500L15 19.500 9 17l-6 2.500ZM9 4.500V17M15 7v12.500",
   ball: "M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16ZM4 12c0 1.700 3.600 3 8 3s8-1.300 8-3M12 4c-1.700 0-3 3.600-3 8s1.300 8 3 8",
 } as const;
 
 export function Icon({ name }: { name: keyof typeof PATHS }) {
   return (
-    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path d={PATHS[name]} />
     </svg>
   );

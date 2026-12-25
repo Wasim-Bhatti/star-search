@@ -3,7 +3,7 @@
 // "Stars like this one" in a star's panel: the button, then the ten stars whose light changes most
 // like this one's, closest first, each with how often and how much it changes, so a visitor can see
 // why it is there. Taking one opens it.
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useState } from "react";
 import type { Catalogue, Folds, LightFeatures, Source, TextColumns } from "../../lib/data";
 import { formatLy } from "../../lib/render";
 import { PillButton, Tag } from "../frame";
@@ -53,11 +53,11 @@ export function MatchSection({ stars, source, row, text, features, folds, alike,
       failed: "The list could not be loaded just now.",
     }[state];
     return (
-      <div class="star-panel__like">
+      <div className="star-panel__like">
         <PillButton onClick={find} aria-disabled={state === "loading" || state === "none"}>
           Find stars like this
         </PillButton>
-        <p class="star-panel__quiet" role="status">
+        <p className="star-panel__quiet" role="status">
           {words}
         </p>
       </div>
@@ -65,31 +65,31 @@ export function MatchSection({ stars, source, row, text, features, folds, alike,
   }
   const own = change(row);
   return (
-    <section class="star-panel__section alike" aria-label="Stars like this one">
-      <h3 class="star-panel__heading">
+    <section className="star-panel__section alike" aria-label="Stars like this one">
+      <h3 className="star-panel__heading">
         Stars like this one {alike.illustrative ? <Tag>Illustrative</Tag> : null}
       </h3>
-      <p class="star-panel__quiet" role="status">
+      <p className="star-panel__quiet" role="status">
         {own === "" ? "" : `This star changes ${own}. `}Closest first.
       </p>
-      <ol class="alike__list">
+      <ol className="alike__list">
         {alike.rows.map((r) => {
           const ly = stars.derived.distLy[r];
           const shape = folds?.get(stars.column("tic_id")[r]);
           return (
             <li key={r}>
-              <button type="button" class="alike__star" onClick={() => onChoose(r)}>
-                <span class="alike__name">{text.proper[r] || text.name[r]}</span>
-                <span class="alike__far">{ly === ly ? `${formatLy(Number(ly.toPrecision(2)))} light years` : "distance unknown"}</span>
-                <span class="alike__change">{change(r)}</span>
+              <button type="button" className="alike__star" onClick={() => onChoose(r)}>
+                <span className="alike__name">{text.proper[r] || text.name[r]}</span>
+                <span className="alike__far">{ly === ly ? `${formatLy(Number(ly.toPrecision(2)))} light years` : "distance unknown"}</span>
+                <span className="alike__change">{change(r)}</span>
                 {shape !== undefined ? <SmallFold shape={shape} /> : null}
               </button>
             </li>
           );
         })}
       </ol>
-      <p class="star-panel__quiet">Two stars can change in the same way for different reasons. This is a place to start looking, not an answer.</p>
-      <div class="alike__actions">
+      <p className="star-panel__quiet">Two stars can change in the same way for different reasons. This is a place to start looking, not an answer.</p>
+      <div className="alike__actions">
         <PillButton onClick={onCompare}>See them in How light changes</PillButton>
         <PillButton onClick={() => onAlike(null)}>Hide them</PillButton>
       </div>

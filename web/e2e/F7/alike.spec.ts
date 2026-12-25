@@ -36,7 +36,9 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
       const y = Number(await line.getAttribute("y2"));
       expect(x >= 0 && x <= map.width && y >= 0 && y <= map.height).toBe(true);
     }
-    expect(await page.locator(".thread--away:not([hidden])").count()).toBe(await page.locator(".thread__far:not([hidden])").count());
+    // Both counted in the same moment: the map may still be settling, and then two questions get answers from two pictures.
+    const [away, told] = await page.evaluate(() => [".thread--away", ".thread__far"].map((c) => document.querySelectorAll(`${c}:not([hidden])`).length));
+    expect(away).toBe(told);
     const axe = await new AxeBuilder({ page }).include(".star-panel").analyze();
     expect(axe.violations.map((v) => v.id)).toEqual([]);
     const second = await items.nth(1).locator(".alike__name").textContent();

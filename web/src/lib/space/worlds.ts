@@ -5,19 +5,17 @@
 // Approach and trade-offs:
 //   Sizes, poles and spins are the International Astronomical Union's (Archinal et al. 2018),
 //   so the side of a world that faces you, and where its day begins, are right for the moment on
-//   the clock. The Moon's place comes from the largest terms of Meeus's series (good to about a
-//   tenth of a degree; the tests compare with Astropy). The other moons have their true
-//   distance, size and tilt of orbit, but not their true place along it today: that needs a
-//   theory for each, and the page says so. Planets that spin fast bulge at the middle (Saturn is a
+//   the clock. Where the moons are comes from fits to JPL's own positions (moons.ts). Planets that spin fast bulge at the middle (Saturn is a
 //   tenth wider than it is tall), and are drawn so.
 //   The thickness of the air is each world's own, measured straight down: the Earth's from the
 //   way its gas scatters each colour (Bodhaine and others 1999, with a little for ozone), the
 //   others' set by eye against photographs. How each is lit is in gl/world.ts.
+import { moonFrom, moonOfEarth } from "./moons";
 import { cross, plus, scaled, unit } from "./camera";
 import { length, place, type Vec3 } from "./frame";
 import { PLAIN_STYLE, type Air, type WorldStyle } from "./gl/bodies";
 import type { TileSet } from "./gl/tiles";
-import { LY_PER_AU, planetPlace, toGalaxy, type PlanetName } from "./planets";
+import { LY_PER_AU, planetPlace, type PlanetName } from "./planets";
 
 export const KM_PER_LY = 9.4607304725808e12;
 export const SUN_RADIUS_LY = 695_700 / KM_PER_LY;
@@ -92,36 +90,15 @@ export function axesOf(body: Pick<Body, "spin">, days: number): readonly [Vec3, 
   return [x, cross(z, x), z];
 }
 
-/** The Moon from the Earth's middle, in light years (the largest terms of Meeus, chapter 47). */
-export function moonPlace(days: number): Vec3 {
-  const t = days / 36525;
-  const s = (d: number): number => Math.sin(d * RAD);
-  const c = (d: number): number => Math.cos(d * RAD);
-  const D = 297.8501921 + 445267.1114034 * t;
-  const M = 357.5291092 + 35999.0502909 * t;
-  const m = 134.9633964 + 477198.8675055 * t;
-  const F = 93.272095 + 483202.0175233 * t;
-  const lon = 218.3164477 + 481267.88123421 * t + 6.288774 * s(m) + 1.274027 * s(2 * D - m) + 0.658314 * s(2 * D) + 0.213618 * s(2 * m) - 0.185116 * s(M) - 0.114332 * s(2 * F)
-    + 0.058793 * s(2 * D - 2 * m) + 0.057066 * s(2 * D - M - m) + 0.053322 * s(2 * D + m) + 0.045758 * s(2 * D - M) - 0.040923 * s(M - m) - 0.03472 * s(D) - 0.030383 * s(M + m);
-  const lat = 5.128122 * s(F) + 0.280602 * s(m + F) + 0.277693 * s(m - F) + 0.173237 * s(2 * D - F) + 0.055413 * s(2 * D - m + F) + 0.046271 * s(2 * D - m - F) + 0.032573 * s(2 * D + F);
-  const km = 385000.56 - 20905.355 * c(m) - 3699.111 * c(2 * D - m) - 2955.968 * c(2 * D) - 569.925 * c(2 * m);
-  const r = km / KM_PER_LY;
-  // The series counts longitude from this year's equinox, which slides by 1.397 degrees a century.
-  const l = lon - 1.396971 * t;
-  return scaled(toGalaxy(c(lat) * c(l), c(lat) * s(l), s(lat)), r);
-}
+/** The Moon from the Earth's middle, in light years. */
+export const moonPlace = (days: number): Vec3 => scaled(moonOfEarth(days), 1 / KM_PER_LY);
 
 /** Where a body is from the Sun, in light years. */
 export function bodyPlace(body: Body, days: number): Vec3 {
   if (body.orbit === undefined) return planetPlace(body.name as PlanetName, days);
   const home = planetPlace(body.orbit.of, days);
   if (body.name === "Moon") return plus(home, moonPlace(days));
-  const parent = bodyNamed(body.orbit.of)!;
-  const [x, y, z] = axesOf({ ...parent, spin: [parent.spin[0], parent.spin[1], 0, 0] }, 0);
-  const tilt = body.orbit.tilt * RAD;
-  const angle = (2 * Math.PI * days) / body.orbit.days;
-  const across = plus(scaled(y, Math.cos(tilt)), scaled(z, Math.sin(tilt)));
-  return plus(home, scaled(plus(scaled(x, Math.cos(angle)), scaled(across, Math.sin(angle))), body.orbit.km / KM_PER_LY));
+  return plus(home, scaled(moonFrom(body.name, days), 1 / KM_PER_LY));
 }
 
 /** A moon keeps one face to its planet; everything else turns by its own numbers. */

@@ -3,7 +3,7 @@
 // One repeat of a star's light: every repeat in the light curve laid on top of the others, and the
 // average drawn. The large form is shown twice over, so the shape can be seen whole wherever it
 // starts; the small one sits beside a name in a list, to compare by eye.
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useState } from "react";
 import { loadFolds, type Folds, type LightFeatures, type Source } from "../../lib/data";
 import "./fold.css";
 
@@ -28,7 +28,7 @@ export function points(shape: Uint8Array, times: number, w: number, h: number, f
 
 export function SmallFold({ shape }: { shape: Uint8Array }) {
   return (
-    <svg class="fold fold--small" viewBox="-1 -2 58 24" aria-hidden="true">
+    <svg className="fold fold--small" viewBox="-1 -2 58 24" aria-hidden="true">
       <polyline points={points(shape, 1, 56, 20, shape.length / 2 /* the dimmest moment in the middle */)} />
     </svg>
   );
@@ -36,9 +36,9 @@ export function SmallFold({ shape }: { shape: Uint8Array }) {
 
 export function Fold({ shape, every, by }: { shape: Uint8Array; every: string; by: string }) {
   return (
-    <figure class="fold-figure">
-      <svg class="fold" viewBox="-2 -4 404 88" role="img" aria-label={`One repeat of its light, shown twice. It repeats every ${every} and changes by ${by}.`}>
-        <line class="fold__middle" x1="200" x2="200" y1="-4" y2="84" />
+    <figure className="fold-figure">
+      <svg className="fold" viewBox="-2 -4 404 88" role="img" aria-label={`One repeat of its light, shown twice. It repeats every ${every} and changes by ${by}.`}>
+        <line className="fold__middle" x1="200" x2="200" y1="-4" y2="84" />
         <polyline points={points(shape, 2, 400, 80)} />
       </svg>
       <figcaption>

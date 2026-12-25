@@ -13,7 +13,7 @@ One eye that you steer freely: round a planet, a star or a galaxy, or out until 
 3. **Every card ends with what is measured and what is drawn.** A test holds this.
 4. **Fixed sentences are listed as claims** (`docs/quality/claims.json`). Sentences that can be counted are tested as numbers (`shipped.test.ts`).
 5. **An impression looks like one.** Planets of other stars say "Artist's impression" on their card. A galaxy that wears another galaxy's photograph says "borrowed".
-6. **Looking, pointing and picking are three things.** You circle what you look at. The pointer lights up what is under it and names it. A tap picks it, which shows its card and moves nothing. Only "Fly there", or a second tap, moves you. Where several things lie under one finger, a short list asks which.
+6. **One thing is always locked.** The view circles it, and zooming goes straight at it and back out along the same line, wherever the pointer is. The pointer lights up what is under it. A tap locks that instead: the view turns to it and the eye stays where it is. "Fly there", or a second tap, takes you to it. Close to a world or star a tap only picks, so a slip never costs you what you were looking at. Sliding the view or flying by hand lets go, and a button (or F) takes hold again. With a whole scene in view and nothing locked, a zoom holds still whatever is under the pointer. Where several things lie under one finger, a short list asks which.
 7. **3D first.** The flat map is one press away (2D) and keeps the star you were looking at. Old links to stars on the flat map still work.
 
 ## What is real, layer by layer
@@ -36,9 +36,17 @@ One eye that you steer freely: round a planet, a star or a galaxy, or out until 
 
 ## Steering
 
-Drag or arrow keys turn; wheel, pinch, plus and minus zoom towards what you point at; a tap picks; a double tap goes. Turning slows down near a surface, in step with your height above it, so the ground moves with your finger. Any touch stops a flight. "Reduce motion" on the device turns flights into cuts and stops the stars boiling. What you look at is in the address after `#`.
+Drag or arrow keys turn; wheel, pinch, plus and minus zoom on what is locked; a tap locks; a double tap goes. Turning slows down near a surface, in step with your height above it, so the ground moves with your finger. Any touch stops a flight. "Reduce motion" on the device turns flights into cuts and stops the stars boiling. What you look at is in the address after `#`.
 
 A long trip is a jump: turn, one straight dash with the stars drawn out into lines, and a stop. How fast it may go at each moment is worked out from what is near (`jump.ts`, CORE C10), so it takes a few seconds whether you go to the Moon or to a quasar.
+
+## Time
+
+The clock sets the day (1900 to 2050) and how fast time runs, from a minute to a year each second, either way. Worlds move, turn and throw shadows on each other from their true places, so eclipses happen when and where they do. "Now" goes back to this moment. Time stands still during a flight. Not moved by the clock: stars, clouds, the storms of Jupiter.
+
+## Two renderers
+
+`gl/` is our own, on WebGL2, and draws everything. `three/` is Three.js on WebGPU. It is fetched after the first picture, on computers with WebGPU, and then draws Mercury, the Earth, the Moon, Mars, Jupiter and its four large moons, Pluto and Charon on a canvas of its own. A world being cut open, a phone, and a browser without WebGPU all get the first renderer.
 
 ## Your own tables
 
@@ -48,10 +56,10 @@ This is the first step towards an engine for other people's data. The parts stan
 
 | Part | Knows about | Does not know about |
 |---|---|---|
-| `gl/` | triangles, points, textures, light | stars, Preact |
+| `gl/` | triangles, points, textures, light | stars, React |
 | `pilot.ts`, `camera.ts`, `jump.ts`, `input.ts`, `labels.ts` | places, sizes and fingers | what the things are |
 | `open/` | tables and units | the page |
-| `engine.ts` | our own catalogues | Preact |
+| `engine.ts` | our own catalogues | React |
 | `components/space/` | words, buttons and cards | WebGL |
 
 `engine.ts` is the part that is still tied to our own catalogues. To use the engine for other data, its layers must become a list that the caller hands in. That waits until there is a second real use to shape it.
@@ -63,8 +71,8 @@ This is the first step towards an engine for other people's data. The parts stan
 ## Not built yet
 
 - How sure a direction is when seen from elsewhere, in the Science view.
-- A clock: stars moving over 100,000 years, planets over a year, pulsating stars at their real beat, today's clouds.
-- Pairs of stars circling. Today's place for the other moons.
+- The clock for stars: moving over 100,000 years, pulsating at their real beat. Today's clouds.
+- Pairs of stars circling.
 - The black hole at the centre, close up. Spacecraft (NASA's own models).
 - Measuring between two things. Filters from the flat map in 3D.
 - For your own tables: colour and size from a column, more than one table at once, saving a view.

@@ -10,7 +10,7 @@
 //   thing in 3D and another on the map. What you look at is kept in the address after "#", so a
 //   view can be sent to somebody. The address holds only our own short codes, and anything else
 //   in it is ignored.
-import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DATA_BASE, fetchSource, loadCatalogue, plainMessage, type Catalogue, type Planets, type Source } from "../../lib/data";
 import { DIST_ROUGH } from "../../lib/data";
 import { DEEP_BASE, loadDeepSky, type DeepSky } from "../../lib/deep";
@@ -30,10 +30,11 @@ import { fromCode, toCode } from "./address";
 import { bodyCard, fieldCard, galaxyCard, insideCard, planetCard, SCENE_WORDS, starCard, SUN_CARD, type Card } from "./facts";
 import { JOURNEYS, type Journey, type Stop } from "./journeys";
 import { OwnTable, type Opened } from "./OwnTable";
+import { Timeline } from "./Timeline";
 import "./space.css";
 
 const popover = { popover: "auto" } as Record<string, string>;
-const opens = (id: string) => ({ popovertarget: id }) as Record<string, string>;
+const opens = (id: string) => ({ popoverTarget: id }) as Record<string, string>;
 const COLUMNS = ["glon_deg", "glat_deg", "dist_pc", "dist_class", "mag", "teff_k", "star_id", "radius_rsun", "lum_lsun", "hip"] as const;
 const STEPS: readonly SceneId[] = ["solar", "neighbours", "sky", "galaxy", "group", "web", "deep", "all"];
 const STEP_WORDS: Record<SceneId, string> = { solar: "Planets", neighbours: "Near stars", sky: "Stars", galaxy: "Milky Way", group: "Galaxies", web: "Cosmic web", deep: "Deep field", all: "Everything" };
@@ -43,6 +44,7 @@ type Ready = { universe: Universe; stars: Catalogue; space: Space; planets: Plan
 export function SpaceApp() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const ink = useRef<HTMLCanvasElement>(null);
+  const worlds = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState<Ready | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [report, setReport] = useState<Report | null>(null);
@@ -53,6 +55,7 @@ export function SpaceApp() {
   const [figures, setFigures] = useState(false);
   const [trip, setTrip] = useState<{ journey: Journey; at: number } | null>(null);
   const [shut, setShut] = useState(false);
+  const [webgpu, setWebgpu] = useState(false);
   const [cloudy, setCloudy] = useState(true);
   const [ultra, setUltra] = useState(false);
   /** On a phone the card starts short, so that the picture can be seen. */
@@ -86,6 +89,11 @@ export function SpaceApp() {
       setReady({ universe: u, stars, space, planets, source });
       const asked = fromCode(location.hash.slice(1), stars, space.index.landmarks.length, planets);
       if (asked !== null) u.go(asked);
+      // Three.js and WebGPU come after the first picture, and only where they can work. The first
+      // renderer goes on drawing the worlds until then, on phones, and wherever this fails.
+      if ("gpu" in navigator && Math.min(screen.width, screen.height) >= 700)
+        import("../../lib/space/three/worlds").then(({ Worlds3 }) => (live && worlds.current !== null ? Worlds3.start(worlds.current, () => u.wake(), () => { u.useWorlds(null); setWebgpu(false); }) : null))
+          .then((w) => { if (live) u.useWorlds(w); setWebgpu(w !== null); }, (e: unknown) => console.warn("WebGPU worlds are not available", e));
       stars.text().then((t) => { if (live) { u.setText(t); setNames(t); } }, () => undefined);
       loadDeepSky(fetchSource(DEEP_BASE)).then(async (d) => { const n = await d.names(); if (live) { u.deepNames = n; setDeep(d); setDeepNames(n); } }, () => undefined);
     };
@@ -170,7 +178,7 @@ export function SpaceApp() {
   const stop = trip === null ? null : trip.journey.stops[trip.at];
 
   return (
-    <div class="space" data-panel={showPanel ? "open" : "closed"} onDragOver={(e) => e.preventDefault()}
+    <div className="space" data-worlds={webgpu ? "webgpu" : "webgl"} data-panel={showPanel ? "open" : "closed"} onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault();
         const file = e.dataTransfer?.files[0];
@@ -178,26 +186,27 @@ export function SpaceApp() {
         setDropped(file);
         document.getElementById("own-table")?.showPopover();
       }}>
-      <canvas ref={canvas} class="space__picture" tabIndex={0} role="application"
+      <canvas ref={canvas} className="space__picture" tabIndex={0} role="application"
         aria-label="The universe in three dimensions. Arrow keys turn the view, plus and minus zoom, W, A, S and D fly. Enter picks the thing in the middle, and Enter again flies there. Or use the search." />
-      <canvas ref={ink} class="space__names" aria-hidden="true" />
-      <header class="space__top">
-        <h1 class="name">Star Search</h1>
-        <div class="search" role="search">
-          <RoundButton class="search__open" label="Find something" {...opens("search-field")}><Icon name="search" /></RoundButton>
-          <div id="search-field" class="search__field" {...popover}
-            onToggle={(e) => { if ((e as ToggleEvent).newState === "open") e.currentTarget.querySelector("input")?.focus(); }}>
+      <canvas ref={worlds} className="space__over" aria-hidden="true" />
+      <canvas ref={ink} className="space__names" aria-hidden="true" />
+      <header className="space__top">
+        <h1 className="name">Star Search</h1>
+        <div className="search" role="search">
+          <RoundButton className="search__open" label="Find something" {...opens("search-field")}><Icon name="search" /></RoundButton>
+          <div id="search-field" className="search__field" {...popover}
+            onToggle={(e) => { if (e.newState === "open") e.currentTarget.querySelector("input")?.focus(); }}>
             <SearchBox load={load} onChoose={choose} />
           </div>
         </div>
-        <div class="space__modes" role="group" aria-label="How to read it">
+        <div className="space__modes" role="group" aria-label="How to read it">
           <button type="button" aria-pressed={!science} onClick={() => setScience(false)}>Explore</button>
           <button type="button" aria-pressed={science} onClick={() => { setScience(true); setShut(false); }}>Science</button>
         </div>
-        <a class="space__flat tool" href={starRow >= 0 && ready !== null ? `/map#star=${ready.stars.column("star_id")[starRow]}` : "/map"} aria-label="See it in 2D, on the flat map"><Icon name="flat" />2D</a>
+        <a className="space__flat tool" href={starRow >= 0 && ready !== null ? `/map#star=${ready.stars.column("star_id")[starRow]}` : "/map"} aria-label="See it in 2D, on the flat map"><Icon name="flat" />2D</a>
         <nav aria-label="More about Star Search">
           <RoundButton label="Menu" {...opens("space-links")}><Icon name="menu" /></RoundButton>
-          <div id="space-links" class="space__links" {...popover}>
+          <div id="space-links" className="space__links" {...popover}>
             <button type="button" {...opens("own-table")}>Open your own table</button>
             <a href="/map">The flat map</a>
             <a href="/how-it-works">How it works</a>
@@ -205,32 +214,32 @@ export function SpaceApp() {
             <a href="/how-accurate">How accurate is it?</a>
           </div>
         </nav>
-        <div id="own-table" class="space__own" {...popover}><OwnTable universe={ready?.universe ?? null} dropped={dropped} onOpened={setOwn} /></div>
+        <div id="own-table" className="space__own" {...popover}><OwnTable universe={ready?.universe ?? null} dropped={dropped} onOpened={setOwn} /></div>
       </header>
 
       {problem !== null ? (
-        <div class="space__problem" role="alert">
+        <div className="space__problem" role="alert">
           <p>{problem}</p>
           <p><a href="/map">Open the flat map</a> {ready !== null ? <button type="button" onClick={() => setProblem(null)}>Close</button> : null}</p>
         </div>
       ) : null}
-      {ready === null && problem === null ? <p class="space__wait" role="status">Placing the stars…</p> : null}
+      {ready === null && problem === null ? <p className="space__wait" role="status">Placing the stars…</p> : null}
 
       {trip !== null && stop !== null ? (
-        <section class="space__card" aria-live="polite" aria-label={trip.journey.name}>
-          <p class="space__what">{trip.journey.name}, stop {trip.at + 1} of {trip.journey.stops.length}</p>
-          <p class="space__say">{stop.say}</p>
-          <div class="space__acts">
+        <section className="space__card" aria-live="polite" aria-label={trip.journey.name}>
+          <p className="space__what">{trip.journey.name}, stop {trip.at + 1} of {trip.journey.stops.length}</p>
+          <p className="space__say">{stop.say}</p>
+          <div className="space__acts">
             {trip.at > 0 ? <PillButton onClick={() => visit(trip.journey, trip.at - 1)}>Back</PillButton> : null}
-            {trip.at + 1 < trip.journey.stops.length ? <PillButton class="pill--go" onClick={() => visit(trip.journey, trip.at + 1)}>Next</PillButton> : null}
+            {trip.at + 1 < trip.journey.stops.length ? <PillButton className="pill--go" onClick={() => visit(trip.journey, trip.at + 1)}>Next</PillButton> : null}
             <PillButton onClick={() => setTrip(null)}>{trip.at + 1 < trip.journey.stops.length ? "Leave" : "Explore from here"}</PillButton>
           </div>
         </section>
       ) : showPanel || shut || card === null ? null : (
-        <section class={`space__card${more ? "" : " is-short"}`} aria-live="polite">
-          <RoundButton class="space__shut" label="Close" onClick={() => { setShut(true); ready?.universe.pick(null); }}><Icon name="close" /></RoundButton>
+        <section className={`space__card${more ? "" : " is-short"}`} aria-live="polite">
+          <RoundButton className="space__shut" label="Close" onClick={() => { setShut(true); ready?.universe.pick(null); }}><Icon name="close" /></RoundButton>
           {ready !== null && report !== null && report.choices.length > 1 && picked !== null ? (
-            <div class="space__which" role="group" aria-label="Which one did you mean?">
+            <div className="space__which" role="group" aria-label="Which one did you mean?">
               {report.choices.map((t) => {
                 const name = ready.universe.nameOf(t) || "A galaxy";
                 return <button key={toCode(t, ready.stars)} type="button" aria-pressed={sameTarget(t, picked)} onClick={() => ready.universe.pick(t, report.choices)}>{name}</button>;
@@ -238,24 +247,24 @@ export function SpaceApp() {
             </div>
           ) : null}
           <h2>{layers?.title ?? card.title}</h2>
-          <p class="space__what">{layers?.what ?? card.what}</p>
+          <p className="space__what">{layers?.what ?? card.what}</p>
           {layers !== null ? (
-            <ol class="space__layers">{layers.layers.map((l) => <li key={l.name}><strong>{l.name}</strong> {l.what}{science ? <span>{l.span}</span> : null}</li>)}</ol>
+            <ol className="space__layers">{layers.layers.map((l) => <li key={l.name}><strong>{l.name}</strong> {l.what}{science ? <span>{l.span}</span> : null}</li>)}</ol>
           ) : ownRow !== null ? (
-            <dl class="space__cells">{ownRow.table.columns.slice(0, 40).map((c, i) => <div key={i}><dt>{c.name}{c.unit !== "" ? ` (${c.unit})` : ""}</dt><dd>{c.text?.[ownRow.row] ?? c.numbers?.[ownRow.row]?.toString() ?? ""}</dd></div>)}</dl>
+            <dl className="space__cells">{ownRow.table.columns.slice(0, 40).map((c, i) => <div key={i}><dt>{c.name}{c.unit !== "" ? ` (${c.unit})` : ""}</dt><dd>{c.text?.[ownRow.row] ?? c.numbers?.[ownRow.row]?.toString() ?? ""}</dd></div>)}</dl>
           ) : card.lines.length > 0 ? <ul>{card.lines.map((l) => <li key={l}>{l}</li>)}</ul> : null}
           {ready !== null && starRow >= 0 && picked === null && layers === null ? <PlanetButtons ready={ready} row={starRow} current={target} go={go} /> : null}
-          <div class="space__acts">
-            {picked !== null ? <PillButton class="pill--go" onClick={() => go(picked)}>Fly there <Icon name="go" /></PillButton> : null}
+          <div className="space__acts">
+            {picked !== null ? <PillButton className="pill--go" onClick={() => go(picked)}>Fly there <Icon name="go" /></PillButton> : null}
             {opens3 ? <PillButton aria-pressed={report?.inside === true} onClick={() => ready?.universe.lookInside(report?.inside !== true)}><Icon name="inside" /> {report?.inside === true ? "Close it" : "Look inside"}</PillButton> : null}
             {standable ? <PillButton aria-pressed={report?.standing === true} onClick={() => ready?.universe.stand(report?.standing !== true)}><Icon name="eye" /> {report?.standing === true ? "Step back" : "Look at the sky from here"}</PillButton> : null}
             {target?.kind === "body" && target.name === "Earth" && picked === null && layers === null ? <PillButton aria-pressed={cloudy} onClick={() => { setCloudy(!cloudy); if (ready !== null) { ready.universe.cloudy = !cloudy; ready.universe.wake(); } }}><Icon name="cloud" /> Clouds</PillButton> : null}
-            <PillButton class="space__more" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Less" : "More"}</PillButton>
+            <PillButton className="space__more" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Less" : "More"}</PillButton>
             {target?.kind === "sun" && picked === null && layers === null && report?.standing !== true ? <PillButton aria-pressed={ultra} onClick={() => { setUltra(!ultra); if (ready !== null) { ready.universe.ultra = !ultra; ready.universe.wake(); } }}><Icon name="solar" /> Ultraviolet</PillButton> : null}
           </div>
           {report?.standing === true && picked === null ? (
-            <p class="space__honest">Each star is where you would see it from here, and as bright. The glow behind them is the Gaia spacecraft's map of the Milky Way as seen from home, made stronger than your eyes could see it.</p>
-          ) : (layers ?? card).honest !== "" ? <p class="space__honest">{(layers ?? card).honest}</p> : null}
+            <p className="space__honest">Each star is where you would see it from here, and as bright. The glow behind them is the Gaia spacecraft's map of the Milky Way as seen from home, made stronger than your eyes could see it.</p>
+          ) : (layers ?? card).honest !== "" ? <p className="space__honest">{(layers ?? card).honest}</p> : null}
         </section>
       )}
 
@@ -264,17 +273,25 @@ export function SpaceApp() {
           alike={null} onAlike={(a) => a !== null && a.rows.length > 0 && go({ kind: "star", row: a.rows[0] })} onChoose={(row) => go({ kind: "star", row })} onCompare={() => undefined} />
       ) : null}
 
-      <footer class="space__foot">
-        <p class="space__where">{report === null ? "" : where(report)}</p>
-        <div class="space__steps" role="group" aria-label="How far out">
+      <aside aria-label="Lock and time" className="space__aids pointer-events-none absolute inset-x-0 z-10 flex flex-col items-center gap-2 *:pointer-events-auto">
+        {ready !== null && report !== null && report.lock.target.kind !== "scene" && !report.standing && !report.flying && report.stage === "off" ? (
+          report.lock.on
+            ? <p className="m-0 flex items-center gap-1.5 text-sm text-muted [text-shadow:0_0_4px_#000]"><Icon name="lock" /> Locked on {lockName(ready, report)}</p>
+            : <PillButton className="pill--go" onClick={() => ready.universe.lockOn()} aria-keyshortcuts="F"><Icon name="lock" /> Lock on {lockName(ready, report)} again</PillButton>
+        ) : null}
+        {ready !== null && report !== null && inSolarSystem(report) ? <Timeline universe={ready.universe} clock={report.clock} /> : null}
+      </aside>
+      <footer className="space__foot">
+        <p className="space__where">{report === null ? "" : where(report)}</p>
+        <div className="space__steps" role="group" aria-label="How far out">
           {STEPS.map((id) => <button key={id} id={`step-${id}`} type="button" aria-pressed={step === id} title={STEP_WORDS[id]} data-small={id === "all" ? "" : undefined}
             onClick={() => { setTrip(null); go({ kind: "scene", id }); }}><Icon name={id} /><span>{STEP_WORDS[id]}</span></button>)}
         </div>
-        <div class="space__tools">
+        <div className="space__tools">
           <PillButton onClick={() => { setTrip(null); go({ kind: "body", name: "Earth" }); }}><Icon name="home" /> <span>Home</span></PillButton>
           <PillButton aria-pressed={figures} onClick={() => figuresOn(!figures)}><Icon name="figures" /> <span>Constellations</span></PillButton>
           <PillButton {...opens("journeys")}><Icon name="journeys" /> <span>Journeys</span></PillButton>
-          <div id="journeys" class="space__journeys" {...popover}>
+          <div id="journeys" className="space__journeys" {...popover}>
             {JOURNEYS.map((j) => (
               <button key={j.id} type="button" onClick={(e) => { e.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover(); visit(j, 0); }}>
                 <strong>{j.name}</strong> <span>{j.line}</span>
@@ -287,11 +304,15 @@ export function SpaceApp() {
   );
 }
 
+const lockName = (ready: Ready, r: Report): string => ready.universe.nameOf(r.lock.target) || "it";
+/** Is anything that the clock moves in view? */
+const inSolarSystem = (r: Report): boolean => r.stage === "off" && !r.flying && r.fromSunLy < 0.02 && (r.standing || r.reachLy < 0.02);
+
 function PlanetButtons({ ready, row, current, go }: { ready: Ready; row: number; current: Target | null; go: (t: Target) => void }) {
   const planets = ready.universe.planetsOf(row);
   if (planets.length === 0) return null;
   return (
-    <div class="space__worlds" role="group" aria-label="Its planets">
+    <div className="space__worlds" role="group" aria-label="Its planets">
       <button type="button" aria-pressed={current?.kind === "star"} onClick={() => go({ kind: "star", row })}>Star</button>
       {planets.map((p, index) => (
         <button key={p.name} type="button" aria-pressed={current?.kind === "planet" && current.index === index} onClick={() => go({ kind: "planet", row, index })}>{p.name.split(" ").at(-1)}</button>

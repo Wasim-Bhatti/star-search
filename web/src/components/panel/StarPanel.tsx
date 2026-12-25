@@ -14,8 +14,7 @@
 // On a narrow screen, while the sheet is open, Tab stays inside it.
 import { MatchSection, type Alike } from "../matches";
 import { PlanetSection } from "./PlanetSection";
-import { useEffect, useId, useMemo, useRef, useState } from "preact/hooks";
-import type { RefObject } from "preact";
+import { type RefObject, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Catalogue, Source } from "../../lib/data";
 import { portraitStar } from "../../lib/portrait";
 import type { LightCurve } from "../../lib/lightcurve";
@@ -25,6 +24,9 @@ import { Portrait } from "../portrait";
 import { loadCurveOnce, loadPanelData, type PanelData } from "./data";
 import { describeStar, figureInput, rawData, type FigureInput, type FigureRow, type StarSummary } from "./figures";
 import "./panel.css";
+
+type Key = import("react").KeyboardEvent;
+type Pointer = import("react").PointerEvent;
 
 export type StarPanelProps = {
   stars: Catalogue;
@@ -77,11 +79,11 @@ function useCurve(source: Source, data: PanelData | null, input: FigureInput | n
 
 function LightCurveSection({ name, state }: { name: string; state: CurveState }) {
   if (state.kind === "ready") return <LightCurveChart name={name} curve={state.curve} />;
-  if (state.kind === "loading") return <p class="star-panel__quiet">Loading its light curve.</p>;
-  if (state.kind === "failed") return <p class="star-panel__quiet">Its light curve could not be loaded just now.</p>;
+  if (state.kind === "loading") return <p className="star-panel__quiet">Loading its light curve.</p>;
+  if (state.kind === "failed") return <p className="star-panel__quiet">Its light curve could not be loaded just now.</p>;
   return (
-    <div class="star-panel__nolc" data-nolc={state.kind}>
-      <p class="star-panel__nolc-title">No light curve yet</p>
+    <div className="star-panel__nolc" data-nolc={state.kind}>
+      <p className="star-panel__nolc-title">No light curve yet</p>
       <p>
         {state.kind === "missing"
           ? "TESS watched this star, but we could not read its light curve."
@@ -94,15 +96,15 @@ function LightCurveSection({ name, state }: { name: string; state: CurveState })
 function FigureTableRow({ row }: { row: FigureRow }) {
   return (
     <tr data-figure={row.id} data-status={row.status}>
-      <th scope="row" class="figures__label">
+      <th scope="row" className="figures__label">
         {row.label}
       </th>
-      <td class="figures__value">
-        <span class="figures__text">{row.value}</span>
+      <td className="figures__value">
+        <span className="figures__text">{row.value}</span>
         {row.illustrative === true ? <Tag>Illustrative</Tag> : null}
-        {row.note !== undefined ? <span class="figures__note">{row.note}</span> : null}
+        {row.note !== undefined ? <span className="figures__note">{row.note}</span> : null}
       </td>
-      <td class="figures__source" data-source>
+      <td className="figures__source" data-source>
         {row.source}
       </td>
     </tr>
@@ -172,7 +174,7 @@ export function StarPanel({ stars, source, row, onClose, alike, onAlike, onChoos
     }
   }, [open, row]);
 
-  const onKeyDown = (e: KeyboardEvent) => {
+  const onKeyDown = (e: Key) => {
     if (e.key === "Escape") {
       e.preventDefault();
       onClose();
@@ -180,7 +182,7 @@ export function StarPanel({ stars, source, row, onClose, alike, onAlike, onChoos
     }
     if (e.key !== "Tab" || !matchMedia(NARROW).matches || root.current === null) return;
     // On a narrow screen the sheet keeps Tab inside itself while it is open.
-    const items = [...root.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), summary, [tabindex="0"], h2[tabindex]')].filter((el) => el.offsetParent !== null);
+    const items = [...root.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), summary, [tabIndex="0"], h2[tabindex]')].filter((el) => el.offsetParent !== null);
     if (items.length === 0) return;
     const first = items[0];
     const last = items[items.length - 1];
@@ -198,12 +200,12 @@ export function StarPanel({ stars, source, row, onClose, alike, onAlike, onChoos
   const drag = useRef<{ startY: number; startH: number; moved: boolean } | null>(null);
   const justDragged = useRef(false);
   const heights = () => ({ peek: 136, half: window.innerHeight * 0.5, full: window.innerHeight * 0.92 });
-  const onGripDown = (e: PointerEvent) => {
+  const onGripDown = (e: Pointer) => {
     if (root.current === null) return;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     drag.current = { startY: e.clientY, startH: root.current.getBoundingClientRect().height, moved: false };
   };
-  const onGripMove = (e: PointerEvent) => {
+  const onGripMove = (e: Pointer) => {
     const d = drag.current;
     const el = root.current;
     if (d === null || el === null) return;
@@ -213,7 +215,7 @@ export function StarPanel({ stars, source, row, onClose, alike, onAlike, onChoos
     const h = heights();
     el.style.maxHeight = `${String(Math.max(h.peek, Math.min(h.full, d.startH + dy)))}px`;
   };
-  const onGripUp = (e: PointerEvent) => {
+  const onGripUp = (e: Pointer) => {
     const d = drag.current;
     const el = root.current;
     drag.current = null;
@@ -232,7 +234,7 @@ export function StarPanel({ stars, source, row, onClose, alike, onAlike, onChoos
     }
     setSize((s) => (s === "half" ? "full" : "half"));
   };
-  const onGripKey = (e: KeyboardEvent) => {
+  const onGripKey = (e: Key) => {
     if (e.key === "ArrowUp") setSize((s) => (s === "peek" ? "half" : "full"));
     else if (e.key === "ArrowDown") setSize((s) => (s === "full" ? "half" : "peek"));
     else return;
@@ -253,36 +255,36 @@ export function StarPanel({ stars, source, row, onClose, alike, onAlike, onChoos
   // Closed, the panel is not in the page at all.
   if (!open) return null;
   return (
-    <aside ref={root} class="panel star-panel" aria-labelledby={nameId} data-size={size} data-loaded={data !== null ? "true" : "false"} data-state={summary === null ? (failed ? "failed" : "loading") : "ready"} onKeyDown={onKeyDown}>
+    <aside ref={root} className="panel star-panel" aria-labelledby={nameId} data-size={size} data-loaded={data !== null ? "true" : "false"} data-state={summary === null ? (failed ? "failed" : "loading") : "ready"} onKeyDown={onKeyDown}>
       <button
-        type="button" class="star-panel__grip" aria-label="Change the height of this panel" onPointerDown={onGripDown} onPointerMove={onGripMove}
+        type="button" className="star-panel__grip" aria-label="Change the height of this panel" onPointerDown={onGripDown} onPointerMove={onGripMove}
         onPointerUp={onGripUp} onPointerCancel={onGripUp} onClick={onGripClick} onKeyDown={onGripKey}
       >
-        <span class="star-panel__grip-bar" aria-hidden="true" />
+        <span className="star-panel__grip-bar" aria-hidden="true" />
       </button>
-      <div class="panel__head star-panel__head">
-        <p class="star-panel__kind">{summary?.kind ?? (failed ? "The details could not be loaded." : "Loading")}</p>
+      <div className="panel__head star-panel__head">
+        <p className="star-panel__kind">{summary?.kind ?? (failed ? "The details could not be loaded." : "Loading")}</p>
         <RoundButton label="Close" onClick={onClose}>
           <Icon name="close" />
         </RoundButton>
-        <PillButton class="star-panel__see" onClick={() => setSize((s) => (s === "peek" ? "half" : "peek"))} aria-pressed={size === "peek"}>
+        <PillButton className="star-panel__see" onClick={() => setSize((s) => (s === "peek" ? "half" : "peek"))} aria-pressed={size === "peek"}>
           {size === "peek" ? "Show the details" : "See the map"}
         </PillButton>
       </div>
-      <div class="panel__body star-panel__body">
-        <section class="star-panel__who">
-          {portrait !== null ? <Portrait {...portrait} /> : <div class="star-panel__portrait-room" aria-hidden="true" />}
-          <div class="star-panel__name">
-            <h2 id={nameId} class="star-panel__title" tabIndex={-1} ref={heading}>
+      <div className="panel__body star-panel__body">
+        <section className="star-panel__who">
+          {portrait !== null ? <Portrait {...portrait} /> : <div className="star-panel__portrait-room" aria-hidden="true" />}
+          <div className="star-panel__name">
+            <h2 id={nameId} className="star-panel__title" tabIndex={-1} ref={heading}>
               {name}
             </h2>
-            {input !== null && numbersLine(input) !== "" ? <p class="star-panel__numbers">{numbersLine(input)}</p> : null}
+            {input !== null && numbersLine(input) !== "" ? <p className="star-panel__numbers">{numbersLine(input)}</p> : null}
           </div>
         </section>
         {summary !== null && input !== null ? (
           <>
-            <section class="star-panel__section" aria-labelledby={`${nameId}-lc`}>
-              <h3 id={`${nameId}-lc`} class="star-panel__heading">
+            <section className="star-panel__section" aria-labelledby={`${nameId}-lc`}>
+              <h3 id={`${nameId}-lc`} className="star-panel__heading">
                 How its light changes
               </h3>
               <LightCurveSection name={summary.name} state={curve} />
@@ -291,13 +293,13 @@ export function StarPanel({ stars, source, row, onClose, alike, onAlike, onChoos
               ) : null}
             </section>
             <PlanetSection stars={stars} source={source} row={row} />
-            <section class="star-panel__section" aria-labelledby={`${nameId}-fig`}>
-              <h3 id={`${nameId}-fig`} class="star-panel__heading">
+            <section className="star-panel__section" aria-labelledby={`${nameId}-fig`}>
+              <h3 id={`${nameId}-fig`} className="star-panel__heading">
                 What we know about it
               </h3>
-              <table class="figures">
-                <caption class="visually-hidden">Figures for {summary.name}, each with its source</caption>
-                <thead class="visually-hidden">
+              <table className="figures">
+                <caption className="visually-hidden">Figures for {summary.name}, each with its source</caption>
+                <thead className="visually-hidden">
                   <tr>
                     <th scope="col">Figure</th>
                     <th scope="col">Value</th>
@@ -310,26 +312,26 @@ export function StarPanel({ stars, source, row, onClose, alike, onAlike, onChoos
                   ))}
                 </tbody>
               </table>
-              <p class="star-panel__accuracy">
+              <p className="star-panel__accuracy">
                 <a href="/how-accurate">How accurate are these?</a>
               </p>
             </section>
-            <section class="star-panel__section star-panel__actions" aria-label="What you can do with this star">
+            <section className="star-panel__section star-panel__actions" aria-label="What you can do with this star">
               {input.hasLightCurve ? (
                 <MatchSection
                   stars={stars} source={source} row={row} text={data!.text} features={data!.features} folds={folds}
                   alike={alike} onAlike={onAlike} onChoose={onChoose} onCompare={onCompare}
                 />
               ) : null}
-              <details class="star-panel__raw">
+              <details className="star-panel__raw">
                 <summary>Open the raw data</summary>
-                <div class="star-panel__raw-box" role="region" aria-label={`Raw data for ${summary.name}`} tabIndex={0}>
+                <div className="star-panel__raw-box" role="region" aria-label={`Raw data for ${summary.name}`} tabIndex={0}>
                   <pre>{raw}</pre>
                 </div>
               </details>
-              <div class="star-panel__copy">
+              <div className="star-panel__copy">
                 <PillButton onClick={() => void copy()}>Copy as data, with sources</PillButton>
-                <p class="star-panel__quiet" role="status">
+                <p className="star-panel__quiet" role="status">
                   {copied}
                 </p>
               </div>

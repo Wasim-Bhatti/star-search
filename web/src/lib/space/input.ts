@@ -16,7 +16,7 @@ export type Hands = {
   hold(): void;
   turn(dx: number, dy: number, at: number): void;
   release(at: number): void;
-  pan(dx: number, dy: number): void;
+  pan(dx: number, dy: number, touch: boolean): void;
   zoom(factor: number, x: number, y: number): void;
   /** Where a mouse points, or null when it has left. */
   point(x: number, y: number): void;
@@ -66,7 +66,7 @@ export function listen(c: HTMLCanvasElement, hands: Hands): void {
         fingers.set(e.pointerId, was);
         return;
       }
-      if (sliding) hands.pan(p.x - was.x, p.y - was.y);
+      if (sliding) hands.pan(p.x - was.x, p.y - was.y, false);
       else hands.turn(p.x - was.x, p.y - was.y, e.timeStamp);
     } else if (two !== null && fingers.size === 2) {
       const now = pair();
@@ -74,7 +74,7 @@ export function listen(c: HTMLCanvasElement, hands: Hands): void {
       const moved = Math.hypot(now.x - two.x, now.y - two.y);
       two.slid += moved - 1.3 * Math.abs(now.apart - two.apart);
       const on = two.sliding || two.slid > 26;
-      if (on) hands.pan(now.x - two.x, now.y - two.y);
+      if (on) hands.pan(now.x - two.x, now.y - two.y, true);
       two = { ...now, slid: Math.max(0, two.slid), sliding: on };
     }
   });

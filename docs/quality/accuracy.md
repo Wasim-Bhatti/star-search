@@ -31,6 +31,12 @@ The scores go to the public page "How accurate is it?" (`web/how-accurate/`), fa
 - **Our earlier width scores were partly unfair to ourselves**, because they used those rows as truth.
 - **The 1997 globular cluster list** was more than 20% off for 17 of 143 clusters.
 
+## Are the worlds where we say? (2026-12-24)
+
+- **Against JPL Horizons**, on 21 days from 1901 to 2049, all 18 worlds (`benchmarks/horizons.csv`, `horizons.test.ts`): planets within 0.22 degrees (Saturn is the worst), most within 0.03. Our Moon within 0.025. The eight other moons were fitted to the same service (`src/starsearch/mapdata/moons.py`), so agreement on days kept out of the fit shows that the path is right, and not that JPL is.
+- **Against eclipses**, which owe nothing to that fit: the middle of the Moon's shadow in 1999, 2017, 2024 and 2027 falls within 90 km of where NASA's list puts it. With the shorter sum we used before, it was up to 330 km off, and no check of ours had noticed.
+- **Clocks.** The Earth's spin runs 69 seconds behind the even time that orbits keep. We allowed for that only from this day on. After 2026 the difference is a guess.
+
 ## Is that what the Earth looks like? (2026-12-24)
 
 Wasim, on the first version: "The Earth model doesn't look like the Earth even one bit." He was right, and no check of ours had looked. The first version was an old picture with too little air. Now:

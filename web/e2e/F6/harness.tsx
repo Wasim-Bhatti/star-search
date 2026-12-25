@@ -7,8 +7,8 @@
 // serves). The test bundles this file with Vite's own API and serves it from memory on the
 // site's own origin, so the security policy applies. `window.F6` lets a test read the arranger.
 // Not shipped.
-import { render } from "preact";
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { createRoot } from "react-dom/client";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrangeChart, ArrangeSwitch, useArranger, type ArrangeState, type Arranger, type Deps } from "../../src/components/arrange";
 import { Frame, Tag } from "../../src/components/frame";
 import { StarMap, ZoomControls, createMapControls } from "../../src/components/map";
@@ -87,4 +87,4 @@ function Harness() {
   );
 }
 
-render(<Harness />, document.getElementById("app") as HTMLElement);
+createRoot(document.getElementById("app") as HTMLElement).render(<Harness />);

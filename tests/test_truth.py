@@ -147,6 +147,7 @@ def test_the_benchmarks_are_the_ones_the_page_names():
     files = {p.name for p in score.BENCHMARKS.glob("*.csv")}
     assert files == {
         "anchors.csv", "bright_stars.csv", "gaia_fgk_benchmark_stars.csv",
+        "horizons.csv",  # held by web/src/lib/space/horizons.test.ts and tests/test_moons.py
         "measured_diameters.csv", "star_names.csv", "tess_eclipsing_pairs.csv",
         "within_10_parsecs.csv",
     }  # fmt: skip

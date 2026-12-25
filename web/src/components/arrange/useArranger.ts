@@ -2,7 +2,7 @@
 //
 // Hooks for the arranger: one that makes it for the app, one that gives a component its state and
 // draws it again when the state changes.
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useState } from "react";
 import { loadLightFeatures, type Catalogue, type Source } from "../../lib/data";
 import type { MapControls } from "../map";
 import { createArranger, defaultDeps, type ArrangeState, type Arranger, type Deps } from "./arranger";

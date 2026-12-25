@@ -955,6 +955,21 @@
    "says": "It is drawn 1,900 times too wide, like all of this field.",
    "rests_on": "test",
    "evidence": "STRETCH in web/src/lib/space/field.ts, used by web/src/lib/space/field.test.ts."
+  },
+  {
+   "says": "Places are worked out for the time shown, any day from 1900 to 2050, and checked against NASA's own positions.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/space/horizons.test.ts compares all 18 worlds with JPL Horizons on 21 days from 1901 to 2049."
+  },
+  {
+   "says": "In an eclipse the shadow of the Moon fell up to 330 kilometres from its true place, and most other moons had only an invented place on their orbits.",
+   "rests_on": "our count",
+   "evidence": "The old sum gave 42.2 N, 23.7 E for the eclipse of 1999; NASA's list says 45.1 N, 24.3 E. See docs/quality/accuracy.md."
+  },
+  {
+   "says": "Now all of them follow positions from NASA, and four real eclipses are among our checks.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/space/horizons.test.ts: every moon against JPL Horizons, and the eclipses of 1999, 2017, 2024 and 2027."
   }
  ]
 }

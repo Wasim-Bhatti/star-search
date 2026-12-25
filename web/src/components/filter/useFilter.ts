@@ -2,7 +2,7 @@
 //
 // Keeps the limits, asks the catalogue whenever they change, and hands the answer to the map. The extra
 // columns and files are fetched the first time there is something to ask.
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useState } from "react";
 import type { Catalogue, LightFeatures, Planets, Source } from "../../lib/data";
 import { FILTER_COLUMNS, ask, isEmpty, toCsv, type Answer, type Limits } from "../../lib/filter";
 import type { MapControls } from "../map";

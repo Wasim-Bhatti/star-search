@@ -1,9 +1,9 @@
 // Study tier: PLUMBING
 //
-// The map as a Preact component. Preact draws one box; `controller.ts` fills it and runs it.
+// The map as a React component. React draws one box; `controller.ts` fills it and runs it.
 // If the data failed to load, the box holds the data adapter's plain sentence and nothing
 // is drawn.
-import { useEffect, useRef } from "preact/hooks";
+import { useEffect, useRef } from "react";
 import type { Catalogue } from "../../lib/data";
 import type { DeepSky } from "../../lib/deep";
 import type { MapControls } from "./controls";
@@ -40,12 +40,12 @@ export function StarMap({ stars, error, controls, deep = null }: Props) {
 
   if (error !== null) {
     return (
-      <div class="map map--failed">
-        <p class="map__message" role="alert">
+      <div className="map map--failed">
+        <p className="map__message" role="alert">
           {error}
         </p>
       </div>
     );
   }
-  return <div class="map" ref={host} data-state="loading" />;
+  return <div className="map" ref={host} data-state="loading" />;
 }

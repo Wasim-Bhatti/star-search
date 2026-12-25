@@ -45,7 +45,7 @@ async function bundle(entry: string, opts: { iife: boolean; external?: boolean }
       minify: true,
       cssCodeSplit: false,
       lib: { entry, name: "F4Bundle", formats: [opts.iife ? "iife" : "es"], fileName: "f4" },
-      rolldownOptions: opts.external ? { external: [/^preact/] } : {},
+      rolldownOptions: opts.external ? { external: [/^react/] } : {},
     },
   });
   const outputs = Array.isArray(out) ? out.flatMap((o) => ("output" in o ? o.output : [])) : "output" in out ? out.output : [];
@@ -376,7 +376,7 @@ test.describe("cost", () => {
     for (const v of [normal.small, normal.large, slow.small, slow.large]) expect(v).toBeLessThan(1);
   });
 
-  test("the portrait adds under 4 kB of gzipped JavaScript to the app (Preact and the colour ramp are already in it)", async () => {
+  test("the portrait adds under 4 kB of gzipped JavaScript to the app (React and the colour ramp are already in it)", async () => {
     const b = await bundle(here("size-entry.ts"), { iife: false, external: true });
     const js = gzipSync(b.js, { level: 9 }).length;
     const css = gzipSync(b.css, { level: 9 }).length;

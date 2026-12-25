@@ -4,7 +4,7 @@
 // bundle until F3 puts it in the star panel, so the tests bundle it with Vite's own API
 // (`portrait.spec.ts`) and run this entry in a plain page: a title, then each star's name
 // with its portrait under it, the way the star panel will show them. Not shipped.
-import { render } from "preact";
+import { createRoot } from "react-dom/client";
 import { Portrait } from "../../src/components/portrait";
 import { portrait, portraitWords, type PortraitStar } from "../../src/lib/portrait";
 import "./harness.css";
@@ -13,13 +13,13 @@ export type Card = PortraitStar & { cols?: number; rows?: number; note?: string 
 
 function Cards({ cards }: { cards: Card[] }) {
   return (
-    <main class="f4">
-      <h1 class="f4__title">Portraits</h1>
-      <ul class="f4__list">
+    <main className="f4">
+      <h1 className="f4__title">Portraits</h1>
+      <ul className="f4__list">
         {cards.map(({ note, ...star }) => (
-          <li class="f4__card" key={star.name}>
-            <h2 class="f4__name">{star.name}</h2>
-            {note ? <p class="f4__note">{note}</p> : null}
+          <li className="f4__card" key={star.name}>
+            <h2 className="f4__name">{star.name}</h2>
+            {note ? <p className="f4__note">{note}</p> : null}
             <Portrait {...star} />
           </li>
         ))}
@@ -30,7 +30,7 @@ function Cards({ cards }: { cards: Card[] }) {
 
 const api = {
   show(cards: Card[]): void {
-    render(<Cards cards={cards} />, document.getElementById("root") as HTMLElement);
+    createRoot(document.getElementById("root") as HTMLElement).render(<Cards cards={cards} />);
   },
   portrait,
   portraitWords,

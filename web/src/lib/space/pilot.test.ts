@@ -113,6 +113,21 @@ describe("zooming", () => {
     expect(p.pose.dist).toBeCloseTo(100 * 0.7 ** 6, 1);
     expect(after.x).toBeCloseTo(before.x, 6);
     expect(after.y).toBeCloseTo(before.y, 6);
+    // And back out: the same view as at the start, eye and all.
+    for (let i = 0; i < 6; i++) p.zoom(1 / 0.7, place);
+    run(p, 1500, 2);
+    expect(length(minus(lookOf(p.pose).eye, look.eye))).toBeLessThan(0.02);
+  });
+  it("in and out on what is locked never moves off it, however often", () => {
+    const p = new Pilot(earth);
+    const ahead = p.look().ahead;
+    for (let i = 0; i < 400; i++) {
+      p.zoom(i % 40 < 20 ? 0.8 : 1 / 0.8);
+      p.advance(i * 16, 0.016);
+      expect(p.pose.focus).toEqual(earth.pose.focus);
+      expect(dot(p.look().ahead, ahead)).toBeGreaterThan(1 - 1e-12);
+    }
+    expect(p.loose).toBe(false);
   });
   it("halves the height above the ground, not the distance to the middle", () => {
     const p = new Pilot(earth);
@@ -128,17 +143,35 @@ describe("zooming", () => {
     expect(p.height() / earth.floor).toBeCloseTo(1, 2);
     expect(p.atFloor()).toBe(true);
   });
-  it("takes hold of what it was pulled to without the picture moving", () => {
+  it("locks on with the eye still and no leap, and ends with the thing in the middle", () => {
     const p = new Pilot({ pose: { focus: [0, 0, 0], dist: 100, yaw: 1, pitch: 0.4, basis: GALAXY_UP }, radius: 0, floor: 1e-9 });
-    const thing: Vec3 = plus(p.pose.focus, scaled(lookOf(p.pose).right, 20));
-    for (let i = 0; i < 20; i++) p.zoom(0.6, thing, true);
-    run(p, 0, 2);
-    const a = lookOf(p.pose);
-    p.adopt(thing, 1e-4, 1e-5);
-    const b = lookOf(p.pose);
-    expect(length(minus(a.eye, b.eye))).toBeLessThan(1e-9);
-    expect(dot(a.ahead, b.ahead)).toBeGreaterThan(0.99);
+    const thing: Vec3 = plus(p.pose.focus, plus(scaled(lookOf(p.pose).right, 35), scaled(lookOf(p.pose).ahead, 900)));
+    const a = p.look();
+    const reach = p.reach();
+    p.lock(thing, 1e-4, 1e-5);
+    expect(length(minus(a.eye, p.look().eye))).toBeLessThan(1e-9);
+    expect(dot(a.ahead, p.look().ahead)).toBeGreaterThan(1 - 1e-12);
+    expect(p.reach() / reach).toBeCloseTo(1, 6);
+    let last = p.look().ahead;
+    run(p, 0, 1, () => {
+      expect(dot(last, p.look().ahead)).toBeGreaterThan(0.995);
+      last = p.look().ahead;
+    });
+    expect(length(minus(a.eye, p.look().eye))).toBeLessThan(1e-9);
+    const s = project(p.look(), 2, thing);
+    expect(Math.hypot(s.x, s.y)).toBeLessThan(1e-9);
     expect(p.loose).toBe(false);
+  });
+  it("can zoom and turn while it is still locking on", () => {
+    const p = new Pilot(star);
+    const thing: Vec3 = plus(star.pose.focus, [3, 4, 1]);
+    p.lock(thing, 1e-7, 1e-8);
+    const far = p.pose.dist;
+    p.zoom(0.5);
+    p.turn(10, 0, H, 10);
+    run(p, 0, 1.5);
+    expect(p.pose.dist / far).toBeCloseTo(0.5, 2);
+    expect(p.pose.focus).toEqual(thing);
   });
 });
 

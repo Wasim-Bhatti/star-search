@@ -8,6 +8,8 @@ On `phase-2`, 2026-12-24: what the map shows is now checked against other people
 
 To carry on from another computer: check out `phase-2` and follow the README. The site's data is in the repository, so the map runs at once; only new measurements need the downloads (README, "Remake the data"). The first job is to try the new front page on a real computer and a real phone. Not started: drawing round a group of stars, comparing stars side by side, `f8` and `f9`.
 
+The plan from here on is [`../plans/active/platform.md`](../plans/active/platform.md).
+
 ## Now
 
 | Order | Plan | What | State |

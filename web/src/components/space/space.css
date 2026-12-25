@@ -15,6 +15,7 @@ body:has(.space) {
   overflow: clip; /* not hidden: a hidden overflow can still be slid by code or by focus */
 }
 .space__picture,
+.space__over,
 .space__names {
   position: absolute;
   inset: 0;
@@ -33,6 +34,7 @@ body:has(.space) {
   outline: 2px solid var(--accent);
   outline-offset: -3px;
 }
+.space__over,
 .space__names {
   pointer-events: none;
 }
@@ -293,6 +295,10 @@ body:has(.space) {
 .space__foot > * {
   pointer-events: auto;
 }
+/* What floats in the middle above the bar: the lock and the clock. */
+.space__aids {
+  bottom: 5.25rem;
+}
 .space__where {
   flex: 1 1 0;
   margin: 0;
@@ -333,6 +339,9 @@ body:has(.space) {
     order: 3;
     flex: 1 1 100%;
     justify-content: space-between;
+  }
+  .space__aids {
+    bottom: 8.5rem;
   }
   .space__card {
     bottom: 8.5rem;
@@ -587,5 +596,22 @@ body:has(.space) {
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+}
+@media (min-width: 1100px) {
+  .space .space__aids {
+    left: 21rem; /* clear of the card */
+  }
+}
+@media (max-width: 599px) {
+  .space__aids {
+    bottom: 10.5rem;
+  }
+  .space__aids p {
+    display: none; /* the card says it; only "lock on again" needs the room */
+  }
+  .space:has([aria-label="Time"]) .space__card {
+    bottom: 14rem;
+    max-height: 36%;
   }
 }

@@ -6,7 +6,7 @@
 //   The guess is shown as ordinary lists that can be changed, and the picture follows at once.
 //   The reading code is fetched only when a file is opened, so visitors who never do pay nothing.
 //   The file stays in this browser tab: nothing is sent, and nothing is kept.
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "react";
 import type { DistanceUnit, Meaning, Placed, Role, Table } from "../../lib/open/table";
 import type { Universe } from "../../lib/space/engine";
 import { PillButton } from "../frame";
@@ -64,13 +64,13 @@ export function OwnTable({ universe, dropped, onOpened }: { universe: Universe |
     void show({ ...opened, meaning });
   };
   return (
-    <div class="own">
+    <div className="own">
       <h2>Open your own table</h2>
       <p>FITS, VOTable, CSV or TSV, with places on the sky and, if you have them, distances. The file stays on your device: nothing is sent anywhere.</p>
-      <input ref={input} type="file" accept=".fits,.fit,.vot,.xml,.csv,.tsv,.txt" class="own__file" aria-label="Choose a table"
+      <input ref={input} type="file" accept=".fits,.fit,.vot,.xml,.csv,.tsv,.txt" className="own__file" aria-label="Choose a table"
         onChange={(e) => { const f = e.currentTarget.files?.[0]; if (f !== undefined) void open(f); }} />
       {busy ? <p role="status">Reading…</p> : null}
-      {problem !== null ? <p role="alert" class="own__problem">{problem}</p> : null}
+      {problem !== null ? <p role="alert" className="own__problem">{problem}</p> : null}
       {opened !== null ? (
         <>
           {opened.placed !== null ? (

@@ -19,7 +19,7 @@
 //   the picture does not change size from star to star. Nothing moves: there is no animation and no transition, so there is nothing for
 //   `prefers-reduced-motion` to switch off. The design's dimming with the star's light curve
 //   belongs to F9 and is not built here. Default grid: 21 by 11, the panel's.
-import { useMemo } from "preact/hooks";
+import { useMemo } from "react";
 import { portrait, portraitWords, type PortraitStar } from "../../lib/portrait";
 import "./portrait.css";
 
@@ -43,13 +43,13 @@ export function Portrait({ cols = PANEL_COLS, rows = PANEL_ROWS, ...star }: Port
   );
   // The colour, and the grid's size so that the box is always cols x rows characters, even when the
   // drawing's last lines are empty (a browser does not show a final empty line of a <pre>).
-  const style = { "--portrait-colour": drawing.colour, "--portrait-cols": String(cols), "--portrait-rows": String(rows) };
+  const style = { "--portrait-colour": drawing.colour, "--portrait-cols": String(cols), "--portrait-rows": String(rows) } as import("react").CSSProperties;
   return (
-    <figure class="portrait" data-form={drawing.form}>
-      <pre class="portrait__art" role="img" aria-label={words.alt} style={style}>
+    <figure className="portrait" data-form={drawing.form}>
+      <pre className="portrait__art" role="img" aria-label={words.alt} style={style}>
         {drawing.text}
       </pre>
-      <figcaption class="portrait__caption">{words.caption}</figcaption>
+      <figcaption className="portrait__caption">{words.caption}</figcaption>
     </figure>
   );
 }

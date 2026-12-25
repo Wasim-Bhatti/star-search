@@ -28,6 +28,9 @@ His decisions in force for Star Search, in his words where he gave them. Every d
 - 2026-12-24. On steering: "feel comfortably free from jumping from one place to another", with "a cool hyperdrive spaceship effect".
 - 2026-12-24. On deep space: "get 90% there. Look at all the types of colors, orientations, spacing". The picture he sent is the Hubble Ultra Deep Field, so the view is made from that picture itself.
 
+- 2026-12-24. On the stack: "I really do agree with the stack in the plan above. We can adapt our work from this point to our stack, and meanwhile, also learn those technologies as we go." So: React replaced Preact, Tailwind and shadcn/ui came in for new parts, and Three.js on WebGPU draws the worlds. The page's limit for JavaScript rose from 150 to 200 kB, with 260 kB more for Three.js after the first picture. The whole plan: [`../plans/active/platform.md`](../plans/active/platform.md).
+- 2026-12-24. On steering, after trying it: "it's too loose, the previous one was too strict. I can't even lock in properly and zoom in and out on the same spot". So: one thing is always locked, zooming goes straight at it and back out, and only a click changes it.
+
 ## Who writes the code, and his review
 
 - 2026-12-13. Agents write all of the code, including the algorithms. The code he must study is marked.

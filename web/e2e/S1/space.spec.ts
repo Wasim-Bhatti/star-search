@@ -196,3 +196,48 @@ test("the star goes along between the 3D view and the flat map, and old links st
   await page.goto(`/#star=${star}`);
   await expect(page).toHaveURL(new RegExp(`/map#.*star=${star}`));
 });
+
+test("what is locked stays locked, wherever the pointer is while the wheel turns", async ({ page }) => {
+  const errors = await open(page, "#body-Mars");
+  const lock = page.locator(".space__aids");
+  await expect(lock).toContainText("Locked on Mars");
+  const start = await line(page).textContent();
+  const wheel = async (times: number, by: number, x: number, y: number) => {
+    await page.mouse.move(x, y);
+    for (let i = 0; i < times; i++) await page.mouse.wheel(0, by);
+    await page.waitForTimeout(150);
+  };
+  for (const [x, y] of [[450, 120], [1150, 520], [640, 400]]) await wheel(12, 90, x, y);
+  await expect(line(page)).not.toHaveText(start!); // far out
+  for (const [x, y] of [[900, 150], [430, 300], [1100, 500]]) await wheel(12, -90, x, y);
+  await expect(lock).toContainText("Locked on Mars");
+  await expect(page.locator(".space__card h2")).toHaveText("Mars");
+  await expect(line(page)).toHaveText(start!);
+  // Sliding the view lets go, and one press takes hold again.
+  await page.mouse.move(700, 350);
+  await page.mouse.down({ button: "right" });
+  await page.mouse.move(820, 420, { steps: 4 });
+  await page.mouse.up({ button: "right" });
+  await page.getByRole("button", { name: "Lock on Mars again" }).click();
+  await expect(lock).toContainText("Locked on Mars");
+  expect(errors).toEqual([]);
+});
+
+test("the clock runs, stops, goes to any day and comes back to now", async ({ page }) => {
+  const errors = await open(page, "#scene-solar");
+  const time = page.getByRole("group", { name: "Time" });
+  const day = time.getByLabel("Day");
+  const today = await day.inputValue();
+  await time.getByRole("slider", { name: "Speed of time" }).focus();
+  for (let i = 0; i < 7; i++) await page.keyboard.press("ArrowRight");
+  await expect(time.getByRole("slider")).toHaveAttribute("aria-valuetext", "a year every second");
+  await expect.poll(() => day.inputValue()).not.toBe(today);
+  await time.getByRole("button", { name: "Stop time" }).click();
+  await day.fill("1969-07-20");
+  await expect(day).toHaveValue("1969-07-20");
+  await time.getByRole("button", { name: "Now" }).click();
+  await expect(day).toHaveValue(today);
+  const { violations } = await new AxeBuilder({ page }).include("[aria-label=Time]").analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
+  expect(errors).toEqual([]);
+});

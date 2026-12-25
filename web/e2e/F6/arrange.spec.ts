@@ -44,7 +44,7 @@ async function bundle(entry: string, opts: { iife: boolean; external?: boolean }
       minify: true,
       cssCodeSplit: false,
       lib: { entry, name: "F6Bundle", formats: [opts.iife ? "iife" : "es"], fileName: "f6" },
-      rolldownOptions: opts.external ? { external: [/^preact/] } : {},
+      rolldownOptions: opts.external ? { external: [/^react/] } : {},
     },
   });
   const outputs = Array.isArray(out) ? out.flatMap((o) => ("output" in o ? o.output : [])) : "output" in out ? out.output : [];
@@ -611,7 +611,7 @@ test.describe("what it adds", () => {
     const { js } = await bundle(here("size-entry.ts"), { iife: false, external: true });
     const kb = gzipSync(js, { level: 9 }).length / 1000;
     writeFileSync(`${SCREENS}/F6-size.json`, JSON.stringify({ gzipKb: kb }));
-    console.log(`SIZE F6 adds ${kb.toFixed(1)} kB gzip (preact not counted)`);
+    console.log(`SIZE F6 adds ${kb.toFixed(1)} kB gzip (react not counted)`);
     expect(kb).toBeLessThan(14);
   });
 });

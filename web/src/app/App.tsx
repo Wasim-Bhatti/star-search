@@ -3,7 +3,7 @@
 // The app: the frame, with everything inside it. Loads the stars, then the outer universe,
 // and joins the parts: the map, the arrangement bar and its charts, the search, and the panel
 // for whatever is chosen. One thing is chosen at a time, a star or something beyond them.
-import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrangeChart, ArrangeSwitch, useArranger } from "../components/arrange";
 import { DeepPanel, type DeepChoice } from "../components/deep/DeepPanel";
 import { FilterPanel, inWords, useFilter } from "../components/filter";
@@ -161,10 +161,10 @@ export function App() {
         stars !== null ? (
           <>
             {filterOn && filter.answer !== null ? (
-              <PillButton class="tool tool--words tool--quiet" onClick={() => filter.setLimits({})}>Show all</PillButton>
+              <PillButton className="tool tool--words tool--quiet" onClick={() => filter.setLimits({})}>Show all</PillButton>
             ) : null}
-            <PillButton class="tool tool--words" aria-pressed={filterOn} title={inWords(filter.limits)} onClick={openFilter}>{filterWords}</PillButton>
-            <RoundButton class="tool tool--icon" aria-pressed={filterOn} label={filterWords} onClick={openFilter}><Icon name="filter" /></RoundButton>
+            <PillButton className="tool tool--words" aria-pressed={filterOn} title={inWords(filter.limits)} onClick={openFilter}>{filterWords}</PillButton>
+            <RoundButton className="tool tool--icon" aria-pressed={filterOn} label={filterWords} onClick={openFilter}><Icon name="filter" /></RoundButton>
           </>
         ) : null
       }

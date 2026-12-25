@@ -16,9 +16,11 @@ What is wrong, unfinished or unproven. Each has a plan or a named owner.
 | The 3D view has run on Wasim's PC (well) and phone (slightly slower), in its version of 2026-12-24 morning. The new one has not | Its speed there is unknown. It lowers its own sharpness when frames take over 26 ms, but only a real device can say if that is enough | Wasim's laptop and phone first |
 | From another star, a wrong distance becomes a wrong direction, and the page does not show how wrong | The sky from far away looks surer than it is | Show `directionError` in the Science view |
 | In the 3D view a galaxy's near and far edge cannot be told apart, so half of the discs are mirror images of the truth | Said on each galaxy's card | Dust lanes or measured rotation, for the famous ones first |
-| Moons other than our own have their real orbit but not today's place on it | Said on each moon's card | An ephemeris for each |
 | Pairs of stars are drawn as two points, or as one star, and never as a pair circling | Alpha Centauri looks like one star close up | Orbits from the Sixth Catalog of Orbits |
 | Until 2026-12-24 the page asked for its files without the login cookie, so behind a login (Vercel's protected addresses, Claude's preview) data and pictures were refused | Fixed. `web/e2e/S1/login.spec.ts` puts the whole site behind a login | None |
+| The WebGPU worlds have been seen only on a graphics card made of software | Their speed on a real one is unknown | Wasim's PC first |
+| WebGPU draws ten worlds and WebGL2 the others | Saturn, Venus, Uranus, Neptune, Titan and the Sun look a little plainer beside them | [`../plans/active/platform.md`](../plans/active/platform.md), "Now" |
+| An eclipse's shadow is dimmed evenly in all colours, and city lights do not come on inside it | Small | When somebody needs it |
 | Some radii in [`../data/INTERIORS.md`](../data/INTERIORS.md) were written from memory of the papers named | They may be off by a little | A person reads them against the papers before release |
 | DSS2 photographs (Andromeda, Triangulum, the Magellanic Clouds, Centaurus A) are free for non-commercial use only | None while the site stays non-commercial, as decided | Other photographs, or permission, before anything is sold |
 | The pictures add about 40 MB to the repository | Slower first clone; visitors fetch only what they come near | Move them to storage if they grow. That would cost money, so it is Wasim's choice |

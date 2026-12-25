@@ -2,7 +2,7 @@
 //
 // "Known planets" in a star's panel: one row per planet, shortest year first. Shown only for a
 // star that has one, and it says how each was found, since that decides what we know about it.
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useState } from "react";
 import { loadPlanets, type Catalogue, type Planet, type Planets, type Source } from "../../lib/data";
 
 const files = new WeakMap<Source, Promise<Planets>>();
@@ -42,11 +42,11 @@ export function PlanetSection({ stars, source, row }: { stars: Catalogue; source
   }, [stars, source, row]);
   if (planets.length === 0) return null;
   return (
-    <section class="star-panel__section" aria-labelledby="planets-heading">
-      <h3 id="planets-heading" class="star-panel__heading">
+    <section className="star-panel__section" aria-labelledby="planets-heading">
+      <h3 id="planets-heading" className="star-panel__heading">
         {planets.length === 1 ? "Its known planet" : `Its ${planets.length} known planets`}
       </h3>
-      <table class="figures planets">
+      <table className="figures planets">
         <thead>
           <tr>
             <th scope="col">Planet</th>
@@ -59,7 +59,7 @@ export function PlanetSection({ stars, source, row }: { stars: Catalogue; source
             <tr key={p.name}>
               <th scope="row">
                 {p.name}
-                <span class="planets__found">
+                <span className="planets__found">
                   {p.method}
                   {p.year === null ? "" : `, ${p.year}`}
                 </span>
@@ -70,7 +70,7 @@ export function PlanetSection({ stars, source, row }: { stars: Catalogue; source
           ))}
         </tbody>
       </table>
-      <p class="star-panel__quiet">From the NASA Exoplanet Archive. Some sizes and weights there are estimates.</p>
+      <p className="star-panel__quiet">From the NASA Exoplanet Archive. Some sizes and weights there are estimates.</p>
     </section>
   );
 }

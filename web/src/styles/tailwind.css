@@ -1,0 +1,22 @@
+/* Study tier: PLUMBING
+ *
+ * Tailwind with our own tokens. Its reset is left out on purpose: the older style sheets were
+ * written without it, and new parts are moved to Tailwind one at a time. Its own colours are
+ * switched off, so that nothing off our palette can slip in.
+ */
+@import "tailwindcss/theme" layer(theme);
+@import "tailwindcss/utilities" source("../components");
+@theme inline {
+  --color-*: initial;
+  --color-sky: var(--sky);
+  --color-ground: var(--ground);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-selected: var(--selected);
+  --color-veil: var(--veil);
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+}

@@ -6,6 +6,8 @@
 // can see whether the address a visitor opens really shows the new version.
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
 const root = import.meta.dirname;
@@ -30,7 +32,7 @@ const version: Plugin = {
 };
 
 export default defineConfig({
-  plugins: [version],
+  plugins: [react(), tailwindcss(), version],
   build: {
     outDir: "dist",
     target: "baseline-widely-available",

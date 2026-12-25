@@ -126,7 +126,7 @@ export function bodyCard(b: Body, au: number, wideInEarths: number): Card {
       ...(b.name === "Earth" ? [] : [wideInEarths > 1 ? `It is ${about(wideInEarths)} times as wide as the Earth.` : `It is ${Math.round(wideInEarths * 100)}% as wide as the Earth.`]),
       `Sunlight takes ${light} to get here.`,
     ],
-    honest: `${made} The side in daylight is right for this moment.${b.orbit !== undefined && b.name !== "Moon" ? " Where it is on its orbit today is not worked out." : ""}`,
+    honest: `${made} Its place and the side in daylight are right for the time shown, checked against NASA's own positions.`,
   };
 }
 
@@ -162,7 +162,7 @@ export function fieldCard(name: string, f: { ly: number; info: FieldInfo; star: 
 
 /** The scale steps: what each shows, and how much of it is real. */
 export const SCENE_WORDS: Record<SceneId, { what: string; honest: string }> = {
-  solar: { what: "The Sun and its planets, each where it is today.", honest: "The orbits and places are worked out for this moment. The moons' places along their orbits are not, except our own Moon's." },
+  solar: { what: "The Sun and its planets, each in its true place.", honest: "Places are worked out for the time shown, any day from 1900 to 2050, and checked against NASA's own positions." },
   neighbours: { what: "The stars around us, each at its measured distance.", honest: "Colours are the stars' own. The band of light behind is the Milky Way as the Gaia spacecraft mapped it." },
   sky: { what: "Every star people can see with their own eyes and whose distance is known, and thousands more.", honest: "They thin out with distance only because faint, far stars are not in our list. Space does not." },
   galaxy: { what: "Our galaxy: hundreds of billions of stars, and we are inside it.", honest: "This is a model. On our side the arms follow what radio telescopes have traced. The far side is a guess in the same style. Nobody has seen our galaxy from outside." },

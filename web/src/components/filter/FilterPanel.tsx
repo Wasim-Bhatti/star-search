@@ -3,7 +3,7 @@
 // "Which stars...?": limits on the measured numbers, how many stars fit, a download of them with their
 // sources, and a link to the view. The app holds the limits, because the map shows the answer and
 // it stays on when a star's own panel replaces this one.
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "react";
 import { isEmpty, type Answer, type Limits, type RangeId, type SwitchId } from "../../lib/filter";
 import { PillButton, RoundButton, Icon } from "../frame";
 import "./filter.css";
@@ -76,32 +76,32 @@ export function FilterPanel({ limits, answer, problem, onLimits, onDownload, onC
 
   const none = isEmpty(limits);
   return (
-    <aside class="panel filter" aria-labelledby="filter-title" onKeyDown={(e) => e.key === "Escape" && (e.preventDefault(), onClose())}>
-      <span class="panel__grip" aria-hidden="true" />
-      <div class="panel__head">
-        <h2 id="filter-title" class="panel__title" tabIndex={-1} ref={heading}>
+    <aside className="panel filter" aria-labelledby="filter-title" onKeyDown={(e) => e.key === "Escape" && (e.preventDefault(), onClose())}>
+      <span className="panel__grip" aria-hidden="true" />
+      <div className="panel__head">
+        <h2 id="filter-title" className="panel__title" tabIndex={-1} ref={heading}>
           Which stars?
         </h2>
         <RoundButton label="Close" onClick={onClose}>
           <Icon name="close" />
         </RoundButton>
       </div>
-      <div class="panel__body filter__body">
-        <p class="filter__count" role="status">
+      <div className="panel__body filter__body">
+        <p className="filter__count" role="status">
           {problem !== "" ? problem : answer === null ? "Loading the numbers." : none ? `All ${answer.count.toLocaleString("en-GB")} stars. Set a limit to see which fit.` : answer.count === 1 ? "1 star fits." : `${answer.count.toLocaleString("en-GB")} stars fit.`}
-          {answer !== null && !none && answer.unknown > 0 ? <span class="filter__unknown"> {answer.unknown.toLocaleString("en-GB")} more are left out because our sources do not have what you ask about.</span> : null}
+          {answer !== null && !none && answer.unknown > 0 ? <span className="filter__unknown"> {answer.unknown.toLocaleString("en-GB")} more are left out because our sources do not have what you ask about.</span> : null}
         </p>
-        <div class="filter__quick" role="group" aria-label="Try one of these">
+        <div className="filter__quick" role="group" aria-label="Try one of these">
           {QUICK.map((q) => (
-            <button type="button" class="filter__chip" key={q.label} onClick={() => onLimits(q.limits)}>
+            <button type="button" className="filter__chip" key={q.label} onClick={() => onLimits(q.limits)}>
               {q.label}
             </button>
           ))}
         </div>
         {RANGES.map(({ id, label, unit, hint }) => (
-          <fieldset class="filter__range" key={id}>
+          <fieldset className="filter__range" key={id}>
             <legend>
-              {label}, <span class="filter__unit">{unit}</span>
+              {label}, <span className="filter__unit">{unit}</span>
             </legend>
             {(["from", "to"] as const).map((end) => (
               <label key={end}>
@@ -109,10 +109,10 @@ export function FilterPanel({ limits, answer, problem, onLimits, onDownload, onC
                 <input type="number" min="0" step="any" inputMode="decimal" name={`${id}-${end}`} value={limits[id]?.[end] ?? ""} onInput={(e) => setEnd(id, end, e.currentTarget.value)} />
               </label>
             ))}
-            {hint !== "" ? <p class="filter__hint">{hint}</p> : null}
+            {hint !== "" ? <p className="filter__hint">{hint}</p> : null}
           </fieldset>
         ))}
-        <div class="filter__switches">
+        <div className="filter__switches">
           {SWITCHES.map(({ id, label }) => (
             <label key={id}>
               <input type="checkbox" name={id} checked={limits[id] === true} onChange={() => flip(id)} />
@@ -120,7 +120,7 @@ export function FilterPanel({ limits, answer, problem, onLimits, onDownload, onC
             </label>
           ))}
         </div>
-        <div class="filter__actions">
+        <div className="filter__actions">
           <PillButton onClick={onDownload} aria-disabled={answer === null || answer.count === 0}>
             Download these stars
           </PillButton>
@@ -129,7 +129,7 @@ export function FilterPanel({ limits, answer, problem, onLimits, onDownload, onC
             Clear
           </PillButton>
         </div>
-        <p class="filter__hint" role="status">
+        <p className="filter__hint" role="status">
           {copied === "" ? "The download is a CSV file. A spreadsheet opens it, and it says where each number came from." : copied}
         </p>
       </div>

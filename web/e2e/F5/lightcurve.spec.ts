@@ -50,7 +50,7 @@ async function bundle(entry: string, opts: { iife: boolean; external?: boolean }
       minify: true,
       cssCodeSplit: false,
       lib: { entry, name: "F5Bundle", formats: [opts.iife ? "iife" : "es"], fileName: "f5" },
-      rolldownOptions: opts.external ? { external: [/^preact/] } : {},
+      rolldownOptions: opts.external ? { external: [/^react/] } : {},
     },
   });
   const outputs = Array.isArray(out) ? out.flatMap((o) => ("output" in o ? o.output : [])) : "output" in out ? out.output : [];
@@ -362,7 +362,7 @@ test.describe("cost", () => {
     for (const v of [...Object.values(normal), ...Object.values(slow)]) expect(v).toBeLessThan(8);
   });
 
-  test("the chart adds under 8 kB of gzipped JavaScript to the app (Preact and the data adapter's small parts are already in it)", async () => {
+  test("the chart adds under 8 kB of gzipped JavaScript to the app (React and the data adapter's small parts are already in it)", async () => {
     const b = await bundle(here("size-entry.ts"), { iife: false, external: true });
     const js = gzipSync(b.js, { level: 9 }).length;
     const css = gzipSync(b.css, { level: 9 }).length;

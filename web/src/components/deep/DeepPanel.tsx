@@ -2,7 +2,7 @@
 //
 // The panel for something beyond the stars: what it is, how far, how well that is known, and
 // where the figure comes from.
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "react";
 import type { DeepSky } from "../../lib/deep";
 import { formatLy } from "../../lib/render";
 import { Panel } from "../frame";
@@ -51,14 +51,14 @@ export function DeepPanel({ choice, sky, onClose }: { choice: DeepChoice; sky: D
   }, [choice, sky]);
   return (
     <Panel open title={name === "" ? info.kind : name} onClose={onClose}>
-      <div class="deep" ref={root} tabIndex={-1} onKeyDown={(e) => e.key === "Escape" && onClose()}>
-        <p class="deep__kind">{info.kind}</p>
+      <div className="deep" ref={root} tabIndex={-1} onKeyDown={(e) => e.key === "Escape" && onClose()}>
+        <p className="deep__kind">{info.kind}</p>
         <p>{choice.what === undefined ? info.text : `${choice.what[0].toUpperCase()}${choice.what.slice(1)}. ${info.text}`}</p>
-        <dl class="deep__facts">
+        <dl className="deep__facts">
           <dt>How far away</dt>
           <dd>
             {formatLy(Number(choice.ly.toPrecision(3)))} light years
-            <span class="deep__quiet">{info.sure}</span>
+            <span className="deep__quiet">{info.sure}</span>
           </dd>
           <dt>Looking back</dt>
           <dd>{lightTime(choice.ly)}</dd>

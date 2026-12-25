@@ -139,6 +139,12 @@ nothing else changed.
 | 71 | `src/starsearch/mapdata/deepfield.py` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" docstring | | Lining up a list with a picture that has no angles on it; sharing pixels between neighbours |
 | 72 | `src/starsearch/mapdata/galaxyphotos.py` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" docstring | | Borrowed pictures, and saying so; finding stars that stand in the way |
 | 73 | `tests/test_worldmaps.py`, `tests/test_open_tables.py` | SUPPORTING | 2026-12-24 | Their "Approach and trade-offs" docstrings | | Made-up pictures with a known answer; files written by somebody else's code |
+| 74 | `src/starsearch/mapdata/moons.py` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | A path fitted to positions: why the fit starts with a month and grows, and why half the data is kept out |
+| 75 | `web/src/lib/space/moons.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | An ellipse that turns, a sum of waves, and why clocks and orbits do not keep the same time |
+| 76 | `web/src/lib/space/horizons.test.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | Tests whose answers come from outside: JPL's places and real eclipses |
+| 77 | `web/src/lib/space/three/worlds.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | Three.js and WebGPU: a globe in patches that each wear their own picture; a camera brought to the world and not the other way |
+| 78 | `web/src/lib/space/three/shade.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | WGSL: the air added up along a line of sight, and where blue skies and red sunsets come from |
+| 79 | `web/src/components/space/Timeline.tsx` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | A React component with Tailwind and Radix; state kept in two places, and why |
 
 Planned modules get a row when the package that writes them starts.
 

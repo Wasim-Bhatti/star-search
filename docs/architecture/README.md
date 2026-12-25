@@ -8,7 +8,7 @@ The map of the system. Each topic below has its own page.
 |---|---|---|
 | Data and algorithms | Python, NumPy, astropy, SciPy | Python 3.11+; NumPy 2.5, astropy 8.0, SciPy 1.18 |
 | Python checks | pytest, Ruff (pinned) | Ruff 0.17.7 |
-| The map | Vite, TypeScript, Preact, plain WebGL2 | Vite 8.4, TypeScript 7.0, Preact 11.3 |
+| The map | Vite, TypeScript, React, Tailwind, WebGL2, and Three.js on WebGPU | Vite 8.4, TypeScript 7.0, React 19.3, Tailwind 4.3, Three.js r188 |
 | Map checks | Vitest, Playwright | see `web/package.json` |
 | Hosting | Vercel, static, Root Directory `web`, headers in `web/vercel.json` | |
 | Data sources | TESS (MAST and the public S3 bucket), TIC, Gaia, AT-HYG, VSX | [`../data/SOURCES.md`](../data/SOURCES.md) |

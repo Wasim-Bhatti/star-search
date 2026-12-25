@@ -3,10 +3,12 @@
 // The search field's inside: the box to type in and the list of answers under it. It follows
 // the accessible "combobox" pattern: the cursor stays in the box, the up and down arrows move
 // through the answers, Enter takes one, Escape closes the list.
-import { useEffect, useId, useRef, useState } from "preact/hooks";
+import { useEffect, useId, useRef, useState } from "react";
 import { find, type Entry } from "../../lib/search";
 import { Icon } from "../frame/Icon";
 import "./search.css";
+
+type Key = import("react").KeyboardEvent;
 
 type Props = {
   /** Makes the list to look through. Called once, when the visitor first comes to the box. */
@@ -55,7 +57,7 @@ export function SearchBox({ load, onChoose }: Props) {
     if (field?.matches(":popover-open")) field.hidePopover();
     onChoose(e);
   };
-  const onKeyDown = (e: KeyboardEvent) => {
+  const onKeyDown = (e: Key) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       if (results.length > 0) setAt((i) => (i + (e.key === "ArrowDown" ? 1 : results.length - 1)) % results.length);
@@ -70,7 +72,7 @@ export function SearchBox({ load, onChoose }: Props) {
 
   const typed = open && text.trim() !== "";
   const message = !typed ? "" : failed ? "The names could not be loaded." : entries === null ? "Loading the names" : results.length === 0 ? "Nothing here has that name." : "";
-  // Preact's types ask for a `list` attribute with this role, which the pattern does not use.
+  // React's types ask for a `list` attribute with this role, which the pattern does not use.
   const combobox = {
     role: "combobox", "aria-expanded": results.length > 0, "aria-controls": `${id}-list`, "aria-autocomplete": "list",
     ...(results.length > 0 ? { "aria-activedescendant": `${id}-${at}` } : {}),
@@ -80,13 +82,13 @@ export function SearchBox({ load, onChoose }: Props) {
       <Icon name="search" />
       <input
         ref={input}
-        class="search__input"
+        className="search__input"
         type="search"
         name="star"
         placeholder="Find a star, cluster or galaxy"
         aria-label="Find a star, cluster or galaxy by name or number"
-        autocomplete="off"
-        spellcheck={false}
+        autoComplete="off"
+        spellCheck={false}
         {...combobox}
         value={text}
         maxLength={80}
@@ -99,16 +101,16 @@ export function SearchBox({ load, onChoose }: Props) {
         onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
       />
-      <div class="answers" hidden={!typed} onPointerDown={(e) => e.preventDefault() /* keep the cursor in the box */}>
-        <ul id={`${id}-list`} class="answers__list" role="listbox" aria-label="Answers" hidden={results.length === 0}>
+      <div className="answers" hidden={!typed} onPointerDown={(e) => e.preventDefault() /* keep the cursor in the box */}>
+        <ul id={`${id}-list`} className="answers__list" role="listbox" aria-label="Answers" hidden={results.length === 0}>
           {results.map((r, i) => (
-            <li key={`${r.target.kind}-${r.label}-${i}`} id={`${id}-${i}`} class="answers__item" role="option" aria-selected={i === at} onClick={() => take(r)} onPointerMove={() => setAt(i)}>
-              <span class="answers__label">{r.label}</span>
-              <span class="answers__note">{r.note}</span>
+            <li key={`${r.target.kind}-${r.label}-${i}`} id={`${id}-${i}`} className="answers__item" role="option" aria-selected={i === at} onClick={() => take(r)} onPointerMove={() => setAt(i)}>
+              <span className="answers__label">{r.label}</span>
+              <span className="answers__note">{r.note}</span>
             </li>
           ))}
         </ul>
-        <p class="answers__message" role="status" hidden={message === ""}>
+        <p className="answers__message" role="status" hidden={message === ""}>
           {message}
         </p>
       </div>

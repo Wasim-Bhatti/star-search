@@ -6,7 +6,7 @@
 // the words); this file measures the box, draws, and runs the playhead. The playhead reads a
 // `Clock` (F9's shared clock when it exists, our own until then) and does not move at all
 // under `prefers-reduced-motion` or when `still` is set (F9's "Hold still"): it is not shown.
-import { useEffect, useId, useMemo, useRef, useState } from "preact/hooks";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   describeCurve, drawDots, extentOf, localClock, makeScales, playheadFraction, shortLabel, sourceLine,
   type Clock, type LightCurve, type Scales,
@@ -102,30 +102,30 @@ export function LightCurveChart({ name, curve, clock = localClock, sweepSeconds 
 
   if (extent === null) {
     return (
-      <figure class="lc lc--empty">
-        <p class="lc__empty">{words.alt}</p>
+      <figure className="lc lc--empty">
+        <p className="lc__empty">{words.alt}</p>
       </figure>
     );
   }
   return (
-    <figure class="lc">
-      <div class="lc__chart" ref={box} role="img" aria-label={words.label} aria-describedby={`${id}-words`}>
-        <canvas class="lc__dots" ref={canvas} />
+    <figure className="lc">
+      <div className="lc__chart" ref={box} role="img" aria-label={words.label} aria-describedby={`${id}-words`}>
+        <canvas className="lc__dots" ref={canvas} />
         {scales !== null ? (
-          <svg class="lc__axes" width={scales.width} height={scales.height} viewBox={`0 0 ${scales.width} ${scales.height}`} aria-hidden="true">
+          <svg className="lc__axes" width={scales.width} height={scales.height} viewBox={`0 0 ${scales.width} ${scales.height}`} aria-hidden="true">
             {scales.yTicks.map((t) => (
               <g key={t.label}>
-                <line class={t.value === 1 ? "lc__grid lc__grid--usual" : "lc__grid"} x1={scales.plot.x0} x2={scales.plot.x1} y1={scales.y(t.value)} y2={scales.y(t.value)} />
-                <text class="lc__label lc__label--y" x={scales.plot.x0 - 8} y={scales.y(t.value) + 4}>
+                <line className={t.value === 1 ? "lc__grid lc__grid--usual" : "lc__grid"} x1={scales.plot.x0} x2={scales.plot.x1} y1={scales.y(t.value)} y2={scales.y(t.value)} />
+                <text className="lc__label lc__label--y" x={scales.plot.x0 - 8} y={scales.y(t.value) + 4}>
                   {t.label}
                 </text>
               </g>
             ))}
-            <line class="lc__axis" x1={scales.plot.x0} x2={scales.plot.x1} y1={scales.plot.y1} y2={scales.plot.y1} />
+            <line className="lc__axis" x1={scales.plot.x0} x2={scales.plot.x1} y1={scales.plot.y1} y2={scales.plot.y1} />
             {scales.xTicks.map((t) => (
               <g key={t.label}>
-                <line class="lc__axis" x1={scales.x(t.value)} x2={scales.x(t.value)} y1={scales.plot.y1} y2={scales.plot.y1 + 4} />
-                <text class="lc__label lc__label--x" x={scales.x(t.value)} y={scales.plot.y1 + 16}>
+                <line className="lc__axis" x1={scales.x(t.value)} x2={scales.x(t.value)} y1={scales.plot.y1} y2={scales.plot.y1 + 4} />
+                <text className="lc__label lc__label--x" x={scales.x(t.value)} y={scales.plot.y1 + 16}>
                   {t.label}
                 </text>
               </g>
@@ -133,13 +133,13 @@ export function LightCurveChart({ name, curve, clock = localClock, sweepSeconds 
           </svg>
         ) : null}
         {scales !== null && !held ? (
-          <div class="lc__playhead" ref={head} aria-hidden="true" />
+          <div className="lc__playhead" ref={head} aria-hidden="true" />
         ) : null}
-        <p class="visually-hidden" id={`${id}-words`}>
+        <p className="visually-hidden" id={`${id}-words`}>
           {words.alt}
         </p>
       </div>
-      <figcaption class="lc__source">
+      <figcaption className="lc__source">
         <span>{words.source}</span> <span>Days since the first measurement run along the bottom. Brightness, as a percentage of its usual, runs up the side.</span>
       </figcaption>
     </figure>

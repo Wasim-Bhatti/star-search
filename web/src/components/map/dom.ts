@@ -1,8 +1,8 @@
 // Study tier: PLUMBING
 //
 // Builds the map's page elements once: the canvas's home, the rings, the captions, the
-// labels, the ladder, the scale bar, the legend and the Travel outward button. Preact draws
-// one empty box for the map; everything inside it is made and updated here, so Preact never
+// labels, the ladder, the scale bar, the legend and the Travel outward button. React draws
+// one empty box for the map; everything inside it is made and updated here, so React never
 // fights with the numbers that change every frame. Elements are made once and reused (a pool
 // of 24 labels), never made per frame. Positions are set later through custom properties
 // (`--w`, `--t` and a `transform`) so the page's style policy (no inline style attributes) holds.

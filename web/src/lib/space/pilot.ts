@@ -10,9 +10,13 @@
 //   drag threw the planet round, which looked like a glitch.
 //   Two: nothing you do is ever refused. A flight can be stopped by touching anything, and a new
 //   one starts from wherever the eye is.
-//   Three: zooming goes towards what you point at. As the distance shrinks by a share, the
-//   middle of the view slides towards the pointed-at place by the same share, which keeps that
-//   place still on the screen. That is the whole formula.
+//   Three: what is locked stays locked. Zooming goes straight at it and back out along the same
+//   line, whatever the pointer is over. Until 2026-12-24 a zoom took hold of anything under the
+//   pointer and zooming out did not undo it, so the view wandered off by itself.
+//   With nothing locked, a zoom holds the place under the pointer still: eye and focus both move
+//   by the same share of the way to it. In and out are then exact opposites.
+//   Locking on moves the eye not at all. The view turns to the new thing over a third of a second
+//   (`turning`), and every control already works on the new thing meanwhile.
 //   Zooming works on the height above the surface and not on the distance from the middle: from
 //   1.1 to 1.05 radii is half the height, and should feel like a zoom of two.
 //   A long trip is a jump (`planJump`): the eye goes straight there, facing the way it flies. A
@@ -86,8 +90,8 @@ export class Pilot {
   private want: { yaw: number; pitch: number; height: number; fov: number };
   private swing = { yaw: 0, pitch: 0, at: 0 };
   private pull: Vec3 | null = null;
-  /** 1 keeps the pulled-at place still on the screen; more brings it to the middle on the way in. */
-  private gather = 1;
+  /** While the view turns to a newly locked thing: which way it faced, how near things were, and the share still to turn. */
+  private turning: { readonly ahead: Vec3; readonly reach: number; readonly share: number } | null = null;
   private trip: Trip | null = null;
   private jumpLook: Look | null = null;
   private jumpReach = 0;
@@ -108,11 +112,18 @@ export class Pilot {
     return this.trip === null ? 1 : Math.min(1, (now - this.trip.began) / 1000 / this.trip.seconds);
   }
   look(): Look {
-    return this.jumpLook ?? lookOf(this.pose);
+    if (this.jumpLook !== null) return this.jumpLook;
+    const look = lookOf(this.pose);
+    if (this.turning === null) return look;
+    const ahead = between(look.ahead, this.turning.ahead, smooth(this.turning.share));
+    const right = unit(cross(ahead, this.pose.basis[2]));
+    return { eye: look.eye, ahead, right, up: cross(right, ahead) };
   }
   /** How far off the things we look at are: what the exposure is set for. */
   reach(): number {
-    return this.jumpLook === null ? this.pose.dist : this.jumpReach;
+    if (this.jumpLook !== null) return this.jumpReach;
+    // The exposure follows from this, so it must not leap either.
+    return this.turning === null ? this.pose.dist : this.pose.dist * (this.turning.reach / this.pose.dist) ** smooth(this.turning.share);
   }
   /** Height above the surface, or plain distance with no ball. */
   height(): number {
@@ -129,6 +140,7 @@ export class Pilot {
   arrive(goal: Goal): void {
     this.trip = null;
     this.jumpLook = null;
+    this.turning = null;
     this.warp = 0;
     this.speed = 0;
     this.pose = goal.pose;
@@ -145,6 +157,8 @@ export class Pilot {
     if (this.calm) return this.arrive(goal);
     const here = this.look();
     if (this.jumpLook !== null) this.pose = this.poseFromLook(here, this.jumpReach);
+    else if (this.turning !== null) this.pose = this.poseFromLook(here, this.reach());
+    this.turning = null;
     this.settle();
     const there = lookOf(goal.pose);
     const span = length(minus(there.eye, here.eye));
@@ -220,21 +234,18 @@ export class Pilot {
     if (at - this.swing.at > 70) this.swing = { yaw: 0, pitch: 0, at: 0 };
   }
 
-  /** `towards`: the place under the pointer, when zooming in on it. A thing (`gather`) also drifts to the middle. */
-  zoom(factor: number, towards: Vec3 | null = null, gather = false): void {
+  /** `hold`: a place to keep still on the screen, in and out. Without it the zoom is along the line to what is locked. */
+  zoom(factor: number, hold: Vec3 | null = null): void {
     if (this.trip !== null) this.interrupt();
     if (this.standing) {
       this.want.fov = Math.max(MIN_FOV, Math.min(MAX_FOV, this.want.fov * factor));
       return;
     }
-    if (factor < 1 && towards !== null && length(minus(towards, this.pose.focus)) > 1e-6 * this.pose.dist) {
-      if (!this.loose) {
-        this.want.height += this.radius; // the height is now a distance from the focus
-        this.loosen();
-      }
-      this.pull = towards;
-      this.gather = gather ? 1.4 : 1;
-    } else if (factor > 1) this.pull = null;
+    if (hold !== null && !this.loose) {
+      this.want.height += this.radius; // the height is now a distance from the focus
+      this.loosen();
+    }
+    this.pull = hold;
     this.want.height = Math.max(this.floor, Math.min(FARTHEST, this.want.height * factor));
   }
   /** Narrows or widens the view to `fov` degrees over so many seconds, by even steps of scale. */
@@ -280,7 +291,22 @@ export class Pilot {
     this.pose = { ...this.pose, focus: plus(this.pose.focus, by) };
   }
 
-  /** The view now circles this, without moving: used when a zoom has reached what it was pulled to. */
+  /** Locks on: from now on the view circles this. The eye stays where it is and the view turns to it. */
+  lock(focus: Vec3, radius: number, floor: number): void {
+    if (this.trip !== null) this.interrupt();
+    if (this.standing) return;
+    const from = this.look().ahead;
+    const reach = this.reach();
+    this.adopt(focus, radius, floor);
+    this.want.height = this.height(); // a zoom still under way was meant for the last thing
+    this.turning = this.calm || this.loose ? null : { ahead: from, reach, share: 1 };
+  }
+  /** What is locked has moved, as planets do: the eye goes along. */
+  follow(focus: Vec3): void {
+    if (this.trip === null && !this.loose) this.pose = { ...this.pose, focus };
+  }
+
+  /** The view now circles this, without moving. */
   adopt(focus: Vec3, radius: number, floor: number): void {
     const eye = lookOf(this.pose).eye;
     const d = minus(eye, focus);
@@ -341,6 +367,11 @@ export class Pilot {
   private drift(seconds: number): boolean {
     let alive = false;
     const w = this.want;
+    if (this.turning !== null) {
+      const share = this.turning.share - seconds / 0.45;
+      this.turning = share > 0 ? { ...this.turning, share } : null;
+      alive = true;
+    }
     if (!this.held && Math.hypot(this.swing.yaw, this.swing.pitch) > 2e-4 && !this.calm) {
       w.yaw += this.swing.yaw * seconds;
       w.pitch = clampPitch(w.pitch + this.swing.pitch * seconds);
@@ -370,8 +401,7 @@ export class Pilot {
     const height = this.height();
     if (height > 0 && Math.abs(Math.log(w.height / height)) > 1e-4) {
       const next = height * (w.height / height) ** (this.calm ? 1 : 1 - Math.exp(-seconds / 0.09));
-      const share = 1 - Math.min(1, next / height) ** this.gather;
-      const focus = this.pull !== null && share > 0 ? plus(this.pose.focus, scaled(minus(this.pull, this.pose.focus), share)) : this.pose.focus;
+      const focus = this.pull === null ? this.pose.focus : plus(this.pose.focus, scaled(minus(this.pull, this.pose.focus), 1 - next / height));
       this.pose = { ...this.pose, dist: this.radius + next, focus };
       alive = true;
     }

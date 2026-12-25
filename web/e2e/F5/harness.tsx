@@ -8,7 +8,7 @@
 // formula and labelled as such on the page, so the charts can be looked at for a clean
 // periodic curve, a noisy one, a single deep dip, and the most points the file may hold.
 // Not shipped.
-import { render } from "preact";
+import { createRoot } from "react-dom/client";
 import { LightCurveChart } from "../../src/components/lightcurve";
 import { FIXTURES_BASE, fetchSource, loadLightCurveIndex } from "../../src/lib/data";
 import { drawDots, extentOf, loadLightCurve, makeScales, type Clock, type LightCurve } from "../../src/lib/lightcurve";
@@ -44,13 +44,13 @@ function synthetic(kind: Kind): LightCurve {
 type Options = { clock?: Clock; still?: boolean; sweepSeconds?: number };
 function Cards({ cards, options }: { cards: Card[]; options: Options }) {
   return (
-    <main class="f5">
-      <h1 class="f5__title">Light curves</h1>
-      <ul class="f5__list">
+    <main className="f5">
+      <h1 className="f5__title">Light curves</h1>
+      <ul className="f5__list">
         {cards.map(({ name, note, curve }) => (
-          <li class="f5__card" key={name}>
-            <h2 class="f5__name">{name}</h2>
-            <p class="f5__note">{note}</p>
+          <li className="f5__card" key={name}>
+            <h2 className="f5__name">{name}</h2>
+            <p className="f5__note">{note}</p>
             <LightCurveChart name={name} curve={curve} {...options} />
           </li>
         ))}
@@ -68,7 +68,7 @@ const api = {
   },
   synthetic,
   show(cards: Card[], options: Options = {}): void {
-    render(<Cards cards={cards} options={options} />, document.getElementById("root") as HTMLElement);
+    createRoot(document.getElementById("root") as HTMLElement).render(<Cards cards={cards} options={options} />);
   },
   /** Milliseconds for one full redraw (clear and every dot) at the chart's size, best of five batches of `runs`. */
   timeDraw(curve: LightCurve, width: number, height: number, runs: number): number {

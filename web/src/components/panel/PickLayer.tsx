@@ -15,8 +15,7 @@
 // Plain words, for the change summary: this file turns clicks, taps and keys on the map into
 // "this star was chosen", and draws the hover card and the two rings. Positions are set through
 // the style object (never a style attribute), which the site's security policy allows.
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import type { RefObject } from "preact";
+import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import type { Catalogue, Source } from "../../lib/data";
 import { Picker } from "../../lib/pick";
 import type { MapControls } from "../map";
@@ -250,14 +249,14 @@ export function PickLayer({ stars, source, controls, chosen, onChoose, onChooseD
   }, [cursor, data, stars]);
 
   return (
-    <div class="pick" ref={root} data-loaded={data !== null ? "true" : "false"}>
-      <span class="pick__ring pick__ring--chosen" ref={chosenRing} hidden />
-      <span class="pick__ring pick__ring--cursor" ref={cursorRing} hidden />
-      <div class="hover-card" ref={card} hidden>
-        <strong class="hover-card__name" ref={cardName} />
-        <span class="hover-card__kind" ref={cardKind} />
+    <div className="pick" ref={root} data-loaded={data !== null ? "true" : "false"}>
+      <span className="pick__ring pick__ring--chosen" ref={chosenRing} hidden />
+      <span className="pick__ring pick__ring--cursor" ref={cursorRing} hidden />
+      <div className="hover-card" ref={card} hidden>
+        <strong className="hover-card__name" ref={cardName} />
+        <span className="hover-card__kind" ref={cardKind} />
       </div>
-      <p class="visually-hidden" role="status" aria-live="polite">
+      <p className="visually-hidden" role="status" aria-live="polite">
         {spoken}
       </p>
     </div>

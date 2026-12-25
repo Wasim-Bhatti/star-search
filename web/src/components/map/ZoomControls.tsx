@@ -10,18 +10,18 @@ const PATHS = { minus: "M5 12h14", plus: "M5 12h14M12 5v14" } as const;
 
 function Glyph({ name }: { name: keyof typeof PATHS }) {
   return (
-    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path d={PATHS[name]} />
     </svg>
   );
 }
 
-type ZoomProps = { label: string; onClick: () => void; children: preact.ComponentChildren };
+type ZoomProps = { label: string; onClick: () => void; children: import("react").ReactNode };
 
 /** Looks like the frame's round button but has its own class, so the frame's own tests find only theirs. */
 function ZoomButton({ label, onClick, children }: ZoomProps) {
   return (
-    <button type="button" class="zoom" aria-label={label} onClick={onClick}>
+    <button type="button" className="zoom" aria-label={label} onClick={onClick}>
       {children}
     </button>
   );

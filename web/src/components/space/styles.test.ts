@@ -9,7 +9,7 @@ it("no part of the 3D page is without its styles", () => {
   const here = "src/components/space/";
   const css = readFileSync(`${here}space.css`, "utf8");
   const used = readdirSync(here).filter((f) => f.endsWith(".tsx")).flatMap((f) =>
-    [...readFileSync(here + f, "utf8").matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)));
+    [...readFileSync(here + f, "utf8").matchAll(/className="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)));
   const ours = [...new Set(used)].filter((c) => /^(space|own)(__|$)/.test(c));
   expect(ours.length).toBeGreaterThan(10);
   expect(ours.filter((c) => !new RegExp(`\\.${c}(?![\\w-])`).test(css))).toEqual([]);

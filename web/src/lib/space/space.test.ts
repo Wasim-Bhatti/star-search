@@ -172,7 +172,7 @@ describe("the Solar System's bodies", () => {
     const io = bodyNamed("Io")!;
     const at = bodyPlace(io, 9854);
     const toJupiter = minus(planetPlace("Jupiter", 9854), at);
-    expect(length(toJupiter) * KM_PER_LY).toBeCloseTo(421800, -1);
+    expect(Math.abs(length(toJupiter) * KM_PER_LY - 421800)).toBeLessThan(421800 * 0.0045); // its orbit is an ellipse, squashed by 0.4%
     expect(degreesApart(axesNow(io, 9854, at)[0], toJupiter)).toBeLessThan(1e-3);
   });
   it("turn axes that are square and right-handed", () => {

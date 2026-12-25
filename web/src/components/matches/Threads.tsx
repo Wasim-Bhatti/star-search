@@ -3,7 +3,7 @@
 // Gold threads on the map from the chosen star to the stars like it. A match outside the screen gets
 // a dashed thread to the edge with its distance. The threads follow the map's own positions, so they
 // hold through a zoom and through the glide to a chart; the loop stops when nothing has moved for a while.
-import { useEffect, useRef } from "preact/hooks";
+import { useEffect, useRef } from "react";
 import type { Catalogue } from "../../lib/data";
 import { threadTo } from "../../lib/matches/threads";
 import { formatLy } from "../../lib/render";
@@ -78,14 +78,14 @@ export function Threads({ stars, controls, alike }: { stars: Catalogue; controls
 
   if (alike === null) return null;
   return (
-    <svg class="threads" ref={root} aria-hidden="true" focusable="false">
+    <svg className="threads" ref={root} aria-hidden="true" focusable="false">
       {alike.rows.map((r) => (
-        <line class="thread" key={r} hidden />
+        <line className="thread" key={r} {...{ hidden: true }} />
       ))}
       {alike.rows.map((r) => {
         const ly = stars.derived.distLy[r];
         return (
-          <text class="thread__far" key={r} hidden>
+          <text className="thread__far" key={r} {...{ hidden: true }}>
             {ly === ly ? `${formatLy(Number(ly.toPrecision(2)))} ly` : ""}
           </text>
         );

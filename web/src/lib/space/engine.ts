@@ -4,16 +4,18 @@
 // is, and tells the page what is being looked at, pointed at and picked.
 //
 // Approach and trade-offs:
-//   The page (Preact) never runs during a frame. It asks for things ("go there", "stand here")
+//   The page (React) never runs during a frame. It asks for things ("go there", "stand here")
 //   and is told when something it shows has changed. Everything that moves lives here in plain
 //   fields, so sixty frames a second make no garbage. Where the eye is and how it moves is the
 //   pilot's business (pilot.ts); what fingers mean is input.ts's.
 //   What to draw follows from one number, the reach: how far off the thing is that we look at.
 //   Each layer gets an exposure from it (see gl/points.ts). The balls (stars and worlds close
 //   up) are drawn last, farthest first, over the points.
-//   Looking, pointing and picking are three things. You circle the target; the pointer lights up
-//   what is under it; a tap picks it, which shows its card and changes nothing else. Only "fly
-//   there" or a second tap moves you. So a slip of the finger never throws you across the galaxy.
+//   One thing is always locked: the view circles it, and zooming goes to it and back out along the
+//   same line. The pointer lights up what is under it. A tap locks that instead: the view turns to
+//   it and the eye stays put; "fly there" or a second tap takes you to it. Nothing else changes
+//   the lock, the wheel least of all. Close to a world or star a tap only picks, so that a slip of
+//   the finger never costs you what you were looking at.
 //   Nothing is drawn while nothing changes: a still view of the galaxies costs no battery. A
 //   star close up boils, so that keeps going, at 30 frames a second when you are not moving.
 import { formatLy } from "../render";
@@ -36,6 +38,8 @@ import { INTERIORS, drawnTop, paintLayers, starInterior, type Interior } from ".
 import { drawCaptions, drawLabels, drawRing, onPaper, type Fades, type Label, type Paper } from "./labels";
 import { FOV, Pilot, type Goal } from "./pilot";
 import { daysSince2000, LY_PER_AU, orbitPath, PLANET_NAMES } from "./planets";
+import { evenTime } from "./moons";
+import type { WorldLooks, Worlds3, WorldShot } from "./three/worlds";
 import { kindOf, massGuess, starLook, type StarNumbers } from "./starlook";
 import type { Space, SpaceLayer } from "./universe";
 import { axesNow, axesOf, BODIES, bodyNamed, bodyPlace, chance, EARTH_RADIUS_LY, ECLIPTIC_POLE, fromSky, impression, KM_PER_LY, orbitLy, SUN_RADIUS_LY, widestKm, type Body } from "./worlds";
@@ -79,11 +83,18 @@ export type Report = {
   readonly picked: Target | null;
   /** When a tap could have meant several things: which ones, likeliest first. */
   readonly choices: readonly Target[];
+  /** What the view circles, and whether it still does: sliding or flying by hand lets go. */
+  readonly lock: { readonly target: Target; readonly on: boolean };
   /** Is the world or star we look at cut open? */
   readonly inside: boolean;
   /** The deep field: off, closing in on it, or flying through it. */
   readonly stage: "off" | "aim" | "in";
+  /** The day shown, in days since 2000; how many days pass a second; and whether it is simply now. */
+  readonly clock: { readonly days: number; readonly rate: number; readonly live: boolean };
 };
+/** The days our orbits hold for: 1 January 1900 to 1 January 2050. */
+export const FIRST_DAY = -36524.5;
+export const LAST_DAY = 18262.5;
 
 export type StarText = { readonly proper: readonly string[]; readonly name: readonly string[] };
 const SUN_LOOK: StarNumbers = { kelvin: 5772, radiusSuns: 1, lightSuns: 1 };
@@ -99,6 +110,28 @@ const step = (x: number, a: number, b: number): number => {
 };
 /** Like `step`, on powers of ten: distances here span seventeen of them. */
 const logStep = (x: number, a: number, b: number): number => step(Math.log(x), Math.log(a), Math.log(b));
+
+/** Worlds with a map. Saturn waits for its rings, and moons go with their planet: one picture lies over the other, so both must be in the same. */
+const in3 = (b: Body): boolean => b.wears.map !== undefined && b.name !== "Saturn" && (b.orbit === undefined || in3(bodyNamed(b.orbit.of)!));
+/** How bright each is shown, where the usual would burn out its lightest ground. Set by eye beside a photograph of each. */
+const GAIN3: Readonly<Record<string, number>> = { Jupiter: 0.62, Earth: 1.18, Io: 0.58, Europa: 0.7, Ganymede: 0.95 };
+const looksOf = new Map<string, WorldLooks>();
+/** What the WebGPU picture needs to know of a world, once and for all. */
+function looks3(b: Body): WorldLooks {
+  let l = looksOf.get(b.name);
+  if (l !== undefined) return l;
+  const { wears } = b;
+  const style = { ...PLAIN_STYLE, ...b.style };
+  l = {
+    name: b.name, map: wears.map!, relief: wears.relief ?? null, clouds: wears.clouds ?? null, night: wears.night ?? null,
+    tiles: wears.tiles === undefined ? null : { map: wears.tiles.map, across: wears.tiles.across, extra: wears.tiles.extra?.map ?? null, planes: wears.tiles.extra?.planes ?? 1 },
+    flat: b.wide?.flat ?? 1, limb: style.limb, steep: style.steep, gain: GAIN3[b.name] ?? 1.05 * style.gain,
+    // The Earth's numbers: gas from Bodhaine and others (1999), and the usual thin low haze.
+    air: style.air === null ? null : { ...style.air, dust: b.name === "Earth" ? 0.012 : 0 },
+  };
+  looksOf.set(b.name, l);
+  return l;
+}
 
 export const sameTarget = (a: Target | null, b: Target | null): boolean => JSON.stringify(a) === JSON.stringify(b);
 type Near = { readonly target: Target; readonly at: Vec3; readonly score: number };
@@ -132,7 +165,10 @@ export class Universe {
   private picked: Target | null = null;
   private choices: readonly Target[] = [];
   private hover: { readonly target: Target; readonly at: Vec3 } | null = null;
-  private pulled: { target: Target; at: Vec3; until: number } | null = null;
+  /** What the view circles. It becomes the target when the eye has come close enough. */
+  private locked: Target = this.target;
+  /** With nothing locked: the place on the screen that a zoom holds still, and the thing there. */
+  private anchor: { x: number; y: number; at: Vec3; target: Target | null } | null = null;
   /** The deep field: "aim" while the telescope closes in from home, "in" once it can be flown through. */
   private stage: "off" | "aim" | "in" = "off";
   private field: { data: Field; draw: DeepField } | null = null;
@@ -142,7 +178,7 @@ export class Universe {
   /** Brings the field's files; the page gives it, because fetching is not this file's business. */
   bringField: () => Promise<Field> = () => Promise.reject(new Error("no deep field here"));
   /** How far the ball we look at is cut open, and how far it should be. */
-  private open = { share: 0, want: 0, push: 0 };
+  private open = { share: 0, want: 0, push: 0, last: 0 };
   /** Moves the middle of the view out from under the card. */
   private shift: readonly [number, number] = [0, 0];
   private width = 1;
@@ -166,12 +202,30 @@ export class Universe {
   private readonly calm: boolean;
   /** Days since 2000 for the planets. Normally now. */
   days = daysSince2000(new Date());
+  /** The same moment in the even time that orbits and spins are counted in. */
+  private get even(): number {
+    return evenTime(this.days);
+  }
+  private rate = 0;
+  private live = true;
+  /** What the page was last told of the day: a few times a second is enough to read. */
+  private toldDays = this.days;
+  private toldAt = 0;
+  /** The day the drawn orbits are for: they turn a little in a decade. */
+  private orbitsOf = this.days;
   figures = false;
   /** Draw the Earth's clouds. */
   cloudy = true;
   /** Show the Sun as cameras for ultraviolet light do. */
   ultra = false;
   onReport: (r: Report) => void = () => undefined;
+  /** The WebGPU worlds, once they are loaded; until then, and without WebGPU, `bodies` draws every world. */
+  private worlds3: Worlds3 | null = null;
+  private shots3: WorldShot[] = [];
+  useWorlds(w: Worlds3 | null): void {
+    this.worlds3 = w;
+    this.wake();
+  }
 
   constructor(canvas: HTMLCanvasElement, ink: HTMLCanvasElement, stars: Catalogue, space: Space, planets: Planets | null) {
     const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "high-performance" });
@@ -306,7 +360,7 @@ export class Universe {
   placeOf(t: Target): Vec3 {
     switch (t.kind) {
       case "sun": return [0, 0, 0];
-      case "body": return bodyPlace(bodyNamed(t.name)!, this.days);
+      case "body": return bodyPlace(bodyNamed(t.name)!, this.even);
       case "star": return this.starPlace(t.row);
       case "planet": return this.planetPlace(t.row, t.index).at;
       case "deep": {
@@ -386,12 +440,12 @@ export class Universe {
     if (t.kind === "scene" && t.id === "deep") return void this.openField();
     this.stage = "off";
     this.after = null;
-    this.target = t;
+    this.target = this.locked = t;
     this.picked = null;
     this.choices = [];
     this.hover = null;
-    this.pulled = null;
-    this.open = { share: 0, want: 0, push: 0 };
+    this.anchor = null;
+    this.open = { share: 0, want: 0, push: 0, last: 0 };
     this.pack(t);
     this.pilot.fly(this.goalFor(t), performance.now());
     this.labelled = 0;
@@ -414,10 +468,10 @@ export class Universe {
   }
   /** From wherever we are: home, then up to the telescope, then into the picture. */
   private async openField(): Promise<void> {
-    this.target = { kind: "scene", id: "deep" };
+    this.target = this.locked = { kind: "scene", id: "deep" };
     this.picked = null;
     this.choices = [];
-    this.open = { share: 0, want: 0, push: 0 };
+    this.open = { share: 0, want: 0, push: 0, last: 0 };
     const sheet = this.wear("deepfield");
     if (this.field === null) {
       const data = await this.bringField();
@@ -450,7 +504,7 @@ export class Universe {
     const { at, radius } = fieldPlace(this.field.data, t.index, STRETCH);
     const eye = this.pilot.look().eye;
     const way = unit(minus(at, eye));
-    this.target = t;
+    this.target = this.locked = t;
     this.picked = null;
     this.choices = [];
     this.pilot.fly(this.fieldLook(this.field.data, way, minus(at, scaled(way, radius * 7)), FOV), performance.now(), 4e8);
@@ -468,11 +522,35 @@ export class Universe {
     this.pilot.fly({ ...goal, pose: { ...goal.pose, dist: Math.max(own.reach * 2.4, 1e-6) } }, performance.now());
   }
 
-  /** Marks a thing without going there. */
+  /** Marks a thing without going there, and locks on to it unless that would take a close-up away. */
   pick(t: Target | null, choices: readonly Target[] = []): void {
     this.picked = t === null || sameTarget(t, this.target) ? null : this.asGalaxy(t);
     this.choices = choices;
+    if (t !== null && !this.closeUp()) this.lockOn(this.asGalaxy(t));
     this.wake();
+  }
+  /** The view turns to this and circles it from now on. The eye stays where it is. */
+  lockOn(t: Target = this.locked): void {
+    if (this.stage !== "off" || this.pilot.standing) return;
+    if (this.open.want === 1) this.lookInside(false, false);
+    const goal = this.goalFor(t);
+    this.locked = t;
+    this.anchor = null;
+    this.pack(t);
+    this.pilot.lock(goal.pose.focus, goal.radius, goal.floor);
+    this.labelled = 0;
+    this.wake();
+  }
+  /** The locked thing becomes the one the page is about, once the eye is near it. */
+  private nearLocked(): void {
+    const { pilot, locked } = this;
+    if (pilot.travelling || pilot.loose || this.stage !== "off" || sameTarget(locked, this.target)) return;
+    const goal = this.goalFor(locked);
+    if (pilot.pose.dist > Math.max(goal.pose.dist * 1.6, goal.radius * 1500)) return;
+    this.target = locked;
+    this.picked = null;
+    this.choices = [];
+    this.labelled = 0;
   }
 
   private readonly markGalaxy = new Map<number, number>();
@@ -504,7 +582,7 @@ export class Universe {
     if (on === this.pilot.standing) return;
     if (!on) return this.go(this.target);
     const focus = this.placeOf(this.target);
-    this.open = { share: 0, want: 0, push: 0 };
+    this.open = { share: 0, want: 0, push: 0, last: 0 };
     // Looking home: towards the Sun, or towards the Milky Way's centre when we are at home.
     const toHome = length(focus) > 0.1 ? scaled(focus, -1) : ([1, 0.12, 0.02] as const);
     const { yaw, pitch } = anglesFor(scaled(toHome, -1), GALAXY_UP);
@@ -536,8 +614,8 @@ export class Universe {
       if (pilot.loose || pilot.travelling) pilot.arrive({ ...whole, pose: { ...whole.pose, yaw: pilot.pose.yaw } });
       if (move) {
         const dist = (this.width < this.height ? 2.3 * (this.height / this.width) * 0.8 : 3.05) * whole.radius;
-        pilot.fly({ ...whole, radius: core, floor: core * 0.35, pose: { ...pilot.pose, focus: whole.pose.focus, dist, pitch: Math.max(-0.3, Math.min(0.34, pilot.pose.pitch)) } }, performance.now());
-      } else pilot.adopt(whole.pose.focus, core, core * 0.35);
+        pilot.fly({ ...whole, radius: core, floor: whole.radius * 1.25 - core, pose: { ...pilot.pose, focus: whole.pose.focus, dist, pitch: Math.max(-0.3, Math.min(0.34, pilot.pose.pitch)) } }, performance.now());
+      } else pilot.adopt(whole.pose.focus, core, whole.radius * 1.25 - core); // never so near that the layers fill the screen
     } else if (move) this.pilot.fly({ ...whole, pose: { ...this.pilot.pose, focus: whole.pose.focus, dist: Math.max(whole.pose.dist * 0.8, this.pilot.pose.dist) } }, performance.now());
     else this.pilot.adopt(whole.pose.focus, whole.radius, whole.floor);
     if (this.calm) this.open.share = this.open.want;
@@ -570,22 +648,24 @@ export class Universe {
       }
     } else if (pilot.standing) pilot.zoom(factor);
     else {
-      const now = performance.now();
+      // why: a wheel or trackpad runs on after the hand has stopped, and must not end the flight just begun.
+      if (pilot.travelling && pilot.progress(performance.now()) < 0.35) return;
       if (factor < 1 && pilot.atFloor() && this.interior() !== null && this.open.want === 0) {
-        // Pushing on at the ground opens it.
-        this.open.push -= Math.log(factor);
+        // Pushing on at the ground opens it, after a moment's rest: a long zoom in ends at the ground.
+        const now = performance.now();
+        if (now - this.open.last > 350) this.open.push = 1e-9;
+        if (this.open.push > 0) this.open.push -= Math.log(factor);
+        this.open.last = now;
         if (this.open.push > 0.7) this.lookInside(true, false);
-      } else this.open.push = 0;
+      } else [this.open.push, this.open.last] = [0, performance.now()];
       if (factor > 1 && this.open.want === 1 && pilot.pose.dist > 4.2 * this.radiusOf(this.target)) this.lookInside(false, false);
-      if (factor < 1 && x !== null && y !== null && this.open.want === 0) {
-        if (this.pulled === null || now > this.pulled.until) {
+      if (this.locked.kind === "scene" && x !== null && y !== null) {
+        // Nothing is locked: hold still whatever is under the pointer, until the pointer moves.
+        if (this.anchor === null || Math.hypot(x - this.anchor.x, y - this.anchor.y) > 6) {
           const found = this.near(x, y)[0];
-          this.pulled = found === undefined || sameTarget(found.target, this.target) ? null : { target: found.target, at: found.at, until: 0 };
+          this.anchor = { x, y, at: found?.at ?? this.onFocusPlane(x, y), target: found?.target ?? null };
         }
-        if (this.pulled !== null) {
-          this.pulled.until = now + 450;
-          pilot.zoom(factor, this.pulled.at, true);
-        } else pilot.zoom(factor, pilot.radius > 0 ? null : this.onFocusPlane(x, y));
+        pilot.zoom(factor, this.anchor.at);
       } else pilot.zoom(factor);
     }
     this.wake();
@@ -630,7 +710,7 @@ export class Universe {
         this.wake();
       },
       turn: (dx, dy, at) => {
-        this.hover = null;
+        this.hover = this.anchor = null;
         pilot.turn(dx, dy, this.height, at);
         this.wake();
       },
@@ -638,13 +718,16 @@ export class Universe {
         pilot.release(at);
         this.wake();
       },
-      pan: (dx, dy) => {
+      pan: (dx, dy, touch) => {
+        // Two fingers never slide a locked thing away: every pinch has a little slide in it.
+        if (touch && this.locked.kind !== "scene" && !pilot.loose) return;
+        this.anchor = null;
         if (this.open.want === 0) pilot.pan(dx, dy, this.height);
         this.wake();
       },
       zoom: (factor, x, y) => this.zoom(factor, x, y),
       point: (x, y) => {
-        if (pilot.travelling) return;
+        if (pilot.travelling || this.open.want === 1) return;
         const best = this.near(x, y)[0];
         const found = best === undefined || sameTarget(best.target, this.target) ? null : best;
         if (sameTarget(found?.target ?? null, this.hover?.target ?? null)) return;
@@ -659,10 +742,7 @@ export class Universe {
       tap: (x, y, twice, touch) => {
         const found = this.near(x, y, touch ? 30 : 20);
         const best = found[0];
-        if (best === undefined) {
-          if (!twice) this.pick(null);
-          return;
-        }
+        if (best === undefined) return; // why: a tap on nothing used to drop what was picked
         if (twice || sameTarget(this.asGalaxy(best.target), this.picked)) return this.go(this.picked ?? best.target);
         // Things nearly as close to the finger as the best one: ask which was meant.
         const close = found.filter((n) => n.score < best.score + (touch ? 10 : 5)).slice(0, 5).map((n) => n.target);
@@ -684,6 +764,7 @@ export class Universe {
             const best = this.near((this.width / 2) * (1 + this.shift[0]), (this.height / 2) * (1 - this.shift[1]), 120).find((n) => !sameTarget(n.target, this.target));
             if (best !== undefined) this.pick(best.target);
           },
+          f: () => this.lockOn(),
           Escape: () => {
             pilot.interrupt();
             this.pick(null);
@@ -704,6 +785,7 @@ export class Universe {
   private thrust(seconds: number): void {
     if (this.keys.size === 0) return;
     const on = (k: string): number => (this.keys.has(k) ? 1 : 0);
+    this.anchor = null;
     if (this.open.want === 1) this.lookInside(false, false);
     if (this.stage === "in") {
       const l = this.pilot.look();
@@ -711,6 +793,42 @@ export class Universe {
       return this.pilot.push(plus(plus(scaled(l.ahead, (on("w") - on("s")) * k), scaled(l.right, (on("d") - on("a")) * k)), scaled(l.up, (on("e") - on("q")) * k)));
     }
     this.pilot.thrust(on("w") - on("s"), on("d") - on("a"), on("e") - on("q"), seconds);
+  }
+
+  // ---- time --------------------------------------------------------------------------------
+
+  /** Sets the day and how many days pass each second. */
+  setTime(days: number, rate: number): void {
+    this.days = this.toldDays = Math.max(FIRST_DAY, Math.min(LAST_DAY, days));
+    this.rate = rate;
+    this.live = false;
+    this.keepUp();
+    this.wake();
+  }
+  /** Back to this moment, at the speed of ordinary clocks. */
+  setNow(): void {
+    this.setTime(daysSince2000(new Date()), 0);
+    this.live = true;
+  }
+  /** Moves the clock on. True while the worlds visibly move. */
+  private passTime(now: number, gone: number): boolean {
+    // why not in flight: the place we are flying to must hold still until we are there.
+    if (this.pilot.travelling || this.stage !== "off") return false;
+    if (this.live) this.days = daysSince2000(new Date());
+    else if (this.rate !== 0) {
+      this.days = Math.max(FIRST_DAY, Math.min(LAST_DAY, this.days + this.rate * gone));
+      if (this.days === FIRST_DAY || this.days === LAST_DAY) this.rate = 0;
+    }
+    if (now - this.toldAt > 120) [this.toldDays, this.toldAt] = [this.days, now];
+    this.keepUp();
+    return this.rate !== 0;
+  }
+  /** What we circle or stand on moves, so the eye moves with it. */
+  private keepUp(): void {
+    if (this.locked.kind !== "body") return;
+    const at = this.placeOf(this.locked);
+    if (this.pilot.standing) this.pilot.pose = { ...this.pilot.pose, focus: at };
+    else this.pilot.follow(at);
   }
 
   // ---- the clock ---------------------------------------------------------------------------
@@ -729,9 +847,11 @@ export class Universe {
     const gone = Math.min(0.1, (now - this.lastTime) / 1000);
     this.lastTime = now;
     this.thrust(gone);
+    const passing = this.passTime(now, gone);
     const before = this.pilot.look().eye;
-    const alive = this.pilot.advance(now, gone) || this.keys.size > 0;
-    this.catchPulled();
+    const alive = this.pilot.advance(now, gone) || this.keys.size > 0 || passing;
+    this.catchAnchor();
+    this.nearLocked();
     if (this.after !== null && !this.pilot.travelling) {
       const next = this.after;
       this.after = null;
@@ -749,17 +869,13 @@ export class Universe {
     if ((alive || fading || this.moving || (close && !this.calm)) && this.frame === 0 && !document.hidden) this.frame = requestAnimationFrame(this.tick);
   };
 
-  /** A zoom that has nearly reached the thing it was pulled to now circles that thing. */
-  private catchPulled(): void {
-    const { pilot, pulled } = this;
-    if (pulled === null || !pilot.loose || length(minus(pulled.at, pilot.pose.focus)) > 0.02 * pilot.pose.dist) return;
-    const t = this.asGalaxy(pulled.target);
-    const goal = this.goalFor(t);
-    this.target = t;
-    this.picked = null;
-    this.pulled = null;
-    pilot.adopt(goal.pose.focus, goal.radius, goal.floor);
-    this.labelled = 0;
+  /** A zoom that has come close to the thing under the pointer locks on to it. */
+  private catchAnchor(): void {
+    const t = this.anchor?.target ?? null;
+    if (t === null || this.pilot.travelling || this.stage !== "off" || this.pilot.standing) return;
+    const thing = this.asGalaxy(t);
+    const goal = this.goalFor(thing);
+    if (length(minus(goal.pose.focus, this.pilot.look().eye)) < Math.max(goal.pose.dist * 1.5, goal.radius * 1200)) this.lockOn(thing);
   }
 
   /** Moves on what eases by itself: the cut, the arrival's flash. True while something does. */
@@ -871,7 +987,10 @@ export class Universe {
 
     if (this.own !== null) this.points.drawOwn(v, R);
     this.drawLines(v, reach, eyeFar);
+    this.shots3 = [];
     if (!pilot.standing) this.drawBalls({ view: v, pixelAngle, width: W, height: H, time }, gone);
+    this.worlds3?.resize(W, H);
+    this.worlds3?.draw(this.shots3, { focal: v.focal, shift: this.shift, pixelAngle });
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
     const middle = warp > 0.01 ? Warp.middle(look, v.focal, this.shift, pilot.heading) : null;
@@ -888,6 +1007,7 @@ export class Universe {
   private drawField(v: PointView, now: number, gone: number, warp: number, W: number, H: number): void {
     const { finisher, gl, pilot } = this;
     const aim = this.stage === "aim";
+    this.worlds3?.draw([], { focal: v.focal, shift: this.shift, pixelAngle: 1 });
     finisher.begin();
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
@@ -931,9 +1051,10 @@ export class Universe {
     const solar = logStep(Math.max(reach, 1e-9), 3e-7, 6e-6) * (1 - logStep(Math.max(reach, 1e-9), 4e-3, 5e-2)) * (eyeFar < 0.5 ? 1 : 0);
     if (solar > 0.01)
       for (const name of PLANET_NAMES) {
-        if (!this.lines.has(name)) this.lines.set(name, orbitPath(name, this.days, 512), [0, 0, 0], LY_PER_AU, true);
+        if (!this.lines.has(name) || Math.abs(this.days - this.orbitsOf) > 3000) this.lines.set(name, orbitPath(name, this.days, 512), [0, 0, 0], LY_PER_AU, true);
         this.lines.draw(name, v, name === "Pluto" ? [0.03 * solar, 0.03 * solar, 0.035 * solar] : [0.09 * solar, 0.085 * solar, 0.075 * solar]);
       }
+    if (solar > 0.01 && Math.abs(this.days - this.orbitsOf) > 3000) this.orbitsOf = this.days;
     const t = this.target;
     if (t.kind === "star" || t.kind === "planet") {
       const s = this.starPlace(t.row);
@@ -1003,7 +1124,7 @@ export class Universe {
       const look = this.lookFor(numbers, seed);
       const sun = numbers === SUN_LOOK;
       const turned = (): Ball["axes"] => {
-        if (sun) return axesOf({ spin: SUN_SPIN }, this.days);
+        if (sun) return axesOf({ spin: SUN_SPIN }, this.even);
         const axes = basisFor([chance(`t${seed}`, 1) - 0.5, chance(`t${seed}`, 2) - 0.5, 1]);
         const a = time * 0.012;
         const mix = (p: Vec3, q: Vec3): Vec3 => plus(scaled(p, Math.cos(a)), scaled(q, Math.sin(a)));
@@ -1017,7 +1138,7 @@ export class Universe {
     if (length(eye) < 0.3) {
       star([0, 0, 0], SUN_LOOK, 3.7, t.kind === "sun");
       for (const b of BODIES) {
-        const at = bodyPlace(b, this.days);
+        const at = bodyPlace(b, this.even);
         add(at, widestKm(b) / KM_PER_LY, b.style.rings ? 2.4 : 1, (ball, big) => {
           const mine = t.kind === "body" && t.name === b.name;
           if (mine && b.wears.tiles !== undefined && big > 350) tiled = true;
@@ -1091,10 +1212,31 @@ export class Universe {
       rings: wears.rings !== undefined ? this.wear(wears.rings) : null,
       tiles: mine ? (wears.tiles ?? null) : null,
     };
-    const axes = axesNow(b, this.days, at);
+    const axes = axesNow(b, this.even, at);
     const style = { ...PLAIN_STYLE, ...b.style, flat: b.wide?.flat ?? 1 };
+    if (this.worlds3 !== null && big > 6 && this.pilot.warp < 0.02 && in3(b) && !(mine && this.open.share > 0)) {
+      const looks = looks3(b);
+      if (this.worlds3.has(looks)) {
+        this.shots3.push(this.shotOf(s, ball, b, looks, axes, at, big));
+        // What is behind it must not shine through: a black ball in the main picture.
+        return this.bodies.drawWorld(s, { ...ball, axes }, { ...style, look: "ground", air: null, gain: 0, steep: 0 }, {}, axes[0], WHITE, 0, null);
+      }
+    }
     if (mine && wears.tiles !== undefined && big > 350) this.wantTiles(s, { ...ball, axes }, style.flat, wears.tiles);
     this.bodies.drawWorld(s, { ...ball, axes }, style, pictures, scaled(at, -1 / length(at)), WHITE, this.cloudy ? 1 : 0, mine ? this.cut(axes, at, style.flat) : null);
+  }
+
+  /** The same world for the WebGPU picture: everything in its own axes and radii. */
+  private shotOf(s: Shot, ball: Omit<Ball, "axes">, b: Body, looks: WorldLooks, axes: Ball["axes"], at: Vec3, big: number): WorldShot {
+    const own = (a: Vec3): Vec3 => axes.map((x) => dot(x, a)) as unknown as Vec3;
+    const l = s.view.look;
+    // Whatever could stand between it and the Sun: its planet, or its moons.
+    const near = BODIES.filter((o) => o !== b && (b.orbit === undefined ? o.orbit?.of === b.name : o.name === b.orbit.of)).slice(0, 4);
+    return {
+      looks, big, cloudy: this.cloudy, eye: own(scaled(ball.from, -1 / ball.radiusLy)), right: own(l.right), up: own(l.up), ahead: own(l.ahead),
+      sun: own(scaled(at, -1 / length(at))), sunWide: SUN_RADIUS_LY / length(at),
+      bodies: near.map((o) => [...own(scaled(minus(bodyPlace(o, this.even), at), 1 / ball.radiusLy)), o.radiusKm / KM_PER_LY / ball.radiusLy] as const),
+    };
   }
 
   /** Asks for the pieces of ground in view: rays through a grid of points on the screen, nearest the middle first. */
@@ -1128,7 +1270,7 @@ export class Universe {
 
   private write(look: Look, f: number, now: number, gone: number): void {
     const { pilot, ink } = this;
-    if (now - this.labelled > 260) {
+    if (now - this.labelled > (this.rate === 0 ? 260 : 0)) { // names go along with worlds that move
       this.labelled = now;
       this.labels = this.choose(look, f);
     }
@@ -1144,14 +1286,16 @@ export class Universe {
       const size = (r / Math.sqrt(Math.max(m.depth ** 2 - r * r, 1e-300))) * f * (this.height / 2);
       drawCaptions(paper, this.captions, Number.isFinite(size) ? m.x + size : this.width, (open - 0.6) / 0.4);
     }
-    const ring = (t: Target, picked: boolean) => {
+    const ring = (t: Target, picked: boolean, words = true) => {
       const at = this.placeOf(t);
       const far = length(minus(at, look.eye));
       const size = (this.radiusOf(t) / far) * f * (this.height / 2);
-      drawRing(paper, at, size, this.nameOf(t) || "A galaxy", this.howFar(far), picked, picked && !this.calm ? now / 2600 : 0.785);
+      drawRing(paper, at, size, words ? this.nameOf(t) || "A galaxy" : "", words ? this.howFar(far) : "", picked, picked && !this.calm ? now / 2600 : 0.785);
     };
     if (pilot.travelling) return;
     if (this.hover !== null && !sameTarget(this.hover.target, this.picked)) ring(this.hover.target, false);
+    // From far off, a ring keeps showing what is locked.
+    if (this.picked === null && this.locked.kind !== "scene" && !pilot.loose && !pilot.standing && !pilot.travelling && (this.radiusOf(this.locked) / pilot.pose.dist) * f * (this.height / 2) < 5) ring(this.locked, true, false); // its name is there already
     if (this.picked !== null) {
       ring(this.picked, true);
       this.inkAlive ||= !this.calm;
@@ -1183,7 +1327,7 @@ export class Universe {
     if (length(look.eye) < 0.05 && !this.pilot.standing) {
       if (t.kind !== "sun") out.push({ text: "Sun", at: [0, 0, 0], strong: false, offset: 0 });
       for (const b of BODIES) {
-        const at = bodyPlace(b, this.days);
+        const at = bodyPlace(b, this.even);
         const far = length(minus(at, look.eye));
         const share = b.orbit === undefined ? 1 : (b.orbit.km / KM_PER_LY / far) * f;
         const isTarget = t.kind === "body" && t.name === b.name;
@@ -1304,7 +1448,9 @@ export class Universe {
     const r: Report = {
       target: this.target, standing: pilot.standing && this.stage === "off", reachLy: round(pilot.reach()), fromSunLy: round(eyeFar),
       flying: pilot.travelling, speed: pilot.travelling ? Number(pilot.speed.toPrecision(1)) : 0,
-      picked: this.picked, choices: this.choices, inside: this.open.want === 1, stage: this.stage,
+      picked: this.picked, choices: this.choices,
+      lock: { target: this.locked, on: !pilot.loose || this.locked.kind === "scene" }, inside: this.open.want === 1, stage: this.stage,
+      clock: { days: Number(this.toldDays.toFixed(3)), rate: this.rate, live: this.live },
     };
     const key = JSON.stringify(r);
     if (key === this.told) return;
@@ -1327,7 +1473,7 @@ export class Universe {
     };
     const reach = Math.max(this.pilot.reach(), 12);
     if (length(look.eye) < 0.5) for (const b of BODIES) {
-      const at = bodyPlace(b, this.days);
+      const at = bodyPlace(b, this.even);
       const share = b.orbit === undefined ? 1 : (b.orbit.km / KM_PER_LY / length(minus(at, look.eye))) * f;
       if (share > 0.06) offer(at, { kind: "body", name: b.name }, b.orbit === undefined ? 6 : 3, widestKm(b) / KM_PER_LY);
     }
@@ -1387,9 +1533,10 @@ export class Universe {
 
   /** For the tests and for taking pictures: put the camera somewhere, with no flight. */
   jump(t: Target, change: Partial<Pose> = {}): void {
-    this.target = t;
+    this.target = this.locked = t;
+    this.anchor = null;
     this.stage = "off";
-    this.open = { share: 0, want: 0, push: 0 };
+    this.open = { share: 0, want: 0, push: 0, last: 0 };
     const goal = this.goalFor(t);
     this.pilot.arrive({ ...goal, pose: { ...goal.pose, ...change }, standing: change.dist === 0 });
     this.labelled = 0;

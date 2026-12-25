@@ -14,7 +14,7 @@ Read first, in this order: `docs/architecture/stack.md` ("The map's front end"),
 ## The stack, in one paragraph
 
 A static site built by **Vite 8.4.2** from **TypeScript 7.0.2**. The interface over the
-map is **Preact 11.3.0** components with hooks (`import { useState } from
+map is **React 19.3.1** (Preact until 2026-12-24) components with hooks (`import { useState } from
 "preact/hooks"`; JSX with `jsxImportSource: "preact"`). The stars are drawn with plain
 WebGL2. The text pages are static HTML. Output goes to `web/dist/`, deployed to
 **Vercel** with the headers in `web/vercel.json`. No other runtime library.
@@ -78,7 +78,7 @@ What has not been tried outside this workspace's Chromium is listed in
   and simple even to a 12 year old" (Wasim, 2026-12-14). One idea per sentence, everyday
   words first, the technical term second and only where it helps.
 - **The JavaScript budget**: `npm run measure` (F0's `web/scripts/measure-js.mjs`) on the
-  production build stays at or under **150 kB gzip level 9** for the map page, counting
+  production build stays at or under **200 kB gzip level 9** (150 until 2026-12-24) for the map page, counting
   every JavaScript file it can load and any inline script (`stack.md`). Report the
   number before and after your change.
 - **The security policy holds**: no inline `<script>`, no inline `style="..."`

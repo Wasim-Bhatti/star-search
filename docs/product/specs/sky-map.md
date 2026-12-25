@@ -28,7 +28,7 @@ One map with Earth at the centre, from the nearest star to the oldest light. Eve
 - On a chart, names, picking and rings follow the stars to their places.
 - Drawn with WebGL2. Without it, a still Canvas 2D map of the stars appears, without the outer layers. A lost WebGL context is recovered.
 - With "reduce motion" on, nothing moves.
-- All the JavaScript the first page loads stays under 150 kB gzip (`npm run measure`).
+- All the JavaScript the first page loads stays under 200 kB gzip (`npm run measure`).
 - Colour contrast meets WCAG 2.2 AA, held by `npm run contrast`.
 
 ## Search, filter, link
