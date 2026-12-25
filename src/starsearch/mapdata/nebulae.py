@@ -118,9 +118,13 @@ REMNANTS = [
     ("Vela Supernova Remnant", "", "G263.9-3.3"),
     ("Jellyfish Nebula", "IC 443", "G189.1+3.0"),
     ("Simeis 147", "Spaghetti Nebula", "G180.0-1.7"),
-    ("3C 58", "SN 1181", "G130.7+3.1"),
+    ("3C 58", "", "G130.7+3.1"),
     ("W44", "", "G34.7-0.4"),
 ]
+#: Remnants whose year in Green's list is no longer believed, by their place in it.
+#: why: 3C 58 was long tied to the explosion seen in 1181. Its gas moves as if it were far older,
+#: and Ritter et al. 2021 (ApJL 918, L33) found a better match, Pa 30. So it gets no age.
+DOUBTED = {"G130.7+3.1"}
 #: Famous dying stars, by the name in the list.
 DYING = [
     ("Ring Nebula", "M 57", "NGC 6720"),
@@ -311,8 +315,9 @@ def remnants(distances, green) -> list[dict]:
         if name == also:
             also = ""
         age, clock = None, "seen"
-        if m := re.search(r"\bSN ?(\d{3,4})\b", f"{g['Names']} {name}"):
-            age = NOW - int(m.group(1))
+        seen = re.search(r"\bSN ?(\d{3,4})\b", f"{g['Names']} {name}")
+        if seen and place not in DOUBTED:
+            age = NOW - int(seen.group(1))
         elif place == "G111.7-2.1":
             age, clock = NOW - 1672, "fesen"
         elif place == "G74.0-8.5":
