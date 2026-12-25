@@ -27,7 +27,7 @@ import { bind, NOISE, Program, SCREEN_VERTEX, type GL } from "./kit";
 
 /** Where the arms run; used by the gas and by the stars alike, or they would come apart. */
 const SHAPE = `
-uniform float uArms, uWind, uBar, uBroken, uSeed, uBulgeWide, uThick, uForm; uniform vec3 uFrom;
+uniform float uArms, uWind, uBar, uBroken, uSeed, uBulgeWide, uCore, uThick, uForm; uniform vec3 uFrom;
 /** How strong the arms are at a place in the plane: x the arm, y the dust lane on its inner edge. */
 vec2 armsAt(vec2 p, float wander) {
   if (uArms < 0.5) return vec2(0.55, 0.3);
@@ -54,7 +54,7 @@ float ball(vec3 d, float from, float to) {
   for (int i = 0; i < 8; i++) {
     float A = miss + a * a;
     sum += share * a * a * max(upTo(t1, A) - upTo(t0, A), 0.0);
-    a *= 0.32; share *= 0.165;
+    a *= 0.32; share *= uCore;
   }
   return sum / k;
 }
@@ -253,7 +253,7 @@ export class Galaxies {
     const { recipe: r } = g;
     return {
       uFrom: g.from, uRight: g.right, uUp: g.up, uAhead: g.ahead, uFocal: g.focal, uShift: g.shift, uForm: r.form === "round" ? 0 : r.form === "disc" ? 1 : 2,
-      uArms: r.arms, uWind: r.pitch > 0 ? 1 / Math.tan((r.pitch * Math.PI) / 180) : 0, uBar: r.bar, uBroken: r.broken, uSeed: g.seed, uBulge: r.bulge, uBulgeWide: r.bulgeWide,
+      uArms: r.arms, uWind: r.pitch > 0 ? 1 / Math.tan((r.pitch * Math.PI) / 180) : 0, uBar: r.bar, uBroken: r.broken, uSeed: g.seed, uBulge: r.bulge, uBulgeWide: r.bulgeWide, uCore: r.core,
       uFlat: r.flat, uThick: r.form === "ragged" ? 0.05 : 0.016, uGas: r.gas, uDust: r.dust,
     };
   }

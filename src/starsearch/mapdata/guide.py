@@ -77,6 +77,29 @@ WORLDS = {
     "Callisto": "Callisto (moon)", "Enceladus": "Enceladus", "Titan": "Titan (moon)",
     "Triton": "Triton (moon)",
 }  # fmt: skip
+#: Small galaxies near us, which Wikidata seldom numbers. Chosen by hand and each one read, because
+#: a name alone misleads: "Carina II" is a car.
+SAME = """Antlia Dwarf|Aquarius Dwarf|Aquarius II|Antlia II|Canes Venatici I|Canes Venatici II
+Carina III|Cetus Dwarf|Draco Dwarf|Eridanus II|Fornax Dwarf|KKR 25|Large Magellanic Cloud|Leo A
+Leo T|Phoenix Dwarf|Pisces II|Reticulum II|Segue 1|Segue 2|Sextans A|Sextans B
+Small Magellanic Cloud|Tucana Dwarf|Tucana IV|UKS 2323-326|Ursa Minor Dwarf|Willman 1
+Andromeda I|Andromeda II|Andromeda III|Andromeda V|Andromeda IX|Andromeda X|Andromeda XI
+Andromeda XIV|Andromeda XVII|Andromeda XVIII|Andromeda XIX|Andromeda XXI|Andromeda XXII"""
+DWARFS = {n: n for n in re.split(r"[|\n]", SAME)} | {
+    "Andromeda VI": "Pegasus Dwarf Spheroidal Galaxy", "Andromeda VII": "Cassiopeia Dwarf",
+    "Bootes I": "Boötes I", "Bootes II": "Boötes II", "Bootes III": "Boötes III",
+    "Carina Dwarf": "Carina Dwarf Spheroidal Galaxy",
+    "Coma Berenices Dwarf": "Coma Berenices (dwarf galaxy)", "Crater II": "Crater 2 Dwarf",
+    "GR 8": "GR 8 (galaxy)", "Hercules Dwarf": "Hercules (dwarf galaxy)",
+    "LGS 3": "Pisces Dwarf", "Leo I": "Leo I (dwarf galaxy)", "Leo II": "Leo II (dwarf galaxy)",
+    "Leo IV": "Leo IV (dwarf galaxy)", "Leo V": "Leo V (dwarf galaxy)",
+    "Pegasus Dwarf": "Pegasus Dwarf Irregular Galaxy",
+    "Sagittarius Dwarf": "Sagittarius Dwarf Spheroidal Galaxy",
+    "Sagittarius Dwarf Irregular": "Sagittarius Dwarf Irregular Galaxy",
+    "Sculptor Dwarf": "Sculptor Dwarf Galaxy", "Sextans Dwarf": "Sextans Dwarf Spheroidal",
+    "Ursa Major I": "Ursa Major I Dwarf", "Ursa Major II": "Ursa Major II Dwarf",
+    "WLM": "Wolf–Lundmark–Melotte",
+}  # fmt: skip
 Ask = Callable[[str, str], str]
 
 
@@ -184,6 +207,8 @@ def match(answers: dict[str, list[dict]], ngc: dict[str, dict], ours: dict) -> d
             if a is None and layer == "galaxies":
                 p = re.fullmatch(r"PGC (\d+)", name)
                 a = by_pgc.get(entry["pgc"] if entry else int(p[1]) if p else None)
+            if a is None and layer == "galaxies" and name in DWARFS:
+                a = {"title": DWARFS[name], "known": 0}
             if a is None and not (entry and entry["also"]):
                 continue
             extra = {k: entry[k] for k in ("mag", "also") if entry and entry[k]}

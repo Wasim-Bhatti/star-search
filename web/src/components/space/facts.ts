@@ -90,7 +90,7 @@ export function planetCard(p: Planet, warmth: number, orbitAu: number, starName:
   };
 }
 
-const GALAXY_KINDS = ["a galaxy", "a round (elliptical) galaxy", "a lens-shaped galaxy", "a spiral galaxy", "a barred spiral galaxy", "a galaxy with no clear shape"] as const;
+const GALAXY_KINDS = ["a galaxy", "a round (elliptical) galaxy", "a lens-shaped galaxy", "a spiral galaxy", "a barred spiral galaxy", "a galaxy with no clear shape", "a dwarf galaxy: round, very faint and with few stars"] as const;
 export function galaxyCard(name: string, code: number, radiusLy: number | null, ly: number): Card {
   const kind = GALAXY_KINDS[code] ?? GALAXY_KINDS[0];
   return {
@@ -106,6 +106,8 @@ export function galaxyCard(name: string, code: number, radiusLy: number | null, 
         ? "Only its place is measured. The rest is a guess: a common size, and a likely type."
         : code === 0
           ? "Its place, size and tilt are measured. Its type is a guess."
+          : code === 6
+            ? "Its place, size and type are measured. It is drawn much brighter than your eyes would see it."
           : "Its place, size, type and tilt are measured. What you see is a model built from those numbers."} Its single stars are not in our data, so every star and cloud you meet inside it is drawn, not observed. In wide views galaxies are drawn up to 24 times too big, so that you can see them.`,
   };
 }

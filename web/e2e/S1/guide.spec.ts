@@ -72,7 +72,7 @@ test("a mission is done by going there, however you go, and stays done", async (
   await book.getByRole("button", { name: "Keep it" }).click();
   await expect(book).toContainText("1 of 12 done");
   await tab(page, "Field guide").click();
-  await expect(book).toContainText("You have been to 1 of 22 kinds");
+  await expect(book).toContainText("You have been to 1 of 23 kinds");
   await book.getByRole("button", { name: "Show me: Globular cluster" }).click();
   await expect(page.getByText("New in your field guide: Globular cluster.")).toBeVisible({ timeout: 40_000 });
 });

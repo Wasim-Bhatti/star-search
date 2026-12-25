@@ -8,6 +8,9 @@
 //   and the engine read. What is worked out by us says from what, and what is a guess says so:
 //   a list of sources that leaves out the guesses would be worse than none.
 import { describeStar, figureInput, loadPanelData, type PanelData } from "../panel";
+import { fetchSource } from "../../lib/data";
+import { DEEP_BASE, loadDeepSky } from "../../lib/deep";
+import type { DeepLayer } from "../../lib/deep/deep";
 import { formatLy } from "../../lib/render";
 import type { Target } from "../../lib/space/engine";
 import { bodyNamed } from "../../lib/space/worlds";
@@ -68,11 +71,14 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
     line("How far away", lightYears(u.fieldFacts(t.index)?.ly ?? NaN), "Rafelski and others 2015, from its spectrum or its colours", "field"),
   ];
   if (t.kind === "scene" || t.kind === "own") return [];
-  return deepLines(t, w);
+  return deepLines(t, w, await newcomers());
 }
+/** Galaxies from this row on come from another list, and that list measured their width in another way. */
+let asked: Promise<DeepLayer["added"]> | null = null;
+const newcomers = (): Promise<DeepLayer["added"]> => (asked ??= loadDeepSky(fetchSource(DEEP_BASE)).then((d) => d.index.layers.get("galaxies")?.added).catch((e: unknown) => { asked = null; throw e; }));
 
 /** Clusters, galaxies and the landmarks among them. */
-function deepLines(t: Target & { kind: "deep" | "mark" }, w: World): Cited[] {
+function deepLines(t: Target & { kind: "deep" | "mark" }, w: World, added: DeepLayer["added"]): Cited[] {
   const u = w.universe;
   const { ly } = numbersOf(t, w);
   const mark = t.kind === "mark" ? w.space.index.landmarks[t.index] : null;
@@ -90,9 +96,15 @@ function deepLines(t: Target & { kind: "deep" | "mark" }, w: World): Cited[] {
       ...(n.age > 0 ? [line("Age", `about ${about(10 ** n.age)} years`, by, ref)] : []),
     ];
   }
-  const far = line("How far away", lightYears(ly), mark?.source ?? "Cosmicflows-4", ...refsFor(mark?.source ?? "Cosmicflows-4"));
+  const list = mark?.source ?? (added !== undefined && t.index >= added.from ? added.source : "Cosmicflows-4");
+  const far = line("How far away", lightYears(ly), list, ...refsFor(list));
   if (t.kind === "mark") return [far, ...holeLine];
   const [radius, type] = [u.galaxyRadius(t.index), u.galaxyType(t.index)];
+  if (type === 6) return [
+    far,
+    ...(radius === null ? [] : [line("Width", lightYears(2 * radius), `${list}. Twice the radius that holds half its light`, ...refsFor(list))]),
+    line("Type", "dwarf, round and faint", list, ...refsFor(list)),
+  ];
   return [
     far,
     ...(radius === null ? [] : [line("Width of its bright disc", lightYears(2 * radius), "HyperLEDA's width on the sky, at the distance above", "leda")]),

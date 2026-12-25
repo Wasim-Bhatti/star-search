@@ -50,8 +50,9 @@ export const MISSIONS: readonly Mission[] = [
   },
   {
     id: "giant", name: "Too big for our sky", ask: "Find a star so wide that it would swallow the Earth's orbit.", hint: "You need a red supergiant, 215 times as wide as the Sun or more.",
-    learnt: "Put in the Sun's place, it would reach past us. It got that wide when the fuel in its middle ran out. Its outer gas is thinner than the air you breathe.",
-    refs: ["tic"], done: ({ report: r, world: w }) => there(r) && starAt(r.target) && numbersOf(r.target, w).radiusSuns > 215,
+    learnt: "Put in the Sun's place, it would reach past us. It swelled up when the hydrogen in its middle ran out. Its outer gas is thinner than the air you breathe.",
+    refs: [], page: { name: "Wikipedia, Red supergiant", url: "https://en.wikipedia.org/wiki/Red_supergiant" },
+    done: ({ report: r, world: w }) => there(r) && starAt(r.target) && numbersOf(r.target, w).radiusSuns > 215,
   },
   {
     id: "ember", name: "A star the size of the Earth", ask: "Find a white dwarf.", hint: "The field guide in this logbook can show you one.",

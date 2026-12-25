@@ -26,7 +26,7 @@ export const KINDS = {
   },
   galaxies: {
     kind: "Galaxy",
-    text: "A whole galaxy: billions of stars, held together by gravity.",
+    text: "A whole galaxy, held together by gravity. A big one has billions of stars, the smallest only about a thousand.",
     sure: "Measured without using its speed. For one galaxy it is good to about one part in five.",
     source: "Tully et al. 2023, Cosmicflows-4",
   },
@@ -40,6 +40,8 @@ export function DeepPanel({ choice, sky, onClose }: { choice: DeepChoice; sky: D
   const [name, setName] = useState(choice.name ?? "");
   const root = useRef<HTMLDivElement>(null);
   const info = KINDS[choice.layer];
+  const added = sky.index.layers.get(choice.layer)?.added;
+  const other = added !== undefined && choice.index >= added.from ? added.source : null;
   useEffect(() => {
     let live = true;
     setName(choice.name ?? "");
@@ -58,12 +60,12 @@ export function DeepPanel({ choice, sky, onClose }: { choice: DeepChoice; sky: D
           <dt>How far away</dt>
           <dd>
             {formatLy(Number(choice.ly.toPrecision(3)))} light years
-            <span className="deep__quiet">{info.sure}</span>
+            <span className="deep__quiet">{other === null ? info.sure : "Worked out from how bright its stars look. For most it is good to about one part in ten."}</span>
           </dd>
           <dt>Looking back</dt>
           <dd>{lightTime(choice.ly)}</dd>
           <dt>Source</dt>
-          <dd>{info.source}</dd>
+          <dd>{other ?? info.source}</dd>
         </dl>
       </div>
     </Panel>

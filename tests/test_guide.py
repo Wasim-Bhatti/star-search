@@ -75,7 +75,7 @@ def row(code: str, title: str, known: int = 5, **more: str) -> dict:
 
 OURS = {
     "stars": [(1, 91262, "Vega"), (2, 32349, "Sirius"), (3, 0, "Gliese 1")],
-    "galaxies": ["NGC 1300", "PGC 2557", "PGC 9"],
+    "galaxies": ["NGC 1300", "PGC 2557", "PGC 9", "WLM", "Carina II"],
     "clusters": [],
     "globulars": ["Messier 13"],
     "planets": ["Kepler-10 b", "nobody b"],
@@ -105,7 +105,10 @@ def test_matches_by_number_and_planets_by_spelling():
     assert found["globulars:Messier 13"]["also"] == ["Hercules Globular Cluster"]
     assert found["planet:Kepler-10 b"]["title"] == "Kepler-10b"
     assert found["name:Io"]["title"] == "Io (moon)"
-    assert not {"galaxies:PGC 9", "planet:nobody b", "name:Sirius"} & set(found)
+    assert found["galaxies:WLM"]["title"] == "Wolf–Lundmark–Melotte"
+    assert not {"galaxies:Carina II", "galaxies:PGC 9", "planet:nobody b", "name:Sirius"} & set(
+        found
+    )
 
 
 def test_follows_wikipedias_own_redirects_and_leaves_lists_out(tmp_path):
@@ -178,6 +181,8 @@ def test_an_entry_is_written_where_the_site_looks_for_it(tmp_path):
         ("star:32349", "Sirius", "Canis Major"),
         ("name:Whirlpool Galaxy", "Whirlpool Galaxy", "spiral"),
         ("globulars:NGC 6205", "Messier 13", "globular"),
+        ("galaxies:Draco Dwarf", "Draco Dwarf", "Local Group"),
+        ("galaxies:WLM", "Wolf–Lundmark–Melotte", "galaxy"),
         ("name:Jupiter", "Jupiter", "largest"),
         ("planet:TRAPPIST-1 e", "TRAPPIST-1e", "TRAPPIST-1"),
     ],

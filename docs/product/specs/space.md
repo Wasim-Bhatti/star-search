@@ -30,9 +30,10 @@ One eye that you steer freely: round a planet, a star or a galaxy, or out until 
 | Milky Way from outside | the arms on our side, the bar's size and angle, the disc's thickness | the far side, the clouds |
 | Eight famous galaxies | place, size, tilt, their own photographs | which edge is nearer |
 | Other named galaxies (29,000) | place, size, tilt, type | the face: from far off a photograph of another galaxy of the same type, from near a model |
+| 56 dwarf galaxies near us, and some thirty more we had | place, size, type | which stars; they are drawn much brighter than an eye would see them |
 | Any galaxy from near | place, size, tilt, type | arms, dust, clouds and every star: see "Models" |
 | Star clusters from near | place; width, age and weight where listed (not the age of globular clusters) | which stars, and where each one stands |
-| Black holes of galaxies | that one is there; its mass for about 120 (and none in Triangulum) | the mass of the others, judged from the galaxy; the gas round it |
+| Black holes of galaxies | that one is there; its mass for about 120 (and none in Triangulum) | the mass of the others, judged from the galaxy (none is guessed in a dwarf); the gas round it |
 | 26 sleeping black holes near us | place, mass, and the orbit of the star beside each | the star's size and colour, worked out from its light. For most, the orbit could be the mirror image, front to back |
 | The deep field (8,456 pieces) | each galaxy's shape and colours (Hubble's own picture), and its distance: from lines in its light for 152, judged from its colours for the rest | everything is stretched 1,900 times sideways, or the field would be a thread too thin to see |
 | Cosmic web (half a million) and quasars (160,000) | place, from the redshift with our own motion taken out | nothing |
@@ -78,7 +79,7 @@ Every card has four parts, and Science mode has the last three under its figures
 **Logbook** (bottom of the page) holds the game. The reward is something to know. There are no points and no clock.
 
 - *Missions:* twelve things to find or do, from the star next door to an eclipse. A mission is done when you are there, however you got there. What there is to learn comes then, with its source.
-- *Field guide:* 22 kinds of things. A kind counts as seen when its measured numbers say so. "Show me" takes you to one.
+- *Field guide:* 23 kinds of things. A kind counts as seen when its measured numbers say so. "Show me" takes you to one.
 - *Which one?* Two things and one question. It is asked only when the measurements leave no doubt: the two must differ by half, and by three times their joint error.
 
 **Rules**

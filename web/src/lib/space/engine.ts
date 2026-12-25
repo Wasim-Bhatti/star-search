@@ -483,9 +483,10 @@ export class Universe {
     };
   }
 
-  /** 1 round, 2 lens-shaped, 3 spiral, 4 barred spiral, 5 no clear shape, 0 not known. */
+  /** 1 round, 2 lens-shaped, 3 spiral, 4 barred spiral, 5 no clear shape, 6 round, small and faint, 0 not known. */
   galaxyType(index: number): number {
-    return Math.floor((this.shapes?.[index * 5 + 4] ?? 0) / 10);
+    const code = this.shapes?.[index * 5 + 4] ?? 0;
+    return code === 11 ? 6 : Math.floor(code / 10);
   }
 
   /** The radius things are circled at: a flattened world's widest. */

@@ -28,13 +28,14 @@ export const KINDS: readonly Kind[] = [
   { id: "spiral galaxy", group: "Galaxies", name: "Spiral galaxy", what: "A turning disc with arms, where new stars are born." },
   { id: "barred galaxy", group: "Galaxies", name: "Barred spiral", what: "A spiral with a straight bar of stars across its middle. Our own galaxy is one." },
   { id: "shapeless galaxy", group: "Galaxies", name: "Galaxy with no clear shape", what: "Often small, and often pulled about by a bigger neighbour." },
+  { id: "dwarf galaxy", group: "Galaxies", name: "Dwarf galaxy", what: "Round, small and so faint that most on this map were found after the year 2000. The nearest ones circle our own galaxy." },
   { id: "young cluster", group: "Clusters", name: "Open cluster", what: "A loose family of stars, born together." },
   { id: "old cluster", group: "Clusters", name: "Globular cluster", what: "A tight ball of old stars. The biggest hold millions." },
   { id: "sleeping hole", group: "Black holes", name: "Sleeping black hole", what: "Next to nothing falls in, so it is dark. Only the wobble of the star beside it gives it away." },
   { id: "galaxy heart", group: "Black holes", name: "Black hole of a galaxy", what: "It weighs millions or billions of Suns, and sits in the middle of a galaxy." },
 ];
 
-const GALAXIES = [null, "round galaxy", "lens galaxy", "spiral galaxy", "barred galaxy", "shapeless galaxy"] as const;
+const GALAXIES = [null, "round galaxy", "lens galaxy", "spiral galaxy", "barred galaxy", "shapeless galaxy", "dwarf galaxy"] as const;
 /** A width of six Earths, or a weight of fifty: past either a planet is mostly gas. "Hot" is over 1,000 kelvin, about where rock begins to glow, and a year under 20 days. */
 export function planetKind(p: Planet): string | null {
   const wide = p.method === "Transit" ? p.radiusEarth : null;
@@ -94,7 +95,7 @@ export function findOne(kind: string, w: World, not: Target | null, chance: numb
   const layer = kind === "young cluster" ? "clusters" : kind === "old cluster" ? "globulars" : "galaxies";
   const names = w.deepNames?.[layer] ?? [];
   const type = GALAXIES.indexOf(kind as (typeof GALAXIES)[number]);
-  const rows = names.flatMap((n, index) => (/^(?:Messier|NGC|IC) /.test(n) && (type < 0 || u.galaxyType(index) === type) ? [index] : []));
+  const rows = names.flatMap((n, index) => ((kind === "dwarf galaxy" || /^(?:Messier|NGC|IC) /.test(n)) && (type < 0 || u.galaxyType(index) === type) ? [index] : []));
   const famous = rows.filter((index) => names[index].startsWith("Messier"));
   const index = pick(famous.length > 3 ? famous : rows);
   return at(index === null ? null : { kind: "deep", layer, index });

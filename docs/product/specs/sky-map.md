@@ -11,7 +11,7 @@ One map with Earth at the centre, from the nearest star to the oldest light. Eve
 | 1 to 10,000 | 17,837 stars: all in the published censuses within 100 light years, and all visible to the eye | Gaia, Hipparcos, the 10 parsec census, CNS5 |
 | 300 to 1 million | 4,084 star clusters, the ones their authors call reliable | Hunt and Reffert 2023 |
 | 4,000 to 5 million | 161 globular clusters | Baumgardt and Vasiliev 2021 |
-| 500,000 to 900 million | 55,877 galaxies | Cosmicflows-4 |
+| 500,000 to 900 million | 55,933 galaxies, 56 of them small ones near us (from 75,000 light years) | Cosmicflows-4; Drlica-Wagner 2020 and McConnachie 2012 for the 56 |
 | 150 million up | 528,365 galaxies of the cosmic web, in one thin slice of sky | DESI DR1 and SDSS DR17 |
 | 4 billion up | 120,567 quasars, the farthest known galaxy, and where the oldest light comes from | DESI DR1, SDSS DR17, Naidu 2025, Planck 2018 |
 

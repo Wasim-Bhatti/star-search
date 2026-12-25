@@ -38,6 +38,8 @@ export const REFS = {
   tess: { authors: "Ricker, G. R., et al.", year: 2014, title: "Transiting Exoplanet Survey Satellite", where: "Journal of Astronomical Telescopes, Instruments, and Systems 1, 014003", doi: "10.1117/1.JATIS.1.1.014003" },
   exoplanets: { authors: "Akeson, R. L., et al.", year: 2013, title: "The NASA Exoplanet Archive: Data and Tools for Exoplanet Research", where: "Publications of the Astronomical Society of the Pacific 125, 989", doi: "10.1086/672273" },
   flows: { authors: "Tully, R. B., et al.", year: 2023, title: "Cosmicflows-4", where: "The Astrophysical Journal 944, 94", doi: "10.3847/1538-4357/ac94d8" },
+  satellites: { authors: "Drlica-Wagner, A., et al.", year: 2020, title: "Milky Way Satellite Census. I. The Observational Selection Function for Milky Way Satellites in DES Y3 and Pan-STARRS DR1", where: "The Astrophysical Journal 893, 47", doi: "10.3847/1538-4357/ab7eb9" },
+  localGroup: { authors: "McConnachie, A. W.", year: 2012, title: "The Observed Properties of Dwarf Galaxies in and around the Local Group", where: "The Astronomical Journal 144, 4", doi: "10.1088/0004-6256/144/1/4" },
   redshifts: { authors: "Huchra, J. P., et al.", year: 2012, title: "The 2MASS Redshift Survey: Description and Data Release", where: "The Astrophysical Journal Supplement Series 199, 26", doi: "10.1088/0067-0049/199/2/26" },
   leda: { authors: "Paturel, G., et al.", year: 2003, title: "HYPERLEDA", where: "Astronomy & Astrophysics 412, 45", doi: "10.1051/0004-6361:20031411" },
   clusters: { authors: "Hunt, E. L., & Reffert, S.", year: 2023, title: "Improving the open cluster census: II. An all-sky cluster catalogue with Gaia DR3", where: "Astronomy & Astrophysics 673, A114", doi: "10.1051/0004-6361/202346285" },
@@ -76,6 +78,7 @@ const NAMED: readonly (readonly [RegExp, readonly RefId[]])[] = [
   [/^Hunt/, ["clusters"]],
   [/^Baumgardt/, ["globulars"]],
   [/^Cosmicflows/, ["flows"]],
+  [/^Drlica-Wagner/, ["satellites", "localGroup"]], // the small galaxies near us come from both lists
   [/^GRAVITY/, ["heart"]],
   [/^Naidu/, ["farthest"]],
 ];
