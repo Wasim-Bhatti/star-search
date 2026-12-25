@@ -38,6 +38,7 @@ Every number in the file names its source by its place in the list `sources`. Wh
 - The Bubble Nebula's size is that of the whole cloud it lies in, Sharpless 162. The bubble itself is about a tenth of that.
 - NGC 7027 comes out at 1,751 light years, with an error of 20%. Other methods put it nearly twice as far.
 - Ages: only where somebody saw the explosion, and for Cassiopeia A and the Veil Nebula, where the age was worked out from its motion.
+- 3C 58 has no age. Green's list still ties it to the explosion seen in the year 1181, but [Ritter and others 2021](https://arxiv.org/abs/2105.12384) call that link doubtful and give the year to another cloud, Pa 30.
 - A star's temperature is the usual one for its type, not measured for that star.
 
 ## Terms
