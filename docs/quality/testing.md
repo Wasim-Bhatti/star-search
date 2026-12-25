@@ -6,12 +6,12 @@ How to check a change. A result here is only as fresh as its date.
 
 | Check | Command | Expected | Last seen |
 |---|---|---|---|
-| Python tests | `python -m pytest` | 587 passed, 4 deselected | 2026-12-25 |
+| Python tests | `python -m pytest` | 616 passed, 4 deselected | 2026-12-25 |
 | **Truth** | `python -m starsearch.truth.score` | 11 checks pass their marks; one (`periods`) is below what we would call good | 2026-12-24. How it works: [`accuracy.md`](accuracy.md) |
 | Speed | `python -m pytest -m slow` | 1 passed; 200,000 points in about 0.14 s | 2026-12-14 |
 | Python lint | `python -m ruff check .` | clean | 2026-12-25 |
 | Types (in `web/`) | `npm run typecheck` | exit 0 | 2026-12-16, orchestrator |
-| Unit tests | `npm test` | 1,158 passed, the claims list among them | 2026-12-25 |
+| Unit tests | `npm test` | 1,160 passed, the claims list among them | 2026-12-25 |
 | Build | `npm run build` | exit 0 | same |
 | JavaScript budget | `npm run measure` | under 200 kB gzip; 198.8 kB (99.4%) | 2026-12-25 |
 | Contrast | `npm run contrast` | every pair "ok" | same |

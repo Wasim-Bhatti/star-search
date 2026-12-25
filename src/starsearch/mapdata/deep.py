@@ -401,7 +401,7 @@ def main(argv: list[str] | None = None) -> int:
     globs = json.loads(
         keep("globulars", lambda: fetch(GLOBULARS_URL, timeout=120, retries=1)[1]).decode("utf-8")
     )
-    cf4 = table("cf4", "J/ApJ/944/94", CF4_COLUMNS)
+    cf4 = table("cf4", "J/ApJ/944/94/table2", CF4_COLUMNS)
     survey = table("survey", "J/ApJS/199/26/table3", "RAJ2000,DEJ2000,Kcmag,CAT")
     layers = {
         "clusters": open_clusters(clusters),

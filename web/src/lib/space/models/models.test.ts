@@ -31,6 +31,13 @@ describe("a galaxy's recipe", () => {
     expect(galaxyRecipe(1, 0, 6e4, "Messier 87", even)).toMatchObject({ holeSuns: 6.5e9, holeMeasured: true });
     expect(galaxyRecipe(1, 0, 6e4, "Somewhere", even).holeMeasured).toBe(false);
   });
+  it("guesses no black hole in a dwarf, but keeps a measured one", () => {
+    expect(galaxyRecipe(1, 0, 1_400, "Somewhere small", even).holeSuns).toBe(0);
+    // Antlia II is as wide as a big galaxy, and nearly empty.
+    expect(galaxyRecipe(1, 1, 20_000, "Antlia II", even)).toMatchObject({ holeSuns: 0, core: 0, bulgeWide: 0.5 });
+    expect(galaxyRecipe(3, 4, 5e4, null, even).holeSuns).toBeGreaterThan(1e6);
+    expect(galaxyRecipe(1, 1, 1_400, "Messier 87", even).holeSuns).toBe(6.5e9);
+  });
   it("never guesses a ball for one that looks thin", () => {
     for (let i = 0; i < 200; i++) expect(guessType((n) => even(i * 7 + n), 0.2)[0]).not.toBe(1);
   });

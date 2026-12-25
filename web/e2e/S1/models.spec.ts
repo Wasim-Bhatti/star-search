@@ -42,6 +42,15 @@ test("a galaxy without a black hole offers none", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Go to its black hole" })).toHaveCount(0);
 });
 
+test("a dwarf galaxy can be found by name, is called one, and gets no invented black hole", async ({ page }) => {
+  await open(page, "#scene-group", "Our nearest galaxies");
+  await page.getByRole("combobox").fill("draco dwarf");
+  await page.getByRole("option", { name: /Draco Dwarf/ }).click();
+  await expect(page.getByRole("heading", { name: "Draco Dwarf", exact: true })).toBeVisible({ timeout: 40_000 });
+  await expect(page.getByText("A dwarf galaxy: round, very faint and with few stars.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /black hole/ })).toHaveCount(0);
+});
+
 test("a wonder tells facts with their source, is counted once, and is remembered", async ({ page }) => {
   await open(page, "#mark-5", "Omega Centauri");
   const box = page.getByRole("region", { name: "Did you know?" });
