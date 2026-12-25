@@ -167,15 +167,16 @@ nothing else changed.
 | 97 | `web/src/lib/space/gl/gas.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | A cloud with no surface: adding light through a volume, and dust that hides what is behind |
 | 98 | `web/src/lib/space/sharpness.ts` and `sharpness.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Going down is easy to decide and going up needs a try; waiting longer after each failure |
 | 99 | `web/src/components/space/LightStrip.tsx`, `lightwords.ts`, `cloudcard.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Words made from the same numbers as the picture, so that the two cannot disagree |
-| 100 | `src/starsearch/mapdata/guide.py` and `tests/test_guide.py` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [guide.md](../data/sources/guide.md) | | Matching by number and not by place; why a quotation beats a summary; asking a busy server politely |
-| 101 | `web/src/lib/guide/sky.ts` and `web/src/lib/guide/sky.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; STUDY: "Why the stars rise four minutes earlier each day", "Magnitudes, and why a big galaxy is hard to see" | | From a place among the stars to a height over your own horizon; what is left out, and how far off that may be; frozen answers from Astropy as the judge |
-| 102 | `web/src/lib/guide/cite.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [guide.md](../data/sources/guide.md) | | From a source label in the data to a paper; BibTeX |
-| 103 | `web/src/lib/guide/tonight.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | A night that begins and ends by the Sun's depth; a place guessed without asking |
-| 104 | `web/src/lib/guide/quiz.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | When two measurements are far enough apart to call one of them larger: errors as factors, added as squares of logarithms |
-| 105 | `web/src/lib/guide/kinds.ts` and `web/src/lib/guide/missions.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Rules on measured numbers in place of lists of examples |
-| 106 | `web/src/lib/guide/near.ts`, `web/src/lib/guide/pairs.ts` and `web/src/lib/guide/guide.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | A plain scan of every place, because it takes milliseconds; two stars of one pair whose distances disagree; what a table that thinks of one star says wrongly of two |
-| 107 | `web/src/lib/guide/articles.ts`, `web/src/lib/guide/subject.ts` and `web/src/lib/guide/logbook.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Many small files found by a hash; one question asked of a dozen kinds of targets; reading back what may have been tampered with |
-| 108 | `web/src/components/guide/CardTabs.tsx`, `web/src/components/guide/Logbook.tsx`, `web/src/components/guide/Watcher.tsx` and `web/src/components/guide/sources.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [space.md, "The guide"](../product/specs/space.md) | | A part of the page fetched after the first picture; a watcher that needs nobody else to know about missions |
+| 100 | `src/starsearch/mapdata/feeding.py` and `tests/test_feeding.py` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [feeding.md](../data/sources/feeding.md) | | Weighing a black hole by the speed of its star; checking typed numbers against a law instead of against themselves |
+| 101 | `src/starsearch/mapdata/guide.py` and `tests/test_guide.py` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [guide.md](../data/sources/guide.md) | | Matching by number and not by place; why a quotation beats a summary; asking a busy server politely |
+| 102 | `web/src/lib/guide/sky.ts` and `web/src/lib/guide/sky.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; STUDY: "Why the stars rise four minutes earlier each day", "Magnitudes, and why a big galaxy is hard to see" | | From a place among the stars to a height over your own horizon; what is left out, and how far off that may be; frozen answers from Astropy as the judge |
+| 103 | `web/src/lib/guide/cite.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [guide.md](../data/sources/guide.md) | | From a source label in the data to a paper; BibTeX |
+| 104 | `web/src/lib/guide/tonight.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | A night that begins and ends by the Sun's depth; a place guessed without asking |
+| 105 | `web/src/lib/guide/quiz.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | When two measurements are far enough apart to call one of them larger: errors as factors, added as squares of logarithms |
+| 106 | `web/src/lib/guide/kinds.ts` and `web/src/lib/guide/missions.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Rules on measured numbers in place of lists of examples |
+| 107 | `web/src/lib/guide/near.ts`, `web/src/lib/guide/pairs.ts` and `web/src/lib/guide/guide.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | A plain scan of every place, because it takes milliseconds; two stars of one pair whose distances disagree; what a table that thinks of one star says wrongly of two |
+| 108 | `web/src/lib/guide/articles.ts`, `web/src/lib/guide/subject.ts` and `web/src/lib/guide/logbook.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Many small files found by a hash; one question asked of a dozen kinds of targets; reading back what may have been tampered with |
+| 109 | `web/src/components/guide/CardTabs.tsx`, `web/src/components/guide/Logbook.tsx`, `web/src/components/guide/Watcher.tsx` and `web/src/components/guide/sources.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [space.md, "The guide"](../product/specs/space.md) | | A part of the page fetched after the first picture; a watcher that needs nobody else to know about missions |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -254,6 +255,9 @@ above.
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-25** `feeding.py` and `test_feeding.py`, new: SUPPORTING (they decide which feeding black
+  holes exist on the map, and where). No CORE code. Row 100, because two open branches use 92 to 99.
+  Proposed by the worker; Wasim to confirm or raise.
 - **2026-12-25** `neighbours.py` and `test_neighbours.py`, new: SUPPORTING (they decide which dwarf
   galaxies exist on the map, and what 7,600 others are called). No CORE code. Proposed by the worker;
   Wasim to confirm or raise.

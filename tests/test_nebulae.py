@@ -96,6 +96,13 @@ def test_a_remnant_needs_a_distance_with_an_error():
     assert x["age"] == nebulae.NOW - 1054
 
 
+def test_3c_58_is_not_given_the_year_1181():
+    """Green's list still names it SN1181, but Ritter et al. 2021 give that year to Pa 30."""
+    x = BY_NAME["3C 58"]
+    assert (x["also"], x["age"]) == ("", None)
+    assert "age" not in x["from"]
+
+
 def test_a_dying_star_must_be_the_right_star():
     row = {"Name": "K 1-1", "PNG": "1", "pnStat": "T", "Rel": "0.99", "RA_ICRS": "10",
            "DE_ICRS": "10", "rcomb": "1000", "b_rcomb": "900", "B_rcomb": "1100",
