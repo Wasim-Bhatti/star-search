@@ -14,7 +14,7 @@ import type { Report, Target } from "../space/engine";
 import { kindOf, KIND_WORDS, type StarKind } from "../space/starlook";
 import { deepRow, type World } from "./subject";
 
-export type Kind = { readonly id: string; readonly group: "Stars" | "Planets" | "Galaxies" | "Clusters" | "Black holes"; readonly name: string; readonly what: string };
+export type Kind = { readonly id: string; readonly group: "Stars" | "Planets" | "Galaxies" | "Clusters" | "Nebulae" | "Black holes"; readonly name: string; readonly what: string };
 const star = (kind: StarKind, name: string): Kind => ({ id: kind, group: "Stars", name, what: KIND_WORDS[kind].replace(/^(?:White|Red|Orange) dwarf: (.)/, (_, c: string) => c.toUpperCase()).replace(/^A (?:giant|supergiant|blue star): (.)/, (_, c: string) => c.toUpperCase()) });
 export const KINDS: readonly Kind[] = [
   star("red dwarf", "Red dwarf"), star("orange dwarf", "Orange dwarf"), star("Sun-like star", "Star like the Sun"), star("white star", "White star"), star("blue star", "Blue star"),
@@ -31,10 +31,14 @@ export const KINDS: readonly Kind[] = [
   { id: "dwarf galaxy", group: "Galaxies", name: "Dwarf galaxy", what: "Round, small and so faint that most on this map were found after the year 2000. The nearest ones circle our own galaxy." },
   { id: "young cluster", group: "Clusters", name: "Open cluster", what: "A loose family of stars, born together." },
   { id: "old cluster", group: "Clusters", name: "Globular cluster", what: "A tight ball of old stars. The biggest hold millions." },
+  { id: "glowing cloud", group: "Nebulae", name: "Glowing cloud", what: "Gas that shines because hot young stars light it up. Stars are born in clouds like these." },
+  { id: "supernova remnant", group: "Nebulae", name: "Supernova remnant", what: "What is left of a star that exploded, still flying apart." },
+  { id: "planetary nebula", group: "Nebulae", name: "Planetary nebula", what: "The outer layers that a dying star has blown off. It has nothing to do with planets." },
   { id: "sleeping hole", group: "Black holes", name: "Sleeping black hole", what: "Next to nothing falls in, so it is dark. Only the wobble of the star beside it gives it away." },
   { id: "galaxy heart", group: "Black holes", name: "Black hole of a galaxy", what: "It weighs millions or billions of Suns, and sits in the middle of a galaxy." },
 ];
 
+const CLOUDS = { hii: "glowing cloud", remnant: "supernova remnant", planetary: "planetary nebula" } as const;
 const GALAXIES = [null, "round galaxy", "lens galaxy", "spiral galaxy", "barred galaxy", "shapeless galaxy", "dwarf galaxy"] as const;
 /** A width of six Earths, or a weight of fifty: past either a planet is mostly gas. "Hot" is over 1,000 kelvin, about where rock begins to glow, and a year under 20 days. */
 export function planetKind(p: Planet): string | null {
@@ -54,6 +58,10 @@ export function kindHere(r: Pick<Report, "target" | "heart">, w: World): string 
   if (t.kind === "star") return measured(w, t.row) ? kindOf(w.universe.starNumbers(t.row)) : null;
   if (t.kind === "planet") return planetKind(w.universe.planetsOf(t.row)[t.index]);
   if (t.kind === "body") return t.name === "Jupiter" || t.name === "Saturn" ? "giant planet" : t.name === "Uranus" || t.name === "Neptune" ? "between" : ["Mercury", "Venus", "Earth", "Mars"].includes(t.name) ? "rocky" : null;
+  if (t.kind === "nebula") {
+    const cloud = w.universe.cloud(t.index);
+    return cloud === null ? null : CLOUDS[cloud.kind];
+  }
   const deep = deepRow(t, w);
   if (deep === null) return null;
   return deep.layer === "clusters" ? "young cluster" : deep.layer === "globulars" ? "old cluster" : GALAXIES[w.universe.galaxyType(deep.index)] ?? null;
@@ -83,6 +91,15 @@ export function findOne(kind: string, w: World, not: Target | null, chance: numb
       planets.forEach((p, index) => {
         if (planetKind(p) === kind) found.push({ kind: "planet", row, index });
       });
+    }
+    return at(pick(found));
+  }
+  if (group === "Nebulae") {
+    const found: Target[] = [];
+    // why 49: the list begins with the famous ones, and there is more to see in those.
+    for (let index = 0; index < 49; index++) {
+      const cloud = u.cloud(index);
+      if (cloud !== null && CLOUDS[cloud.kind] === kind) found.push({ kind: "nebula", index });
     }
     return at(pick(found));
   }

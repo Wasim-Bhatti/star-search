@@ -6,9 +6,15 @@
 export type GL = WebGL2RenderingContext;
 type Value = number | readonly number[] | Float32Array | { readonly unit: number };
 
+/**
+ * A shader pair. Making one only asks the graphics driver for it, and most drivers then build it beside
+ * everything else. Any question about it (did it work? where is this uniform?) makes the page stand still
+ * until it is built, so those wait for its first use.
+ */
 export class Program {
   private readonly gl: GL;
-  readonly handle: WebGLProgram;
+  private readonly made: WebGLProgram;
+  private parts: readonly WebGLShader[] | null;
   private readonly where = new Map<string, { loc: WebGLUniformLocation; type: number }>();
 
   constructor(gl: GL, vertex: string, fragment: string) {
@@ -23,10 +29,21 @@ export class Program {
       return s;
     });
     gl.linkProgram(handle);
+    this.made = handle;
+    this.parts = parts;
+  }
+
+  /** The built program; the first call waits for the driver. */
+  get handle(): WebGLProgram {
+    if (this.parts !== null) this.finish(this.parts);
+    return this.made;
+  }
+  private finish(parts: readonly WebGLShader[]): void {
+    const { gl, made: handle } = this;
+    this.parts = null;
     if (!gl.getProgramParameter(handle, gl.LINK_STATUS))
       throw new Error(`a shader failed: ${parts.map((s) => gl.getShaderInfoLog(s)).join(" ")} ${gl.getProgramInfoLog(handle)}`);
     for (const s of parts) gl.deleteShader(s);
-    this.handle = handle;
     const n = gl.getProgramParameter(handle, gl.ACTIVE_UNIFORMS) as number;
     for (let i = 0; i < n; i++) {
       const u = gl.getActiveUniform(handle, i);

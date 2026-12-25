@@ -11,7 +11,7 @@ import { JOURNEYS } from "../components/space/journeys";
 import { KINDS as FIELD_GUIDE } from "../lib/guide/kinds";
 import { MISSIONS } from "../lib/guide/missions";
 import { TOPICS } from "../lib/guide/quiz";
-import { WORLD_AID } from "../lib/guide/subject";
+import { CLOUD_AID, WORLD_AID } from "../lib/guide/subject";
 import { INTERIORS, starInterior } from "../lib/space/interiors";
 import { parseMeasured } from "../lib/space/models/measured";
 import { KIND_WORDS, type StarKind } from "../lib/space/starlook";
@@ -38,7 +38,7 @@ const space = [
   ...[[true, false], [false, true], [false, false]].flatMap(([star, read]) => { const c = fieldCard("x", { ly: 1, star, read, info: { tookLy: [0, 1], tookYears: [0, 1] } as never }); return [c.what, c.honest]; }),
 ].flatMap(split);
 // Missions, the field guide, the game and what you need to see each world. Quotations from articles are not ours to list.
-const guide = [...MISSIONS.flatMap((m) => [m.ask, m.hint, m.learnt]), ...FIELD_GUIDE.map((k) => k.what), ...TOPICS.map((t) => t.why), ...Object.values(WORLD_AID).map((x) => x ?? "")].flatMap(split);
+const guide = [...MISSIONS.flatMap((m) => [m.ask, m.hint, m.learnt]), ...FIELD_GUIDE.map((k) => k.what), ...TOPICS.map((t) => t.why), ...[...Object.values(WORLD_AID), ...Object.values(CLOUD_AID)].map((x) => x ?? "")].flatMap(split);
 const said = [...new Set([...pages, ...map, ...panels, ...marks, ...space, ...guide].filter(isStrong))];
 
 describe("what the site claims", () => {

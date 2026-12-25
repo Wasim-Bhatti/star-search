@@ -10,7 +10,7 @@
 //   An article is quoted word for word with a link to the very version that was read. We do not
 //   shorten or reword it, since then nobody could check it against the original.
 import { useEffect, useMemo, useState } from "react";
-import { Tabs } from "radix-ui";
+import * as Tabs from "@radix-ui/react-tabs";
 import type { Report, Target } from "../../lib/space/engine";
 import type { Stories } from "../../lib/space/stories";
 import { foundWords, guidePage, itemOf, knownThings, versionOf, type GuidePage } from "../../lib/guide/articles";

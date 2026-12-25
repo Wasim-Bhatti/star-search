@@ -46,6 +46,25 @@ test("a card says where to look for it, what is near it, and who measured it", a
   expect(errors).toEqual([]);
 });
 
+test("a nebula is found by its number, tells its story, and names its papers", async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors = await open(page, "#body-Earth", "Earth");
+  await expect(tab(page, "Story")).toBeVisible({ timeout: 40_000 }); // the guide is here, and with it the names of nebulae
+  const search = page.getByRole("combobox").first();
+  await search.fill("M42");
+  await page.getByRole("option", { name: /Orion Nebula/ }).first().click({ timeout: 20_000 });
+  await expect(page.getByRole("heading", { name: "Orion Nebula", exact: true })).toBeVisible({ timeout: 20_000 });
+  const card = page.locator(".space__card");
+  await expect(card).toContainText("Did you know?", { timeout: 20_000 });
+  await tab(page, "In your sky").click();
+  await expect(card).toContainText("It stands in the constellation Orion");
+  await expect(card).toContainText("with your own eyes");
+  await tab(page, "Sources").click();
+  await expect(card.getByRole("link", { name: /Parallax-based distances/ })).toHaveAttribute("href", "https://doi.org/10.1051/0004-6361/202452712");
+  await readable(page, ".space__card");
+  expect(errors).toEqual([]);
+});
+
 test("tonight's list goes by the place you choose, and remembers it", async ({ page }) => {
   test.setTimeout(120_000);
   await open(page, "#body-Earth", "Earth");
@@ -72,7 +91,7 @@ test("a mission is done by going there, however you go, and stays done", async (
   await book.getByRole("button", { name: "Keep it" }).click();
   await expect(book).toContainText("1 of 12 done");
   await tab(page, "Field guide").click();
-  await expect(book).toContainText("You have been to 1 of 23 kinds");
+  await expect(book).toContainText("You have been to 1 of 26 kinds");
   await book.getByRole("button", { name: "Show me: Globular cluster" }).click();
   await expect(page.getByText("New in your field guide: Globular cluster.")).toBeVisible({ timeout: 40_000 });
 });

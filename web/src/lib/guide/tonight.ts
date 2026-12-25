@@ -13,7 +13,7 @@ import { daysSince2000 } from "../space/planets";
 import { DataError, type Source } from "../data";
 import type { Target } from "../space/engine";
 import { aid, compass, nightAt, showing, toSky, worldInSky, type Night, type Place, type Showing, type SkyAt } from "./sky";
-import { SHINES, WORLD_AID, type World } from "./subject";
+import { CLOUD_AID, SHINES, WORLD_AID, type World } from "./subject";
 
 /** Where the list is for. `zone` gives the clock its times are told in. */
 export type Spot = Place & { readonly label: string; readonly zone: string };
@@ -81,6 +81,12 @@ export function tonight(w: World, spot: Place, now: number): TonightList | null 
     const at = toSky(m.at);
     return seen({ kind: "mark", index }, m.name, "", aid(shines, true), () => at);
   });
+  for (let index = 0, c = w.universe.cloud(0); c !== null; c = w.universe.cloud(++index)) {
+    const need = CLOUD_AID[c.name];
+    if (need === undefined) continue;
+    const at = toSky(c.at);
+    far.push(...seen({ kind: "nebula", index }, c.name, "", need, () => at));
+  }
   return { night, worlds, stars: stars.sort(byHeight), far: far.sort(byHeight) };
 }
 

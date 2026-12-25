@@ -4,7 +4,7 @@
 // bright it looks, and the other names people know it by. Built by `starsearch.mapdata.guide`.
 //
 // Approach and trade-offs:
-//   5,600 entries are too much to fetch for one card, so they lie in 64 files, and a sum over the
+//   5,800 entries are too much to fetch for one card, so they lie in 64 files, and a sum over the
 //   letters of a thing's key says which file it is in: one small fetch, and no list to keep in
 //   step. The files are ours. Asking the encyclopedia itself would be fresher, but would tell
 //   another site what each visitor looks at.

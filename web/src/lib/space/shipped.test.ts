@@ -21,6 +21,8 @@ import { LY_PER_AU } from "./planets";
 const at = (p: string) => `public/data/${p}`;
 const json = (p: string): unknown => JSON.parse(readFileSync(at(p), "utf8"));
 const bytes = (p: string): ArrayBuffer => new Uint8Array(readFileSync(at(p))).buffer;
+const { near } = json("space/measured.json") as { near: { name: string }[] };
+const clouds = json("space/nebulae.json") as { list: { name: string }[] };
 const names = ["glon_deg", "glat_deg", "dist_pc", "dist_class", "mag", "teff_k", "star_id", "hip"] as const;
 const stars = decodeCatalogue(json("map/stars/columns.json"), Object.fromEntries(names.map((n) => [n, bytes(`map/stars/${n}.bin`)])));
 const index: SpaceIndex = parseSpaceIndex(json("space/space.json"));
@@ -64,7 +66,8 @@ describe("the shipped 3D files", () => {
     for (const j of JOURNEYS)
       for (const s of j.stops) {
         if ("hip" in s.to) expect(length(hip(s.to.hip)), String(s.to.hip)).toBeGreaterThan(1);
-        else if ("mark" in s.to) expect(index.landmarks.map((m) => m.name)).toContain(s.to.mark);
+        else if ("mark" in s.to) expect([...index.landmarks, ...near].map((m) => m.name)).toContain(s.to.mark);
+        else if (s.to.kind === "nebula") expect(s.say).toContain(clouds.list[s.to.index].name);
       }
   });
   it("say eight stops where there are eight", () => {

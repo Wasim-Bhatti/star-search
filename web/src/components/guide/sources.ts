@@ -16,6 +16,7 @@ import type { Target } from "../../lib/space/engine";
 import { bodyNamed } from "../../lib/space/worlds";
 import { refsFor, type Cited, type RefId } from "../../lib/guide/cite";
 import type { Entry } from "../../lib/guide/articles";
+import { PAIR_COLUMNS, pairOf } from "../../lib/guide/pairs";
 import { deepRow, numbersOf, SHINES, type World } from "../../lib/guide/subject";
 
 const line = (what: string, value: string, from: string, ...refs: readonly RefId[]): Cited => ({ what, value, from, refs });
@@ -36,7 +37,14 @@ export async function citedFor(t: Target, w: World, entry: Entry | null): Promis
 
 async function ownLines(t: Target, w: World): Promise<Cited[]> {
   const u = w.universe;
-  if (t.kind === "star") return starLines(w, t.row, await loadPanelData(w.stars, w.source));
+  if (t.kind === "star") {
+    const [data] = await Promise.all([loadPanelData(w.stars, w.source), w.stars.loadColumns(PAIR_COLUMNS)]);
+    const pair = pairOf(w.stars, t.row);
+    const lines = starLines(w, t.row, data);
+    if (pair === null) return lines;
+    const by = pair.known?.by ?? "The International Variable Star Index (VSX)";
+    return [line("That there are two", pair.days === null ? pair.sure ? "sure" : "doubtful" : `${pair.sure ? "" : "doubtful, "}once round in ${about(pair.days, 3)} days`, by, ...refsFor(by)), ...lines.map((l) => (l.what === "Width" ? { ...l, from: `${l.from}. Worked out as if they were one star` } : l))];
+  }
   if (t.kind === "planet") {
     const p = u.planetsOf(t.row)[t.index];
     const from = "NASA Exoplanet Archive, table of composite parameters";
@@ -70,6 +78,13 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
     line("The picture", "every galaxy cut out of one photograph", "Hubble Ultra Deep Field", "hudf"),
     line("How far away", lightYears(u.fieldFacts(t.index)?.ly ?? NaN), "Rafelski and others 2015, from its spectrum or its colours", "field"),
   ];
+  if (t.kind === "nebula") {
+    const c = u.cloud(t.index);
+    if (c === null) return [];
+    const wide = c.long === null ? "" : `${about(c.long, 3)}${c.short !== null && c.short !== c.long ? ` by ${about(c.short, 3)}` : ""} arcminutes on the sky`;
+    const lines = [["ly", "How far away", `${lightYears(c.ly)}, give or take ${Math.max(1, Math.round(c.off * 100))}%`], ["long", "Width", wide], ["age", "Age", `about ${about(c.age ?? NaN)} years`], ["kelvin", "Its hottest star", `about ${about(c.kelvin ?? NaN, 3)} K`], ["shell", "Kind of shell", c.shell === "F" ? "filled by the wind of a dead star" : c.shell === "C" ? "a shell with a dead star's wind in it" : "a hollow shell"]] as const;
+    return lines.flatMap(([field, what, value]) => (c.from.has(field) ? [line(what, value, c.from.get(field)!, ...refsFor(c.from.get(field)!))] : []));
+  }
   if (t.kind === "scene" || t.kind === "own") return [];
   return deepLines(t, w, await newcomers());
 }

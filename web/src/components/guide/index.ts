@@ -9,5 +9,6 @@ export { Logbook } from "./Logbook";
 export { Tonight } from "./Tonight";
 export { Watcher } from "./Watcher";
 export { knownThings } from "../../lib/guide/articles";
-export { withNicknames } from "../../lib/guide/nicknames";
+export { loadCloudEntries, withNicknames } from "../../lib/guide/nicknames";
+export { PAIR_COLUMNS, pairCard } from "../../lib/guide/pairs";
 export { guideSource } from "./state";

@@ -90,6 +90,14 @@ export async function around(t: Target, w: World, days: number): Promise<Around 
     const list = found.flat().filter((n) => n.name !== "").sort((a, b) => a.ly - b.ly).slice(0, COUNT);
     return { what: deep.layer === "galaxies" ? "The nearest galaxies on our map" : "The nearest star clusters on our map", list, loose: (list[0]?.ly ?? Infinity) < 0.1 * Math.hypot(...at) };
   }
+  if (t.kind === "nebula") {
+    const clouds: Vec3[] = [];
+    for (let c = u.cloud(0); c !== null; c = u.cloud(clouds.length)) clouds.push(c.at);
+    if (clouds.length === 0) return null;
+    const margin = (i: number): number => u.cloud(i)!.off * u.cloud(i)!.ly;
+    const list = nearest(clouds[t.index], clouds.flat(), COUNT, t.index).map(({ index, ly }): Neighbour => ({ target: { kind: "nebula", index }, name: name({ kind: "nebula", index }), ly }));
+    return { what: "The nearest nebulae on our map", list, loose: (list[0]?.ly ?? Infinity) < 2 * Math.hypot(margin(t.index), margin(list[0]?.target.kind === "nebula" ? list[0].target.index : t.index)) };
+  }
   if (t.kind === "sun" || t.kind === "star" || t.kind === "planet" || u.sleeper(t) !== null) {
     const row = t.kind === "star" || t.kind === "planet" ? t.row : -1;
     if (row >= 0) await w.stars.loadColumns(["dist_lo_pc", "dist_hi_pc"]);

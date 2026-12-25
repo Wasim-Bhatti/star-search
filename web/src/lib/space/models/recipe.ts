@@ -103,5 +103,7 @@ export function galaxyRecipe(k: number, stage: number, radiusLy: number, name: s
   };
 }
 
+/** How far out the bending of light round a black hole is followed, in radii of the hole. */
+export const HOLE_REACH = 42;
 /** The radius of a black hole's edge (Schwarzschild), in light years: 2.95 km for each Sun. */
 export const holeRadiusLy = (suns: number): number => (2.95325 * suns) / KM_PER_LY;

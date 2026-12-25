@@ -4,7 +4,7 @@
 // our sky, how bright it looks from here, and a few numbers of its own.
 //
 // Approach and trade-offs:
-//   The engine knows eleven kinds of target and the guide asks the same few questions of each. This
+//   The engine knows a dozen kinds of target and the guide asks the same few questions of each. This
 //   file answers them once, so the tabs, the missions and the logbook never look at a kind
 //   themselves. A question without an answer gets null and the tab leaves the line out.
 import type { Catalogue, Planets, Source } from "../data";
@@ -44,6 +44,17 @@ export const WORLD_AID: Readonly<Partial<Record<string, string>>> = {
   Triton: "You need a large telescope, of the kind some amateurs own.", Charon: "It is so close to Pluto that even large telescopes hardly show the two apart.",
 };
 
+/** What it takes to see the brightest nebulae. Their catalogued brightness is no help: for most it is that of the stars inside. */
+export const CLOUD_AID: Readonly<Partial<Record<string, string>>> = {
+  "Orion Nebula": "You can see it with your own eyes from a dark place, as a small smudge below Orion's belt. Binoculars show it well.",
+  "Carina Nebula": "You can see it with your own eyes from a dark place. People in Europe and most of North America never see it rise.",
+  "Lagoon Nebula": "You can see it with your own eyes from a dark place, as a faint smudge. Binoculars show it better.",
+  "Crab Nebula": "A small telescope shows it from a dark place, as a faint, grey patch.",
+  "Ring Nebula": "A small telescope shows it, as a tiny grey ring.",
+  "Dumbbell Nebula": "Binoculars show it from a dark place, as a small patch of light.",
+};
+const CLOUD_FAINT = "Its light is faint and spread thin. Cameras show it far better than eyes do, even at a telescope.";
+
 /** The named thing a landmark or a target beyond the stars is, as a layer and a row; null for all else. */
 export function deepRow(t: Target, w: World): { readonly layer: NamedLayer3; readonly index: number } | null {
   if (t.kind === "deep") return { layer: t.layer, index: t.index };
@@ -61,6 +72,10 @@ export function keyOf(t: Target, w: World): string | null {
     case "deep": {
       const name = w.deepNames?.[t.layer]?.[t.index];
       return name === undefined ? null : `${t.layer}:${name}`;
+    }
+    case "nebula": {
+      const cloud = w.universe.cloud(t.index);
+      return cloud === null ? null : `nebulae:${cloud.name}`;
     }
     default: return null;
   }
@@ -85,10 +100,14 @@ export function inSky(t: Target, w: World): InSky | null {
     const name = home === undefined || home === "Earth" ? t.name : home;
     return { at: (days) => worldInSky(name, days), moves: true, mag: null, wide: false, aid: WORLD_AID[t.name] ?? null };
   }
+  const cloud = t.kind === "nebula" ? w.universe.cloud(t.index) : null;
+  if (t.kind === "nebula" && cloud === null) return null; // the list is on its way
   const fixed = toSky(t.kind === "planet" ? w.universe.starPlace(t.row) : w.universe.placeOf(t));
   const at = (): SkyAt => fixed;
   if (t.kind === "star") return { at, moves: false, mag: w.stars.column("mag")[t.row], wide: false, aid: null };
   if (t.kind === "planet") return { at, moves: false, mag: null, wide: false, aid: starAid(w.stars.column("mag")[t.row]) };
+  // why no words for a small shell: its brightness is its own, and the guide has it.
+  if (cloud !== null) return { at, moves: false, mag: null, wide: true, aid: CLOUD_AID[cloud.name] ?? (cloud.kind === "planetary" ? null : CLOUD_FAINT) };
   if (t.kind === "field") return { at, moves: false, mag: null, wide: true, aid: "Only the largest telescopes show it, after many hours of looking." };
   if (t.kind === "mark") {
     const { name } = w.space.index.landmarks[t.index];
@@ -116,6 +135,7 @@ export function numbersOf(t: Target, w: World): Numbers {
   }
   if (t.kind === "body") return { ...none, ly: 0, radiusEarths: bodyNamed(t.name)!.radiusKm / KM_PER_LY / EARTH_RADIUS_LY };
   if (t.kind === "mark") return { ...none, ly: w.space.index.landmarks[t.index].ly };
+  if (t.kind === "nebula") return { ...none, ly: w.universe.cloud(t.index)?.ly ?? NaN };
   if (t.kind === "deep") return { ...none, ly: length(w.universe.placeOf(t)) };
   return none;
 }

@@ -15,7 +15,7 @@ A card asks for one of the 64 files, the one its key falls in, so a visitor fetc
 
 ## How a thing finds its article
 
-By catalogue number, never by place in the sky: Hipparcos for stars (`P528` with `P972` = Q537199), NGC (`P3208`) and PGC (`P4095`) for galaxies and clusters. Planets go by name with everything but letters and digits taken out (`P5653`), because each catalogue spells them its own way. The small galaxies near us go by a list written by hand (`DWARFS`), because Wikidata seldom has a number for them and a name misleads: "Carina II" is a car. The things in `facts.json` keep the page chosen there by hand.
+By catalogue number, never by place in the sky: Hipparcos for stars (`P528` with `P972` = Q537199), NGC (`P3208`) and PGC (`P4095`) for galaxies and clusters. Planets go by name with everything but letters and digits taken out (`P5653`), because each catalogue spells them its own way. The small galaxies near us go by a list written by hand (`DWARFS`), because Wikidata seldom has a number for them and a name misleads: "Carina II" is a car. Nebulae go by their NGC number, and the rest by a list (`CLOUDS`) in which each article was read first: "HB3" is a supernova remnant to us and a light bulb to Wikipedia. The things in `facts.json` keep the page chosen there by hand.
 
 Matching by place would find more, and would also give one star the story of another beside it.
 
@@ -26,6 +26,7 @@ Matching by place would find more, and would also give one star the story of ano
 | Wikidata gives Sirius's number to "Sirius A", a page that leads elsewhere | Our own list of pages wins over the number |
 | Some addresses lead on to a list ("List of NGC objects") or to the star a planet belongs to | A quotation is kept only if the page is about the same Wikidata item |
 | The first line of an article can end in the middle of a sentence, or hold empty brackets where a sound clip stood | Such sentences and brackets are left out. Nothing else is changed |
+| The brightness listed for a nebula is mostly that of the stars inside it, so it promises too much | Only the shell of a dying star keeps it. For the rest the card says how hard they are to see, in words |
 | Four or more finders are usually a survey's team | Who found it is said only up to three names |
 
 ## Asking politely

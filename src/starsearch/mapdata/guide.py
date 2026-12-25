@@ -100,6 +100,32 @@ DWARFS = {n: n for n in re.split(r"[|\n]", SAME)} | {
     "Ursa Major I": "Ursa Major I Dwarf", "Ursa Major II": "Ursa Major II Dwarf",
     "WLM": "Wolf–Lundmark–Melotte",
 }  # fmt: skip
+#: Nebulae. Those with an NGC number are matched by it; the rest were chosen by hand and each one
+#: read, because Wikipedia's "SB 35" is a law about houses and its "HB3" a light bulb.
+CLOUDS = {n: n for n in re.split(r"[|\n]", """Orion Nebula|Carina Nebula|Lagoon Nebula|Eagle Nebula
+Omega Nebula|Trifid Nebula|Rosette Nebula|North America Nebula|California Nebula|Flame Nebula
+Heart Nebula|IC 1396|Bubble Nebula|Crescent Nebula|Crab Nebula|Cassiopeia A|Veil Nebula
+Kepler's Supernova|SN 1006|Simeis 147|3C 58|Ring Nebula|Helix Nebula|Dumbbell Nebula
+Cat's Eye Nebula|Owl Nebula|Saturn Nebula|Eskimo Nebula|RCW 34|RCW 38|Sh 2-101|Sh 2-170|Sh 2-228
+Sh 2-297|Sh 2-54|CTB 1|Puppis A|RCW 103|RCW 114|W49B|Abell 13|Abell 30|Abell 31|Abell 33|Abell 36
+Abell 39|Abell 48|Abell 63|Abell 7|Abell 78|BD+30 3639|CVMP 1|DdDm 1|ETHOS 1|IC 1266|IC 1295
+IC 1297|IC 2149|IC 2448|IC 289|IC 418|IC 4406|IC 4593|IC 4634|IC 4642|IC 4997|IC 5217|LoTr 4
+LoTr 5|MWP 1|Mz 1|Ou 5|PuWe 1|SuWt 2|WeBo 1""")} | {
+    "Abell 21": "Medusa Nebula", "Blue Snowball Nebula": "NGC 7662", "Bow Tie Nebula": "NGC 40",
+    "Cat's Paw Nebula": "NGC 6334", "Cocoon Nebula": "IC 5146", "Flaming Star Nebula": "IC 405",
+    "Ghost of Jupiter": "NGC 3242", "Hen 3-1357": "Stingray Nebula", "Hu 2-1": "Humason 2-1",
+    "IC 3568": "Lemon Slice Nebula", "Jellyfish Nebula": "IC 443", "JnEr 1": "Jones-Emberson 1",
+    "Kes 75": "Kesteven 75", "Lambda Orionis Ring": "Sh 2-264", "Lobster Nebula": "NGC 6357",
+    "NGC 2371-72": "NGC 2371-2", "NGC 650/1": "Little Dumbbell Nebula",
+    "Pacman Nebula": "NGC 281", "RCW 86": "SN 185",
+    "RX J0852.0-4622": "RX J0852.0−4622", "Running Chicken Nebula": "IC 2944",
+    "Sh 2-142": "NGC 7380", "Sh 2-171": "NGC 7822", "Sh 2-236": "NGC 1893",
+    "Sh 2-237": "NGC 1931", "Sh 2-86": "NGC 6820 and NGC 6823", "Skull Nebula": "NGC 246",
+    "SNR G1.9+0.3": "G1.9+0.3", "Soul Nebula": "Westerhout 5",
+    "Southern Ring Nebula": "NGC 3132", "Thor's Helmet": "NGC 2359",
+    "Tycho's Supernova": "SN 1572", "Vela Supernova Remnant": "Vela supernova remnant",
+    "W3": "NGC 896", "W51": "Westerhout 51",
+}  # fmt: skip
 Ask = Callable[[str, str], str]
 
 
@@ -213,6 +239,18 @@ def match(answers: dict[str, list[dict]], ngc: dict[str, dict], ours: dict) -> d
                 continue
             extra = {k: entry[k] for k in ("mag", "also") if entry and entry[k]}
             found[f"{layer}:{name}"] = {**(a or {}), **extra, "name": name}
+    for name, also, kind in ours["nebulae"]:
+        m = re.search(r"\b(NGC|IC) (\d+)$", name) or re.search(r"\b(NGC|IC) (\d+)", also)
+        a = by_ngc.get(int(m[2])) if m and m[1] == "NGC" else None
+        title = CLOUDS.get(name)
+        if a is None or title not in (None, a["title"]):
+            a = {"title": title, "known": 0} if title else None
+        # why only a dying star's shell: elsewhere the number is the light of the stars inside.
+        mag = ngc.get(f"{m[1]} {m[2]}", {}).get("mag") if m and kind == "planetary" else None
+        if a or mag is not None:
+            found[f"nebulae:{name}"] = {
+                **(a or {}), **({} if mag is None else {"mag": mag}), "name": name,
+            }  # fmt: skip
     names: dict[str, dict] = {}
     for r in answers["planet"]:
         for spelling in (r["t"], r["code"].split("--")[0]):
@@ -237,10 +275,12 @@ def ours(web: Path) -> dict:
     ids, hips = (np.fromfile(stars / f"{c}.bin", "<u4").tolist() for c in ("star_id", "hip"))
     planets = json.loads((web / "map" / "planets.json").read_text("utf-8"))["stars"]
     facts = json.loads((web / "space" / "facts.json").read_text("utf-8"))["entries"]
+    clouds = json.loads((web / "space" / "nebulae.json").read_text("utf-8"))["list"]
     shown = [p or n for p, n in zip(text["proper"], text["name"], strict=True)]
     return {
         "stars": list(zip(ids, hips, shown, strict=True)),
         **{k: names[k] for k in ("galaxies", "clusters", "globulars")},
+        "nebulae": [(c["name"], c["also"], c["kind"]) for c in clouds],
         "planets": [p["name"] for ps in planets.values() for p in ps],
         "pages": {**WORLDS, **{n: e["page"] for n, e in facts.items()}},
     }

@@ -57,6 +57,8 @@ NGC5194;G;9.26;;051;PGC 047404;Whirlpool Galaxy
 IC0011;Dup;;;;;
 NGC1300;G;11.11;10.42;;PGC 012412;
 NGC6205;GCl;;5.8;013;;Hercules Globular Cluster
+NGC6611;Neb;;6.0;016;;Eagle Nebula
+NGC6720;PN;9.7;8.8;057;;Ring Nebula
 """
 
 
@@ -78,6 +80,13 @@ OURS = {
     "galaxies": ["NGC 1300", "PGC 2557", "PGC 9", "WLM", "Carina II"],
     "clusters": [],
     "globulars": ["Messier 13"],
+    "nebulae": [
+        ("Ring Nebula", "M 57, NGC 6720", "planetary"),
+        ("Eagle Nebula", "M 16, NGC 6611", "hii"),
+        ("NGC 2359", "", "hii"),
+        ("Soul Nebula", "IC 1848", "hii"),
+        ("SB 35", "", "planetary"),
+    ],
     "planets": ["Kepler-10 b", "nobody b"],
     "pages": {"Sirius": "Sirius", "Io": "Io (moon)"},
 }
@@ -90,6 +99,8 @@ def test_matches_by_number_and_planets_by_spelling():
             row("1300", "NGC 1300", 30, by="John Herschel", y="1835"),
             row("1300", "Some list", 2),
             row("6205", "Messier 13", 60),
+            row("2359", "NGC 2359", 20, by="William Herschel", y="1785"),
+            row("6720", "Ring Nebula", 50, y="1779"),
         ],
         "pgc": [row("2557", "Andromeda Galaxy", 120, by="A|B|C|D", y="964")],
         "planet": [row("Kepler-10 b--42", "Kepler-10b", 25, y="2011")],
@@ -106,6 +117,15 @@ def test_matches_by_number_and_planets_by_spelling():
     assert found["planet:Kepler-10 b"]["title"] == "Kepler-10b"
     assert found["name:Io"]["title"] == "Io (moon)"
     assert found["galaxies:WLM"]["title"] == "Wolf–Lundmark–Melotte"
+    ring = {"title": "Ring Nebula", "item": "Q50", "known": 50, "year": 1779, "mag": 8.8}
+    assert found["nebulae:Ring Nebula"] == {**ring, "name": "Ring Nebula"}
+    # The number for M 16 is the light of its stars, and says nothing about seeing the gas.
+    assert found["nebulae:Eagle Nebula"] == {
+        "title": "Eagle Nebula", "known": 0, "name": "Eagle Nebula",
+    }  # fmt: skip
+    assert found["nebulae:NGC 2359"]["by"] == "William Herschel"
+    assert found["nebulae:Soul Nebula"]["title"] == "Westerhout 5"
+    assert "nebulae:SB 35" not in found
     assert not {"galaxies:Carina II", "galaxies:PGC 9", "planet:nobody b", "name:Sirius"} & set(
         found
     )

@@ -996,6 +996,162 @@
      "quote": "This means that Gaia BH3 likely formed more than 13 billion years ago and the black hole might have formed via direct collapse of a massive star."
     }
    ]
+  },
+  "Orion Nebula": {
+   "page": "Orion Nebula",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "About 700 stars are being born in it.",
+     "quote": "Observations of the nebula have revealed approximately 700 stars in various stages of formation within the nebula."
+    },
+    {
+     "says": "Planets may be on their way too: most of its young stars have a disc of dust and gas round them.",
+     "quote": "Protoplanetary disks have been observed around most of the newly formed stars in the nebula"
+    },
+    {
+     "says": "It is the nearest place to the Earth where heavy stars are born.",
+     "quote": "is the closest region of massive star formation to Earth."
+    }
+   ]
+  },
+  "Crab Nebula": {
+   "page": "Crab Nebula",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "The dead star in its middle is only 28 to 30 km wide, and spins 30.2 times every second.",
+     "quote": "a neutron star 28–30 kilometres (17–19 mi) across with a spin rate of 30.2 times per second"
+    },
+    {
+     "says": "It is still flying apart, by about 1,500 km every second.",
+     "quote": "The Crab Nebula currently is expanding outward at about 1,500 km/s"
+    },
+    {
+     "says": "Astronomers in China and Japan wrote down its explosion as they saw it, in 1054.",
+     "quote": "The earliest recorded documentation of observation of astronomical object SN 1054 was as it was occurring in 1054, by Chinese astronomers and Japanese observers"
+    }
+   ]
+  },
+  "Ring Nebula": {
+   "page": "Ring Nebula",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "It has been growing for 1,610 years, and is now 1 light year wide.",
+     "quote": "After expanding for 1,610 years, the nebula currently has a diameter of 1 ly."
+    },
+    {
+     "says": "An early observer said that it looks like a planet which is fading. That may be why such clouds are called planetary nebulae.",
+     "quote": "resembles a planet which is fading\", which may have contributed to the use of the persistent \"planetary nebula\" terminology."
+    }
+   ]
+  },
+  "Helix Nebula": {
+   "page": "Helix Nebula",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "Some people call it the Eye of God, and others the Eye of Sauron.",
+     "quote": "The Helix Nebula has sometimes been referred to as the \"Eye of God\" in popular culture, as well as the \"Eye of Sauron\"."
+    },
+    {
+     "says": "There are about 40,000 knots of gas in it, with tails like those of comets.",
+     "quote": "There are about 40,000 cometary knots in the Helix Nebula."
+    },
+    {
+     "says": "Each of the knots of gas in it is about as big as the Solar System.",
+     "quote": "Excluding the tails, each knot is approximately the size of the Solar System"
+    }
+   ]
+  },
+  "Eagle Nebula": {
+   "page": "Eagle Nebula",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "The dark shape near its middle is the Pillars of Creation, which the Hubble telescope made famous.",
+     "quote": "an area made famous as the \"Pillars of Creation\" imaged by the Hubble Space Telescope."
+    },
+    {
+     "says": "One spire of gas in it is about 9.5 light years long.",
+     "quote": "A spire of gas that can be seen coming off the nebula in the northeastern part is approximately 9.5 light-years or about 90 trillion kilometers long."
+    }
+   ]
+  },
+  "Carina Nebula": {
+   "page": "Carina Nebula",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "It is four times as large as the Orion Nebula, and brighter. Fewer people know it, because it stands in the southern sky.",
+     "quote": "Although it is four times as large as and even brighter than the famous Orion Nebula, the Carina Nebula is much less well known due to its location in the southern sky."
+    },
+    {
+     "says": "It holds Eta Carinae, a star that may weigh 100 to 150 times as much as the Sun.",
+     "quote": "Estimates of its mass range from 100 to 150 times the mass of the Sun"
+    }
+   ]
+  },
+  "Veil Nebula": {
+   "page": "Veil Nebula",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "On our sky the whole of it covers about 36 times the area of the full Moon.",
+     "quote": "The remnants have since expanded to cover an area of the sky roughly 3 degrees in diameter (about 6 times the diameter, and 36 times the area, of the full Moon)."
+    },
+    {
+     "says": "When its star exploded, it must have been brighter than Venus, and people could have seen it by day.",
+     "quote": "At the time of the explosion, the supernova would have appeared brighter than Venus in the sky, and visible in the daytime."
+    }
+   ]
+  },
+  "Cassiopeia A": {
+   "page": "Cassiopeia A",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "Its light first reached the Earth near the 1660s, and nobody is known for certain to have written it down.",
+     "quote": "It is estimated that light from the supernova itself first reached Earth near the 1660s (±30 years), although there are no definitively corresponding records from then."
+    },
+    {
+     "says": "On long radio waves, nothing beyond the Sun is brighter in our sky.",
+     "quote": "the brightest extrasolar radio source in the sky at frequencies below 1 GHz."
+    }
+   ]
+  },
+  "Spica": {
+   "page": "Spica",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "Two of its stars are so close together that they are shaped like eggs.",
+     "quote": "a system whose two stars are so close together they are egg-shaped rather than spherical, and can only be separated by their spectra."
+    },
+    {
+     "says": "Its name is Latin for the virgin's ear of grain.",
+     "quote": "The star's name is derived from the Latin spīca virginis \"the virgin's ear of [wheat] grain\"."
+    }
+   ]
+  },
+  "Capella": {
+   "page": "Capella",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "It looks like one star, but it is four: two pairs.",
+     "quote": "Although it appears to be a single star to the naked eye, Capella is actually a quadruple star system consisting of two pairs of binary stars"
+    },
+    {
+     "says": "Its two big stars go round each other every 104 days, nearer together than the Earth and the Sun.",
+     "quote": "They are in a very tight circular orbit about 0.74 AU apart, and orbit each other every 104 days."
+    },
+    {
+     "says": "Its name means little goat. In the old story, that goat gave Zeus milk.",
+     "quote": "Its name meaning \"little goat\" in Latin, Capella depicted the goat Amalthea that suckled Zeus in classical mythology."
+    }
+   ]
   }
  }
 }

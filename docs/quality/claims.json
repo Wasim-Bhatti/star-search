@@ -1137,6 +1137,36 @@
    "evidence": "VizieR J/MNRAS/478/1520, fetched 2026-12-25; docs/data/sources/next-catalogues.md."
   },
   {
+   "says": "Clouds of gas lit by hot young stars: their distances by Shen and others (2025), Astronomy and Astrophysics 696, A67, Zucker and others (2020), Astronomy and Astrophysics 633, A51, and Méndez-Delgado and others (2022).",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/nebulae.md, read from VizieR 2026-12-25; tests/test_nebulae.py."
+  },
+  {
+   "says": "Their widths: Sharpless (1959), Rodgers and others (1960), and Anderson and others (2014), Astrophysical Journal Supplement 212, 1.",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/nebulae.md, read from VizieR 2026-12-25; tests/test_nebulae.py."
+  },
+  {
+   "says": "What exploded stars left behind: distances by Ranasinghe and Leahy (2022), Astrophysical Journal 940, 63, and for the Crab Nebula by Lin and others (2023).",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/nebulae.md, read from VizieR 2026-12-25; tests/test_nebulae.py."
+  },
+  {
+   "says": "Widths and types: Green's catalogue of 2025.",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/nebulae.md, read from VizieR 2026-12-25; tests/test_nebulae.py."
+  },
+  {
+   "says": "Shells of dying stars: Chornay and Walton (2021), Astronomy and Astrophysics 656, A110, from Gaia's distances, with widths from the HASH database.",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/nebulae.md, read from VizieR 2026-12-25; tests/test_nebulae.py."
+  },
+  {
+   "says": "For three famous pairs we use measured ones: Algol by Baron and others (2012), Astrophysical Journal 752, 20, and Kolbas and others (2015); Spica by Tkachenko and others (2016), Monthly Notices of the Royal Astronomical Society 458, 1964; Capella by Torres and others (2015), Astrophysical Journal 807, 26.",
+   "rests_on": "source",
+   "evidence": "KNOWN_PAIRS in web/src/lib/space/living.ts names the paper of each number; living.test.ts checks what follows from them."
+  },
+  {
    "says": "Visit the star nearest to the Sun.",
    "rests_on": "source",
    "evidence": "Proxima Centauri, 4.25 light years, Gaia DR3 parallax 768.07 mas; no nearer star is in the 10 parsec census (docs/data/sources/gaia.md)."
@@ -1305,6 +1335,51 @@
    "says": "The nearest ones circle our own galaxy.",
    "rests_on": "source",
    "evidence": "Drlica-Wagner and others 2020 list them as satellites of the Milky Way; the file on the map puts 35 of them within its reach."
+  },
+  {
+   "says": "People in China saw the light of this one arrive in the year 1054.",
+   "rests_on": "source",
+   "evidence": "Wikipedia, Crab Nebula, read 2026-12-25: \"The earliest recorded documentation of observation of astronomical object SN 1054 was as it was occurring in 1054, by Chinese astronomers and Japanese observers\"."
+  },
+  {
+   "says": "The Veil Nebula, about 21,000 years after another explosion.",
+   "rests_on": "source",
+   "evidence": "Fesen and others 2018, MNRAS 481, 1786: 21,000 years, give or take 4,000; public/data/space/nebulae.json."
+  },
+  {
+   "says": "This one weighs about 31 Suns, and all you can see is the star that goes round it.",
+   "rests_on": "source",
+   "evidence": "Gaia DR4, orbits of black holes and their stars: 31.1 Suns, between 30.5 and 31.7; public/data/space/measured.json."
+  },
+  {
+   "says": "Every 2.87 days a cooler star passes in front of a hotter one, and for some hours Algol fades.",
+   "rests_on": "source",
+   "evidence": "Baron and others 2012, ApJ 752, 20: a period of 2.867328 days. Wikipedia, Algol: \"regularly dips to 3.4 every 2.86 days during the roughly 10-hour-long partial eclipses.\""
+  },
+  {
+   "says": "They take 104 days to go round.",
+   "rests_on": "source",
+   "evidence": "Torres and others 2015, ApJ 807, 26: 104.02128 days."
+  },
+  {
+   "says": "One round takes 14 hours.",
+   "rests_on": "source",
+   "evidence": "Variable Star Index: 0.59 days. Wikipedia, Epsilon Coronae Australis, read 2026-12-25: \"The pair orbit each other with a period of 14.19 h\"."
+  },
+  {
+   "says": "It has nothing to do with planets.",
+   "rests_on": "source",
+   "evidence": "The gas comes from a dying star. Wikipedia, Ring Nebula, read 2026-12-25: such a cloud \"is formed when a star, during the last stages of its evolution before becoming a white dwarf, expels a vast luminous envelope of ionized gas\". The name comes from how they look in a small telescope."
+  },
+  {
+   "says": "People in Europe and most of North America never see it rise.",
+   "rests_on": "our count",
+   "evidence": "It stands 59.9 degrees south of the sky's equator, so it never rises north of latitude 30.1. All of Europe lies north of 34, and in North America only Florida, southern Texas and Mexico reach south of 30."
+  },
+  {
+   "says": "Five points of light, and none of them is a single star.",
+   "rests_on": "source",
+   "evidence": "Wikipedia, read 2026-12-25: Spica is a triple and Capella a quadruple system, Epsilon Coronae Australis a contact binary; Algol: Baron and others 2012; Gaia BH1: Gaia DR4, orbits of black holes and their stars."
   }
  ]
 }

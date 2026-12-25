@@ -8,7 +8,7 @@
 //   the game both numbers and who measured them come with every answer, right or wrong, since the
 //   number is what is worth taking home.
 import { useEffect, useMemo, useState } from "react";
-import { Tabs } from "radix-ui";
+import * as Tabs from "@radix-ui/react-tabs";
 import type { Target } from "../../lib/space/engine";
 import { writeStarColour } from "../../lib/data/derive";
 import { linkOf, REFS, type RefId } from "../../lib/guide/cite";

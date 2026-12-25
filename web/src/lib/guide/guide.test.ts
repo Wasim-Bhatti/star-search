@@ -19,14 +19,19 @@ import { apartWords, around, nearest } from "./near";
 import { withNicknames } from "./nicknames";
 import { find, keysFor } from "../search";
 import { apart, nextQuestion, TOPICS } from "./quiz";
-import { inSky, keyOf, SHINES, WORLD_AID } from "./subject";
+import { CLOUD_AID, inSky, keyOf, SHINES, WORLD_AID } from "./subject";
 import { cityOf, clockAt, guessSpot, moonFace, parseZones, tonight, whereWords } from "./tonight";
+import type { Card } from "../../components/space/facts";
+import { parseClouds } from "../space/models/clouds";
 import { BODIES } from "../space/worlds";
+import { cloudEntries } from "./nicknames";
+import { pairCard } from "./pairs";
 import { readJson, shippedWorld, sourceOf } from "./world.testing";
 
 const w = await shippedWorld();
 const star = (name: string): Target & { kind: "star" } => ({ kind: "star", row: w.names!.proper.indexOf(name) });
 const mark = (name: string): Target => ({ kind: "mark", index: w.space.index.landmarks.findIndex((m) => m.name === name) });
+const cloud = (name: string): Target => { let index = 0; while (w.universe.cloud(index)?.name !== name) index++; return { kind: "nebula", index }; };
 const report = (target: Target, more: Partial<Report> = {}): Report => ({
   target, standing: false, reachLy: 1, fromSunLy: 1, flying: false, speed: 0, picked: null, choices: [], lock: { target, on: true }, inside: false, stage: "off", heart: "none", loaded: 6, clock: { days: 9855, rate: 0, live: true }, ...more,
 });
@@ -53,7 +58,7 @@ describe("articles", () => {
   });
   it.runIf(existsSync("public/data/guide/names.json"))("has the well-known things, each with its version", async () => {
     const guide = sourceOf("guide");
-    for (const t of [star("Sirius"), star("Betelgeuse"), mark("Pleiades"), { kind: "body", name: "Saturn" } as const, { kind: "sun" } as const]) {
+    for (const t of [star("Sirius"), star("Betelgeuse"), mark("Pleiades"), { kind: "body", name: "Saturn" } as const, { kind: "sun" } as const, cloud("Orion Nebula"), cloud("Abell 21")]) {
       const { entry } = await guidePage(guide, keyOf(t, w)!);
       expect(entry?.article?.says.length, JSON.stringify(t)).toBeGreaterThan(40);
       expect(versionOf(entry!.article!)).toMatch(/^https:\/\/en\.wikipedia\.org\/w\/index\.php\?oldid=\d+$/);
@@ -69,6 +74,7 @@ describe("references", () => {
     for (const column of ["dist_source", "teff_source", "radius_source", "lum_source"] as const)
       for (const label of w.stars.categories(column)) if (label !== "unknown" && label !== "no parallax error given") expect(refsFor(label), label).not.toEqual([]);
     for (const m of w.space.index.landmarks) expect(refsFor(m.source), m.source).not.toEqual([]);
+    for (const source of (readJson("space/nebulae.json") as { sources: string[] }).sources) expect(refsFor(source), source).not.toEqual([]);
   });
   it("are whole, and read as BibTeX", () => {
     for (const id of Object.keys(REFS) as RefId[]) {
@@ -107,6 +113,8 @@ describe("tonight", () => {
     expect(t.stars.map((s) => s.name)).not.toContain("Canopus"); // never rises there
     expect(t.far.map((s) => s.name)).toEqual(expect.arrayContaining(["Pleiades", "Andromeda Galaxy"]));
     expect(t.far.map((s) => s.name)).not.toContain("Omega Centauri");
+    expect(t.far.map((s) => s.name)).toEqual(expect.arrayContaining(["Orion Nebula", "Crab Nebula"]));
+    expect(t.far.map((s) => s.name)).not.toContain("Carina Nebula"); // too far south
     expect(t.worlds.map((s) => s.name)).toEqual(expect.arrayContaining(["The Moon", "Jupiter", "Saturn"]));
     const sirius = t.stars.find((s) => s.name === "Sirius")!;
     expect(whereWords(sirius.show, t.night, spot.zone)).toMatch(/^Highest at 00:\d\d, low in the south\.$/);
@@ -120,6 +128,10 @@ describe("tonight", () => {
   it("knows how to see everything it lists", () => {
     for (const b of BODIES) if (b.name !== "Earth") expect(WORLD_AID[b.name], b.name).toBeTruthy();
     for (const name of Object.keys(SHINES)) expect(w.space.index.landmarks.some((m) => m.name === name), name).toBe(true);
+    const clouds = new Set((readJson("space/nebulae.json") as { list: { name: string }[] }).list.map((c) => c.name));
+    for (const name of Object.keys(CLOUD_AID)) expect(clouds.has(name), name).toBe(true);
+    expect(inSky(cloud("Orion Nebula"), w)!.at(0).dec).toBeCloseTo(-5.39, 0);
+    expect(inSky(cloud("Heart Nebula"), w)!.aid).toContain("Cameras"); // its listed brightness is that of its stars
     expect(inSky({ kind: "body", name: "Earth" }, w)).toBeNull();
     expect(inSky(star("Vega"), w)!.at(0).dec).toBeCloseTo(38.78, 1);
   });
@@ -241,6 +253,12 @@ describe("nearby", () => {
     expect((await around(mark("Pleiades"), w, 9855))!.list.length).toBe(6);
     expect(await around(mark("MoM-z14"), w, 9855)).toBeNull();
   });
+  it("lists the clouds round a cloud", async () => {
+    const heart = (await around(cloud("Heart Nebula"), w, 9855))!;
+    expect(heart.what).toContain("nebulae");
+    expect(heart.list.length).toBe(6);
+    expect(heart.loose).toBe(true); // the clouds of one arm lie closer together than we can measure
+  });
   it("uses units a person can picture", () => {
     expect(["384400", "78e6"].map((km) => apartWords(Number(km) / 9.4607304725808e12))).toEqual(["384,000 km", "78 million km"]);
     expect(apartWords(5.28)).toBe("5.3 light years");
@@ -255,4 +273,37 @@ it("finds things by the names people use", () => {
   expect(entry).toMatchObject({ note: "Black Eye Galaxy: galaxy", rank: 20 });
   expect(find([entry], "black eye")).toHaveLength(1);
   expect(withNicknames([plainEntry], [], w)).toEqual([plainEntry]);
+});
+
+describe("nebulae in the search", () => {
+  const all = cloudEntries(parseClouds(readJson("space/nebulae.json")));
+  it("are found by every name they go by", () => {
+    for (const [question, name] of [["orion neb", "Orion Nebula"], ["M42", "Orion Nebula"], ["Messier 1", "Crab Nebula"], ["NGC 6720", "Ring Nebula"], ["swan nebula", "Omega Nebula"], ["M 1-18", "M 1-18"]])
+      expect(find(all, question)[0]?.label, question).toBe(name);
+  });
+  it("say what they are and how far", () => {
+    expect(all[0]).toMatchObject({ target: { kind: "nebula", index: 0 }, note: "glowing cloud, 1,300 light years" });
+  });
+});
+
+describe("double stars", () => {
+  const one = (name: string): Card => ({ title: name, what: "A blue star: hot.", lines: ["It is about 90 light years away. The light left.", "It is about 3 times as wide as the Sun."], honest: "" });
+  const card = (name: string): Card => pairCard(one(name), w.stars, star(name).row);
+  it("say that there are two, and leave out the width of one", () => {
+    const algol = card("Algol");
+    expect(algol.what).toBe("Two stars, so close together that they look like one.");
+    expect(algol.lines[0]).toBe("They go round each other once every 2.87 days. Seen from here, one passes in front of the other, and their light dips.");
+    expect(algol.lines).not.toContain(one("").lines[1]);
+    expect(algol.lines.join(" ")).toContain("The other is about 3.5 times as wide as the Sun, with a surface of about 4,600 °C.");
+    expect(algol.honest).toContain("Baron");
+  });
+  it("promise a dip only where one hides the other", () => {
+    expect(card("Capella").lines[0]).toBe("They go round each other once every 104 days.");
+    expect(card("Menkalinan").lines[0]).toContain("their light dips");
+    expect(card("Menkalinan").honest).toContain("Variable Star Index");
+  });
+  it("say perhaps where the index does, and leave single stars alone", () => {
+    expect(card("Acamar").what).toMatch(/^Perhaps two stars/);
+    expect(card("Vega")).toEqual(one("Vega"));
+  });
 });

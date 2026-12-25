@@ -17,6 +17,7 @@ const stories = parseStories(raw);
 const { proper, name } = JSON.parse(readFileSync("public/data/map/stars/text.json", "utf8")) as { proper: string[]; name: string[] };
 const { landmarks } = JSON.parse(readFileSync("public/data/space/space.json", "utf8")) as { landmarks: { name: string }[] };
 const { near } = JSON.parse(readFileSync("public/data/space/measured.json", "utf8")) as { near: { name: string }[] };
+const clouds = (JSON.parse(readFileSync("public/data/space/nebulae.json", "utf8")) as { list: { name: string }[] }).list;
 
 describe("the facts", () => {
   it("have no number that their source does not have", () => {
@@ -27,7 +28,7 @@ describe("the facts", () => {
     }
   });
   it("belong to something on the map", () => {
-    const there = new Set([...proper, ...name, ...landmarks.map((m) => m.name), ...near.map((h) => h.name), "The Sun", "The black hole in the Milky Way", "The black hole in Messier 87"]);
+    const there = new Set([...proper, ...name, ...landmarks.map((m) => m.name), ...near.map((h) => h.name), ...clouds.map((c) => c.name), "The Sun", "The black hole in the Milky Way", "The black hole in Messier 87"]);
     expect([...stories.keys()].filter((n) => !there.has(n) && bodyNamed(n) === undefined)).toEqual([]);
   });
   it("are short and plain", () => {
