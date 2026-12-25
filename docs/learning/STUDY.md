@@ -383,6 +383,48 @@ and nothing can bring them back. Only a string can carry all 19 digits.
 
 ---
 
+### Random numbers that follow a law
+
+**In one line.** Turn "how likely is this value?" into "below which value does this share lie?", and feed that an even random number.
+
+**Picture it.** Line up a thousand people by height. Point at a place in the line with your eyes shut. You hit average people often and giants rarely, though every place had the same chance.
+
+**Here.** Where the stars of a cluster stand and how heavy they are (`web/src/lib/space/models/population.ts`, C12).
+
+**Check yourself.** Why does this never throw a number away, and what do you need to know about the law to use it?
+
+<details><summary>Answer</summary>
+Every even number is turned into exactly one value. You must be able to work out the share below a value and turn that formula round.
+</details>
+
+### Adding light along a line of sight
+
+**In one line.** What a pixel shows is all the light along one line, each bit dimmed by the dust in front of it.
+
+**Picture it.** Street lamps in fog. The near ones are bright, the far ones faint, and past some distance there is only fog. Step along the line: add `light × clear`, then `clear` becomes `clear × e^(−dust)`.
+
+**Here.** Galaxies from near (`gl/galaxy.ts`). The dark lanes are not painted: dust is thickest in the middle plane, so light from behind it is lost.
+
+**Check yourself.** Why start the walk at the eye and not at the far end?
+
+<details><summary>Answer</summary>
+You can stop as soon as almost nothing gets through, and the rest cannot matter.
+</details>
+
+### Why a black hole shows its far side
+
+**In one line.** Light passing near is bent, so light from the gas behind it comes up over the top and reaches you.
+
+**Picture it.** For light passing far off at a distance *b* the bend is 2 / *b*, with *b* counted in radii of the hole. At 100 radii it is just over one degree. Inside 2.6 radii light does not get out again, so the dark disc is wider than the hole.
+
+**Here.** `gl/hole.ts` follows the light backwards from your eye. `models.test.ts` checks the bend against the formula.
+
+**Check yourself.** Is the dark disc the black hole itself?
+
+<details><summary>Answer</summary>
+No. It is its shadow, 2.6 times wider: every line of sight that ends in the hole.
+</details>
+
 ## AWS
 
 Each entry ends with where it sits in the exam. The exam covers four areas: preparing
@@ -578,6 +620,7 @@ Questions that are not answered yet. Move each one into an entry when it is.
 | 2026-12-14 | Entries added with F2: "One draw call for thousands of stars", "Level of detail: dust near the centre", "A scale bar and a ladder that agree with the camera", "Placing labels so none overlap", "Losing the graphics context" | Not yet reviewed |
 | 2026-12-14 | Entries added with F1: "Parallax, and how sure a distance is", "Galactic longitude, and the Around us map", "Columns of typed arrays, not a list of objects", "Check input at the boundary" | Not yet reviewed |
 | 2026-12-16 | Entries added with CORE C3: "Removing drift: divide by a rolling median", "The window decides what is drift", "Never across a gap" | Not yet reviewed |
+| 2026-12-25 | Entries added with CORE C12: "Random numbers that follow a law", "Adding light along a line of sight", "Why a black hole shows its far side" | Not yet reviewed |
 
 ## Entry template
 

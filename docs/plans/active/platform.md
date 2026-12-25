@@ -2,7 +2,7 @@
 
 Wasim's direction of 2026-12-24: take the stack and the phases of the plan he shared, starting from what already stands, and learn each technology as it comes in. This page says where each part is, and what has to happen before the next one is worth its cost.
 
-**Resume here:** the next step is Saturn, the gas giants and the Sun in WebGPU ("Now", 1).
+**Resume here:** the next step is more catalogues, starting with Gaia's fourth release ("Now", 1).
 
 ## The stack, piece by piece
 
@@ -40,11 +40,12 @@ Wasim's direction of 2026-12-24: take the stack and the phases of the plan he sh
 
 ## Now, in order
 
-1. WebGPU for Saturn and its rings, Uranus, Neptune, Venus, Titan and the Sun; then phones.
-2. The five marks (measured, derived, estimated, simulated, drawn) on every value in the Science view.
-3. Real mountains: heights in the patches of the Moon and Mars.
-4. Gaia by the million: Parquet and DuckDB in the pipeline, tiles in space in the browser.
-5. The first experiment, with REBOUND: take Jupiter away and watch.
+1. Catalogues in the order of [`../../data/sources/next-catalogues.md`](../../data/sources/next-catalogues.md): Gaia's black holes, measured masses of galaxies' black holes, masses of clusters. They feed the models that exist since 2026-12-25. Needs a workspace that can reach VizieR.
+2. WebGPU for Saturn and its rings, Uranus, Neptune, Venus, Titan and the Sun; then phones.
+3. The five marks (measured, derived, estimated, simulated, drawn) on every value in the Science view.
+4. Real mountains: heights in the patches of the Moon and Mars.
+5. Gaia by the million: Parquet and DuckDB in the pipeline, tiles in space in the browser.
+6. The first experiment, with REBOUND: take Jupiter away and watch.
 
 ## What we changed from the plan, and why
 

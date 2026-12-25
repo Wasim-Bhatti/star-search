@@ -6,7 +6,7 @@ What is wrong, unfinished or unproven. Each has a plan or a named owner.
 
 | Issue | Effect | Plan |
 |---|---|---|
-| CORE C1 to C11 are unreviewed | Nothing built on them may reach `main` | Wasim's review |
+| CORE C1 to C12 are unreviewed | Nothing built on them may reach `main` | Wasim's review |
 | 16% of our periods for steady stars differ from the published ones, and nobody has looked at which side is right | The page says so in "About the data" | Look at the 63 by hand |
 | Eclipsing pairs with two like dips come out at half their orbit (28% of the pairs we checked). Against TESS's own list of pairs, 67 of 112 match | Said on "How it works"; "How accurate is it?" calls it not good enough yet | More sectors, or the colour of each dip. Changes C4, which is CORE |
 | About eight companions of near stars have only an infrared brightness and are not on the map: GJ 10065 B, 11048, 11871 B, 11906 B, 12178 B, 12528 B, 12586, 11006 | Small gaps between 33 and 82 light years | A brightness in visible light from another list |
@@ -22,6 +22,10 @@ What is wrong, unfinished or unproven. Each has a plan or a named owner.
 | WebGPU draws ten worlds and WebGL2 the others | Saturn, Venus, Uranus, Neptune, Titan and the Sun look a little plainer beside them | [`../plans/active/platform.md`](../plans/active/platform.md), "Now" |
 | An eclipse's shadow is dimmed evenly in all colours, and city lights do not come on inside it | Small | When somebody needs it |
 | Some radii in [`../data/INTERIORS.md`](../data/INTERIORS.md) were written from memory of the papers named | They may be off by a little | A person reads them against the papers before release |
+| Galaxy, cluster and black hole models have been seen only on a graphics card made of software, where a sharp picture takes seconds | Their speed on a real one is unknown. They draw fewer pixels while you move | Wasim's PC and phone first |
+| A famous galaxy seen from near is a model of its type and not a portrait: Andromeda's own dust rings are not in it | Said on its card. The change from photograph to model can be seen | Handles set by hand for the famous ones, from published studies |
+| How dusty a type of galaxy is, and how well a black hole is fed, were set by eye | The look and not a number on a card | Published averages |
+| The facts were written and checked by an agent. A test holds the numbers to the quotations, not the meaning | A fact could twist its source | Wasim or another person reads the 151 once |
 | DSS2 photographs (Andromeda, Triangulum, the Magellanic Clouds, Centaurus A) are free for non-commercial use only | None while the site stays non-commercial, as decided | Other photographs, or permission, before anything is sold |
 | The pictures add about 40 MB to the repository | Slower first clone; visitors fetch only what they come near | Move them to storage if they grow. That would cost money, so it is Wasim's choice |
 | Clouds in the 3D view's Milky Way are invented, and its far side is a guess | Said on its card | None: nobody can see it |

@@ -4,7 +4,7 @@ The order of work. A plan's own "Resume here" says exactly where it stopped. Wha
 
 ## Where we are
 
-On `phase-2`, 2026-12-24: what the map shows is now checked against other people's measurements ([`../quality/accuracy.md`](../quality/accuracy.md)). The map runs on the real catalogues from the nearest star to the oldest light; search, filters, links and downloads work; every star TESS has watched is measured; "Find stars like this" gives real matches. 3D is the front page, and the flat map is at `/map`. **Eleven CORE changes (C1 to C11, 338 lines) await Wasim's review**, so nothing reaches `main` until he has read them.
+On `phase-2`, 2026-12-24: what the map shows is now checked against other people's measurements ([`../quality/accuracy.md`](../quality/accuracy.md)). The map runs on the real catalogues from the nearest star to the oldest light; search, filters, links and downloads work; every star TESS has watched is measured; "Find stars like this" gives real matches. 3D is the front page, and the flat map is at `/map`. **Twelve CORE changes (C1 to C12, 389 lines) await Wasim's review**, so nothing reaches `main` until he has read them.
 
 To carry on from another computer: check out `phase-2` and follow the README. The site's data is in the repository, so the map runs at once; only new measurements need the downloads (README, "Remake the data"). The first job is to try the new front page on a real computer and a real phone. Not started: drawing round a group of stars, comparing stars side by side, `f8` and `f9`.
 
@@ -14,7 +14,7 @@ The plan from here on is [`../plans/active/platform.md`](../plans/active/platfor
 
 | Order | Plan | What | State |
 |---|---|---|---|
-| 1 | Wasim's review | CORE C1 to C11: [`../learning/LEARNING_MAP.md`](../learning/LEARNING_MAP.md) | waiting for him |
+| 1 | Wasim's review | CORE C1 to C12: [`../learning/LEARNING_MAP.md`](../learning/LEARNING_MAP.md) | waiting for him |
 | 2 | [`../quality/release-checklist.md`](../quality/release-checklist.md), "Putting a version in front of people" | A public beta address, once Wasim has chosen the address and said go | next |
 | 3 | [`../quality/release-checklist.md`](../quality/release-checklist.md) | The preview on real phones, Safari and Firefox, and with a screen reader | next |
 | 4 | [`f8-keyboard-and-screen-readers`](../plans/active/f8-keyboard-and-screen-readers.md) | A list view of the stars for screen readers | not started. Arrow keys and Enter work |

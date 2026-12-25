@@ -44,6 +44,8 @@ checks. What the sky map needs from the data is in [MAP_DATA.md](MAP_DATA.md).
 | [atlas.md](sources/atlas.md) | ATLAS variable star catalogue and forced photometry | Leave out |
 | [gcvs.md](sources/gcvs.md) | General Catalogue of Variable Stars | Leave out (reached through VSX and SIMBAD) |
 | [rubin.md](sources/rubin.md) | Vera C. Rubin Observatory | Leave out until public |
+| [wikipedia.md](sources/wikipedia.md) | Wikipedia, for the facts on the cards | In use since 2026-12-25 |
+| [next-catalogues.md](sources/next-catalogues.md) | Fifteen open catalogues we do not use yet, and four that are locked or worth asking about | Survey of 2026-12-25, in the order to add them |
 
 ## What the matching engine needs
 
