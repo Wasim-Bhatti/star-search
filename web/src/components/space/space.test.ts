@@ -15,14 +15,14 @@ const planets = parsePlanets(JSON.parse(readFileSync(at("planets.json"), "utf8")
 
 describe("address codes", () => {
   it("come back as they went out", () => {
-    for (const code of ["sun", "body-Saturn", "star-32349", "star-70890-0", "mark-3", "scene-web", "galaxies-5", "clusters-3", "globulars-7"]) {
+    for (const code of ["sun", "body-Saturn", "star-32349", "star-70890-0", "mark-3", "scene-web", "galaxies-5", "clusters-3", "globulars-7", "nebula-0", "nebula-1046"]) {
       const t = fromCode(code, stars, 21, planets, () => 100);
       expect(t, code).not.toBeNull();
       expect(toCode(t!, stars)).toBe(code);
     }
   });
   it("refuse anything that is not one of ours", () => {
-    for (const code of ["", "star-", "star-1e9", "star-99999999", "star--1", "body-Krypton", "body-__proto__", "scene-constructor", "scene-", "mark-21", "mark-1.5", "<img src=x>", "star-32349%00", "galaxies-100", "clusters-", "quasars-5"])
+    for (const code of ["", "star-", "star-1e9", "star-99999999", "star--1", "body-Krypton", "body-__proto__", "scene-constructor", "scene-", "mark-21", "mark-1.5", "<img src=x>", "star-32349%00", "galaxies-100", "clusters-", "quasars-5", "nebula-", "nebula-5000", "nebula--1", "nebula-1.5"])
       expect(fromCode(code, stars, 21, planets, () => 100), code).toBeNull();
   });
   it("read a planet that is not there as its star", () => {

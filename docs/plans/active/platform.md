@@ -2,14 +2,14 @@
 
 Wasim's direction of 2026-12-24: take the stack and the phases of the plan he shared, starting from what already stands, and learn each technology as it comes in. This page says where each part is, and what has to happen before the next one is worth its cost.
 
-**Resume here:** the next step is a model for clouds of gas, so that the next catalogues have something to stand on the map as ("Now", 1).
+**Resume here:** the next step is WebGPU for the other worlds ("Now", 2).
 
 ## The stack, piece by piece
 
 | Piece | State | Next, and what it waits for |
 |---|---|---|
 | React, TypeScript, Vite | **In use** (React since 2026-12-24, 66 kB more than Preact) | |
-| Tailwind, shadcn/ui | **In use** for new parts: the clock and its slider | Older style sheets move when their part is next changed. No rewrite for its own sake |
+| Tailwind, shadcn/ui | **In use** for new parts: the clock and its slider. The slider's behaviour is the browser's own since 2026-12-25: Radix made every visitor load 11 kB for that one control | Radix comes back with the first menu or dialog that needs it. Older style sheets move when their part is next changed. No rewrite for its own sake |
 | Three.js, WebGPU, WGSL | **In use** for ten worlds, on computers with WebGPU. Our WebGL2 renderer draws the rest, and everything elsewhere | Move the others across one at a time: see "Now". The old one goes only when the new one also runs well without WebGPU |
 | Python, Astropy, NumPy, SciPy | **In use** in the pipeline | |
 | JPL's own positions | **In use**: fitted once, checked by tests (`moons.py`, `horizons.test.ts`) | SPICE files, when spacecraft and their paths come in |
@@ -25,7 +25,7 @@ Wasim's direction of 2026-12-24: take the stack and the phases of the plan he sh
 | Phase of the plan | Here |
 |---|---|
 | 1. Solar System, camera, timeline, inspection | **Done** for places, time and steering. Planets agree with JPL Horizons within 0.22 degrees, most within 0.03; moons within 0.5; our Moon within 0.02; four real eclipses within 90 km |
-| 2. Stellar neighbourhood | **Done** to 100 light years, with known planets. Missing: motion of the stars through time, pairs that circle |
+| 2. Stellar neighbourhood | **Done** to 100 light years, with known planets. Close pairs circle. Missing: motion of the stars through time, orbits of pairs far apart |
 | 3. Milky Way | A model and 17,765 stars. The big step is Gaia by the million, streamed |
 | 4. Deep universe | **Done** in a first form: half a million galaxies, quasars, the oldest light, the Hubble deep field |
 | 5. Sandbox | Not started |
@@ -40,7 +40,7 @@ Wasim's direction of 2026-12-24: take the stack and the phases of the plan he sh
 
 ## Now, in order
 
-1. Room in the first load (it is at 99% of 200 kB), then a model for clouds of gas, then the catalogues that need one: glowing clouds, remnants of supernovas, dying stars ([`../../data/sources/next-catalogues.md`](../../data/sources/next-catalogues.md)). Done on 2026-12-25: Gaia's black holes, measured masses of galaxies' black holes, and widths, ages and masses of clusters. VizieR answers at its Harvard mirror.
+1. **Done on 2026-12-25:** Gaia's black holes, measured masses, widths and ages; 1,047 clouds of gas with a model to stand on the map as; stars that change by their own light; and room in the first load (194 of 200 kB, with all of that in it). Next catalogues: [`../../data/sources/next-catalogues.md`](../../data/sources/next-catalogues.md). VizieR answers at its Harvard mirror.
 2. WebGPU for Saturn and its rings, Uranus, Neptune, Venus, Titan and the Sun; then phones.
 3. The five marks (measured, derived, estimated, simulated, drawn) on every value in the Science view.
 4. Real mountains: heights in the patches of the Moon and Mars.

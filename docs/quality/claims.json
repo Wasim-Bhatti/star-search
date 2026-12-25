@@ -1125,6 +1125,36 @@
    "says": "Width and weight of globular clusters: Baumgardt and Hilker (2018), Monthly Notices of the Royal Astronomical Society 478, 1520.",
    "rests_on": "source",
    "evidence": "VizieR J/MNRAS/478/1520, fetched 2026-12-25; docs/data/sources/next-catalogues.md."
+  },
+  {
+   "says": "Clouds of gas lit by hot young stars: their distances by Shen and others (2025), Astronomy and Astrophysics 696, A67, Zucker and others (2020), Astronomy and Astrophysics 633, A51, and Méndez-Delgado and others (2022).",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/nebulae.md, read from VizieR 2026-12-25; tests/test_nebulae.py."
+  },
+  {
+   "says": "Their widths: Sharpless (1959), Rodgers and others (1960), and Anderson and others (2014), Astrophysical Journal Supplement 212, 1.",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/nebulae.md, read from VizieR 2026-12-25; tests/test_nebulae.py."
+  },
+  {
+   "says": "What exploded stars left behind: distances by Ranasinghe and Leahy (2022), Astrophysical Journal 940, 63, and for the Crab Nebula by Lin and others (2023).",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/nebulae.md, read from VizieR 2026-12-25; tests/test_nebulae.py."
+  },
+  {
+   "says": "Widths and types: Green's catalogue of 2025.",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/nebulae.md, read from VizieR 2026-12-25; tests/test_nebulae.py."
+  },
+  {
+   "says": "Shells of dying stars: Chornay and Walton (2021), Astronomy and Astrophysics 656, A110, from Gaia's distances, with widths from the HASH database.",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/nebulae.md, read from VizieR 2026-12-25; tests/test_nebulae.py."
+  },
+  {
+   "says": "For three famous pairs we use measured ones: Algol by Baron and others (2012), Astrophysical Journal 752, 20, and Kolbas and others (2015); Spica by Tkachenko and others (2016), Monthly Notices of the Royal Astronomical Society 458, 1964; Capella by Torres and others (2015), Astrophysical Journal 807, 26.",
+   "rests_on": "source",
+   "evidence": "KNOWN_PAIRS in web/src/lib/space/living.ts names the paper of each number; living.test.ts checks what follows from them."
   }
  ]
 }

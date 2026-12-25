@@ -37,11 +37,11 @@ table. Data sources are chosen in `docs/data/SOURCES.md`, not here.
 
 ## Changed on 2026-12-24, on Wasim's word
 
-React 19 in place of Preact, Tailwind 4 and Radix (the shadcn/ui way) for new parts, and Three.js on WebGPU for the worlds. Everything below about Preact and 150 kB is how it stood before, and why.
+React 19 in place of Preact, Tailwind 4 and Radix (the shadcn/ui way; Radix left again on 2026-12-25 until a menu or dialog needs it) for new parts, and Three.js on WebGPU for the worlds. Everything below about Preact and 150 kB is how it stood before, and why.
 
 | What | Weight (gzip 9) | Limit |
 |---|---|---|
-| A page before it works: React 72 kB, our own code | 187 kB for the 3D page, 125 kB for the flat map | 200 kB (`LIMIT_BYTES`) |
+| All a page can load without WebGPU: React 68 kB, our own code (2026-12-25; the first 170 kB make the 3D page work) | 194 kB for the 3D page, 125 kB for the flat map | 200 kB (`LIMIT_BYTES`) |
 | Three.js with our worlds, after the first picture, only with WebGPU | 229 kB | 260 kB (`LATER_LIMIT_BYTES`) |
 
 The plan and what each next piece waits for: [`../plans/active/platform.md`](../plans/active/platform.md).

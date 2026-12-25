@@ -1,0 +1,51 @@
+// Study tier: SUPPORTING
+//
+// Plays made-up devices against the rule that picks how many pixels to draw.
+// Approach and trade-offs: a device here is one number, the milliseconds a full picture costs it; the
+// cost falls with the square of the share, and the screen never shows a picture sooner than 16.7 ms.
+import { describe, expect, it } from "vitest";
+import { Sharpness } from "./sharpness";
+
+function play(rule: Sharpness, costMs: number, seconds: number, from = 0): { now: number; changes: number } {
+  let now = from, changes = 0;
+  while (now < from + seconds * 1000) {
+    const ms = Math.max(1, Math.ceil((costMs * rule.share ** 2) / 16.7)) * 16.7;
+    now += ms;
+    if (rule.after(ms, now)) changes++;
+  }
+  return { now, changes };
+}
+
+describe("how many pixels we draw", () => {
+  it("stays sharp on a device that keeps up", () => {
+    const rule = new Sharpness();
+    expect(play(rule, 12, 60).changes).toBe(0);
+    expect(rule.share).toBe(1);
+  });
+  it("softens on a slow one until the picture moves, and never below half", () => {
+    const rule = new Sharpness();
+    play(rule, 24, 3);
+    expect(24 * rule.share ** 2).toBeLessThan(17);
+    const hopeless = new Sharpness();
+    play(hopeless, 150, 60);
+    expect(hopeless.share).toBe(0.5);
+  });
+  it("is sharp again within 20 seconds of a slow patch", () => {
+    const rule = new Sharpness();
+    const { now } = play(rule, 60, 5);
+    expect(rule.share).toBeLessThan(0.7);
+    play(rule, 10, 18, now);
+    expect(rule.share).toBe(1);
+  });
+  it("does not keep trying on a device that cannot", () => {
+    const rule = new Sharpness();
+    const first = play(rule, 24, 60);
+    const later = play(rule, 24, 300, first.now);
+    expect(later.changes).toBeLessThan(8);
+  });
+  it("takes no notice of one long pause", () => {
+    const rule = new Sharpness();
+    expect(rule.after(5000, 5000)).toBe(false);
+    expect(rule.share).toBe(1);
+  });
+});

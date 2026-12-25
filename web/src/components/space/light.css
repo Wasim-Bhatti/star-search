@@ -1,0 +1,91 @@
+/* Study tier: PLUMBING
+ *
+ * The strip with a star's light curve, under the 3D picture. */
+.light {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.25rem;
+  box-sizing: border-box;
+  width: min(27rem, calc(100vw - 2 * var(--gutter)));
+  padding: 0.5rem 1rem 0.6rem 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--veil);
+  color: var(--muted);
+  font-size: var(--size-small);
+}
+.light__body {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.space .light p {
+  display: block;
+  margin: 0;
+}
+.light__title {
+  color: var(--text);
+  line-height: 1.4;
+}
+.light__curve {
+  position: relative;
+  height: 2.75rem;
+  margin: 0.15rem 0;
+}
+.light__curve svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.light__curve polyline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.light__curve line {
+  stroke: var(--text);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+/* The input lies over the drawing and is not seen: the drawing shows where it stands. */
+.light__curve input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.light__curve:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.light summary {
+  cursor: pointer;
+  line-height: 1.4;
+  list-style: none;
+}
+.light summary span {
+  color: var(--accent);
+  white-space: nowrap;
+}
+.light details p {
+  max-height: 9rem;
+  margin-top: 0.35rem;
+  overflow-y: auto;
+  line-height: 1.45;
+}
+@media (min-width: 600px) and (max-width: 919px) {
+  .space:has(.light) .space__card {
+    bottom: 18.5rem;
+    max-height: calc(100% - 24rem);
+  }
+}
+@media (max-width: 599px) {
+  .space:has(.light) .space__card {
+    bottom: 19.5rem;
+    max-height: 26%;
+  }
+}

@@ -425,6 +425,34 @@ You can stop as soon as almost nothing gets through, and the rest cannot matter.
 No. It is its shadow, 2.6 times wider: every line of sight that ends in the hole.
 </details>
 
+### Forward modelling: guess, work out, compare
+
+**In one line.** When you cannot turn a sum round, guess the answer, do the sum forwards, and improve the guess until it matches what was measured.
+
+**Picture it.** You hear a bell and want its shape. Nobody can work that out from the sound. But you can cast a small bell, strike it, listen, and cast a better one.
+
+**Here.** Two stars from the light of one dot (`web/src/lib/space/models/pair.ts`, C13).
+
+**Check yourself.** The match is perfect. Is the guess the truth?
+
+<details><summary>Answer</summary>
+No. Another guess may match as well. Ask what else would give the same curve, and what other knowledge rules it out.
+</details>
+
+### Try, and wait longer after each failure
+
+**In one line.** If you cannot measure whether a step will work, take it, and after each failure wait twice as long before the next try.
+
+**Picture it.** A friend does not answer the phone. You ring after a minute, then two, then four. You notice soon when they are back, and you do not ring all night.
+
+**Here.** How sharp the 3D picture is (`web/src/lib/space/sharpness.ts`). A screen shows 60 pictures a second at most, so a device that is just able looks the same as one that is bored. Networks call this *exponential backoff*.
+
+**Check yourself.** Why not try again after the same time, always?
+
+<details><summary>Answer</summary>
+A slow device would stutter again at every try, for ever. With doubling, ten minutes hold only a few tries.
+</details>
+
 ## AWS
 
 Each entry ends with where it sits in the exam. The exam covers four areas: preparing
@@ -621,6 +649,7 @@ Questions that are not answered yet. Move each one into an entry when it is.
 | 2026-12-14 | Entries added with F1: "Parallax, and how sure a distance is", "Galactic longitude, and the Around us map", "Columns of typed arrays, not a list of objects", "Check input at the boundary" | Not yet reviewed |
 | 2026-12-16 | Entries added with CORE C3: "Removing drift: divide by a rolling median", "The window decides what is drift", "Never across a gap" | Not yet reviewed |
 | 2026-12-25 | Entries added with CORE C12: "Random numbers that follow a law", "Adding light along a line of sight", "Why a black hole shows its far side" | Not yet reviewed |
+| 2026-12-25 | Entries added with CORE C13: "Forward modelling: guess, work out, compare", "Try, and wait longer after each failure" | Not yet reviewed |
 
 ## Entry template
 

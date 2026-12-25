@@ -6,30 +6,34 @@ What is wrong, unfinished or unproven. Each has a plan or a named owner.
 
 | Issue | Effect | Plan |
 |---|---|---|
-| CORE C1 to C12 are unreviewed | Nothing built on them may reach `main` | Wasim's review |
+| CORE C1 to C13 are unreviewed | Nothing built on them may reach `main` | Wasim's review |
 | 16% of our periods for steady stars differ from the published ones, and nobody has looked at which side is right | The page says so in "About the data" | Look at the 63 by hand |
 | Eclipsing pairs with two like dips come out at half their orbit (28% of the pairs we checked). Against TESS's own list of pairs, 67 of 112 match | Said on "How it works"; "How accurate is it?" calls it not good enough yet | More sectors, or the colour of each dip. Changes C4, which is CORE |
 | About eight companions of near stars have only an infrared brightness and are not on the map: GJ 10065 B, 11048, 11871 B, 11906 B, 12178 B, 12528 B, 12586, 11006 | Small gaps between 33 and 82 light years | A brightness in visible light from another list |
 | Between 82 and 100 light years nobody has listed the stars Gaia failed on | Some are missing and we cannot say which | Gaia DR4's solutions for pairs |
 | Nine named stars (Alnilam, Sadr, Arneb, Wezen, Aludra, Meissa, Hatysa, Menkib, Almaaz) went from placed to "direction only" when Hipparcos's errors were made realistic | They sit on the outer ring. This follows the rule Wasim accepted, under 3 times the error | Better distances from their star groups, or his word on the rule |
 | On the **flat map** (the 3D view corrects this), distances in the cosmic web use redshifts as seen from the Sun, not corrected for our own motion (370 km/s against the oldest light) or the galaxies' | Too near by a middling 14% below redshift 0.01, 6% to 0.02, 2.5% to 0.05, under 1% beyond 0.1 (measured 2026-12-24). Clusters also stretch towards us | Move redshifts to the frame of the oldest light; say what cannot be corrected |
-| The 3D view has run on Wasim's PC (well) and phone (slightly slower), in its version of 2026-12-24 morning. The new one has not | Its speed there is unknown. It lowers its own sharpness when frames take over 26 ms, but only a real device can say if that is enough | Wasim's laptop and phone first |
+| The 3D view has run on Wasim's PC (well) and phone (slightly slower), in its version of 2026-12-24 morning. The new one has not | Its speed there is unknown. It lowers its own sharpness when pictures come late, and tries again when they do not, but only a real device can say if that is enough | Wasim's laptop and phone first |
 | From another star, a wrong distance becomes a wrong direction, and the page does not show how wrong | The sky from far away looks surer than it is | Show `directionError` in the Science view |
 | In the 3D view a galaxy's near and far edge cannot be told apart, so half of the discs are mirror images of the truth | Said on each galaxy's card | Dust lanes or measured rotation, for the famous ones first |
-| Pairs of stars are drawn as two points, or as one star, and never as a pair circling | Alpha Centauri looks like one star close up | Orbits from the Sixth Catalog of Orbits |
+| Pairs far apart are drawn as two points, or as one star, and never as a pair circling. Close pairs that hide each other do circle | Alpha Centauri looks like one star close up | Orbits from the Sixth Catalog of Orbits |
+| A close pair's shape is one that fits its curve, and not the only one. A third star near it makes our cool star too small (by a third for Algol, where we use published numbers instead) | Said on the strip under the star | Published shapes for more of the famous pairs |
+| A pair's card still describes one star ("A blue star" for Algol) | The strip under it says that it is two | The card's words, with the exploration work |
+| A cloud of gas is a model of its kind and not a portrait: the Horsehead, the Pillars and the wings of Orion are not in it | Said on its card | Handles set by hand for the famous ones, or shapes taken from pictures |
+| Which way a cloud is turned on the sky is in none of our lists | Long clouds lie at a made-up angle | Angles from the literature for the famous ones |
 | Until 2026-12-24 the page asked for its files without the login cookie, so behind a login (Vercel's protected addresses, Claude's preview) data and pictures were refused | Fixed. `web/e2e/S1/login.spec.ts` puts the whole site behind a login | None |
 | The WebGPU worlds have been seen only on a graphics card made of software | Their speed on a real one is unknown | Wasim's PC first |
 | WebGPU draws ten worlds and WebGL2 the others | Saturn, Venus, Uranus, Neptune, Titan and the Sun look a little plainer beside them | [`../plans/active/platform.md`](../plans/active/platform.md), "Now" |
 | An eclipse's shadow is dimmed evenly in all colours, and city lights do not come on inside it | Small | When somebody needs it |
 | Some radii in [`../data/INTERIORS.md`](../data/INTERIORS.md) were written from memory of the papers named | They may be off by a little | A person reads them against the papers before release |
-| Galaxy, cluster and black hole models have been seen only on a graphics card made of software, where a sharp picture takes seconds | Their speed on a real one is unknown. They draw fewer pixels while you move | Wasim's PC and phone first |
+| Galaxy, cluster, black hole, pair and cloud models have been seen only on a graphics card made of software, where a sharp picture takes seconds | Their speed on a real one is unknown. They draw fewer pixels while you move | Wasim's PC and phone first |
 | A famous galaxy seen from near is a model of its type and not a portrait: Andromeda's own dust rings are not in it | Said on its card. The change from photograph to model can be seen | Handles set by hand for the famous ones, from published studies |
 | How dusty a type of galaxy is, and how well a black hole is fed, were set by eye | The look and not a number on a card | Published averages |
 | The facts were written and checked by an agent. A test holds the numbers to the quotations, not the meaning | A fact could twist its source | Wasim or another person reads the 160 once |
 | DSS2 photographs (Andromeda, Triangulum, the Magellanic Clouds, Centaurus A) are free for non-commercial use only | None while the site stays non-commercial, as decided | Other photographs, or permission, before anything is sold |
 | For most of the 26 black holes near us, nobody can tell the orbit from its mirror image, front to back | Said on the card. For 18 of them the speed of the star was not measured | Speeds, when somebody publishes them |
 | Gaia's fourth release makes Gaia BH1 8.7 Suns; its discovery paper said 9.62. BH2 agrees and BH3 is 5% lighter | We show Gaia's newest number for all 26, so that they can be compared | None: a later paper may settle it |
-| The first load is at 99% of its 200 kB of JavaScript | The next feature does not fit | Split the engine, or fetch the cards' words later, before anything is added |
+| All JavaScript the 3D page can load is at 97% of its 200 kB. What it needs to begin is 170 kB of that | Two or three more features fit | Measure what is needed to begin and what comes later apart, each with its own limit. That changes the rule, so it is Wasim's word |
 | The pictures add about 40 MB to the repository | Slower first clone; visitors fetch only what they come near | Move them to storage if they grow. That would cost money, so it is Wasim's choice |
 | Clouds in the 3D view's Milky Way are invented, and its far side is a guess | Said on its card | None: nobody can see it |
 | Galaxies within a crowd are stretched into streaks that point at us | Said on the card | Would mean guessing their motion. Left as measured |

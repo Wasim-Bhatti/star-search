@@ -11,7 +11,9 @@ import { STAR } from "./star";
 import { Tiles, type TileSet } from "./tiles";
 import { LOOKS, WORLD, type WorldLook } from "./world";
 
-export type StarLook = { colour: Vec3; cells: number; boil: number; spots: number; dark: number; seed: number; corona: number; ragged: number; light: number };
+export type StarLook = { colour: Vec3; cells: number; boil: number; spots: number; dark: number; seed: number; corona: number; ragged: number; light: number; readonly life?: StarLife };
+/** What changes on a star: up to 14 patches (direction, radius), how dark they are, and a wave that has run round `beat` times. */
+export type StarLife = { readonly spots: Float32Array | null; readonly stain: number; readonly wave: number; readonly beat: number };
 export type Air = {
   /** How likely red, green and blue light is to be scattered on a straight way down (optical depth). */
   readonly depth: Vec3;
@@ -52,11 +54,13 @@ const inside = (cut: Cut | null): Record<string, number | Float32Array> => {
   return { uOpen: cut.open, uCutLon: cut.lon, uSoft: cut.soft, uLayers: cut.layers.length, uShell: shell, uMatter: matter };
 };
 
+const NO_SPOTS = new Float32Array(56);
+
 export class Bodies {
-  private readonly gl: GL;
+  readonly gl: GL;
   private readonly star: Program;
   private readonly world: Program;
-  private readonly noise: WebGLTexture;
+  readonly noise: WebGLTexture;
   private readonly grey: WebGLTexture;
   private readonly black: WebGLTexture;
   private readonly even: WebGLTexture;
@@ -74,7 +78,7 @@ export class Bodies {
   }
 
   /** Only the part of the screen a ball can touch is worked on. False when it is out of sight. */
-  private frame(s: Shot, b: Ball, reach: number): boolean {
+  frame(s: Shot, b: Ball, reach: number): boolean {
     const { gl } = this;
     const { width, height } = s;
     const v = s.view;
@@ -98,13 +102,13 @@ export class Bodies {
     return true;
   }
 
-  private done(): void {
+  done(): void {
     this.gl.drawArrays(this.gl.TRIANGLES, 0, 3);
     this.gl.disable(this.gl.SCISSOR_TEST);
     this.gl.blendFunc(this.gl.ONE, this.gl.ONE);
   }
 
-  private common(s: Shot, b: Ball, flat: number) {
+  common(s: Shot, b: Ball, flat: number) {
     // Into the ball's own axes here, in 64-bit numbers, so the card never sees a big one.
     const own = (a: Vec3): Vec3 => b.axes.map((x) => x[0] * a[0] + x[1] * a[1] + x[2] * a[2]) as unknown as Vec3;
     const k = 1 / b.radiusLy;
@@ -122,6 +126,7 @@ export class Bodies {
     this.star.use({
       ...this.common(s, b, 1).values, ...inside(cut), uField: bind(this.gl, 1, field ?? this.black), uHasField: field === null ? 0 : 1, uUltra: ultra && field !== null ? 1 : 0,
       uColour: l.colour, uCells: l.cells, uBoil: l.boil, uSpots: l.spots, uDark: l.dark, uTime: s.time, uSeed: l.seed, uCorona: l.corona, uRagged: l.ragged, uLight: l.light,
+      uSpotAt: l.life?.spots ?? NO_SPOTS, uStain: l.life?.spots ? l.life.stain : 0, uWave: l.life?.wave ?? 0, uBeat: l.life?.beat ?? 0,
     });
     this.done();
   }
