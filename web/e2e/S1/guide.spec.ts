@@ -119,7 +119,7 @@ test("everything fits a phone", async ({ page }) => {
   for (const name of ["Tonight", "Logbook"]) {
     const button = page.getByRole("button", { name, exact: true });
     const at = (await button.boundingBox())!;
-    expect(at.x + at.width, `${name} is on the screen`).toBeLessThanOrEqual(390);
+    expect(at.x + at.width, `${name} is on the screen`).toBeLessThanOrEqual(382); // with room for letters that are a little wider elsewhere
     await button.click();
     const panel = page.locator(`#${name.toLowerCase()}`);
     await expect(panel.getByRole("heading").first()).toBeVisible({ timeout: 20_000 });
