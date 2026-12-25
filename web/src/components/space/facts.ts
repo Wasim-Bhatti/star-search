@@ -15,7 +15,9 @@ import { formatLy } from "../../lib/render";
 import { FAMOUS } from "../../lib/space/gl/discs";
 import { lightTook, type FieldInfo } from "../../lib/space/field";
 import type { Interior } from "../../lib/space/interiors";
-import { impression, type Body } from "../../lib/space/worlds";
+import { holeRadiusLy } from "../../lib/space/models/recipe";
+import { LY_PER_AU } from "../../lib/space/planets";
+import { impression, KM_PER_LY, type Body } from "../../lib/space/worlds";
 import { kindOf, KIND_WORDS, type StarNumbers } from "../../lib/space/starlook";
 
 export type Card = { readonly title: string; readonly what: string; readonly lines: readonly string[]; readonly honest: string };
@@ -97,11 +99,45 @@ export function galaxyCard(name: string, code: number, radiusLy: number | null, 
       `It is about ${lightYears(ly)} away, so we see it as it was ${ly > 1e8 ? "about that long" : `about ${about(ly)} years`} ago.`,
       radiusLy === null ? "Nobody has measured its size well." : `It is about ${lightYears(radiusLy * 2)} across. The Milky Way's bright disc is about 100,000.`,
     ],
-    honest: radiusLy === null
-      ? "Its place is measured. Its look is only a sketch."
-      : (FAMOUS.some(([n]) => n === name)
-        ? "Its place, size and tilt are measured, and the picture is its own photograph, laid on its true plane."
-        : "Its place, size, type and tilt are measured. The picture is borrowed: a photograph of a real galaxy of the same type.") + " No photograph can tell us which edge of it is the nearer one. In wide views galaxies are drawn up to 24 times too big, so that you can see them.",
+    honest: `${FAMOUS.some(([n]) => n === name)
+      ? "Its place, size and tilt are measured. Its large shapes come from its own photograph, laid on its true plane, and the finer detail is invented."
+      : radiusLy === null
+        ? "Only its place is measured. The rest is a guess: a common size, and a likely type."
+        : code === 0
+          ? "Its place, size and tilt are measured. Its type is a guess."
+          : "Its place, size, type and tilt are measured. What you see is a model built from those numbers."} Its single stars are not in our data, so every star and cloud you meet inside it is drawn, not observed. In wide views galaxies are drawn up to 24 times too big, so that you can see them.`,
+  };
+}
+
+/** A family of stars, or a ball of them. */
+export function clusterCard(name: string, old: boolean, ly: number): Card {
+  return {
+    title: name,
+    what: old ? "A ball of old stars, held together by its own weight." : "A family of stars, born together.",
+    lines: [
+      `About ${lightYears(ly)} away.`,
+      old ? "Its heavy stars burnt out long ago. The light ones are left, and the brightest of those have swollen into orange giants." : "Its heavy stars shine the brightest, and burn out long before the light ones.",
+    ],
+    honest: "Its place is measured, and stars bright enough to see from Earth without a telescope are the real ones. The fainter stars in it are a model: as many heavy and light ones as such clusters usually have, spread as such clusters usually are. Its size and age here are those of a usual one, not its own.",
+  };
+}
+
+/** A black hole in the middle of a galaxy. `source` says who weighed it; without one its weight is a guess from the galaxy's size. */
+export function holeCard(where: string, suns: number, source: string | null): Card {
+  const wide = 2 * holeRadiusLy(suns);
+  const au = wide / LY_PER_AU;
+  // Neptune's orbit is 60 times as wide as the distance from the Earth to the Sun, and the Sun is 1.39 million km across.
+  const across = au > 60 ? `${about(au / 60)} times as wide as the orbit of Neptune` : au > 0.02 ? `${about((wide * KM_PER_LY) / 1.392e6)} times as wide as the Sun` : `${about(wide * KM_PER_LY)} km wide`;
+  return {
+    title: `The black hole in ${where}`,
+    what: "Its pull is so strong that light cannot get out.",
+    lines: [
+      `It weighs ${source === null ? "perhaps" : "about"} ${formatLy(Number(suns.toPrecision(2)))} times as much as the Sun.`,
+      `Its edge is ${source === null ? "perhaps" : "about"} ${across}.`,
+      "The dark middle looks 2.6 times as wide as the hole itself, because the hole bends the light that passes it.",
+      "The glow is hot gas falling in. The side that comes towards you looks brighter.",
+    ],
+    honest: `${source === null ? "We have no measured weight for this one. We judge it from the size of its galaxy, and it could be ten times more or less." : `Its weight is measured (${source}).`} The path of the light round it is worked out with Einstein's law for a hole that does not spin. The gas and the stars behind it are drawn.`,
   };
 }
 

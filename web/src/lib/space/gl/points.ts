@@ -164,6 +164,39 @@ export class PointLayers {
     this.gl.drawArrays(this.gl.POINTS, 0, this.stars.count);
   }
 
+  /** Star clusters built one star at a time; the oldest is let go when there are more than a few. */
+  private readonly families = new Map<string, { vao: WebGLVertexArrayObject; buffers: WebGLBuffer[]; count: number }>();
+  hasFamily(id: string): boolean {
+    return this.families.has(id);
+  }
+  /** Places are from the cluster's own middle, so 32 bits are plenty. */
+  setFamily(id: string, at: Float32Array, colour: Uint8Array, power: Float32Array): void {
+    const { gl } = this;
+    const oldest = this.families.keys().next().value;
+    if (this.families.size >= 6 && oldest !== undefined) {
+      const gone = this.families.get(oldest)!;
+      gl.deleteVertexArray(gone.vao);
+      gone.buffers.forEach((b) => gl.deleteBuffer(b));
+      this.families.delete(oldest);
+    }
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const buffers = [
+      this.column(this.star, "aAt", at, 3, gl.FLOAT, "float"), this.column(this.star, "aColour", colour, 4, gl.UNSIGNED_BYTE, "share"),
+      this.column(this.star, "aPower", power, 1, gl.FLOAT, "float"), this.column(this.star, "aShow", new Uint8Array(power.length).fill(255), 1, gl.UNSIGNED_BYTE, "share"),
+    ];
+    gl.bindVertexArray(null);
+    this.families.set(id, { vao, buffers, count: power.length });
+  }
+  /** `v.look.eye` is the eye as seen from the cluster's middle. */
+  drawFamily(id: string, v: PointView, e: Exposure): void {
+    const f = this.families.get(id);
+    if (f === undefined) return;
+    this.star.use({ ...common(v, e), uSkip: -1 });
+    this.gl.bindVertexArray(f.vao);
+    this.gl.drawArrays(this.gl.POINTS, 0, f.count);
+  }
+
   private own: { vao: WebGLVertexArrayObject; count: number } | null = null;
   /** The visitor's own points: all one colour, so that they are never mistaken for ours. */
   setOwn(at: Float32Array): void {

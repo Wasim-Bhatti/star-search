@@ -16,6 +16,7 @@ import { DIST_ROUGH } from "../../lib/data";
 import { DEEP_BASE, loadDeepSky, type DeepSky } from "../../lib/deep";
 import { formatLy } from "../../lib/render";
 import { buildEntries, type Entry } from "../../lib/search";
+import { loadStories, standsOut, type Stories } from "../../lib/space/stories";
 import { sameTarget, Universe, SCENES3, type Report, type SceneId, type Target } from "../../lib/space/engine";
 import { loadField } from "../../lib/space/field";
 import { length } from "../../lib/space/frame";
@@ -24,10 +25,11 @@ import { loadSpace, SPACE_BASE, type Space } from "../../lib/space/universe";
 import { bodyNamed, bodyPlace, EARTH_RADIUS_LY, KM_PER_LY, orbitLy } from "../../lib/space/worlds";
 import { LY_PER_AU } from "../../lib/space/planets";
 import { Icon, PillButton, RoundButton } from "../frame";
+import { Wonders } from "./Wonders";
 import { planetsOf, StarPanel } from "../panel";
 import { SearchBox } from "../search/SearchBox";
 import { fromCode, toCode } from "./address";
-import { bodyCard, fieldCard, galaxyCard, insideCard, planetCard, SCENE_WORDS, starCard, SUN_CARD, type Card } from "./facts";
+import { bodyCard, fieldCard, galaxyCard, insideCard, planetCard, SCENE_WORDS, starCard, SUN_CARD, type Card, clusterCard, holeCard } from "./facts";
 import { JOURNEYS, type Journey, type Stop } from "./journeys";
 import { OwnTable, type Opened } from "./OwnTable";
 import { Timeline } from "./Timeline";
@@ -35,7 +37,34 @@ import "./space.css";
 
 const popover = { popover: "auto" } as Record<string, string>;
 const opens = (id: string) => ({ popoverTarget: id }) as Record<string, string>;
+/** What is most unusual about a thing among its kind on our own map. */
+function countedFor(t: Target, r: Ready): string | null {
+  if (t.kind === "star") {
+    const { stars } = r;
+    return standsOut([
+      { values: stars.column("mag").map((m) => -m), more: "brighter in our sky", less: "fainter in our sky" },
+      { values: stars.column("lum_lsun"), more: "giving out more light", less: "giving out less light" },
+      { values: stars.column("radius_rsun"), more: "wider", less: "narrower" },
+      { values: stars.derived.distLy, more: "farther away", less: "nearer to us" },
+    ], t.row, "stars");
+  }
+  if (t.kind !== "deep" || t.layer !== "galaxies" || !r.universe.has("galaxies")) return null;
+  const { wide, far } = r.universe.galaxyScales();
+  return standsOut([{ values: wide, more: "wider", less: "narrower" }, { values: far, more: "farther away", less: "nearer to us" }], t.index, "galaxies");
+}
+
+/** A wonder by its name: where to go to see it. */
+function wonderAt(name: string, r: Ready, proper: readonly string[]): Target | null {
+  if (name === "The Sun") return { kind: "sun" };
+  if (bodyNamed(name) !== undefined) return { kind: "body", name };
+  const index = r.space.index.landmarks.findIndex((m) => m.name === name);
+  if (index >= 0) return { kind: "mark", index };
+  const row = proper.indexOf(name);
+  return row >= 0 && r.stars.derived.distLy[row] > 0 ? { kind: "star", row } : null; // a black hole is found by going to its galaxy
+}
+
 const COLUMNS = ["glon_deg", "glat_deg", "dist_pc", "dist_class", "mag", "teff_k", "star_id", "radius_rsun", "lum_lsun", "hip"] as const;
+const NONE: Stories = new Map();
 const STEPS: readonly SceneId[] = ["solar", "neighbours", "sky", "galaxy", "group", "web", "deep", "all"];
 const STEP_WORDS: Record<SceneId, string> = { solar: "Planets", neighbours: "Near stars", sky: "Stars", galaxy: "Milky Way", group: "Galaxies", web: "Cosmic web", deep: "Deep field", all: "Everything" };
 
@@ -62,6 +91,7 @@ export function SpaceApp() {
   const [more, setMore] = useState(false);
   const [own, setOwn] = useState<Opened | null>(null);
   const [dropped, setDropped] = useState<File | null>(null);
+  const [stories, setStories] = useState<Stories>(NONE);
 
   useEffect(() => {
     // The flat map used to live at this address. Its links still work.
@@ -100,10 +130,11 @@ export function SpaceApp() {
       const box = canvas.current.getBoundingClientRect();
       u.resize(box.width, box.height);
       setReady({ universe: u, stars, space, planets, source });
-      const asked = fromCode(location.hash.slice(1), stars, space.index.landmarks.length, planets);
+      const asked = fromCode(location.hash.slice(1), stars, space.index.landmarks.length, planets, (layer) => space.index.counts.get(layer) ?? 0);
       if (asked !== null) u.go(asked);
       shown = true;
       askWorlds();
+      loadStories(fetchSource(SPACE_BASE)).then((s) => { if (live) setStories(s); }, () => undefined); // the cards work without them
       stars.text().then((t) => { if (live) { u.setText(t); setNames(t); } }, () => undefined);
       loadDeepSky(fetchSource(DEEP_BASE)).then(async (d) => { const n = await d.names(); if (live) { u.deepNames = n; setDeep(d); setDeepNames(n); } }, () => undefined);
     };
@@ -166,7 +197,16 @@ export function SpaceApp() {
 
   /** The card is about what you have picked, or else about what you look at. */
   const shown = picked ?? target;
-  const card = useMemo(() => (ready === null || shown === null ? null : cardFor(shown, ready, names, deepNames)), [ready, shown, names, deepNames]);
+  const near = report?.heart === "near" && picked === null;
+  const card = useMemo(() => (ready === null || shown === null ? null : cardFor(shown, ready, names, deepNames, near)), [ready, shown, names, deepNames, near, report?.loaded]);
+  const counted = useMemo(() => (ready === null || shown === null || near ? null : countedFor(shown, ready)), [ready, shown, near, report?.loaded]);
+  const nextWonder = (found: ReadonlySet<string>) => {
+    if (ready === null) return;
+    const open = [...stories.keys()].map((n) => ({ n, t: wonderAt(n, ready, names?.proper ?? []) })).filter((w) => w.t !== null && w.n !== card?.title);
+    const fresh = open.filter((w) => !found.has(w.n));
+    const from = fresh.length > 0 ? fresh : open;
+    if (from.length > 0) go(from[Math.floor(Math.random() * from.length)].t!);
+  };
   const ownRow = shown !== null && shown.kind === "own" && own?.placed ? { row: own.placed.row[shown.index], table: own.table } : null;
   const starRow = shown !== null && (shown.kind === "star" || shown.kind === "planet") ? shown.row : -1;
   const layers = ready !== null && report?.inside === true && picked === null ? insideOf(ready, target!, card?.title ?? "") : null;
@@ -264,9 +304,11 @@ export function SpaceApp() {
             <dl className="space__cells">{ownRow.table.columns.slice(0, 40).map((c, i) => <div key={i}><dt>{c.name}{c.unit !== "" ? ` (${c.unit})` : ""}</dt><dd>{c.text?.[ownRow.row] ?? c.numbers?.[ownRow.row]?.toString() ?? ""}</dd></div>)}</dl>
           ) : card.lines.length > 0 ? <ul>{card.lines.map((l) => <li key={l}>{l}</li>)}</ul> : null}
           {ready !== null && starRow >= 0 && picked === null && layers === null ? <PlanetButtons ready={ready} row={starRow} current={target} go={go} /> : null}
+          {layers === null && report?.standing !== true ? <Wonders key={card.title} name={card.title} stories={stories} counted={counted} here={picked === null && report?.flying === false} onNext={nextWonder} /> : null}
           <div className="space__acts">
             {picked !== null ? <PillButton className="pill--go" onClick={() => go(picked)}>Fly there <Icon name="go" /></PillButton> : null}
             {opens3 ? <PillButton aria-pressed={report?.inside === true} onClick={() => ready?.universe.lookInside(report?.inside !== true)}><Icon name="inside" /> {report?.inside === true ? "Close it" : "Look inside"}</PillButton> : null}
+            {near || (report?.heart === "there" && picked === null && !report.flying) ? <PillButton onClick={() => (near ? go(target!) : ready?.universe.toHeart())}><Icon name="inside" /> {near ? "Back out" : "Go to its black hole"}</PillButton> : null}
             {standable ? <PillButton aria-pressed={report?.standing === true} onClick={() => ready?.universe.stand(report?.standing !== true)}><Icon name="eye" /> {report?.standing === true ? "Step back" : "Look at the sky from here"}</PillButton> : null}
             {target?.kind === "body" && target.name === "Earth" && picked === null && layers === null ? <PillButton aria-pressed={cloudy} onClick={() => { setCloudy(!cloudy); if (ready !== null) { ready.universe.cloudy = !cloudy; ready.universe.wake(); } }}><Icon name="cloud" /> Clouds</PillButton> : null}
             <PillButton className="space__more" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Less" : "More"}</PillButton>
@@ -371,8 +413,10 @@ function resolve(stop: Stop, ready: Ready): Target | null {
   return row < 0 ? null : { kind: "star", row };
 }
 
-function cardFor(t: Target, r: Ready, names: { proper: readonly string[]; name: readonly string[] } | null, deepNames: { readonly [k: string]: readonly string[] } | null): Card {
+function cardFor(t: Target, r: Ready, names: { proper: readonly string[]; name: readonly string[] } | null, deepNames: { readonly [k: string]: readonly string[] } | null, near: boolean): Card {
   const u = r.universe;
+  const hole = near ? u.hole(t) : null;
+  if (hole !== null) return holeCard(hole.where, hole.suns, hole.source);
   const year = new Date().getFullYear();
   if (t.kind === "scene") return { title: SCENES3[t.id].name, what: SCENE_WORDS[t.id].what, lines: [], honest: SCENE_WORDS[t.id].honest };
   if (t.kind === "sun")
@@ -383,13 +427,16 @@ function cardFor(t: Target, r: Ready, names: { proper: readonly string[]; name: 
   }
   if (t.kind === "mark") {
     const m = r.space.index.landmarks[t.index];
+    const old = u.oldCluster(t.index);
+    if (old !== null) return clusterCard(m.name, old, m.ly);
     return { title: m.name, what: `${m.what[0].toUpperCase()}${m.what.slice(1)}.`, lines: [`About ${formatLy(Number(m.ly.toPrecision(2)))} light years away.`], honest: `Distance from ${m.source}.` };
   }
   if (t.kind === "deep") {
     const name = u.nameOf(t) || deepNames?.[t.layer]?.[t.index] || "A galaxy";
+    if (!u.has(t.layer)) return { title: name, what: "Looking up where it is…", lines: [], honest: "" };
     const ly = length(u.placeOf(t));
     if (t.layer === "galaxies") return galaxyCard(name, u.galaxyType(t.index), u.galaxyRadius(t.index), ly);
-    return { title: name, what: t.layer === "clusters" ? "A family of stars, born together." : "A ball of old stars, held together by its own weight.", lines: [`About ${formatLy(Number(ly.toPrecision(2)))} light years away.`], honest: "Its place is measured. Its own stars are not drawn one by one yet." };
+    return clusterCard(name, t.layer === "globulars", ly);
   }
   if (t.kind === "own") return { title: u.nameOf(t), what: `About ${formatLy(Number(length(u.placeOf(t)).toPrecision(3)))} light years from the Sun.`, lines: [], honest: "This comes from the table you opened. We have not checked it." };
   if (t.kind === "field") return fieldCard(u.nameOf(t), u.fieldFacts(t.index));

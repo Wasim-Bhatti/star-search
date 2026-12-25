@@ -21,7 +21,7 @@
 //   1.1 to 1.05 radii is half the height, and should feel like a zoom of two.
 //   A long trip is a jump (`planJump`): the eye goes straight there, facing the way it flies. A
 //   change of scale is a zoom (`planFlight`): the view backs off and comes in, like a map.
-import { anglesFor, clampPitch, cross, dot, flyTo, lookOf, plus, scaled, unit, type Look, type Pose } from "./camera";
+import { anglesFor, clampPitch, cross, directionOf, dot, flyTo, lookOf, plus, scaled, unit, type Look, type Pose } from "./camera";
 import { length, minus, type Vec3 } from "./frame";
 import { planJump, type Jump } from "./jump";
 
@@ -118,6 +118,12 @@ export class Pilot {
     const ahead = between(look.ahead, this.turning.ahead, smooth(this.turning.share));
     const right = unit(cross(ahead, this.pose.basis[2]));
     return { eye: look.eye, ahead, right, up: cross(right, ahead) };
+  }
+  /** The eye as seen from a place. why not a plain difference: 300 million light years out, a 64-bit number moves in steps
+   *  of half an hour of light, and there are things smaller than that to look at. Close to what we circle this stays exact. */
+  from(at: Vec3): Vec3 {
+    if (this.jumpLook !== null) return minus(this.jumpLook.eye, at);
+    return plus(minus(this.pose.focus, at), scaled(directionOf(this.pose), this.pose.dist));
   }
   /** How far off the things we look at are: what the exposure is set for. */
   reach(): number {

@@ -970,6 +970,76 @@
    "says": "Now all of them follow positions from NASA, and four real eclipses are among our checks.",
    "rests_on": "test",
    "evidence": "web/src/lib/space/horizons.test.ts: every moon against JPL Horizons, and the eclipses of 1999, 2017, 2024 and 2027."
+  },
+  {
+   "says": "Its single stars are not in our data, so every star and cloud you meet inside it is drawn, not observed.",
+   "rests_on": "design",
+   "evidence": "No layer in web/public/data/space holds stars of another galaxy; web/src/lib/space/gl/galaxy.ts makes them from a hash."
+  },
+  {
+   "says": "Only its place is measured.",
+   "rests_on": "design",
+   "evidence": "Said only when shapes.bin has no size for the galaxy; fillGaps in web/src/lib/space/models/show.ts then guesses size and type."
+  },
+  {
+   "says": "The light ones are left, and the brightest of those have swollen into orange giants.",
+   "rests_on": "source",
+   "evidence": "Globular clusters are some 12 billion years old, so stars over about 0.8 Suns have left the hydrogen stage. en.wikipedia.org/wiki/Globular_cluster."
+  },
+  {
+   "says": "Its heavy stars shine the brightest, and burn out long before the light ones.",
+   "rests_on": "source",
+   "evidence": "Light grows as about the 3.5th power of mass, so life falls as about the 2.5th. en.wikipedia.org/wiki/Mass-luminosity_relation; the same law is in web/src/lib/space/models/population.ts."
+  },
+  {
+   "says": "Its pull is so strong that light cannot get out.",
+   "rests_on": "source",
+   "evidence": "The definition of a black hole. en.wikipedia.org/wiki/Black_hole."
+  },
+  {
+   "says": "Its edge is perhaps 420 times as wide as the Sun.",
+   "rests_on": "test",
+   "evidence": "An example at 100 million Suns: twice 2.953 km for each Sun, over 1.392 million km. web/src/lib/space/models/models.test.ts checks the radius."
+  },
+  {
+   "says": "Its edge is about 420 times as wide as the Sun.",
+   "rests_on": "test",
+   "evidence": "An example at 100 million Suns: twice 2.953 km for each Sun, over 1.392 million km. web/src/lib/space/models/models.test.ts checks the radius."
+  },
+  {
+   "says": "The dark middle looks 2.6 times as wide as the hole itself, because the hole bends the light that passes it.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/space/models/models.test.ts sends light past a hole: it is caught within half the square root of 27 (2.598) radii, as Einstein's law says."
+  },
+  {
+   "says": "How large the ball of old stars in the middle is: Graham and Worley (2008), Monthly Notices of the Royal Astronomical Society 388, 1708.",
+   "rests_on": "source",
+   "evidence": "Read on the paper's arXiv page or in its abstract, 2026-12-25. The numbers are the medians of its table 4, in web/src/lib/space/models/recipe.ts."
+  },
+  {
+   "says": "How far the arms open: Yu and Ho (2019), arXiv 1812.06010.",
+   "rests_on": "source",
+   "evidence": "Read on the paper's arXiv page or in its abstract, 2026-12-25. The numbers are means over its table 1, worked out by us, in web/src/lib/space/models/recipe.ts."
+  },
+  {
+   "says": "How heavy a black hole usually is for its galaxy: Kormendy and Ho (2013), as given in arXiv 1909.10821.",
+   "rests_on": "source",
+   "evidence": "Read on the paper's arXiv page or in its abstract, 2026-12-25. 0.49% of the bulge's mass, in web/src/lib/space/models/recipe.ts."
+  },
+  {
+   "says": "Black holes that were weighed: the Milky Way's, by the GRAVITY Collaboration (2022); Andromeda's, by Bender and others (2005), Astrophysical Journal 631, 280; Messier 87's, by the Event Horizon Telescope Collaboration (2019), Astrophysical Journal Letters 875, L6; the Sombrero's, by Jardel and others (2011), Astrophysical Journal 739, 21; Centaurus A's, by Neumayer (2010), Publications of the Astronomical Society of Australia 27, 449.",
+   "rests_on": "source",
+   "evidence": "Read on the paper's arXiv page or in its abstract, 2026-12-25. The masses are WEIGHED in web/src/lib/space/models/recipe.ts."
+  },
+  {
+   "says": "That Triangulum seems to have none: Gebhardt and others (2001), Astronomical Journal 122, 2469.",
+   "rests_on": "source",
+   "evidence": "Read on the paper's arXiv page or in its abstract, 2026-12-25. They looked and found that one would have to be lighter than 1,500 Suns."
+  },
+  {
+   "says": "Facts under \"Did you know?\": Wikipedia, licence CC BY-SA 4.0.",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/wikipedia.md; web/public/data/space/facts.json names the article and the day for each."
   }
  ]
 }

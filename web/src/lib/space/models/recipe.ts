@@ -1,0 +1,99 @@
+// Study tier: SUPPORTING
+//
+// From what a catalogue says about a thing to the numbers its model is built from.
+//
+// Approach and trade-offs:
+//   There is one model for all galaxies, one for all star clusters and one for all black holes,
+//   each with a few handles. A catalogue sets the handles it knows (size, tilt, type); the usual
+//   value for that type sets the rest, and what nobody could know (where an arm starts) comes from a
+//   number tied to the thing, so it looks the same on every visit. The rules are averages over
+//   many galaxies and any one may differ:
+//     bulge: its share of the light, and its width of about a fifth of the disc's scale length, are the
+//       medians of Graham & Worley 2008, MNRAS 388, 1708, table 4 (near-infrared light);
+//     winding: how far the arms open is the mean for each type in Yu & Ho 2019, arXiv:1812.06010, table 1.
+//       Single galaxies scatter by some 7 degrees round it;
+//     gas: young stars, dust and pink clouds grow along the same row, by eye and not by a fit;
+//     black hole: 0.49% of the bulge's weight (Kormendy & Ho 2013, as in Kormendy 2019, arXiv:1909.10821),
+//       good to ten times either way when, as here, the weight itself is judged from the size.
+//   Measured masses are used where there is one. `holeMeasured` says which, and the card repeats it.
+import { KM_PER_LY } from "../worlds";
+
+export type GalaxyRecipe = {
+  /** round: a ball of old stars. disc: with or without arms. ragged: no clear shape. */
+  readonly form: "round" | "disc" | "ragged";
+  /** Share of the light in the middle, and its half width in radii of the disc. */
+  readonly bulge: number;
+  readonly bulgeWide: number;
+  /** Height over width of the ball. */
+  readonly flat: number;
+  readonly arms: number;
+  /** Degrees the arms open by; 0 without arms. */
+  readonly pitch: number;
+  /** Half length of the bar in radii, 0 without. */
+  readonly bar: number;
+  readonly dust: number;
+  readonly gas: number;
+  /** 0: two clean arms. 1: many broken ones. */
+  readonly broken: number;
+  /** The black hole in the middle, in Suns, or 0 for none we could defend. */
+  readonly holeSuns: number;
+  readonly holeMeasured: boolean;
+  /** How hard the hole is feeding, 0 to 1. */
+  readonly fed: number;
+};
+
+/** Black holes somebody has weighed: Suns, how hard they feed, and who weighed them. */
+export const WEIGHED: Readonly<Record<string, { suns: number; fed: number; source: string }>> = {
+  "Centre of the Milky Way": { suns: 4.3e6, fed: 0.05, source: "GRAVITY Collaboration 2022, A&A 657, L12" },
+  "Andromeda Galaxy": { suns: 1.4e8, fed: 0.03, source: "Bender and others 2005, ApJ 631, 280" },
+  "Messier 87": { suns: 6.5e9, fed: 0.2, source: "Event Horizon Telescope Collaboration 2019, ApJL 875, L6" },
+  "Sombrero Galaxy": { suns: 6.6e8, fed: 0.05, source: "Jardel and others 2011, ApJ 739, 21" },
+  // Looked for and not found: if there is one, it is lighter than 1,500 Suns.
+  "Triangulum Galaxy": { suns: 0, fed: 0, source: "Gebhardt and others 2001, AJ 122, 2469" },
+  "Centaurus A": { suns: 5.5e7, fed: 0.5, source: "Neumayer 2010, PASA 27, 449" },
+};
+
+/** Share of the light in the bulge, and degrees the arms open by, for Sa, Sab, Sb, Sbc, Sc, Scd, Sd. */
+const BULGE = [0.31, 0.22, 0.2, 0.13, 0.08, 0.06, 0.08] as const;
+const OPEN = [9, 12.6, 18.2, 19.4, 20.9, 26.2, 25.5] as const;
+
+const between = (x: number, a: number, b: number, from: number, to: number): number => from + (to - from) * Math.max(0, Math.min(1, (x - a) / (b - a)));
+
+/** Gives an even random number for each question, the same every time. */
+export type Dice = (n: number) => number;
+
+/** A type for a galaxy whose type nobody has listed, as kind and stage: about two thirds of the big ones near us are spirals.
+ *  `slim` is how squashed it looks, 0 edge-on and 1 round: one that looks thin cannot be a ball. */
+export function guessType(dice: Dice, slim: number): readonly [number, number] {
+  const d = dice(1);
+  const kind = d < 0.45 ? 3 : d < 0.68 ? 4 : d < 0.88 || slim < 0.5 ? 2 : 1;
+  return [kind, kind === 3 || kind === 4 ? 2 + Math.floor(dice(2) * 5) : 0];
+}
+
+/** `kind` and `stage` as in shapes.bin. */
+export function galaxyRecipe(k: number, stage: number, radiusLy: number, name: string | null, dice: Dice): GalaxyRecipe {
+  const s = stage > 0 ? Math.min(stage, 7) : 4;
+  const form = k === 1 ? "round" : k === 5 ? "ragged" : "disc";
+  const bulge = k === 1 ? 1 : k === 2 ? 0.22 : k === 5 ? 0.04 : BULGE[s - 1];
+  const weighed = name === null ? undefined : WEIGHED[name];
+  // A big disc of 50,000 light years' radius holds about 60 billion Suns of stars, and weight grows as about the square of size.
+  const weight = 6e10 * (radiusLy / 50_000) ** 2 * (k === 1 ? 2.2 : 1);
+  return {
+    form, bulge,
+    bulgeWide: k === 1 ? 0.3 : between(bulge, 0.05, 0.31, 0.07, 0.11),
+    flat: k === 1 ? 0.68 + 0.3 * dice(3) : k === 2 ? 0.6 : 0.72,
+    arms: k === 3 || k === 4 ? (k === 4 || dice(4) < 0.6 ? 2 : dice(4) < 0.75 ? 3 : 4) : 0,
+    pitch: k === 3 || k === 4 ? OPEN[s - 1] * (0.75 + 0.5 * dice(5)) : 0,
+    bar: k === 4 ? 0.2 + 0.14 * dice(6) : 0,
+    dust: k === 1 ? 0 : k === 2 ? 0.12 : k === 5 ? 0.35 : between(s, 1, 4, 0.7, 1),
+    gas: k === 1 || k === 2 ? 0 : k === 5 ? 1 : between(s, 1, 6, 0.35, 1),
+    broken: k === 3 || k === 4 ? Math.min(1, between(s, 1, 7, 0.15, 0.75) + 0.25 * (dice(7) - 0.5)) : 1,
+    holeSuns: weighed?.suns ?? (bulge < 0.05 ? 0 : Number((weight * bulge * 0.0049).toPrecision(1))),
+    holeMeasured: weighed !== undefined,
+    // Most big holes starve: only about one galaxy in ten has a bright middle.
+    fed: weighed?.fed ?? (dice(8) < 0.9 ? 0.05 : 0.6),
+  };
+}
+
+/** The radius of a black hole's edge (Schwarzschild), in light years: 2.95 km for each Sun. */
+export const holeRadiusLy = (suns: number): number => (2.95325 * suns) / KM_PER_LY;

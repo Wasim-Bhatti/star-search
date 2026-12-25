@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { KINDS } from "../components/deep/DeepPanel";
 import { SCENES } from "../lib/deep/scenes";
-import { bodyCard, fieldCard, galaxyCard, SCENE_WORDS, SUN_CARD } from "../components/space/facts";
+import { bodyCard, clusterCard, fieldCard, galaxyCard, holeCard, SCENE_WORDS, SUN_CARD } from "../components/space/facts";
 import { JOURNEYS } from "../components/space/journeys";
 import { INTERIORS, starInterior } from "../lib/space/interiors";
 import { KIND_WORDS, type StarKind } from "../lib/space/starlook";
@@ -25,7 +25,8 @@ const space = [
   ...JOURNEYS.flatMap((j) => [j.line, ...j.stops.map((s) => s.say)]), ...Object.values(KIND_WORDS), ...BODIES.map((b) => b.line),
   ...BODIES.map((b) => bodyCard(b, 1, 1).honest),
   ...[...Object.values(INTERIORS), ...(Object.keys(KIND_WORDS) as StarKind[]).flatMap((k) => [starInterior(k, 0.2), starInterior(k, 1), starInterior(k, 9)])].flatMap((i) => [i.words, ...i.layers.map((l) => l.what)]),
-  galaxyCard("Andromeda Galaxy", 3, 1, 1).honest, galaxyCard("x", 3, 1, 1).honest,
+  galaxyCard("Andromeda Galaxy", 3, 1, 1).honest, galaxyCard("x", 3, 1, 1).honest, galaxyCard("x", 0, 1, 1).honest, galaxyCard("x", 0, null, 1).honest,
+  ...[clusterCard("x", true, 1), clusterCard("x", false, 1), holeCard("x", 1e8, null), holeCard("x", 1e8, "X")].flatMap((c) => [c.what, ...c.lines.slice(1), c.honest]),
   ...[[true, false], [false, true], [false, false]].flatMap(([star, read]) => { const c = fieldCard("x", { ly: 1, star, read, info: { tookLy: [0, 1], tookYears: [0, 1] } as never }); return [c.what, c.honest]; }),
 ].flatMap(split);
 const said = [...new Set([...pages, ...map, ...panels, ...marks, ...space].filter(isStrong))];

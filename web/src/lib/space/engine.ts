@@ -41,6 +41,8 @@ import { daysSince2000, LY_PER_AU, orbitPath, PLANET_NAMES } from "./planets";
 import { evenTime } from "./moons";
 import type { WorldLooks, Worlds3, WorldShot } from "./three/worlds";
 import { kindOf, massGuess, starLook, type StarNumbers } from "./starlook";
+import { holeRadiusLy, WEIGHED } from "./models/recipe";
+import { fillGaps, Show, type Cluster, type GalaxyModel, type Hole } from "./models/show";
 import type { Space, SpaceLayer } from "./universe";
 import { axesNow, axesOf, BODIES, bodyNamed, bodyPlace, chance, EARTH_RADIUS_LY, ECLIPTIC_POLE, fromSky, impression, KM_PER_LY, orbitLy, SUN_RADIUS_LY, widestKm, type Body } from "./worlds";
 
@@ -89,6 +91,10 @@ export type Report = {
   readonly inside: boolean;
   /** The deep field: off, closing in on it, or flying through it. */
   readonly stage: "off" | "aim" | "in";
+  /** The black hole in the middle of what we look at: none we know of, there to dive to, or in front of us. */
+  readonly heart: "none" | "there" | "near";
+  /** How many lists of far things have come: a card made before its list was here has to be made again. */
+  readonly loaded: number;
   /** The day shown, in days since 2000; how many days pass a second; and whether it is simply now. */
   readonly clock: { readonly days: number; readonly rate: number; readonly live: boolean };
 };
@@ -143,6 +149,7 @@ export class Universe {
   private readonly finisher: Finisher;
   private readonly points: PointLayers;
   private readonly discs: Discs;
+  private readonly show: Show;
   private readonly backdrop: Backdrop;
   private readonly bodies: Bodies;
   private readonly lines: Lines;
@@ -159,6 +166,11 @@ export class Universe {
   private readonly power: Float32Array;
   private readonly layers = new Map<SpaceLayer, Uint16Array>();
   private shapes: Int8Array | null = null;
+  /** The shapes with a fair guess wherever the list is silent: what is drawn, and never what a card says. */
+  private filled: Int8Array | null = null;
+  /** Where every galaxy is, three numbers each: working them out from the file each time would cost milliseconds. */
+  private seats = new Float64Array(0);
+  private built = 0;
 
   readonly pilot: Pilot;
   private target: Target = { kind: "scene", id: "neighbours" };
@@ -245,6 +257,7 @@ export class Universe {
     const noise = noiseBlock(gl);
     this.backdrop = new Backdrop(gl, noise);
     this.small = Math.min(screen.width, screen.height) < 700;
+    this.show = new Show(gl, noise, this.points, this.small);
     this.bodies = new Bodies(gl, noise, this.small ? 6 : 12);
     this.bodies.tiles.onReady = () => this.wake();
     this.warp = new Warp(gl);
@@ -291,10 +304,15 @@ export class Universe {
       this.layers.set(id, rows);
       if (id === "galaxies") {
         this.shapes = await this.space.shapes();
-        this.discs.set(rows, this.shapes);
-        if (this.target.kind === "mark" && this.asGalaxy(this.target) !== this.target) this.go(this.target);
+        this.filled = fillGaps(this.shapes, (i, axis) => Math.abs(dot(axis, unit(this.space.placeOf(rows, i)))));
+        this.discs.set(rows, this.filled);
+        this.seats = new Float64Array(rows.length);
+        for (let i = 0; i < rows.length / 3; i++) this.seats.set(this.space.placeOf(rows, i), 3 * i);
       }
       this.points.setLayer(id, rows);
+      // A link can ask for a thing before the file that says where it is has come.
+      const t = this.target;
+      if ((t.kind === "deep" && t.layer === id) || (t.kind === "mark" && this.rowAt(t.index)?.layer === id)) this.go(t);
       this.wake();
     };
     for (const id of ["clusters", "globulars", "hot", "galaxies", "cosmos", "quasars"] as const) await get(id).catch(() => undefined); // one missing layer must not stop the rest
@@ -319,7 +337,7 @@ export class Universe {
   deepNames: { readonly [layer: string]: readonly string[] } | null = null;
   setText(text: StarText): void {
     this.text = text;
-    this.labelled = 0;
+    this.labelled = this.built = 0;
     this.wake();
   }
 
@@ -367,7 +385,11 @@ export class Universe {
         const rows = this.layers.get(t.layer);
         return rows === undefined ? [0, 0, 0] : this.space.placeOf(rows, t.index);
       }
-      case "mark": return this.space.index.landmarks[t.index].at;
+      case "mark": {
+        // why not the landmark's own place: it is rounded, and the thing drawn there stands where its row says.
+        const thing = this.rowAt(t.index);
+        return thing === null ? this.space.index.landmarks[t.index].at : this.space.placeOf(this.layers.get(thing.layer)!, thing.index);
+      }
       case "own": return this.own === null ? [0, 0, 0] : [this.own.at[3 * t.index], this.own.at[3 * t.index + 1], this.own.at[3 * t.index + 2]];
       case "field": return this.field === null ? [0, 0, 0] : fieldPlace(this.field.data, t.index, STRETCH).at;
       case "scene": return t.id === "galaxy" ? this.space.index.landmarks[0].at : [0, 0, 0];
@@ -378,6 +400,67 @@ export class Universe {
   galaxyRadius(index: number): number | null {
     const code = this.shapes?.[index * 5 + 3] ?? 0;
     return code > 0 ? 100 * 10 ** (code / 20) : null;
+  }
+
+  has(layer: NamedLayer3): boolean {
+    return this.layers.has(layer);
+  }
+  /** What a thing beyond the stars has in its middle, if that is a black hole we can defend. */
+  hole(t: Target): (Hole & { readonly source: string | null; readonly where: string }) | null {
+    if (t.kind === "mark" && t.index === 0) {
+      const { suns, fed, source } = WEIGHED["Centre of the Milky Way"];
+      return { at: this.placeOf(t), suns, fed, source, axis: [0, 0, 1], seed: 0.4, where: "the Milky Way" };
+    }
+    const model = this.galaxyModel(t);
+    if (model === null || model.recipe.holeSuns === 0) return null;
+    const { holeSuns, fed, holeMeasured } = model.recipe;
+    const where = this.heartName(model.index) || this.deepNames?.galaxies?.[model.index] || "this galaxy";
+    return { where: / (Galaxy|Cloud)$/.test(where) ? `the ${where}` : where, at: model.at, suns: holeSuns, fed, axis: model.axis, seed: model.seed, source: holeMeasured ? (WEIGHED[this.heartName(model.index)]?.source ?? null) : null };
+  }
+  /** The galaxy a target is, or is the middle of. */
+  private galaxyModel(t: Target): GalaxyModel | null {
+    const row = t.kind === "deep" && t.layer === "galaxies" ? t.index : t.kind === "mark" ? this.galaxyAt(t.index) : -1;
+    return row < 0 ? null : this.modelOf(row);
+  }
+  private modelOf(row: number): GalaxyModel | null {
+    const rows = this.layers.get("galaxies");
+    if (rows === undefined || this.filled === null) return null;
+    return this.show.model(row, this.space.placeOf(rows, row), this.filled, this.heartName(row), this.famousRows().indexOf(row));
+  }
+  /** The name under which its black hole may have been weighed. */
+  private heartName(row: number): string {
+    for (const [mark, found] of this.markRows) if (found?.layer === "galaxies" && found.index === row) {
+      const { name } = this.space.index.landmarks[mark];
+      return name === "Virgo Cluster" ? "Messier 87" : name; // the cluster's landmark is the galaxy in its heart
+    }
+    return "";
+  }
+  /** The star cluster a target is, with the usual numbers for its kind. */
+  private clusterOf(t: Target): Cluster | null {
+    const found = t.kind === "mark" ? this.rowAt(t.index) : t.kind === "deep" ? t : null;
+    if (found === null || found.layer === "galaxies") return null;
+    return this.clusterAt(found.layer, found.index);
+  }
+  /** For a landmark that is a star cluster: whether it is a ball of old stars. Null for all else. */
+  oldCluster(mark: number): boolean | null {
+    const layer = this.rowAt(mark)?.layer;
+    return layer === "globulars" ? true : layer === "clusters" ? false : null;
+  }
+  private clusterAt(layer: "clusters" | "globulars", index: number): Cluster {
+    const at = this.space.placeOf(this.layers.get(layer)!, index);
+    const id = `${layer}${index}`;
+    // Our list holds every star down to magnitude 6.5 as seen from home, and the Sun's own magnitude is 4.74 from 10 parsecs.
+    const most = 10 ** ((4.74 - 6.5) / 2.5) * (length(at) / 32.616) ** 2;
+    return layer === "globulars" ? { id, at, most, halfLy: 10, years: 1.2e10, count: 40_000 } : { id, at, most, halfLy: 7, years: 2e8, count: 400 };
+  }
+
+  /** How wide and how far every named galaxy is, for ranking one among them; NaN where nobody has measured it. */
+  galaxyScales(): { readonly wide: Float64Array; readonly far: Float64Array } {
+    const n = this.seats.length / 3;
+    return {
+      wide: Float64Array.from({ length: n }, (_, i) => this.galaxyRadius(i) ?? NaN),
+      far: Float64Array.from({ length: n }, (_, i) => Math.hypot(this.seats[3 * i], this.seats[3 * i + 1], this.seats[3 * i + 2])),
+    };
   }
 
   /** 1 round, 2 lens-shaped, 3 spiral, 4 barred spiral, 5 no clear shape, 0 not known. */
@@ -402,7 +485,8 @@ export class Universe {
     const low = t.kind === "body" ? bodyNamed(t.name)!.low : 0.25;
     // On a tall, narrow screen the width decides what fits, so stand farther back.
     const dist = this.width < this.height ? (p.dist * 0.92 * this.height) / this.width / (this.height / this.width > 1.6 ? 1.25 : 1) : p.dist;
-    return { pose: { ...p, dist }, radius, floor: radius > 0 ? radius * low : Math.max(1e-9, dist * 1e-4) };
+    const hole = this.hole(t);
+    return { pose: { ...p, dist }, radius, floor: radius > 0 ? radius * low : hole !== null ? holeRadiusLy(hole.suns) * 2.2 : Math.max(1e-9, dist * 1e-4) };
   }
   private closePose(t: Target): Pose {
     const focus = this.placeOf(t);
@@ -423,7 +507,9 @@ export class Universe {
     if (t.kind === "own") return { focus, dist: Math.max(length(focus) * 0.12, 1e-7), yaw: this.pilot?.pose.yaw ?? 2.6, pitch: 0.3, basis };
     // Things beyond the stars are shown from our side, so they look as they do from here.
     const back = anglesFor(scaled(focus, -1), GALAXY_UP);
-    const size = t.kind === "deep" && t.layer === "galaxies" ? (this.galaxyRadius(t.index) ?? 30_000) * 4 : t.kind === "deep" && t.layer === "globulars" ? 420 : t.kind === "deep" ? 160 : this.markSize(t.index);
+    const galaxy = this.galaxyModel(t);
+    const cluster = this.clusterOf(t);
+    const size = t.kind === "deep" && galaxy !== null ? galaxy.radiusLy * 3.4 : cluster !== null ? cluster.halfLy * (cluster.count > 5000 ? 14 : 9) : t.kind === "deep" ? 160 : this.markSize(t.index);
     return { focus, dist: Math.min(size, length(focus) * 0.8), yaw: back.yaw, pitch: back.pitch, basis };
   }
 
@@ -447,8 +533,9 @@ export class Universe {
     this.anchor = null;
     this.open = { share: 0, want: 0, push: 0, last: 0 };
     this.pack(t);
-    this.pilot.fly(this.goalFor(t), performance.now());
-    this.labelled = 0;
+    // why not yet: its place is in a file still on its way, and `bring` calls again when it is there.
+    if (t.kind !== "deep" || this.layers.has(t.layer)) this.pilot.fly(this.goalFor(t), performance.now());
+    this.labelled = this.built = 0;
     this.wake();
   }
   /** Asks for a world's pictures as we set off, so that they are there when we arrive. */
@@ -483,7 +570,7 @@ export class Universe {
     const enter = () => {
       this.stage = "in";
       pilot.arrive(this.fieldLook(data, data.info.ahead, [0, 0, 0], FOV));
-      this.labelled = 0;
+      this.labelled = this.built = 0;
       this.wake();
     };
     if (this.calm || this.stage === "in") return enter();
@@ -496,7 +583,7 @@ export class Universe {
       pilot.scope(narrow, performance.now(), 4.6);
       this.after = enter;
     };
-    this.labelled = 0;
+    this.labelled = this.built = 0;
     this.wake();
   }
   private towards(t: Extract<Target, { kind: "field" }>): void {
@@ -538,7 +625,7 @@ export class Universe {
     this.anchor = null;
     this.pack(t);
     this.pilot.lock(goal.pose.focus, goal.radius, goal.floor);
-    this.labelled = 0;
+    this.labelled = this.built = 0;
     this.wake();
   }
   /** The locked thing becomes the one the page is about, once the eye is near it. */
@@ -550,31 +637,58 @@ export class Universe {
     this.target = locked;
     this.picked = null;
     this.choices = [];
-    this.labelled = 0;
+    this.labelled = this.built = 0;
   }
 
-  private readonly markGalaxy = new Map<number, number>();
+  /** Which row of which layer each landmark is; null when it is none of them. */
+  private readonly markRows = new Map<number, { readonly layer: NamedLayer3; readonly index: number } | null>();
+  private rowAt(mark: number): { readonly layer: NamedLayer3; readonly index: number } | null {
+    const known = this.markRows.get(mark);
+    if (known !== undefined) return known;
+    const m = this.space.index.landmarks[mark];
+    const layer: NamedLayer3 | null = m.source === "Cosmicflows-4" ? "galaxies" : m.source === "Hunt & Reffert 2023" ? "clusters" : m.source === "Baumgardt & Vasiliev 2021" ? "globulars" : null;
+    const rows = layer === null ? undefined : this.layers.get(layer);
+    if (layer !== null && rows === undefined) return null; // not loaded yet: ask again later
+    let found = -1;
+    let gap = m.ly * 2e-3; // both places come from the same row of the same list, so they agree but for rounding
+    if (rows !== undefined) for (let i = 0; i < rows.length / 3; i++) {
+      const d = length(minus(this.space.placeOf(rows, i), m.at));
+      if (d < gap) [gap, found] = [d, i];
+    }
+    const row = layer === null || found < 0 ? null : { layer, index: found };
+    this.markRows.set(mark, row);
+    return row;
+  }
+  private galaxyAt(mark: number): number {
+    const row = this.rowAt(mark);
+    return row?.layer === "galaxies" ? row.index : -1;
+  }
   /** A landmark that is one galaxy becomes that galaxy, with its measured size and tilt. */
   private asGalaxy(t: Target): Target {
-    const rows = this.layers.get("galaxies");
-    if (t.kind !== "mark" || rows === undefined) return t;
-    const m = this.space.index.landmarks[t.index];
-    if (m.source !== "Cosmicflows-4" || /Cluster/.test(m.name)) return t;
-    let found = this.markGalaxy.get(t.index) ?? -1;
-    if (found < 0) {
-      let gap = m.ly * 2e-3; // both places come from the same row of the same list, so they agree but for rounding
-      for (let i = 0; i < rows.length / 3; i++) {
-        const d = length(minus(this.space.placeOf(rows, i), m.at));
-        if (d < gap) [gap, found] = [d, i];
-      }
-      if (found >= 0) this.markGalaxy.set(t.index, found);
-    }
-    return found < 0 ? t : { kind: "deep", layer: "galaxies", index: found };
+    if (t.kind !== "mark" || / Cluster$/.test(this.space.index.landmarks[t.index].name)) return t;
+    const index = this.galaxyAt(t.index);
+    return index < 0 ? t : { kind: "deep", layer: "galaxies", index };
   }
   /** The everyday name of a galaxy that is also a landmark ("Andromeda Galaxy"), if we have met it. */
   private famous(index: number): string | null {
-    for (const [mark, i] of this.markGalaxy) if (i === index) return this.space.index.landmarks[mark].name;
+    for (const [mark, row] of this.markRows) {
+      const { name } = this.space.index.landmarks[mark];
+      if (row?.layer === "galaxies" && row.index === index && !/ Cluster$/.test(name)) return name;
+    }
     return null;
+  }
+
+  private heart(): Report["heart"] {
+    const hole = this.stage === "off" ? this.hole(this.target) : null;
+    return hole === null ? "none" : this.pilot.reach() < holeRadiusLy(hole.suns) * 400 ? "near" : "there";
+  }
+  /** Dives to the black hole in the middle of what we look at. */
+  toHeart(): void {
+    const hole = this.hole(this.target);
+    if (hole === null || this.stage !== "off") return;
+    const wide = holeRadiusLy(hole.suns);
+    this.pilot.fly({ pose: { focus: hole.at, dist: wide * 34, yaw: 0.6, pitch: 0.16, basis: basisFor(hole.axis) }, radius: 0, floor: wide * 2.2 }, performance.now());
+    this.wake();
   }
 
   /** Stands at the star or world we look at (or at the Sun) and looks around. */
@@ -587,7 +701,7 @@ export class Universe {
     const toHome = length(focus) > 0.1 ? scaled(focus, -1) : ([1, 0.12, 0.02] as const);
     const { yaw, pitch } = anglesFor(scaled(toHome, -1), GALAXY_UP);
     this.pilot.fly({ pose: { focus, dist: 0, yaw, pitch, basis: GALAXY_UP }, radius: 0, floor: 0, fov: 75, standing: true }, performance.now());
-    this.labelled = 0;
+    this.labelled = this.built = 0;
     this.wake();
   }
 
@@ -619,7 +733,7 @@ export class Universe {
     } else if (move) this.pilot.fly({ ...whole, pose: { ...this.pilot.pose, focus: whole.pose.focus, dist: Math.max(whole.pose.dist * 0.8, this.pilot.pose.dist) } }, performance.now());
     else this.pilot.adopt(whole.pose.focus, whole.radius, whole.floor);
     if (this.calm) this.open.share = this.open.want;
-    this.labelled = 0;
+    this.labelled = this.built = 0;
     this.wake();
   }
 
@@ -694,7 +808,7 @@ export class Universe {
           }
       this.lines.set("figures", ends, [0, 0, 0], 1, false);
     }
-    this.labelled = 0;
+    this.labelled = this.built = 0;
     this.wake();
   }
 
@@ -866,7 +980,7 @@ export class Universe {
       if (alive) this.pace(now - this.lastDrawn, now);
       this.lastDrawn = now;
     }
-    if ((alive || fading || this.moving || (close && !this.calm)) && this.frame === 0 && !document.hidden) this.frame = requestAnimationFrame(this.tick);
+    if ((alive || fading || this.moving || this.show.busy || (close && !this.calm)) && this.frame === 0 && !document.hidden) this.frame = requestAnimationFrame(this.tick);
   };
 
   /** A zoom that has come close to the thing under the pointer locks on to it. */
@@ -919,7 +1033,7 @@ export class Universe {
     this.finisher.resize(this.canvas.width, this.canvas.height);
     this.centre();
     this.settledAt = performance.now();
-    this.labelled = 0;
+    this.labelled = this.built = 0;
     this.wake();
   }
 
@@ -973,12 +1087,18 @@ export class Universe {
     const clusters = logStep(R, 150, 1500) * (1 - logStep(R, 14_000, 70_000));
     this.points.drawLayer("clusters", v, { reach: R, gain: 0.35 * clusters, most: 5 }, [0.75, 0.9, 1]);
     this.points.drawLayer("globulars", v, { reach: R, gain: 0.12 * logStep(R, 1500, 9000) * crowd(150_000, 1.2), most: 3.4 }, [1, 0.84, 0.62]);
-    const near = logStep(R, 6e4, 6e5) * (1 - logStep(R, 1.5e8, 6e8));
+    // Beside or inside another galaxy its neighbours stay in the sky. They used to go out with it.
+    const abroad = logStep(Math.max(eyeFar, 1), 3e5, 1e6);
+    const near = Math.max(logStep(R, 6e4, 6e5), 0.6 * abroad) * (1 - logStep(R, 1.5e8, 6e8));
     if (near > 0) {
       // The spaces between galaxies are some 20 times their size, so true ones would be specks.
       const grow = Math.max(1, Math.min(24, R / 4.4e6));
-      this.discs.draw(v, R, near * 1.5, pixelAngle, grow, this.wear("galaxies"), this.wear("famous"), this.famousRows(), NORTH);
+      const famous = this.wear("famous");
+      this.discs.draw(v, Math.max(R, 3e6 * abroad), near * 1.5, pixelAngle, grow, this.wear("galaxies"), famous, this.famousRows(), NORTH, this.show.heroes.map((h) => ({ index: h.model.index, share: h.share })));
     }
+    const from = (at: Vec3): Vec3 => pilot.from(at);
+    this.show.drawGalaxies(v, finisher.light, from, reach, pixelAngle, this.pictures.get("famous") ?? null, NORTH);
+    this.show.drawClusters(v, from, R);
     const far = logStep(R, 1.2e8, 5e8);
     this.points.drawLayer("cosmos", v, { reach: R, gain: 0.0085 * far * crowd(1.6e9, 1.15), most: 2.6 }, [1, 0.86, 0.68]);
     this.points.drawLayer("quasars", v, { reach: R, gain: 0.012 * logStep(R, 4e9, 3e10) * crowd(2.5e10, 0.8), most: 2.2 }, [0.68, 0.78, 1]);
@@ -986,6 +1106,7 @@ export class Universe {
     if (warp > 0.02 && before !== null) this.points.drawStreaks(v, before, { reach: R, gain: starGain * travel * 1.6 }, W, H);
 
     if (this.own !== null) this.points.drawOwn(v, R);
+    if (!pilot.standing) this.show.drawHole(this.hole(this.target), v, finisher.light, from, pixelAngle, 0);
     this.drawLines(v, reach, eyeFar);
     this.shots3 = [];
     if (!pilot.standing) this.drawBalls({ view: v, pixelAngle, width: W, height: H, time }, gone);
@@ -1274,6 +1395,10 @@ export class Universe {
       this.labelled = now;
       this.labels = this.choose(look, f);
     }
+    if (now - this.built > 260) {
+      this.built = now;
+      this.build(f);
+    }
     ink.clearRect(0, 0, this.width, this.height);
     const paper: Paper = { ink, look, focal: f, width: this.width, height: this.height, shift: this.shift };
     const r = pilot.standing ? 0 : this.radiusOf(this.target);
@@ -1368,7 +1493,7 @@ export class Universe {
     }
     if (R > 60 && !this.pilot.standing)
       this.space.index.landmarks.forEach((m, i) => {
-        if ((t.kind === "mark" && t.index === i) || (t.kind === "deep" && t.layer === "galaxies" && this.markGalaxy.get(i) === t.index)) return;
+        if ((t.kind === "mark" && t.index === i) || (t.kind === "deep" && t.layer === "galaxies" && this.galaxyAt(i) === t.index)) return;
         const far = length(minus(m.at, look.eye));
         const right = m.ly < 3e4 ? R < 6e4 && R > m.ly * 0.12 : m.ly < 1e6 ? R > 3e4 && R < 3e6 : R > m.ly * 0.04 && R < m.ly * 14;
         if ((right || (i === 0 && R > 2000 && R < 3e5)) && far < R * 6) out.push({ text: m.name, at: m.at, strong: false, offset: 0, dot: true });
@@ -1378,6 +1503,32 @@ export class Universe {
     if (R > 8e5 && R < 4e8) out.push(...this.galaxyNames(look, f, seen));
     if (this.figures && this.pilot.standing && this.pilot.fov < 90) this.addFigureNames(out, look);
     return out;
+  }
+
+  /** Picks what is large enough on the screen for a model of its own: what we look at, then the biggest others. */
+  private build(f: number): void {
+    const { pilot } = this;
+    const perRadian = f * (this.height / 2);
+    const models: GalaxyModel[] = [];
+    const clusters: Cluster[] = [];
+    const reach = pilot.reach();
+    const mine = this.galaxyModel(this.target);
+    if (mine !== null) models.push(mine);
+    const { eye } = pilot.look();
+    if (this.filled !== null && reach < 3e7 && length(eye) > 1e5) {
+      const best: { i: number; big: number }[] = [];
+      for (let i = 0; i < this.seats.length / 3; i++) {
+        const far = Math.hypot(this.seats[3 * i] - eye[0], this.seats[3 * i + 1] - eye[1], this.seats[3 * i + 2] - eye[2]);
+        // The widest galaxy listed has a radius of 316,000 light years.
+        if (far * 26 > 3.2e5 * perRadian || i === mine?.index) continue;
+        const big = (100 * 10 ** (this.filled[5 * i + 3] / 20)) / far;
+        if (big * perRadian > 26) best.push({ i, big });
+      }
+      best.sort((a, b) => b.big - a.big).slice(0, 2).forEach((b) => models.push(this.modelOf(b.i)!));
+    }
+    const cluster = this.clusterOf(this.target);
+    if (cluster !== null) clusters.push(cluster);
+    this.show.choose(models, clusters, (at) => pilot.from(at), perRadian);
   }
 
   /** The galaxies that look biggest from here and have a name rather than a number. */
@@ -1449,7 +1600,7 @@ export class Universe {
       target: this.target, standing: pilot.standing && this.stage === "off", reachLy: round(pilot.reach()), fromSunLy: round(eyeFar),
       flying: pilot.travelling, speed: pilot.travelling ? Number(pilot.speed.toPrecision(1)) : 0,
       picked: this.picked, choices: this.choices,
-      lock: { target: this.locked, on: !pilot.loose || this.locked.kind === "scene" }, inside: this.open.want === 1, stage: this.stage,
+      lock: { target: this.locked, on: !pilot.loose || this.locked.kind === "scene" }, inside: this.open.want === 1, stage: this.stage, heart: this.heart(), loaded: this.layers.size,
       clock: { days: Number(this.toldDays.toFixed(3)), rate: this.rate, live: this.live },
     };
     const key = JSON.stringify(r);
@@ -1493,7 +1644,7 @@ export class Universe {
     if (reach > 60) this.space.index.landmarks.forEach((m, i) => reach > m.ly * 0.04 && reach < m.ly * 30 && offer(m.at, { kind: "mark", index: i }, 5));
     const rows = this.layers.get("galaxies");
     if (rows !== undefined && reach > 1e5 && reach < 6e8) for (let i = 0; i < rows.length / 3; i++) {
-      if ((this.shapes?.[i * 5 + 3] ?? 0) > 0) offer(this.space.placeOf(rows, i), { kind: "deep", layer: "galaxies", index: i }, 0, this.galaxyRadius(i) ?? 0);
+      if (this.filled !== null) offer(this.space.placeOf(rows, i), { kind: "deep", layer: "galaxies", index: i }, 0, this.galaxyRadius(i) ?? 0);
     }
     if (this.own !== null) for (let i = 0; i < this.own.at.length / 3; i++) offer([this.own.at[3 * i], this.own.at[3 * i + 1], this.own.at[3 * i + 2]], { kind: "own", index: i }, 6);
     // A world in front of us hides what is behind it.
@@ -1539,7 +1690,7 @@ export class Universe {
     this.open = { share: 0, want: 0, push: 0, last: 0 };
     const goal = this.goalFor(t);
     this.pilot.arrive({ ...goal, pose: { ...goal.pose, ...change }, standing: change.dist === 0 });
-    this.labelled = 0;
+    this.labelled = this.built = 0;
     this.wake();
   }
 }
