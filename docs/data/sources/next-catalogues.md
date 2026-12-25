@@ -1,6 +1,6 @@
 # Catalogues we do not use yet
 
-What else is open, what each would add, and what stands in the way. Read 2026-12-25 on the pages linked. Most were read as stored copies, because this workspace cannot reach the sites themselves. Rows 2 to 5 have been **on the map since the same day**: see [`../../product/specs/space.md`](../../product/specs/space.md). The others have not been downloaded or tested against the live service. **Not confirmed** means no page we read says it.
+What else is open, what each would add, and what stands in the way. Read 2026-12-25 on the pages linked. Most were read as stored copies, because this workspace cannot reach the sites themselves. Rows 2 to 5 have been **on the map since the same day**, and rows 7 to 9 are ready to be drawn ([nebulae.md](nebulae.md)): see [`../../product/specs/space.md`](../../product/specs/space.md). The others have not been downloaded or tested against the live service. **Not confirmed** means no page we read says it.
 
 ## The rule for the map
 
@@ -22,9 +22,9 @@ In the order I would add them.
 | 4 | **Masses and sizes of open clusters**: Hunt and Reffert 2024, J/A+A/686/A42 | 6,956 clusters weighed. **In use** for 4,022 of our 4,084, so each model holds its own number of stars | yes | Paper CC BY 4.0; the table's own terms not confirmed |
 | 5 | **Globular clusters**, Baumgardt's database, version 4 (March 2023) | Masses and structure for 168 clusters. **In use** for 102 of our 161, from the paper's own table of 112 (J/MNRAS/478/1520). The fuller version 4 is on a site we have not tried | yes | None stated; cite |
 | 6 | **OpenNGC** 1.2.2 ([package](https://pypi.org/project/pyongc/)) | The names people know. 10,521 galaxies, 663 open clusters, 208 globular clusters, 130 planetary nebulae, 83 clouds of glowing gas, 11 supernova remnants, with sizes and types. Counted in the file itself | no | CC BY-SA 4.0: what we make from it must be shared alike |
-| 7 | **Clouds of glowing gas**, WISE catalogue, J/ApJS/212/1 | 8,399 rows with a width and, for some, a distance. The pink clouds we now invent could be real ones | rough | None stated; cite |
-| 8 | **Planetary nebulae**, J/A+A/656/A110 | Over 2,000 dying stars with Gaia distances | yes | Not confirmed |
-| 9 | **Supernova remnants**, Green, VII/297 (October 2024) | 310 remnants. Distances are in the notes of some and not a column, as far as we could see | rough | Cite Green 2025, JApA 46, 14 |
+| 7 | **Clouds of glowing gas**, WISE catalogue, J/ApJS/212/1 | 8,399 rows with a width and, for some, a distance. The pink clouds we now invent could be real ones. **File ready**: 411, with the distances of Shen and others 2025, which are better than its own | rough | None stated; cite |
+| 8 | **Planetary nebulae**, J/A+A/656/A110 | Over 2,000 dying stars with Gaia distances. **File ready**: the 505 whose star is sure and whose distance is good to 30% | yes | Not confirmed |
+| 9 | **Supernova remnants**, Green, VII/297 (October 2024) | 310 remnants. It has no column of distances. **File ready**: 131, with the distances that Ranasinghe and Leahy collected in 2022 | rough | Cite Green 2025, JApA 46, 14 |
 | 10 | **Black holes that pull gas from a star**: BlackCAT, J/A+A/587/A61 | Those found when they flared up in X-rays | rough | Credit if used |
 | 11 | **Dwarf galaxies near us**: Local Volume Database ([paper](https://arxiv.org/abs/2411.07424v2)) | Every known dwarf within about 10 million light years, with size and speed | yes | None stated on the paper's page |
 | 12 | **Siena Galaxy Atlas 2020** ([page](https://datalab.noirlab.edu/sga.php)) | Measured size, tilt and shape of 383,620 large galaxies. We have those for 29,000 | no, joined to redshifts yes | None stated; two credit texts are required. Its pictures are [CC BY 4.0](https://a.legacysurvey.org/acknowledgment) |

@@ -15,6 +15,8 @@ All anonymous and read-only, one at a time, by `python -m starsearch.mapdata.mea
 | VizieR, Strasbourg | the tables below | 404 with a page saying "currently unavailable", or the connection was cut |
 | VizieR, Harvard mirror | `J/ApJ/831/134`, `J/A+A/686/A42`, `J/MNRAS/478/1520` | 200: 230 galaxies, 6,956 open and 112 globular clusters |
 | Wikipedia | three articles, as raw text | 200 |
+| VizieR, Harvard mirror | ten tables for the nebulae ([sources/nebulae.md](sources/nebulae.md)) | 200. Three times the answer was a page of regrets with status 200, which reads as an empty table; asking again worked. `nebulae.py` refuses an empty table |
+| Mamajek's own page, `www.pas.rochester.edu` | the table of temperatures | Refused by this workspace's network. The published table is at VizieR, J/ApJS/208/9 |
 
 ## 2026-12-14, later: TIC joins, TESS coverage, fixtures
 
