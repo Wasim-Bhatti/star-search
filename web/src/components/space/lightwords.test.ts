@@ -18,6 +18,11 @@ describe("the words on the light strip", () => {
     expect(w.honest).toContain("Baron et al. 2012");
     expect(w.honest).toContain("worked out, not measured");
   });
+  it("tell a measured dip as the least it can be, and Algol's as the eye sees it", () => {
+    const measured = (hip: number) => lightWords(lifeOfPair(knownCouple(KNOWN_PAIRS[hip]), place, "s1", 2.867328, "EA/SD", [0.66, 1, 0.95, 1])).line;
+    expect(measured(14576)).toContain("at least 34% of the light is gone, as TESS saw it in red light. To the eye it goes from magnitude 2.1 to 3.4, a loss of 70% (AAVSO).");
+    expect(lightWords(lifeOfPair(knownCouple(KNOWN_PAIRS[14576]), place, "s1", 2.867328, "EA/SD", null)).line).not.toContain("at least");
+  });
   it("do not claim an eclipse for Spica", () => {
     expect(lightWords(lifeOfPair(knownCouple(KNOWN_PAIRS[65474]), place, "s1", 4.0145, "ELL", null)).line).toContain("neither hides the other");
   });
@@ -27,7 +32,7 @@ describe("the words on the light strip", () => {
     for (const [manner, word] of [["patches", "Turns once every"], ["breath", "Swells"], ["waves", "Trembles"]] as const) {
       const w = lightWords(lifeOfOne(manner, [0.98, 1, 0.99, 1], 3, "BY", "s1"));
       expect(w.title).toContain(word);
-      expect(w.line).toContain("changes by 2%");
+      expect(w.line).toContain("changes by at least 2%");
       expect(w.honest).toMatch(/drawn/);
     }
   });
