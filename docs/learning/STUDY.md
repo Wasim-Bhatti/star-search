@@ -425,6 +425,20 @@ You can stop as soon as almost nothing gets through, and the rest cannot matter.
 No. It is its shadow, 2.6 times wider: every line of sight that ends in the hole.
 </details>
 
+### Showing a range that no screen can hold
+
+**In one line.** When the brightest thing is millions of times brighter than the faintest, let the scale follow what is in view.
+
+**Picture it.** You walk from a dark cellar into the sun. Your eye never sees both at once: it sets itself anew for each. A picture you can zoom has to do the same.
+
+**Here.** The disc round a feeding black hole (`dazzle` in `web/src/lib/space/models/recipe.ts`). Its true rim is a few thousand degrees and its middle millions. The colours are fixed to the distance of your eye, so the middle of the view is blue-white and its edge red, whether you see all of it or a hundredth.
+
+**Check yourself.** What does a visitor lose by this?
+
+<details><summary>Answer</summary>
+The same place changes its colour as you come nearer, so a colour cannot be read as a temperature. That is why the card says so.
+</details>
+
 ### Forward modelling: guess, work out, compare
 
 **In one line.** When you cannot turn a sum round, guess the answer, do the sum forwards, and improve the guess until it matches what was measured.

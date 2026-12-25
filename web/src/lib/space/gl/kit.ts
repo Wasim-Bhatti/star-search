@@ -6,6 +6,9 @@
 export type GL = WebGL2RenderingContext;
 type Value = number | readonly number[] | Float32Array | { readonly unit: number };
 
+/** From a dull red at 0 to blue-white at 3: the colours of heat, in steps the eye can tell apart. */
+export const HEAT = `vec3 heat(float t) { return t < 1.0 ? mix(vec3(0.42, 0.045, 0.008), vec3(1.0, 0.40, 0.10), t) : t < 2.0 ? mix(vec3(1.0, 0.40, 0.10), vec3(1.0, 0.84, 0.64), t - 1.0) : mix(vec3(1.0, 0.84, 0.64), vec3(0.70, 0.83, 1.0), min(t - 2.0, 1.0)); }`;
+
 /**
  * A shader pair. Making one only asks the graphics driver for it, and most drivers then build it beside
  * everything else. Any question about it (did it work? where is this uniform?) makes the page stand still

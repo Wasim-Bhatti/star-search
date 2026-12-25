@@ -174,7 +174,7 @@ export function SpaceApp() {
     if (ready === null) return new Promise<never>(() => undefined); // still loading: a new `load` follows when it is ready
     const { landmarks } = ready.space.index;
     const { near } = ready.space.measured;
-    const holes = near.map((s, i): Entry => ({ target: { kind: "landmark", index: landmarks.length - near.length + i }, label: s.name, note: `sleeping black hole, about ${formatLy(Number(s.ly.toPrecision(2)))} light years`, keys: keysFor(s.name, s.name.replace("Gaia ", ""), "black hole"), rank: 10 }));
+    const holes = near.map((s, i): Entry => ({ target: { kind: "landmark", index: landmarks.length - near.length + i }, label: s.name, note: `${s.feeds === null ? "sleeping " : ""}black hole, about ${formatLy(Number(s.ly.toPrecision(2)))} light years`, keys: keysFor(s.name, s.name.replace("Gaia ", ""), s.feeds?.also ?? "", "black hole"), rank: 10 }));
     return [...await buildEntries(ready.stars, deep, ready.planets), ...holes];
   }, [ready, deep]);
   const choose = (entry: Entry) => {

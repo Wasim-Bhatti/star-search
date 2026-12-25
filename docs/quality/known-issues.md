@@ -31,9 +31,10 @@ What is wrong, unfinished or unproven. Each has a plan or a named owner.
 | How dusty a type of galaxy is, and how well a black hole is fed, were set by eye | The look and not a number on a card | Published averages |
 | The facts were written and checked by an agent. A test holds the numbers to the quotations, not the meaning | A fact could twist its source | Wasim or another person reads the 160 once |
 | DSS2 photographs (Andromeda, Triangulum, the Magellanic Clouds, Centaurus A) are free for non-commercial use only | None while the site stays non-commercial, as decided | Other photographs, or permission, before anything is sold |
-| For most of the 26 black holes near us, nobody can tell the orbit from its mirror image, front to back | Said on the card. For 18 of them the speed of the star was not measured | Speeds, when somebody publishes them |
+| The 20 feeding black holes are always drawn as in a feast, though most are resting on most days | Said on the card | A daily list of which one is awake, such as MAXI's or Swift's |
+| For most of the 26 sleeping black holes near us, nobody can tell the orbit from its mirror image, front to back | Said on the card. For 18 of them the speed of the star was not measured | Speeds, when somebody publishes them |
 | Gaia's fourth release makes Gaia BH1 8.7 Suns; its discovery paper said 9.62. BH2 agrees and BH3 is 5% lighter | We show Gaia's newest number for all 26, so that they can be compared | None: a later paper may settle it |
-| All JavaScript the 3D page can load is at 97% of its 200 kB. What it needs to begin is 170 kB of that | Two or three more features fit | Measure what is needed to begin and what comes later apart, each with its own limit. That changes the rule, so it is Wasim's word |
+| All JavaScript the 3D page can load is at 98% of its 200 kB. What it needs to begin is 170 kB of that | One or two more features fit | Measure what is needed to begin and what comes later apart, each with its own limit. That changes the rule, so it is Wasim's word |
 | The pictures add about 40 MB to the repository | Slower first clone; visitors fetch only what they come near | Move them to storage if they grow. That would cost money, so it is Wasim's choice |
 | Clouds in the 3D view's Milky Way are invented, and its far side is a guess | Said on its card | None: nobody can see it |
 | Galaxies within a crowd are stretched into streaks that point at us | Said on the card | Would mean guessing their motion. Left as measured |
