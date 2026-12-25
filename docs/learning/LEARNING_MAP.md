@@ -167,6 +167,7 @@ nothing else changed.
 | 97 | `web/src/lib/space/gl/gas.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | A cloud with no surface: adding light through a volume, and dust that hides what is behind |
 | 98 | `web/src/lib/space/sharpness.ts` and `sharpness.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Going down is easy to decide and going up needs a try; waiting longer after each failure |
 | 99 | `web/src/components/space/LightStrip.tsx`, `lightwords.ts`, `cloudcard.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Words made from the same numbers as the picture, so that the two cannot disagree |
+| 100 | `src/starsearch/mapdata/feeding.py` and `tests/test_feeding.py` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [feeding.md](../data/sources/feeding.md) | | Weighing a black hole by the speed of its star; checking typed numbers against a law instead of against themselves |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -245,6 +246,9 @@ above.
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-25** `feeding.py` and `test_feeding.py`, new: SUPPORTING (they decide which feeding black
+  holes exist on the map, and where). No CORE code. Row 100, because two open branches use 92 to 99.
+  Proposed by the worker; Wasim to confirm or raise.
 - **2026-12-25** `neighbours.py` and `test_neighbours.py`, new: SUPPORTING (they decide which dwarf
   galaxies exist on the map, and what 7,600 others are called). No CORE code. Proposed by the worker;
   Wasim to confirm or raise.
