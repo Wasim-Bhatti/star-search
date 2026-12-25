@@ -54,7 +54,8 @@ test("the keyboard turns and zooms", async ({ page }) => {
   await expect(line(page)).not.toHaveText(before!);
   const first = await page.locator(".space__names").screenshot();
   for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowLeft");
-  await expect.poll(async () => (await page.locator(".space__names").screenshot()).equals(first)).toBe(false);
+  // why 20 seconds: GitHub's machine draws in software, and one picture there can take longer than the usual five.
+  await expect.poll(async () => (await page.locator(".space__names").screenshot()).equals(first), { timeout: 20_000 }).toBe(false);
 });
 
 test("every journey runs to its last stop", async ({ page }) => {
