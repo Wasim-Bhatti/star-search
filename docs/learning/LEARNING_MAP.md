@@ -154,6 +154,8 @@ nothing else changed.
 | 85 | `web/src/lib/space/gl/patient.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Rough while you move, sharp when you stop: many samples averaged over time |
 | 86 | `web/src/lib/space/stories.ts` and `stories.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Facts that carry the sentence they rest on, and a test that holds each number to it |
 | 87 | `web/src/components/space/Wonders.tsx` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | A small game whose score never leaves the browser |
+| 88 | `src/starsearch/mapdata/measured.py` and `tests/test_measured.py` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [gaia.md, "Black holes"](../data/sources/gaia.md) | | Matching two lists by place without marrying neighbours; five angles of an orbit turned into two directions in space; why one orbit on the sky has a mirror twin |
+| 89 | `web/src/lib/space/models/measured.ts` and `measured.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | From a cluster's weight and age to its number of stars; a star's place on its orbit on any day |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -232,6 +234,9 @@ above.
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-25** New files of the first new catalogues. `measured.py`, `test_measured.py`,
+  `measured.ts` and `measured.test.ts`: SUPPORTING (they decide numbers a visitor reads).
+  No CORE code. Proposed by the worker; Wasim to confirm or raise.
 - **2026-12-24** The 3D view (rows 40 to 56): new files. `frame.ts`, `flight.ts` and `planets.ts`:
   CORE, because each is a short idea worth being able to explain, with a slow reference or an
   outside answer to check it. The drawing and the words: SUPPORTING. Wasim to confirm or raise.

@@ -6,15 +6,19 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { KINDS } from "../components/deep/DeepPanel";
 import { SCENES } from "../lib/deep/scenes";
-import { bodyCard, clusterCard, fieldCard, galaxyCard, holeCard, SCENE_WORDS, SUN_CARD } from "../components/space/facts";
+import { bodyCard, clusterCard, fieldCard, galaxyCard, holeCard, sleeperCard, SCENE_WORDS, SUN_CARD } from "../components/space/facts";
 import { JOURNEYS } from "../components/space/journeys";
 import { INTERIORS, starInterior } from "../lib/space/interiors";
+import { parseMeasured } from "../lib/space/models/measured";
 import { KIND_WORDS, type StarKind } from "../lib/space/starlook";
 import { BODIES } from "../lib/space/worlds";
 import { isStrong, sentencesOf, split } from "./claims";
 
 type Claim = { says: string; rests_on: "test" | "source" | "design" | "our count"; evidence: string };
 const { claims } = JSON.parse(readFileSync("../docs/quality/claims.json", "utf8")) as { claims: Claim[] };
+
+const NONE = { half: 0, age: 0, suns: 0 };
+const SLEEPER = parseMeasured(JSON.parse(readFileSync("public/data/space/measured.json", "utf8"))).near[0];
 
 const pages = ["how-it-works", "about-the-data", "how-accurate"].flatMap((p) => sentencesOf(readFileSync(`${p}/index.html`, "utf8")));
 const map = SCENES.flatMap((s) => split(s.text));
@@ -26,7 +30,7 @@ const space = [
   ...BODIES.map((b) => bodyCard(b, 1, 1).honest),
   ...[...Object.values(INTERIORS), ...(Object.keys(KIND_WORDS) as StarKind[]).flatMap((k) => [starInterior(k, 0.2), starInterior(k, 1), starInterior(k, 9)])].flatMap((i) => [i.words, ...i.layers.map((l) => l.what)]),
   galaxyCard("Andromeda Galaxy", 3, 1, 1).honest, galaxyCard("x", 3, 1, 1).honest, galaxyCard("x", 0, 1, 1).honest, galaxyCard("x", 0, null, 1).honest,
-  ...[clusterCard("x", true, 1), clusterCard("x", false, 1), holeCard("x", 1e8, null), holeCard("x", 1e8, "X")].flatMap((c) => [c.what, ...c.lines.slice(1), c.honest]),
+  ...[clusterCard("x", true, 1, NONE), clusterCard("x", false, 1, NONE), clusterCard("x", true, 1, { half: 5, age: 0, suns: 1e6 }), clusterCard("x", false, 1, { half: 5, age: 8, suns: 1000 }), sleeperCard(SLEEPER, true), sleeperCard(SLEEPER, false), holeCard("x", 1e8, null), holeCard("x", 1e8, "X"), holeCard("x", 1e8, "X", 0.2), holeCard("x", 1e8, "X", 1.2)].flatMap((c) => [c.what, ...c.lines.slice(1), c.honest]),
   ...[[true, false], [false, true], [false, false]].flatMap(([star, read]) => { const c = fieldCard("x", { ly: 1, star, read, info: { tookLy: [0, 1], tookYears: [0, 1] } as never }); return [c.what, c.honest]; }),
 ].flatMap(split);
 const said = [...new Set([...pages, ...map, ...panels, ...marks, ...space].filter(isStrong))];

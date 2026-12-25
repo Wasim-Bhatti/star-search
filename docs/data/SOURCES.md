@@ -33,7 +33,7 @@ checks. What the sky map needs from the data is in [MAP_DATA.md](MAP_DATA.md).
 | [sky-catalogues.md](sources/sky-catalogues.md) | AT-HYG and HYG; Hipparcos, Tycho-2, Yale BSC, 2MASS, WISE, Pan-STARRS, SDSS | First set (AT-HYG) |
 | [sky-imagery.md](sources/sky-imagery.md) | HiPS surveys and Aladin Lite | First set (one survey) |
 | [cds.md](sources/cds.md) | SIMBAD, VizieR, X-Match | First set, as services |
-| [gaia.md](sources/gaia.md) | Gaia DR3 and DR4 (ESA) | Second wave |
+| [gaia.md](sources/gaia.md) | Gaia DR3 and DR4 (ESA) | In use: distances, and DR4's black holes. Light curves: second wave |
 | [ztf.md](sources/ztf.md) | Zwicky Transient Facility (IRSA) | Second wave |
 | [kepler-k2.md](sources/kepler-k2.md) | Kepler and K2 (MAST, AWS) | Second wave |
 | [asas-sn.md](sources/asas-sn.md) | ASAS-SN Sky Patrol v2 | Second wave |
@@ -45,7 +45,7 @@ checks. What the sky map needs from the data is in [MAP_DATA.md](MAP_DATA.md).
 | [gcvs.md](sources/gcvs.md) | General Catalogue of Variable Stars | Leave out (reached through VSX and SIMBAD) |
 | [rubin.md](sources/rubin.md) | Vera C. Rubin Observatory | Leave out until public |
 | [wikipedia.md](sources/wikipedia.md) | Wikipedia, for the facts on the cards | In use since 2026-12-25 |
-| [next-catalogues.md](sources/next-catalogues.md) | Fifteen open catalogues we do not use yet, and four that are locked or worth asking about | Survey of 2026-12-25, in the order to add them |
+| [next-catalogues.md](sources/next-catalogues.md) | Fifteen open catalogues and four that are locked or worth asking about | Survey of 2026-12-25, in the order to add them. Numbers 2 to 5 are in use |
 
 ## What the matching engine needs
 

@@ -942,6 +942,60 @@
      "quote": "By about 26,700 CE, in the present-day constellation of Hydra, α Centauri will reach perihelion at 0.90 pc or 2.9 ly away."
     }
    ]
+  },
+  "Gaia BH1": {
+   "page": "Gaia BH1",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "When it was found in 2022, it was the nearest black hole anybody knew of.",
+     "quote": "At the time of its discovery in 2022, Gaia BH1 was the nearest known system containing a black hole, a record previously held by A0620-00."
+    },
+    {
+     "says": "Its finders could think of nothing else that would make the star move the way it does.",
+     "quote": "The discovery team found no astrophysical scenario that could explain the observed motion of the G-type star, other than a black hole."
+    },
+    {
+     "says": "Two teams found it, each without the other.",
+     "quote": "The black hole was also independently detected by a second team, who found slightly different parameters."
+    }
+   ]
+  },
+  "Gaia BH2": {
+   "page": "Gaia BH2",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "It was the second black hole found in the measurements of the Gaia spacecraft.",
+     "quote": "Gaia BH2 is the second black hole discovered from Gaia DR3 astrometric data."
+    },
+    {
+     "says": "At first nobody could be sure of this one. Measuring the speed of its star settled it.",
+     "quote": "Later radial velocity observations confirmed this black hole system and refined its orbital parameters."
+    },
+    {
+     "says": "What its star is made of hints that gas once passed between it and another star.",
+     "quote": "The star is enriched in alpha elements, and thus is believed to have undergone mass transfer with another star."
+    }
+   ]
+  },
+  "Gaia BH3": {
+   "page": "Gaia BH3",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "Until Gaia BH15 was found in 2026, no heavier black hole made from a star was known in the Milky Way.",
+     "quote": "The black hole's mass is 32.70 M☉, which made it the most massive known stellar black hole in the Milky Way until the discovery of Gaia BH15 in 2026."
+    },
+    {
+     "says": "It belonged to a small family of stars that was pulled apart, and is now a stream of stars.",
+     "quote": "Gaia BH3 was found to be part of a disrupted star cluster of low mass and this star cluster is today a halo stellar stream, called ED-2."
+    },
+    {
+     "says": "It probably formed more than 13 billion years ago, when the universe was very young.",
+     "quote": "This means that Gaia BH3 likely formed more than 13 billion years ago and the black hole might have formed via direct collapse of a massive star."
+    }
+   ]
   }
  }
 }

@@ -5,6 +5,7 @@
 // every other file, all of it is checked at the door and a wrong one is refused by name.
 import { DataError, type Source } from "../data";
 import { place, type Vec3 } from "./frame";
+import { MEASURED_FILE, NOTHING_MEASURED, parseMeasured, type Measured } from "./models/measured";
 
 export const SPACE_BASE = "/data/space/";
 export const SPACE_LAYERS = ["hot", "cosmos", "quasars", "clusters", "globulars", "galaxies"] as const;
@@ -71,7 +72,9 @@ export function parseSpaceIndex(json: unknown): SpaceIndex {
 }
 
 export type Space = {
+  /** Its landmarks end with the sleeping black holes, in the order of `measured.near`. */
   readonly index: SpaceIndex;
+  readonly measured: Measured;
   /** A layer as it is in the file: three 16-bit numbers per object. */
   layer(id: SpaceLayer): Promise<Uint16Array>;
   /** Per named galaxy: which way its axis points, its size and its type (see `shapes` in space.py). */
@@ -81,7 +84,12 @@ export type Space = {
 };
 
 export async function loadSpace(source: Source): Promise<Space> {
-  const index = parseSpaceIndex(await source.json(FILE, 256 * 1024));
+  const [listed, measured] = await Promise.all([
+    source.json(FILE, 256 * 1024).then(parseSpaceIndex),
+    // why no error: these numbers make the models truer, and the page is whole without them.
+    source.json(MEASURED_FILE, 256 * 1024).then(parseMeasured).catch((e: unknown) => (console.warn(e), NOTHING_MEASURED)),
+  ]);
+  const index = { ...listed, landmarks: [...listed.landmarks, ...measured.near.map((s) => ({ name: s.name, what: "a sleeping black hole with a star going round it", source: "Gaia DR4", at: s.at, ly: s.ly }))] };
   const asked = new Map<string, Promise<ArrayBuffer>>();
   const bytes = (file: string, size: number): Promise<ArrayBuffer> => {
     let p = asked.get(file);
@@ -95,6 +103,7 @@ export async function loadSpace(source: Source): Promise<Space> {
   const count = (id: SpaceLayer): number => index.counts.get(id) ?? fail("layer", `${id} is not in the file`);
   return {
     index,
+    measured,
     layer: (id) => bytes(`${id}.bin`, count(id) * BYTES_EACH).then((b) => new Uint16Array(b)),
     shapes: () => bytes("shapes.bin", count("galaxies") * SHAPE_BYTES).then((b) => new Int8Array(b)),
     placeOf: (rows, i) =>

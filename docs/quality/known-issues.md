@@ -25,8 +25,11 @@ What is wrong, unfinished or unproven. Each has a plan or a named owner.
 | Galaxy, cluster and black hole models have been seen only on a graphics card made of software, where a sharp picture takes seconds | Their speed on a real one is unknown. They draw fewer pixels while you move | Wasim's PC and phone first |
 | A famous galaxy seen from near is a model of its type and not a portrait: Andromeda's own dust rings are not in it | Said on its card. The change from photograph to model can be seen | Handles set by hand for the famous ones, from published studies |
 | How dusty a type of galaxy is, and how well a black hole is fed, were set by eye | The look and not a number on a card | Published averages |
-| The facts were written and checked by an agent. A test holds the numbers to the quotations, not the meaning | A fact could twist its source | Wasim or another person reads the 151 once |
+| The facts were written and checked by an agent. A test holds the numbers to the quotations, not the meaning | A fact could twist its source | Wasim or another person reads the 160 once |
 | DSS2 photographs (Andromeda, Triangulum, the Magellanic Clouds, Centaurus A) are free for non-commercial use only | None while the site stays non-commercial, as decided | Other photographs, or permission, before anything is sold |
+| For most of the 26 black holes near us, nobody can tell the orbit from its mirror image, front to back | Said on the card. For 18 of them the speed of the star was not measured | Speeds, when somebody publishes them |
+| Gaia's fourth release makes Gaia BH1 8.7 Suns; its discovery paper said 9.62. BH2 agrees and BH3 is 5% lighter | We show Gaia's newest number for all 26, so that they can be compared | None: a later paper may settle it |
+| The first load is at 99% of its 200 kB of JavaScript | The next feature does not fit | Split the engine, or fetch the cards' words later, before anything is added |
 | The pictures add about 40 MB to the repository | Slower first clone; visitors fetch only what they come near | Move them to storage if they grow. That would cost money, so it is Wasim's choice |
 | Clouds in the 3D view's Milky Way are invented, and its far side is a guess | Said on its card | None: nobody can see it |
 | Galaxies within a crowd are stretched into streaks that point at us | Said on the card | Would mean guessing their motion. Left as measured |

@@ -62,7 +62,7 @@ void main() {
     float flat_ = length(p.xy), tall = max(thick * flat_, 0.02);
     float dt = 0.09 * r * (i == 0 ? shake + 0.05 : 1.0);
     // Small steps near the hole, and near the disc so that none jumps over it.
-    if (flat_ < outer * 1.1) dt = min(dt, max(0.45 * tall, 0.55 * abs(p.z)));
+    if (uFed > 0.0 && flat_ < outer * 1.1) dt = min(dt, max(0.45 * tall, 0.55 * abs(p.z)));
     dt = max(dt, 0.012);
     // Half a push, a step, half a push: this keeps the light's energy steady (leapfrog).
     v -= 0.5 * dt * ${BEND.toFixed(1)} * h2 * p / (r * r * r * r * r);
@@ -70,7 +70,7 @@ void main() {
     r = length(p);
     v -= 0.5 * dt * ${BEND.toFixed(1)} * h2 * p / (r * r * r * r * r);
     flat_ = length(p.xy);
-    if (flat_ > inner * 0.85 && flat_ < outer && r > 1.02) {
+    if (uFed > 0.0 && flat_ > inner * 0.85 && flat_ < outer && r > 1.02) {
       float up = p.z / max(thick * flat_, 0.02);
       float full = exp(-0.5 * up * up) * smoothstep(inner * 0.88, inner * 1.18, flat_) * smoothstep(outer, outer * 0.45, flat_);
       if (full > 0.004) {

@@ -20,7 +20,7 @@
 //   star close up boils, so that keeps going, at 30 frames a second when you are not moving.
 import { formatLy } from "../render";
 import type { Catalogue, Planet, Planets } from "../data";
-import { anglesFor, basisFor, dot, GALAXY_UP, plus, project, scaled, unit, type Basis, type Look, type Pose } from "./camera";
+import { cross, anglesFor, basisFor, dot, GALAXY_UP, plus, project, scaled, unit, type Basis, type Look, type Pose } from "./camera";
 import { length, minus, place, seenFrom, type Vec3 } from "./frame";
 import { Backdrop } from "./gl/backdrop";
 import { HALF_CUT } from "./gl/ball";
@@ -42,6 +42,7 @@ import { evenTime } from "./moons";
 import type { WorldLooks, Worlds3, WorldShot } from "./three/worlds";
 import { kindOf, massGuess, starLook, type StarNumbers } from "./starlook";
 import { holeRadiusLy, WEIGHED } from "./models/recipe";
+import { pathAt, starBeside, starsIn, type Sleeper } from "./models/measured";
 import { fillGaps, Show, type Cluster, type GalaxyModel, type Hole } from "./models/show";
 import type { Space, SpaceLayer } from "./universe";
 import { axesNow, axesOf, BODIES, bodyNamed, bodyPlace, chance, EARTH_RADIUS_LY, ECLIPTIC_POLE, fromSky, impression, KM_PER_LY, orbitLy, SUN_RADIUS_LY, widestKm, type Body } from "./worlds";
@@ -406,17 +407,28 @@ export class Universe {
     return this.layers.has(layer);
   }
   /** What a thing beyond the stars has in its middle, if that is a black hole we can defend. */
-  hole(t: Target): (Hole & { readonly source: string | null; readonly where: string }) | null {
+  hole(t: Target): (Hole & { readonly source: string | null; readonly where: string; readonly off?: number }) | null {
+    const s = this.sleeper(t);
+    if (s !== null) return { at: s.at, suns: s.suns, fed: 0, axis: this.sleeperAxis(s), seed: chance(s.name, 1), source: "Gaia DR4", where: s.name };
     if (t.kind === "mark" && t.index === 0) {
       const { suns, fed, source } = WEIGHED["Centre of the Milky Way"];
       return { at: this.placeOf(t), suns, fed, source, axis: [0, 0, 1], seed: 0.4, where: "the Milky Way" };
     }
     const model = this.galaxyModel(t);
-    if (model === null || model.recipe.holeSuns === 0) return null;
-    const { holeSuns, fed, holeMeasured } = model.recipe;
-    const where = this.heartName(model.index) || this.deepNames?.galaxies?.[model.index] || "this galaxy";
-    return { where: / (Galaxy|Cloud)$/.test(where) ? `the ${where}` : where, at: model.at, suns: holeSuns, fed, axis: model.axis, seed: model.seed, source: holeMeasured ? (WEIGHED[this.heartName(model.index)]?.source ?? null) : null };
+    if (model === null) return null;
+    const known = this.heartName(model.index);
+    const listed = Object.hasOwn(WEIGHED, known) ? undefined : this.space.measured.galaxies.get(model.index);
+    const suns = listed?.suns ?? model.recipe.holeSuns;
+    if (suns === 0) return null;
+    const where = known || this.deepNames?.galaxies?.[model.index] || "this galaxy";
+    return { where: / (Galaxy|Cloud)$/.test(where) ? `the ${where}` : where, at: model.at, suns, fed: model.recipe.fed, axis: model.axis, seed: model.seed, source: listed?.by ?? WEIGHED[known]?.source ?? null, off: listed?.off };
   }
+  /** The black hole near us that a landmark is, if it is one of those that Gaia found by the wobble of a star. */
+  sleeper(t: Target): Sleeper | null {
+    const { near } = this.space.measured;
+    return t.kind === "mark" ? (near[t.index - (this.space.index.landmarks.length - near.length)] ?? null) : null;
+  }
+  private sleeperAxis = (s: Sleeper): Vec3 => cross(s.axes[0], s.axes[1]);
   /** The galaxy a target is, or is the middle of. */
   private galaxyModel(t: Target): GalaxyModel | null {
     const row = t.kind === "deep" && t.layer === "galaxies" ? t.index : t.kind === "mark" ? this.galaxyAt(t.index) : -1;
@@ -438,20 +450,28 @@ export class Universe {
   /** The star cluster a target is, with the usual numbers for its kind. */
   private clusterOf(t: Target): Cluster | null {
     const found = t.kind === "mark" ? this.rowAt(t.index) : t.kind === "deep" ? t : null;
-    if (found === null || found.layer === "galaxies") return null;
+    if (found === null || found.layer === "galaxies" || !this.layers.has(found.layer)) return null;
     return this.clusterAt(found.layer, found.index);
   }
-  /** For a landmark that is a star cluster: whether it is a ball of old stars. Null for all else. */
-  oldCluster(mark: number): boolean | null {
-    const layer = this.rowAt(mark)?.layer;
-    return layer === "globulars" ? true : layer === "clusters" ? false : null;
+  /** For a landmark that is a star cluster: which one. Null for all else. */
+  clusterRow(mark: number): { readonly layer: "clusters" | "globulars"; readonly index: number } | null {
+    const row = this.rowAt(mark);
+    return row === null || row.layer === "galaxies" ? null : { layer: row.layer, index: row.index };
   }
   private clusterAt(layer: "clusters" | "globulars", index: number): Cluster {
     const at = this.space.placeOf(this.layers.get(layer)!, index);
     const id = `${layer}${index}`;
     // Our list holds every star down to magnitude 6.5 as seen from home, and the Sun's own magnitude is 4.74 from 10 parsecs.
     const most = 10 ** ((4.74 - 6.5) / 2.5) * (length(at) / 32.616) ** 2;
-    return layer === "globulars" ? { id, at, most, halfLy: 10, years: 1.2e10, count: 40_000 } : { id, at, most, halfLy: 7, years: 2e8, count: 400 };
+    const own = this.clusterNumbers(layer, index);
+    if (layer === "globulars") return { id, at, most, halfLy: own.half || 10, years: 1.2e10, count: own.suns > 0 ? Math.min(40_000, starsIn(own.suns, 1.2e10, 0.55)) : 40_000 };
+    const years = own.age > 0 ? 10 ** own.age : 2e8;
+    return { id, at, most, halfLy: own.half || 7, years, count: own.suns > 0 ? Math.max(20, Math.min(12_000, starsIn(own.suns, years, 0.3))) : 400 };
+  }
+  /** Half-width in light years, age as a power of ten and weight in Suns; 0 where nobody has measured it. */
+  clusterNumbers(layer: "clusters" | "globulars", index: number): { readonly half: number; readonly age: number; readonly suns: number } {
+    const c = this.space.measured[layer];
+    return { half: c.half[index] ?? 0, age: c.age[index] ?? 0, suns: c.suns[index] ?? 0 };
   }
 
   /** How wide and how far every named galaxy is, for ranking one among them; NaN where nobody has measured it. */
@@ -509,6 +529,9 @@ export class Universe {
     const back = anglesFor(scaled(focus, -1), GALAXY_UP);
     const galaxy = this.galaxyModel(t);
     const cluster = this.clusterOf(t);
+    const s = this.sleeper(t);
+    // From above the plane of the orbit, so that its true shape shows, and not quite from the pole.
+    if (s !== null) return { focus, dist: s.au * LY_PER_AU * 4.4 * (1 + 0.5 * s.squash), yaw: 0.6, pitch: 0.75, basis: basisFor(this.sleeperAxis(s)) };
     const size = t.kind === "deep" && galaxy !== null ? galaxy.radiusLy * 3.4 : cluster !== null ? cluster.halfLy * (cluster.count > 5000 ? 14 : 9) : t.kind === "deep" ? 160 : this.markSize(t.index);
     return { focus, dist: Math.min(size, length(focus) * 0.8), yaw: back.yaw, pitch: back.pitch, basis };
   }
@@ -1099,6 +1122,8 @@ export class Universe {
     const from = (at: Vec3): Vec3 => pilot.from(at);
     this.show.drawGalaxies(v, finisher.light, from, reach, pixelAngle, this.pictures.get("famous") ?? null, NORTH);
     this.show.drawClusters(v, from, R);
+    const s = this.sleeper(this.target);
+    if (s !== null && !pilot.standing) this.show.drawBeside(s.name, s.star.kelvin, v, minus(from(s.at), starBeside(s, this.days)), Math.max(reach, s.au * LY_PER_AU));
     const far = logStep(R, 1.2e8, 5e8);
     this.points.drawLayer("cosmos", v, { reach: R, gain: 0.0085 * far * crowd(1.6e9, 1.15), most: 2.6 }, [1, 0.86, 0.68]);
     this.points.drawLayer("quasars", v, { reach: R, gain: 0.012 * logStep(R, 4e9, 3e10) * crowd(2.5e10, 0.8), most: 2.2 }, [0.68, 0.78, 1]);
@@ -1195,6 +1220,13 @@ export class Universe {
         this.lines.draw(id, { ...v, look: { ...v.look, eye: minus(v.look.eye, s) } }, [0.09 * share, 0.085 * share, 0.075 * share]);
       });
     }
+    const s = this.sleeper(t);
+    if (s !== null) {
+      const size = s.au * LY_PER_AU;
+      if (!this.lines.has(s.name)) this.lines.set(s.name, Array.from({ length: 256 }, (_, k) => pathAt(s, (k / 128) * Math.PI)), [0, 0, 0], size, true);
+      const share = logStep(Math.max(reach, 1e-12), size * 0.08, size * 0.6) * (1 - logStep(Math.max(reach, 1e-12), size * 60, size * 900));
+      this.lines.draw(s.name, { ...v, look: { ...v.look, eye: this.pilot.from(s.at) } }, [0.09 * share, 0.085 * share, 0.075 * share]);
+    }
     // For the nearest stars, a flat disc with rings every 5 light years and a stalk from it to
     // each star: without something to stand on, the eye cannot tell near from high.
     const floor = logStep(Math.max(reach, 1e-3), 3, 9) * (1 - logStep(Math.max(reach, 1e-3), 45, 110)) * (this.pilot.standing ? 0 : 1) * (eyeFar < 120 ? 1 : 0);
@@ -1279,6 +1311,8 @@ export class Universe {
         add(w.at, w.radiusLy, 1.2, (ball) => this.bodies.drawWorld(s, { ...ball, axes: basisFor(w.up) }, style, style.rings ? { rings: this.wear("rings") } : {}, unit(minus(at, w.at)), soft, 1, null));
       });
     }
+    const beside = this.sleeper(t);
+    if (beside !== null) star(plus(beside.at, starBeside(beside, this.days)), beside.star, chance(beside.name, 3) * 30, false);
     jobs.sort((a, b) => b.far - a.far).forEach((j) => j.draw());
     if (tiled && this.bodies.tiles.advance(gone)) this.moving = true;
   }
@@ -1467,6 +1501,8 @@ export class Universe {
         const w = this.planetPlace(t.row, i);
         if ((w.orbit / Math.max(reach, w.orbit * 0.2)) * f > 0.05) out.push({ text: p.name.replace(this.properOf(t.row), "").trim() || p.name, at: w.at, strong: false, offset: 0, dot: true });
       });
+    const s = this.sleeper(t);
+    if (s !== null && reach < s.au * LY_PER_AU * 60 && reach > s.au * LY_PER_AU * 0.3) out.push({ text: "Its star", at: plus(s.at, starBeside(s, this.days)), strong: false, offset: 0, dot: true });
     const R = Math.max(reach, 12);
     if (R < 6000 && this.text !== null) {
       if (length(look.eye) > 0.2 && t.kind !== "sun") out.push({ text: "Sun", at: [0, 0, 0], strong: false, offset: 0, dot: this.pilot.standing || R > 40, home: true });

@@ -187,6 +187,16 @@ export class Show {
     }
   }
 
+  /** The star beside a sleeping black hole, as the bright point it is until you come near its surface. `eye` is seen from the star. */
+  drawBeside(id: string, kelvin: number, v: PointView, eye: Vec3, reach: number): void {
+    if (!this.points.hasFamily(id)) {
+      const colour = new Uint8Array(4);
+      writeStarColour(colour, 0, kelvin);
+      this.points.setFamily(id, new Float32Array(3), colour, new Float32Array([1]));
+    }
+    this.points.drawFamily(id, { ...v, look: { ...v.look, eye } }, { reach, gain: 6, most: 12 });
+  }
+
   /** The black hole, if we are near enough for it to be more than a point. */
   drawHole(hole: Hole | null, v: PointView, into: Target, from: EyeFrom, pixelAngle: number, time: number): void {
     const wide = hole === null ? 0 : holeRadiusLy(hole.suns);

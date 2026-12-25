@@ -17,14 +17,15 @@ const open = async (page: Page, code: string, title: string): Promise<void> => {
 const seen = async (page: Page): Promise<number> => (await page.screenshot({ clip: { x: 480, y: 120, width: 380, height: 300 } })).length;
 
 test("a link to a galaxy opens there, and it never goes black on the way in", async ({ page }) => {
-  test.setTimeout(150_000);
+  // One picture took over 20 seconds on GitHub, which draws in software. Slow is allowed here; dark is not.
+  test.setTimeout(360_000);
   await open(page, "#galaxies-14178", "IC 5119");
   await expect(page.getByText("It is about 290 million light years away")).toBeVisible();
   await expect(page).toHaveURL(/#galaxies-14178$/);
   for (const steps of [0, 6, 6, 8]) {
     await page.locator(".space__picture").focus();
     for (let i = 0; i < steps; i++) await page.keyboard.press("+");
-    await expect.poll(() => seen(page), { timeout: 20_000 }).toBeGreaterThan(25_000);
+    await expect.poll(() => seen(page), { timeout: 60_000 }).toBeGreaterThan(25_000);
   }
   await page.getByRole("button", { name: "Go to its black hole" }).click();
   await expect(page.getByRole("heading", { name: "The black hole in IC 5119" })).toBeVisible({ timeout: 20_000 });
@@ -53,4 +54,30 @@ test("a wonder tells facts with their source, is counted once, and is remembered
   await box.getByRole("button", { name: "Next wonder" }).click();
   await expect(page.getByRole("heading", { name: "Omega Centauri", exact: true })).toHaveCount(0, { timeout: 20_000 });
   await expect(box).toContainText("You have found 2 of", { timeout: 20_000 });
+});
+
+test("a sleeping black hole has its star beside it, and can be found by name", async ({ page }) => {
+  test.setTimeout(240_000);
+  await open(page, "#mark-23", "Gaia BH1");
+  await expect(page.getByText("A star goes round it once in 6.1 months.")).toBeVisible();
+  // Its star and their names are painted, not text; where the star stands is tested in `measured.test.ts`.
+  await expect.poll(() => seen(page), { timeout: 60_000 }).toBeGreaterThan(25_000);
+  await expect(page.getByRole("region", { name: "Did you know?" })).toContainText("Source: Wikipedia, Gaia BH1");
+  await page.getByRole("button", { name: "Go to its black hole" }).click();
+  await expect(page.getByText("You see it only by what it does to the stars behind it")).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("combobox").first().fill("BH3");
+  await page.getByRole("option", { name: /Gaia BH3/ }).first().click();
+  await expect(page.getByRole("heading", { name: "Gaia BH3", exact: true })).toBeVisible({ timeout: 40_000 });
+});
+
+test("a cluster shows its measured weight, and says what is not measured", async ({ page }) => {
+  await open(page, "#mark-5", "Omega Centauri");
+  await expect(page.getByText("Together its stars weigh about 4 million times as much as the Sun.")).toBeVisible();
+  await expect(page.getByText("For its age we use 12 billion years")).toBeVisible();
+});
+
+test("a weighed black hole names who weighed it", async ({ page }) => {
+  await open(page, "#galaxies-3029", "NGC 1600");
+  await page.getByRole("button", { name: "Go to its black hole" }).click();
+  await expect(page.getByText("Its weight is measured (Thomas and others 2016)")).toBeVisible({ timeout: 20_000 });
 });

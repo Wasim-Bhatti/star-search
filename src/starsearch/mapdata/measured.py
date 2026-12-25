@@ -1,0 +1,282 @@
+"""What has been weighed: black holes near us and in other galaxies, and star clusters.
+
+Study tier: SUPPORTING
+
+Approach and trade-offs:
+    The 3D view draws models of clusters and black holes. Without a measurement a model takes the
+    usual value for its kind. This writes the measurements we could find to one small file, so
+    that a model uses its own numbers wherever somebody has them, and the card can say so.
+
+    Three lists. The black holes that Gaia's fourth release found by the wobble of a star, with the
+    star's orbit. The weighed black holes of galaxies, collected by van den Bosch (2016). The width,
+    age and mass of the star clusters.
+
+    A list and our map name things differently, so galaxies are matched by place: the nearest on
+    the sky within 25 seconds of arc, at a distance that agrees within a factor of 1.6. Both must
+    hold, since a small galaxy often stands in front of a large one, and in a crowd the next one is
+    close: with a wider net NGC 1277's famous black hole landed in NGC 1278. Where both sides
+    have an NGC number, the numbers must agree as well. Clusters come from the
+    same authors as our map, so there the names agree, and the place is only checked.
+
+    Many published masses are upper limits: the lower error reaches zero. Those are left out, and so
+    are the ones their collector marks as doubtful. "Lighter than" is not a weight.
+
+    An orbit measured on the sky has a twin that is its mirror image along our line of sight. For
+    the stars whose speed was measured too the choice is real; for the others it is a coin toss, and
+    `sure` says which.
+
+Command line::
+
+    python -m starsearch.mapdata.measured --out web/public/data/space/measured.json \\
+        --map web/public/data --cache DIR
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import io
+import json
+import re
+import urllib.parse
+from pathlib import Path
+
+import numpy as np
+from astropy import units as u
+from astropy.coordinates import SkyCoord
+
+from starsearch.data import vizier
+from starsearch.data.gaia import TAP_SYNC
+from starsearch.data.http import fetch
+from starsearch.mapdata.build import keeper
+from starsearch.mapdata.deep import LY_PER_PC
+from starsearch.mapdata.space import decode
+
+HOLES_SQL = "SELECT * FROM gaiadr4.bh_two_body_orbit"
+#: Gaia counts the days of its fourth release from the middle of 2017; we count from noon on
+#: 1 January 2000. why trusted: with it, Gaia BH3's closest approach falls within a day of the date
+#: in its discovery paper (Gaia Collaboration 2024, A&A 686, L2), which a test holds.
+GAIA_DAY_ZERO = 2_457_936.875 - 2_451_545.0
+#: How far apart, in degrees and as a ratio of distances, two entries for one galaxy may lie.
+SAME_PLACE, SAME_DISTANCE = 25 / 3600, 1.6
+CREDITS = [
+    "Black holes near us, and the orbits of their stars: Gaia Data Release 4 (ESA/Gaia/DPAC), "
+    "licence CC BY-NC 3.0 IGO.",
+    "Weights of black holes in galaxies: collected by van den Bosch 2016, ApJ 831, 134 (VizieR "
+    "J/ApJ/831/134). Each card names who weighed it.",
+    "Widths, ages and weights of open star clusters: Hunt & Reffert 2024, A&A 686, A42 (VizieR "
+    "J/A+A/686/A42), from Gaia DR3.",
+    "Widths and weights of globular clusters: Baumgardt & Hilker 2018, MNRAS 478, 1520 (VizieR "
+    "J/MNRAS/478/1520).",
+]
+
+
+def _num(text: str | None) -> float | None:
+    try:
+        value = float(text or "")
+    except ValueError:
+        return None
+    return value if np.isfinite(value) else None
+
+
+def orbit_axes(ra: float, dec: float, tilt: float, turn: float, node: float) -> np.ndarray:
+    """Two directions in the Milky Way's axes: towards closest approach, and a quarter turn on.
+
+    Angles in degrees, as astronomers give them: ``node`` from north through east, ``turn`` from
+    the node to closest approach, ``tilt`` 0 when we look straight down on the orbit."""
+    i, w, o = np.radians([tilt, turn, node])
+    north = [np.cos(w) * np.cos(o) - np.sin(w) * np.sin(o) * np.cos(i),
+             -np.sin(w) * np.cos(o) - np.cos(w) * np.sin(o) * np.cos(i)]  # fmt: skip
+    east = [np.cos(w) * np.sin(o) + np.sin(w) * np.cos(o) * np.cos(i),
+            -np.sin(w) * np.sin(o) + np.cos(w) * np.cos(o) * np.cos(i)]  # fmt: skip
+    away = [np.sin(w) * np.sin(i), np.cos(w) * np.sin(i)]
+    a, d = np.radians([ra, dec])
+    to_north = np.array([-np.sin(d) * np.cos(a), -np.sin(d) * np.sin(a), np.cos(d)])
+    to_east = np.array([-np.sin(a), np.cos(a), 0.0])
+    outward = np.array([np.cos(d) * np.cos(a), np.cos(d) * np.sin(a), np.sin(d)])
+    rows = np.outer(north, to_north) + np.outer(east, to_east) + np.outer(away, outward)
+    sky = SkyCoord(x=rows[:, 0], y=rows[:, 1], z=rows[:, 2], representation_type="cartesian")
+    return sky.galactic.cartesian.xyz.value.T
+
+
+def star_beside(colour: float, bright: float, note: str) -> tuple[float, float]:
+    """Kelvin and width in Suns, from the colour and true brightness with the dust taken out."""
+    if "sdB" in note:
+        return 28_000.0, 0.18  # what is usual for such a stripped star: its colour says only "hot"
+    c = min(max(colour, 0.0), 1.6)
+    # Mucciarelli, Bellazzini & Massari 2021, A&A 653, A90, table 1: dwarfs as rich in metals as
+    # the Sun. For BH2's and BH3's giants it is 20 and 100 K from what their papers measured.
+    kelvin = 5040 / (0.4929 + 0.5092 * c - 0.0353 * c * c)
+    light = 10 ** (-0.4 * (bright - 4.67))
+    return float(kelvin), float(np.sqrt(light) * (5772 / kelvin) ** 2)
+
+
+def near_holes(rows) -> list[dict]:
+    """Gaia's confirmed black holes, nearest first."""
+    out = []
+    for r in rows:
+        if r["confidence_level"] != "1":
+            continue  # 100 more are candidates, and most of those are doubted by the authors
+        # Gaia's own estimate of how far its parallaxes are off, for a star of this kind and place.
+        plx = float(r["parallax"]) - (_num(r["tentative_parallax_bias"]) or 0.0)
+        off = float(r["parallax_error"])
+        suns, star, days = float(r["m2"]), float(r["m1"]), float(r["period"])
+        sky = SkyCoord(float(r["ra"]) * u.deg, float(r["dec"]) * u.deg).galactic
+        kelvin, wide = star_beside(
+            float(r["bp_rp_dereddened"]), float(r["abs_g_mag_dereddened"]), r["notes"]
+        )
+        axes = orbit_axes(
+            float(r["ra"]), float(r["dec"]), float(r["inclination"]),
+            float(r["arg_periastron"]), float(r["pos_ascending_node"]),
+        )  # fmt: skip
+        out.append(
+            {
+                "name": r["gaia_black_hole_name"].replace("-", " "),
+                "l": round(sky.l.deg, 5),
+                "b": round(sky.b.deg, 5),
+                "ly": float(f"{1000 / plx * LY_PER_PC:.4g}"),
+                "off": round(off / plx, 3),
+                "suns": round(suns, 1),
+                "between": [round(float(r["m2_lower"]), 1), round(float(r["m2_upper"]), 1)],
+                "star": round(star, 2),
+                "kelvin": round(kelvin, -1),
+                "wide": float(f"{wide:.3g}"),
+                "days": float(f"{days:.5g}"),
+                "squash": round(float(r["eccentricity"]), 4),
+                # Kepler's third law, for the distance of the star from the hole.
+                "au": float(f"{((suns + star) * (days / 365.25) ** 2) ** (1 / 3):.4g}"),
+                "nearest": round(float(r["t_periastron"]) + GAIA_DAY_ZERO, 2),
+                "axes": [[round(float(x), 5) for x in a] for a in axes],
+                "sure": "Spectro" in r["solution_type"],
+            }  # fmt: skip
+        )
+    return sorted(out, key=lambda h: h["ly"])
+
+
+def _ngc(name: str) -> int | None:
+    found = re.fullmatch(r"NGC\s*0*(\d+)", name.strip())
+    return int(found[1]) if found else None
+
+
+def weighed_holes(rows, refs, places, names: list[str]) -> list[list]:
+    """[row of our galaxy, Suns, share it may be off, who weighed it], for each we can match.
+
+    ``places`` is our galaxies' longitude, latitude and distance, and ``names`` their names."""
+    who = {
+        r["Ref"]: f"{r['Auth'].replace(' et al.', ' and others')} {r['BibCode'][:4]}" for r in refs
+    }
+    good = []
+    for r in rows:
+        log, low = _num(r["logBHMass"]), _num(r["e_logBHMass"])
+        if r["f_Name"] == "1" or not log or low is None or log - low < 1 or not r["_RA"]:
+            continue
+        good.append(r)
+    sky = SkyCoord([float(r["_RA"]) for r in good] * u.deg, [float(r["_DE"]) for r in good] * u.deg)
+    lon, lat, ly = places
+    idx, gap, _ = sky.galactic.match_to_catalog_sky(
+        SkyCoord(lon * u.deg, lat * u.deg, frame="galactic")
+    )
+    best: dict[int, tuple[float, list]] = {}
+    for r, i, d in zip(good, idx.tolist(), gap.deg.tolist(), strict=True):
+        ratio = float(r["Dist"]) * 1e6 * LY_PER_PC / ly[i]
+        theirs, ours = _ngc(r["Name"]), _ngc(names[i])
+        if d > SAME_PLACE or not 1 / SAME_DISTANCE < ratio < SAME_DISTANCE:
+            continue
+        if None not in (theirs, ours) and theirs != ours:
+            continue
+        if i in best and best[i][0] <= d:
+            continue
+        off = 10 ** max(float(r["E_logBHMass"]), float(r["e_logBHMass"])) - 1
+        first = r["Refs"].replace(";", ",").split(",")[0].strip()
+        suns = float(f"{10 ** float(r['logBHMass']):.3g}")
+        best[i] = (d, [i, suns, round(off, 2), who.get(first, "van den Bosch 2016")])
+    return [best[i][1] for i in sorted(best)]
+
+
+def cluster_numbers(names: list[str], listed: dict[str, dict]) -> dict[str, list]:
+    """One per cluster, 0 where unknown: half-width in light years, log10 of the age, weight."""
+    keys = ("half", "age", "suns")
+    out: dict[str, list] = {k: [] for k in keys}
+    for n in names:
+        found = listed.get(n, {})
+        for k in keys:
+            out[k].append(found.get(k) or 0)
+    return out
+
+
+def open_listed(rows) -> dict[str, dict]:
+    def one(r) -> dict:
+        half, mass, off = _num(r["r50pc"]), _num(r["MassTot"]), _num(r["e_MassTot"])
+        sound = mass is not None and off is not None and off < mass
+        return {
+            "half": round(half * LY_PER_PC, 1) if half else 0,
+            "age": round(_num(r["logAge50"]) or 0, 2),
+            "suns": float(f"{mass:.2g}") if sound else 0,
+        }
+
+    return {r["Name"].replace("_", " "): one(r) for r in rows}
+
+
+def globular_listed(rows) -> dict[str, dict]:
+    """Ages are not in the list; the view uses 12 billion years for all of them."""
+    return {
+        r["Cluster"]: {
+            "half": round(float(r["rmlp"]) * LY_PER_PC, 1),
+            "suns": float(f"{float(r['Mass']):.2g}"),
+        }
+        for r in rows
+        if _num(r["rmlp"]) and _num(r["Mass"])
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--map", type=Path, required=True, help="the site's data folder")
+    parser.add_argument("--cache", type=Path, required=True, help="where downloads are kept")
+    args = parser.parse_args(argv)
+    keep = keeper(args.cache)
+
+    def table(name: str, source: str, columns: str = "**") -> list[dict[str, str]]:
+        ask = {"-source": source, "-out": columns, "-out.max": "unlimited"}
+        return keep(name, lambda: vizier.query(ask), ask)[0]
+
+    question = {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": HOLES_SQL}
+    url = f"{TAP_SYNC}?{urllib.parse.urlencode(question)}"
+    answer = keep("gaia_holes", lambda: fetch(url, timeout=300, retries=3)[1], url)
+    near = near_holes(csv.DictReader(io.StringIO(answer.decode("utf-8"))))
+
+    names = json.loads((args.map / "deep" / "names.json").read_text(encoding="utf-8"))
+    galaxies = np.fromfile(args.map / "space" / "galaxies.bin", dtype="<u2").reshape(-1, 3)
+    holes = weighed_holes(
+        table("hole_masses", "J/ApJ/831/134/table2"),
+        table("hole_refs", "J/ApJ/831/134/refs"),
+        decode(galaxies),
+        names["galaxies"],
+    )
+    clusters = cluster_numbers(
+        names["clusters"],
+        open_listed(
+            table(
+                "cluster_masses", "J/A+A/686/A42/clusters", "Name,r50pc,logAge50,MassTot,e_MassTot"
+            )
+        ),
+    )
+    globulars = cluster_numbers(
+        names["globulars"], globular_listed(table("globular_masses", "J/MNRAS/478/1520/table2"))
+    )
+    print("near", len(near), "galaxies", len(holes))
+    for name, c in (("clusters", clusters), ("globulars", globulars)):
+        print(name, {k: sum(1 for x in v if x) for k, v in c.items()}, "of", len(c["half"]))
+    out = {
+        "format": "star-search-measured", "version": 1, "credits": CREDITS,
+        "near": near, "galaxies": holes, "clusters": clusters, "globulars": globulars,
+    }  # fmt: skip
+    args.out.write_text(
+        json.dumps(out, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,6 +1,6 @@
 # The 3D view (the front page, `/`)
 
-What it does, how it decides, and what is not there yet. Built 2026-12-24; made the front page, with free steering, insides, the deep field and visitors' own tables, the same day. Galaxies, clusters and black holes as solid models, and facts with sources, 2026-12-25. The flat map is at `/map`.
+What it does, how it decides, and what is not there yet. Built 2026-12-24; made the front page, with free steering, insides, the deep field and visitors' own tables, the same day. Galaxies, clusters and black holes as solid models, facts with sources, and the first new catalogues (black holes near us, measured weights and widths), 2026-12-25. The flat map is at `/map`.
 
 ## In one paragraph
 
@@ -31,8 +31,9 @@ One eye that you steer freely: round a planet, a star or a galaxy, or out until 
 | Eight famous galaxies | place, size, tilt, their own photographs | which edge is nearer |
 | Other named galaxies (29,000) | place, size, tilt, type | the face: from far off a photograph of another galaxy of the same type, from near a model |
 | Any galaxy from near | place, size, tilt, type | arms, dust, clouds and every star: see "Models" |
-| Star clusters from near | place, width, age | which stars, and where each one stands |
-| Black holes of galaxies | that one is there; its mass for five (and none in Triangulum) | the mass of the others, judged from the galaxy; the gas round it |
+| Star clusters from near | place; width, age and weight where listed (not the age of globular clusters) | which stars, and where each one stands |
+| Black holes of galaxies | that one is there; its mass for about 120 (and none in Triangulum) | the mass of the others, judged from the galaxy; the gas round it |
+| 26 sleeping black holes near us | place, mass, and the orbit of the star beside each | the star's size and colour, worked out from its light. For most, the orbit could be the mirror image, front to back |
 | The deep field (8,456 pieces) | each galaxy's shape and colours (Hubble's own picture), and its distance: from lines in its light for 152, judged from its colours for the rest | everything is stretched 1,900 times sideways, or the field would be a thread too thin to see |
 | Cosmic web (half a million) and quasars (160,000) | place, from the redshift with our own motion taken out | nothing |
 | The oldest light | Planck's map | its colours |
@@ -46,18 +47,20 @@ A photograph has only as much detail as it was taken with. So what you come near
 | Galaxy | size, tilt, type | catalogues, where they list it |
 | | share and width of the ball of old stars; how far the arms open; dust and young stars | published averages for the type (named in `recipe.ts`); dust and young stars by eye |
 | | where the arms start, which cloud is where | a number tied to the galaxy, so it is the same on every visit |
-| Star cluster | width, age | catalogues; the usual width where none is listed |
+| Star cluster | width, age, number of stars | catalogues, the last one worked out from weight and age; the usual values where none is listed (`measured.ts`) |
 | | places and masses of its stars | laws of Plummer and Kroupa (`population.ts`, CORE C12) |
 | Black hole | mass | measured where somebody has; otherwise 0.49% of the ball of old stars, good to ten times either way |
-| | how much gas falls in | by judgement: a galaxy we have no word on has a bright middle one time in ten, tied to its number |
+| | how much gas falls in | none for a sleeping one near us. For a galaxy's, by judgement: a galaxy we have no word on has a bright middle one time in ten, tied to its number |
 
 Rules: a measured number is never overwritten by a guess. The card says which is which. A model appears when the thing is over 26 pixels wide and has replaced its picture by 60, whatever was clicked. While you move it is drawn roughly; when you stop it sharpens (`patient.ts`). The black hole bends light by Einstein's equations for one that does not spin.
 
 "Go to its black hole" on a galaxy's card takes you to its middle. A galaxy known to have none offers none.
 
+Beside a sleeping black hole the star moves as the clock runs, on the orbit Gaia measured. The view opens above the plane of the orbit, or half of them would look like a line.
+
 ## Facts
 
-56 well-known things carry 151 facts, each with the Wikipedia article, the date it was read, and the sentence it rests on ([`../../data/sources/wikipedia.md`](../../data/sources/wikipedia.md)). "Next wonder" takes you to one you have not seen, and the card counts those you have found, in this browser only. Everything else says how it ranks among the things on our own map, when it stands out.
+59 well-known things carry 160 facts, each with the Wikipedia article, the date it was read, and the sentence it rests on ([`../../data/sources/wikipedia.md`](../../data/sources/wikipedia.md)). "Next wonder" takes you to one you have not seen, and the card counts those you have found, in this browser only. Everything else says how it ranks among the things on our own map, when it stands out.
 
 ## Steering
 
@@ -91,13 +94,13 @@ This is the first step towards an engine for other people's data. The parts stan
 
 ## Data
 
-`python -m starsearch.mapdata.space` (stars, galaxies, web), `python -m starsearch.mapdata.pictures` (worlds, sky), `python -m starsearch.mapdata.galaxyphotos`, `python -m starsearch.mapdata.deepfield`. About 45 MB together, fetched one file at a time when you come near. See their docstrings and [`../../data/MAP_DATA.md`](../../data/MAP_DATA.md).
+`python -m starsearch.mapdata.space` (stars, galaxies, web), `python -m starsearch.mapdata.pictures` (worlds, sky), `python -m starsearch.mapdata.galaxyphotos`, `python -m starsearch.mapdata.deepfield`, `python -m starsearch.mapdata.measured` (weights, widths, ages and black holes). About 45 MB together, fetched one file at a time when you come near. See their docstrings and [`../../data/MAP_DATA.md`](../../data/MAP_DATA.md).
 
 ## Not built yet
 
 - How sure a direction is when seen from elsewhere, in the Science view.
 - The clock for stars: moving over 100,000 years, pulsating at their real beat. Today's clouds.
-- Pairs of stars circling.
+- Pairs of stars circling (a star beside a sleeping black hole does).
 - Spacecraft (NASA's own models).
 - Models of clouds of gas, remnants of supernovas, neutron stars and quasars. The jets of galaxies. Black holes that spin.
 - The catalogues in [`../../data/sources/next-catalogues.md`](../../data/sources/next-catalogues.md).

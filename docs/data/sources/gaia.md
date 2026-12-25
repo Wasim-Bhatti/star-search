@@ -103,6 +103,21 @@ DR4 table names were listed live on 2026-12-13 ([CONNECTIVITY.md](../CONNECTIVIT
 (2,000,033,276 rows), `gaiadr4.ap_xp` and `gaiadr4.vari_summary`. The DR4 version of the
 query above was run for one star and answered in under two seconds.
 
+## Black holes (in use since 2026-12-25)
+
+`SELECT * FROM gaiadr4.bh_two_body_orbit` returned 126 rows on 2026-12-25: 26 confirmed (`confidence_level` 1) and 100 candidates, which we leave out. `src/starsearch/mapdata/measured.py` turns the 26 into places and orbits.
+
+| Question | Answer | How we know |
+| --- | --- | --- |
+| What day is 0 for `t_periastron`? | Julian day 2457936.875 | Gaia BH3's star then comes closest on day 2458177.73. Its [discovery paper](https://arxiv.org/abs/2404.10486) says 2458177.39, give or take 0.88 |
+| Are the distances right? | BH1 473 parsecs, BH2 1,179, BH3 583, after taking out `tentative_parallax_bias` | Papers: [477](https://arxiv.org/abs/2209.06833), [1,160](https://arxiv.org/abs/2302.07880), 591 |
+| Are the masses? | BH1 **8.7** Suns, BH2 8.9, BH3 31.1 | Papers: **9.62**, 8.9, 32.7. For BH1 the two do not agree within their errors. We show Gaia's |
+| How wide is an orbit? | From both masses and the period, by Kepler's third law | Within 6% of the swing Gaia saw on the sky, for all three |
+
+The star's temperature comes from its colour (Mucciarelli and others 2021, [arXiv 2106.03882](https://arxiv.org/abs/2106.03882), dwarf stars as rich in metals as the Sun; good to 61 K for those). For the giants of BH2 and BH3 it is about 20 and 100 K away from the measured one. For a stripped star (BH6) the colour cannot say how hot it is, so the usual value stands there.
+
+The archive often answers 503, "overloaded". Asking again some minutes later works.
+
 ## Identifiers and cross-matching
 
 - `source_id` is the Gaia name. **It can change between releases.** DR4 has a

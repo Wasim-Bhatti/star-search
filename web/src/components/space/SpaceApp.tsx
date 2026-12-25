@@ -15,7 +15,7 @@ import { DATA_BASE, fetchSource, loadCatalogue, plainMessage, type Catalogue, ty
 import { DIST_ROUGH } from "../../lib/data";
 import { DEEP_BASE, loadDeepSky, type DeepSky } from "../../lib/deep";
 import { formatLy } from "../../lib/render";
-import { buildEntries, type Entry } from "../../lib/search";
+import { buildEntries, keysFor, type Entry } from "../../lib/search";
 import { loadStories, standsOut, type Stories } from "../../lib/space/stories";
 import { sameTarget, Universe, SCENES3, type Report, type SceneId, type Target } from "../../lib/space/engine";
 import { loadField } from "../../lib/space/field";
@@ -29,7 +29,7 @@ import { Wonders } from "./Wonders";
 import { planetsOf, StarPanel } from "../panel";
 import { SearchBox } from "../search/SearchBox";
 import { fromCode, toCode } from "./address";
-import { bodyCard, fieldCard, galaxyCard, insideCard, planetCard, SCENE_WORDS, starCard, SUN_CARD, type Card, clusterCard, holeCard } from "./facts";
+import { bodyCard, fieldCard, galaxyCard, insideCard, planetCard, SCENE_WORDS, starCard, SUN_CARD, type Card, clusterCard, holeCard, sleeperCard } from "./facts";
 import { JOURNEYS, type Journey, type Stop } from "./journeys";
 import { OwnTable, type Opened } from "./OwnTable";
 import { Timeline } from "./Timeline";
@@ -169,7 +169,10 @@ export function SpaceApp() {
 
   const load = useCallback(async () => {
     if (ready === null) return new Promise<never>(() => undefined); // still loading: a new `load` follows when it is ready
-    return buildEntries(ready.stars, deep, ready.planets);
+    const { landmarks } = ready.space.index;
+    const { near } = ready.space.measured;
+    const holes = near.map((s, i): Entry => ({ target: { kind: "landmark", index: landmarks.length - near.length + i }, label: s.name, note: `sleeping black hole, about ${formatLy(Number(s.ly.toPrecision(2)))} light years`, keys: keysFor(s.name, s.name.replace("Gaia ", ""), "black hole"), rank: 10 }));
+    return [...await buildEntries(ready.stars, deep, ready.planets), ...holes];
   }, [ready, deep]);
   const choose = (entry: Entry) => {
     setTrip(null);
@@ -415,8 +418,10 @@ function resolve(stop: Stop, ready: Ready): Target | null {
 
 function cardFor(t: Target, r: Ready, names: { proper: readonly string[]; name: readonly string[] } | null, deepNames: { readonly [k: string]: readonly string[] } | null, near: boolean): Card {
   const u = r.universe;
+  const sleeper = u.sleeper(t);
+  if (sleeper !== null) return sleeperCard(sleeper, near);
   const hole = near ? u.hole(t) : null;
-  if (hole !== null) return holeCard(hole.where, hole.suns, hole.source);
+  if (hole !== null) return holeCard(hole.where, hole.suns, hole.source, hole.off);
   const year = new Date().getFullYear();
   if (t.kind === "scene") return { title: SCENES3[t.id].name, what: SCENE_WORDS[t.id].what, lines: [], honest: SCENE_WORDS[t.id].honest };
   if (t.kind === "sun")
@@ -427,8 +432,8 @@ function cardFor(t: Target, r: Ready, names: { proper: readonly string[]; name: 
   }
   if (t.kind === "mark") {
     const m = r.space.index.landmarks[t.index];
-    const old = u.oldCluster(t.index);
-    if (old !== null) return clusterCard(m.name, old, m.ly);
+    const row = u.clusterRow(t.index);
+    if (row !== null) return clusterCard(m.name, row.layer === "globulars", m.ly, u.clusterNumbers(row.layer, row.index));
     return { title: m.name, what: `${m.what[0].toUpperCase()}${m.what.slice(1)}.`, lines: [`About ${formatLy(Number(m.ly.toPrecision(2)))} light years away.`], honest: `Distance from ${m.source}.` };
   }
   if (t.kind === "deep") {
@@ -436,7 +441,7 @@ function cardFor(t: Target, r: Ready, names: { proper: readonly string[]; name: 
     if (!u.has(t.layer)) return { title: name, what: "Looking up where it is…", lines: [], honest: "" };
     const ly = length(u.placeOf(t));
     if (t.layer === "galaxies") return galaxyCard(name, u.galaxyType(t.index), u.galaxyRadius(t.index), ly);
-    return clusterCard(name, t.layer === "globulars", ly);
+    return clusterCard(name, t.layer === "globulars", ly, u.clusterNumbers(t.layer, t.index));
   }
   if (t.kind === "own") return { title: u.nameOf(t), what: `About ${formatLy(Number(length(u.placeOf(t)).toPrecision(3)))} light years from the Sun.`, lines: [], honest: "This comes from the table you opened. We have not checked it." };
   if (t.kind === "field") return fieldCard(u.nameOf(t), u.fieldFacts(t.index));

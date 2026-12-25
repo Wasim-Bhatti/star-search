@@ -16,6 +16,7 @@ import { FAMOUS } from "../../lib/space/gl/discs";
 import { lightTook, type FieldInfo } from "../../lib/space/field";
 import type { Interior } from "../../lib/space/interiors";
 import { holeRadiusLy } from "../../lib/space/models/recipe";
+import type { Sleeper } from "../../lib/space/models/measured";
 import { LY_PER_AU } from "../../lib/space/planets";
 import { impression, KM_PER_LY, type Body } from "../../lib/space/worlds";
 import { kindOf, KIND_WORDS, type StarNumbers } from "../../lib/space/starlook";
@@ -110,20 +111,47 @@ export function galaxyCard(name: string, code: number, radiusLy: number | null, 
 }
 
 /** A family of stars, or a ball of them. */
-export function clusterCard(name: string, old: boolean, ly: number): Card {
+export function clusterCard(name: string, old: boolean, ly: number, own: { half: number; age: number; suns: number }): Card {
+  const known = [own.half > 0 ? "width" : "", own.age > 0 ? "age" : "", own.suns > 0 ? "weight" : ""].filter((k) => k !== "");
+  const [first, ...rest] = [...known].reverse();
+  const measured = first === undefined ? "" : rest.length === 0 ? first : `${rest.reverse().join(", ")} and ${first}`;
+  const years = 10 ** own.age;
   return {
     title: name,
     what: old ? "A ball of old stars, held together by its own weight." : "A family of stars, born together.",
     lines: [
       `About ${lightYears(ly)} away.`,
+      ...(own.half > 0 ? [`Half of its stars lie within ${lightYears(own.half)} of its middle.`] : []),
+      ...(own.suns > 0 ? [`Together its stars weigh about ${formatLy(Number(own.suns.toPrecision(1)))} times as much as the Sun.`] : []),
+      ...(own.age > 0 ? [`Its stars were born about ${years >= 1e9 ? `${about(years / 1e9)} billion` : `${about(years / 1e6)} million`} years ago.`] : []),
       old ? "Its heavy stars burnt out long ago. The light ones are left, and the brightest of those have swollen into orange giants." : "Its heavy stars shine the brightest, and burn out long before the light ones.",
     ],
-    honest: "Its place is measured, and stars bright enough to see from Earth without a telescope are the real ones. The fainter stars in it are a model: as many heavy and light ones as such clusters usually have, spread as such clusters usually are. Its size and age here are those of a usual one, not its own.",
+    honest: `Its place is measured, and stars bright enough to see from Earth without a telescope are the real ones. The fainter stars in it are a model: as many heavy and light ones as such clusters usually have, spread as such clusters usually are.${measured === "" ? " Its size and age here are those of a usual one, not its own." : ` Its ${measured} ${known.length === 1 ? "is" : "are"} measured${known.length === (old ? 2 : 3) ? "" : ", and the rest is what is usual"}.`}${old && first !== undefined ? " For its age we use 12 billion years, which is usual for such balls." : ""}`,
+  };
+}
+
+/** A black hole that Gaia found by the wobble of the star beside it. `near` is true once we stand in front of it. */
+export function sleeperCard(s: Sleeper, near: boolean): Card {
+  const round = s.days < 60 ? `${about(s.days)} days` : s.days < 730 ? `${about(s.days / 30.44)} months` : `${about(s.days / 365.25)} years`;
+  const wide = 2 * holeRadiusLy(s.suns) * KM_PER_LY;
+  return {
+    title: s.name,
+    what: "A black hole that is asleep: nothing falls into it, so it gives no light.",
+    lines: near
+      ? [`It is only ${about(wide)} km wide, and weighs about ${about(s.suns)} times as much as the Sun.`, "You see it only by what it does to the stars behind it: it bends their light into rings."]
+      : [
+          `It is about ${lightYears(s.ly)} away, and weighs about ${about(s.suns)} times as much as the Sun.`,
+          `A star goes round it once in ${round}. The Gaia spacecraft saw that star wobble, and that gave the hole away.`,
+          `On average the two are ${about(s.au)} times as far apart as the Earth and the Sun.`,
+        ],
+    honest: near
+      ? "The bending is worked out with Einstein's law for a hole that does not spin. The stars behind it are drawn."
+      : `Its place, weight and orbit are measured (Gaia DR4); the weight lies between ${about(s.between[0])} and ${about(s.between[1])} Suns. The star is where its orbit puts it on the day of the clock. Its size and colour are worked out from its light.${s.sure ? "" : " The orbit could also be the mirror image of this one, front to back."}`,
   };
 }
 
 /** A black hole in the middle of a galaxy. `source` says who weighed it; without one its weight is a guess from the galaxy's size. */
-export function holeCard(where: string, suns: number, source: string | null): Card {
+export function holeCard(where: string, suns: number, source: string | null, off = 0): Card {
   const wide = 2 * holeRadiusLy(suns);
   const au = wide / LY_PER_AU;
   // Neptune's orbit is 60 times as wide as the distance from the Earth to the Sun, and the Sun is 1.39 million km across.
@@ -137,7 +165,7 @@ export function holeCard(where: string, suns: number, source: string | null): Ca
       "The dark middle looks 2.6 times as wide as the hole itself, because the hole bends the light that passes it.",
       "The glow is hot gas falling in. The side that comes towards you looks brighter.",
     ],
-    honest: `${source === null ? "We have no measured weight for this one. We judge it from the size of its galaxy, and it could be ten times more or less." : `Its weight is measured (${source}).`} The path of the light round it is worked out with Einstein's law for a hole that does not spin. The gas and the stars behind it are drawn.`,
+    honest: `${source === null ? "We have no measured weight for this one. We judge it from the size of its galaxy, and it could be ten times more or less." : `Its weight is measured (${source})${off === 0 ? "" : off > 0.5 ? `, and could be ${about(1 + off)} times more or less` : `, to about ${about(off * 100)}%`}.`} The path of the light round it is worked out with Einstein's law for a hole that does not spin. The gas and the stars behind it are drawn.`,
   };
 }
 

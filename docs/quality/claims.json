@@ -1040,6 +1040,91 @@
    "says": "Facts under \"Did you know?\": Wikipedia, licence CC BY-SA 4.0.",
    "rests_on": "source",
    "evidence": "docs/data/sources/wikipedia.md; web/public/data/space/facts.json names the article and the day for each."
+  },
+  {
+   "says": "Half of its stars lie within 5 light years of its middle.",
+   "rests_on": "source",
+   "evidence": "An example of the sentence. The number is the half-width of Baumgardt and Hilker (2018) or Hunt and Reffert (2024), row by row in web/public/data/space/measured.json."
+  },
+  {
+   "says": "Together its stars weigh about 1 million times as much as the Sun.",
+   "rests_on": "source",
+   "evidence": "An example of the sentence. The weight is from Baumgardt and Hilker (2018), VizieR J/MNRAS/478/1520, in web/public/data/space/measured.json."
+  },
+  {
+   "says": "For its age we use 12 billion years, which is usual for such balls.",
+   "rests_on": "design",
+   "evidence": "No age is in the list we use, so the model takes the usual one and the card says that; docs/product/specs/space.md, Models."
+  },
+  {
+   "says": "Together its stars weigh about 1,000 times as much as the Sun.",
+   "rests_on": "source",
+   "evidence": "An example of the sentence. The weight is from Hunt and Reffert (2024), VizieR J/A+A/686/A42, in web/public/data/space/measured.json."
+  },
+  {
+   "says": "Its stars were born about 100 million years ago.",
+   "rests_on": "source",
+   "evidence": "An example of the sentence. The age is the middle estimate of Hunt and Reffert (2024), VizieR J/A+A/686/A42, in web/public/data/space/measured.json."
+  },
+  {
+   "says": "A black hole that is asleep: nothing falls into it, so it gives no light.",
+   "rests_on": "source",
+   "evidence": "ESA calls them dormant black holes: found by the wobble of a star, with no X-rays seen. cosmos.esa.int/web/gaia/dr4-black-holes, read 2026-12-25. The gas is left out in web/src/lib/space/gl/hole.ts."
+  },
+  {
+   "says": "You see it only by what it does to the stars behind it: it bends their light into rings.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/space/models/models.test.ts sends light past a hole and compares the bending with Einstein's law."
+  },
+  {
+   "says": "A star goes round it once in 5.7 months.",
+   "rests_on": "test",
+   "evidence": "The example is Gaia BH21. tests/test_measured.py holds the times of BH1, BH2 and BH3 to their discovery papers."
+  },
+  {
+   "says": "On average the two are 1.3 times as far apart as the Earth and the Sun.",
+   "rests_on": "test",
+   "evidence": "The example is Gaia BH21. From the two weights and the time of one round by Kepler's third law; tests/test_measured.py compares it with the swing Gaia saw."
+  },
+  {
+   "says": "Its place, weight and orbit are measured (Gaia DR4); the weight lies between 9.5 and 11 Suns.",
+   "rests_on": "source",
+   "evidence": "The example is Gaia BH21. Table gaiadr4.bh_two_body_orbit, asked on 2026-12-25; docs/data/sources/gaia.md, Black holes."
+  },
+  {
+   "says": "Its weight is measured (X), to about 20%.",
+   "rests_on": "source",
+   "evidence": "An example of the sentence. X stands for who weighed it, as listed by van den Bosch (2016), VizieR J/ApJ/831/134. The share is the larger of the two errors given there."
+  },
+  {
+   "says": "Its weight is measured (X), and could be 2.2 times more or less.",
+   "rests_on": "source",
+   "evidence": "An example of the sentence. X stands for who weighed it, as listed by van den Bosch (2016), VizieR J/ApJ/831/134. The factor is the larger of the two errors given there."
+  },
+  {
+   "says": "Measured weights for the black holes of 115 galaxies: collected by van den Bosch (2016), Astrophysical Journal 831, 134.",
+   "rests_on": "source",
+   "evidence": "VizieR J/ApJ/831/134, fetched 2026-12-25. 115 of its 230 match a galaxy on our map and are not upper limits: the length of `galaxies` in web/public/data/space/measured.json."
+  },
+  {
+   "says": "The sleeping black holes near us, and the stars that go round them: Gaia Data Release 4 (ESA/Gaia/DPAC).",
+   "rests_on": "source",
+   "evidence": "Table gaiadr4.bh_two_body_orbit, asked on 2026-12-25; docs/data/sources/gaia.md, Black holes."
+  },
+  {
+   "says": "How hot those stars are is worked out from their colour, after Mucciarelli and others (2021), Astronomy and Astrophysics 653, A90.",
+   "rests_on": "source",
+   "evidence": "The six numbers for dwarf stars were read in the paper's table on 2026-12-25 (arXiv 2106.03882). Good to about 61 K for a star like the Sun; docs/data/sources/gaia.md says where it is worse."
+  },
+  {
+   "says": "Width, age and weight of star clusters: Hunt and Reffert (2024), Astronomy and Astrophysics 686, A42.",
+   "rests_on": "source",
+   "evidence": "VizieR J/A+A/686/A42, fetched 2026-12-25; docs/data/sources/next-catalogues.md."
+  },
+  {
+   "says": "Width and weight of globular clusters: Baumgardt and Hilker (2018), Monthly Notices of the Royal Astronomical Society 478, 1520.",
+   "rests_on": "source",
+   "evidence": "VizieR J/MNRAS/478/1520, fetched 2026-12-25; docs/data/sources/next-catalogues.md."
   }
  ]
 }

@@ -1,6 +1,6 @@
 # Catalogues we do not use yet
 
-What else is open, what each would add, and what stands in the way. Read 2026-12-25 on the pages linked. Most were read as stored copies, because this workspace cannot reach the sites themselves. Nothing here has been downloaded or tested against the live service. **Not confirmed** means no page we read says it.
+What else is open, what each would add, and what stands in the way. Read 2026-12-25 on the pages linked. Most were read as stored copies, because this workspace cannot reach the sites themselves. Rows 2 to 5 have been **on the map since the same day**: see [`../../product/specs/space.md`](../../product/specs/space.md). The others have not been downloaded or tested against the live service. **Not confirmed** means no page we read says it.
 
 ## The rule for the map
 
@@ -17,10 +17,10 @@ In the order I would add them.
 | # | Catalogue | What it adds | 3D place | Terms |
 |---|---|---|---|---|
 | 1 | **Gaia, fourth release** ([contents](https://www.cosmos.esa.int/web/gaia/dr4), out 2 December 2026) | Distances about twice as sharp as those we use (seen on WASP-126, see [gaia.md](gaia.md)); 5.9 million orbits of pairs; 403 million changing sources; the light over time. 2.0 billion rows in the main table, about 400 TB in all, so it is asked, never downloaded | yes | [CC BY-NC 3.0 IGO](https://cosmos.esa.int/web/gaia-users/license): non-commercial, as this site is |
-| 2 | **Gaia's sleeping black holes** ([page](https://www.cosmos.esa.int/web/gaia/dr4-black-holes)) | 26 confirmed, 23 of them new, each with a mass. The nearest, BH21, is about 650 light years away. We have a black hole model waiting for them | yes | same |
-| 3 | **Masses of galaxies' black holes**: van den Bosch 2016, J/ApJ/831/134 ([paper](https://arxiv.org/abs/1606.01246)) | Measured masses for 230 galaxies. We use five and estimate the rest | sits in galaxies we have | None stated; cite |
-| 4 | **Masses and sizes of open clusters**: Hunt and Reffert 2024, J/A+A/686/A42 | 6,956 clusters weighed. Our cluster models could then hold the right number of stars | yes | Paper CC BY 4.0; the table's own terms not confirmed |
-| 5 | **Globular clusters**, Baumgardt's database, version 4 (March 2023) | Masses and structure for 168 clusters | yes | None stated; cite |
+| 2 | **Gaia's sleeping black holes** ([page](https://www.cosmos.esa.int/web/gaia/dr4-black-holes)) | 26 confirmed, 23 of them new, each with a mass. The nearest, BH21, is about 650 light years away. **In use** | yes | same |
+| 3 | **Masses of galaxies' black holes**: van den Bosch 2016, J/ApJ/831/134 ([paper](https://arxiv.org/abs/1606.01246)) | Measured masses for 230 galaxies. **In use**: 115 of them are on our map and are more than an upper limit | sits in galaxies we have | None stated; cite |
+| 4 | **Masses and sizes of open clusters**: Hunt and Reffert 2024, J/A+A/686/A42 | 6,956 clusters weighed. **In use** for 4,022 of our 4,084, so each model holds its own number of stars | yes | Paper CC BY 4.0; the table's own terms not confirmed |
+| 5 | **Globular clusters**, Baumgardt's database, version 4 (March 2023) | Masses and structure for 168 clusters. **In use** for 102 of our 161, from the paper's own table of 112 (J/MNRAS/478/1520). The fuller version 4 is on a site we have not tried | yes | None stated; cite |
 | 6 | **OpenNGC** 1.2.2 ([package](https://pypi.org/project/pyongc/)) | The names people know. 10,521 galaxies, 663 open clusters, 208 globular clusters, 130 planetary nebulae, 83 clouds of glowing gas, 11 supernova remnants, with sizes and types. Counted in the file itself | no | CC BY-SA 4.0: what we make from it must be shared alike |
 | 7 | **Clouds of glowing gas**, WISE catalogue, J/ApJS/212/1 | 8,399 rows with a width and, for some, a distance. The pink clouds we now invent could be real ones | rough | None stated; cite |
 | 8 | **Planetary nebulae**, J/A+A/656/A110 | Over 2,000 dying stars with Gaia distances | yes | Not confirmed |
