@@ -8,6 +8,4 @@ export { Atlas } from "./Atlas";
 export { CardTabs } from "./CardTabs";
 export { Watcher } from "./Watcher";
 export { knownThings } from "../../lib/guide/articles";
-export { loadCloudEntries, withNicknames } from "../../lib/guide/nicknames";
-export { PAIR_COLUMNS, pairCard } from "../../lib/guide/pairs";
 export { guideSource } from "./state";

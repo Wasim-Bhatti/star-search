@@ -120,8 +120,8 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
     const v = u.voids[t.index];
     if (v === undefined) return { title: "A void", what: "Looking up where it is…", lines: [], honest: "" };
     return {
-      title: v.name, what: "A vast room between the galaxies with almost nothing in it.",
-      lines: [`It is about ${formatLy(Number((2 * v.radiusLy).toPrecision(2)))} light years wide.`, ...(v.crowd === null ? [] : [`It holds about ${Math.round(100 * v.crowd)}% of the galaxies that the same room around it holds.`]), ...(v.note === "" ? [] : [v.note])],
+      title: v.name, what: `${v.crowd !== null && v.crowd > 0.5 ? "A thinly filled" : "An almost empty"} room between the galaxies, so wide that light needs about ${formatLy(Number((2 * v.radiusLy).toPrecision(2)))} years to cross it.`,
+      lines: [...(v.kind === "survey" ? ["It has no name of its own, only a number in a list."] : []), ...(v.crowd === null ? [] : [`Where the space around it has 100 galaxies, a piece of it as big has about ${Math.max(1, Math.round(100 * v.crowd))}.`]), ...(v.note === "" ? [] : [v.note])],
       honest: "Real voids are crooked and have no edge. The dashed line is a ball with the same room inside, and the blue is ours: space there is black.",
     };
   }

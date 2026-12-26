@@ -5,6 +5,8 @@
 import type { Catalogue, Planets } from "../data";
 import { unpack, type DeepSky } from "../deep";
 import { formatLy } from "../render";
+import type { Host } from "../space/systems";
+import type { Void } from "../space/voids";
 import { keysFor, type Entry } from "./search";
 
 const about = (ly: number): string => `${formatLy(Number(ly.toPrecision(2)))} light years`;
@@ -51,4 +53,21 @@ export async function buildEntries(stars: Catalogue, deep: DeepSky | null, plane
     });
   }
   return out;
+}
+
+/** Stars with planets that are not in our own list of stars, and their planets. */
+export function hostEntries(hosts: readonly Host[]): Entry[] {
+  return hosts.flatMap((h, host): Entry[] => {
+    const [many, ly] = [h.planets.length, about(h.ly)];
+    return [
+      { target: { kind: "host", index: host }, label: h.name, note: `star with ${many === 1 ? "a planet" : `${many} planets`}, ${ly}`, keys: keysFor(h.name), rank: 45 - Math.min(many, 8) },
+      ...h.planets.map((p, index): Entry => ({ target: { kind: "world", host, index }, label: p.name, note: `planet of ${h.name}, ${ly}`, keys: keysFor(p.name), rank: 50 })),
+    ];
+  });
+}
+
+/** The voids that people have a name for. The 786 that are only a number in a survey's list are found by flying. */
+export function voidEntries(voids: readonly Void[]): Entry[] {
+  return voids.flatMap((v, index): Entry[] =>
+    v.kind === "survey" ? [] : [{ target: { kind: "void", index }, label: v.name, note: `an empty room between galaxies, ${about(2 * v.radiusLy)} wide`, keys: keysFor(v.name), rank: v.kind === "famous" ? -10 : 30 }]);
 }
