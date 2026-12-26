@@ -215,7 +215,7 @@ export const sameTarget = (a: Target | null, b: Target | null): boolean => JSON.
 export class Universe {
   readonly canvas: HTMLCanvasElement;
   private readonly ink: CanvasRenderingContext2D;
-  private readonly gl: GL;
+  readonly gl: GL;
   private readonly finisher: Finisher;
   private readonly points: PointLayers;
   private readonly discs: Discs;
@@ -401,6 +401,15 @@ export class Universe {
   /** Show the Sun as cameras for ultraviolet light do. */
   ultra = false;
   onReport: (r: Report) => void = () => undefined;
+  /** Told as each part of a picture begins, and null at its end. Only the measuring page listens (measure.ts). */
+  onStage: ((stage: string | null) => void) | null = null;
+  get flying(): boolean {
+    return this.pilot.travelling;
+  }
+  /** The share of the screen's pixels, along each side, that we draw. */
+  get sharp(): number {
+    return this.sharpness.share;
+  }
   /** The WebGPU worlds, once they are loaded; until then, and without WebGPU, `bodies` draws every world. */
   private worlds3: Worlds3 | null = null;
   private shots3: WorldShot[] = [];
@@ -1617,6 +1626,7 @@ export class Universe {
 
     if (this.stage === "in" || (this.stage === "aim" && pilot.fov < 6)) return this.drawField(v, now, gone, warp, W, H);
     this.show.measure((at) => pilot.from(at), f * (this.height / 2), pilot.reach(), this.calm ? 0 : gone);
+    this.onStage?.("sky");
     finisher.begin();
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
@@ -1641,6 +1651,7 @@ export class Universe {
     const oldest = logStep(Math.max(reach, 1), 6e9, 6e10);
     if (oldest > 0) this.backdrop.drawOldest(v, this.wear("oldest_light") ?? this.dark, this.space.index.oldestLightLy, oldest * 0.3);
 
+    this.onStage?.("stars");
     // Points, each layer exposed for the distance we look at.
     const R = Math.max(reach, 12);
     this.lit = { cosmos: [] };
@@ -1672,6 +1683,7 @@ export class Universe {
     this.points.drawLayer("clusters", v, this.lit.clusters, [0.75, 0.9, 1]);
     this.lit.globulars = { reach: R, gain: 0.12 * logStep(R, 1500, 9000) * crowd(150_000, 1.2) * (1 - logStep(R, 8e5, 2e6)), most: 3.4 };
     this.points.drawLayer("globulars", v, this.lit.globulars, [1, 0.84, 0.62]);
+    this.onStage?.("galaxies");
     // Beside or inside another galaxy its neighbours stay in the sky. They used to go out with it.
     const abroad = logStep(Math.max(eyeFar, 1), 3e5, 1e6);
     const near = Math.max(logStep(R, 6e4, 6e5), 0.6 * abroad) * (1 - logStep(R, 1.5e8, 6e8));
@@ -1680,6 +1692,7 @@ export class Universe {
       const famous = this.wear("famous");
       this.discs.draw(v, Math.max(R, 3e6 * abroad), near * 1.5, pixelAngle, R, this.wear("galaxies"), famous, this.famousRows(), NORTH, this.show.heroes.map((h) => ({ index: h.model.index, share: h.share })));
     } else this.discs.rest();
+    this.onStage?.("models");
     const from = (at: Vec3): Vec3 => pilot.from(at);
     this.show.drawGalaxies(v, finisher.light, from, reach, pixelAngle, this.pictures.get("famous") ?? null, NORTH);
     this.show.drawClusters(v, from, R);
@@ -1689,6 +1702,7 @@ export class Universe {
     }
     const s = this.sleeper(this.target);
     if (s !== null && !pilot.standing) this.show.drawBeside(s.name, s.star.kelvin, v, minus(from(s.at), starBeside(s, this.days)), Math.max(reach, s.au * LY_PER_AU));
+    this.onStage?.("web");
     // Where galaxies crowd, where they are missing, and where nobody has looked.
     const ball = this.target.kind === "void" ? (this.voids[this.target.index] ?? null) : null;
     const webby = Math.max(logStep(R, 1.2e7, 1.2e8), ball === null ? 0 : 1) * (1 - logStep(R, 6e9, 2.5e10));
@@ -1707,6 +1721,7 @@ export class Universe {
     this.lit.quasars = { reach: R, gain: 0.012 * logStep(R, 4e9, 3e10) * crowd(2.5e10, 0.8), most: 2.2 };
     this.points.drawLayer("quasars", v, this.lit.quasars, [0.68, 0.78, 1]);
 
+    this.onStage?.("near things");
     if (warp > 0.02 && before !== null) this.points.drawStreaks(v, before, { reach: R, gain: starGain * travel * 1.6 }, W, H);
 
     if (this.own !== null) this.points.drawOwn(v, R);
@@ -1722,10 +1737,13 @@ export class Universe {
     if (middle !== null) this.warp.draw(middle, warp, this.flown, W, H);
     if (pilot.travelling && warp > 0.6) this.flash = 0.5; // held while at speed, and let go on arrival
     const glow = (this.closeUp() ? (this.target.kind === "body" || this.isPlanet(this.target) ? 0.03 : 0.12) : 0.13) + 0.1 * warp;
+    this.onStage?.("finish");
     finisher.end(W, H, glow, 1 + (warp > 0.6 ? 0 : 0.5 * this.flash), middle === null ? 0 : warp, middle ?? undefined);
 
+    this.onStage?.("names");
     this.write(look, f, now, gone);
     this.report(eyeFar);
+    this.onStage?.(null);
   }
 
   /** The deep field: from home through the telescope, or from inside with everything stretched. */
