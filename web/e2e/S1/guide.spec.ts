@@ -65,6 +65,7 @@ test("a nebula is found by its number, tells its story, and names its papers", a
   await expect(page.getByRole("heading", { name: "Orion Nebula", exact: true })).toBeVisible({ timeout: 20_000 });
   const card = page.locator(".space__card");
   await expect(card.getByRole("region", { name: "Did you know?" })).toContainText("Source: Wikipedia", { timeout: 20_000 });
+  await more(page);
   await tab(page, "In your sky").click();
   await expect(card).toContainText("It stands in the constellation Orion");
   await expect(card).toContainText("with your own eyes");

@@ -13,6 +13,7 @@ import { DEEP_BASE, loadDeepSky } from "../../lib/deep";
 import type { DeepLayer } from "../../lib/deep/deep";
 import { formatLy } from "../../lib/render";
 import type { Target } from "../../lib/space/engine";
+import { length } from "../../lib/space/frame";
 import { bodyNamed } from "../../lib/space/worlds";
 import { refsFor, type Cited, type RefId } from "../../lib/guide/cite";
 import type { Entry } from "../../lib/guide/articles";
@@ -95,7 +96,16 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
     const lines = [["ly", "How far away", `${lightYears(c.ly)}, give or take ${Math.max(1, Math.round(c.off * 100))}%`], ["long", "Width", wide], ["age", "Age", `about ${about(c.age ?? NaN)} years`], ["kelvin", "Its hottest star", `about ${about(c.kelvin ?? NaN, 3)} K`], ["shell", "Kind of shell", c.shell === "F" ? "filled by the wind of a dead star" : c.shell === "C" ? "a shell with a dead star's wind in it" : "a hollow shell"]] as const;
     return lines.flatMap(([field, what, value]) => (c.from.has(field) ? [line(what, value, c.from.get(field)!, ...refsFor(c.from.get(field)!))] : []));
   }
-  if (t.kind === "scene" || t.kind === "own" || t.kind === "far") return [];
+  if (t.kind === "far") {
+    const [n, more] = [u.farNumbers(t), await u.farAbout(t)];
+    if (n === null || more === null) return [];
+    return [
+      line("How far away", `${lightYears(length(u.placeOf(t)))}, give or take ${Math.max(1, Math.round(more.off * 100))}%${more.doubtful ? ". Gaia's own checks doubt this one" : ""}`, `Gaia DR3 ${more.id}, from its parallax`, "gaia3"),
+      line("Brightness", `magnitude ${more.mag.toFixed(1)} in Gaia's broad band`, `Gaia DR3 ${more.id}`, "gaia3"),
+      ...(n.measured ? [line("Surface", `about ${about(n.kelvin, 2)} K`, "worked out by us from its colour in Gaia DR3", "gaia3")] : []),
+    ];
+  }
+  if (t.kind === "scene" || t.kind === "own") return [];
   return deepLines(t, w, await newcomers());
 }
 /** Galaxies from this row on come from another list, and that list measured their width in another way. */

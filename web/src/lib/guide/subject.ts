@@ -109,6 +109,10 @@ export function inSky(t: Target, w: World): InSky | null {
   const fixed = toSky(t.kind === "planet" ? w.universe.starPlace(t.row) : w.universe.placeOf(t));
   const at = (): SkyAt => fixed;
   if (t.kind === "star") return { at, moves: false, mag: w.stars.column("mag")[t.row], wide: false, aid: null };
+  if (t.kind === "far") {
+    const own = w.universe.farNumbers(t)?.mag ?? null; // as from 32.6 light years away, so the distance has to be added
+    return { at, moves: false, mag: own === null ? null : own + 5 * Math.log10(length(w.universe.placeOf(t)) / 32.6156), wide: false, aid: null };
+  }
   if (t.kind === "planet") return { at, moves: false, mag: null, wide: false, aid: starAid(w.stars.column("mag")[t.row]) };
   // why no words for a small shell: its brightness is its own, and the guide has it.
   if (cloud !== null) return { at, moves: false, mag: null, wide: true, aid: CLOUD_AID[cloud.name] ?? (cloud.kind === "planetary" ? null : CLOUD_FAINT) };
@@ -136,6 +140,10 @@ export function numbersOf(t: Target, w: World): Numbers {
     // why only planets seen to cross their star: the archive works out the width of the others from their weight.
     const p = w.universe.planetsOf(t.row)[t.index];
     return { ...none, ly: w.stars.derived.distLy[t.row], radiusEarths: (p.method === "Transit" ? p.radiusEarth : null) ?? NaN };
+  }
+  if (t.kind === "far") {
+    const n = w.universe.farNumbers(t); // its width is a guess, so it has none here
+    return n === null ? none : { ...none, ly: length(w.universe.placeOf(t)), kelvin: n.measured ? n.kelvin : NaN };
   }
   if (t.kind === "body") return { ...none, ly: 0, radiusEarths: bodyNamed(t.name)!.radiusKm / KM_PER_LY / EARTH_RADIUS_LY };
   if (t.kind === "mark") return { ...none, ly: w.space.index.landmarks[t.index].ly };

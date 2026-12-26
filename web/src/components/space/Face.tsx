@@ -154,7 +154,16 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
     ready.stars.loadColumns(guide.PAIR_COLUMNS).then(() => { if (live) setPairs(true); }, (e: unknown) => console.warn("double stars keep the card of one", e));
     return () => { live = false; };
   }, [ready, guide]);
-  const loaded = report?.loaded;
+  // What Gaia calls a far star comes with its cube's list of numbers, a moment later than the star.
+  const [named, setTold] = useState(0);
+  const farCode = shown?.kind === "far" ? `${shown.key}/${shown.row}` : "";
+  useEffect(() => {
+    if (universe === null || shown?.kind !== "far") return;
+    let live = true;
+    universe.farAbout(shown).then(() => { if (live) setTold((n) => n + 1); }, (e: unknown) => console.warn("no name for this star", e));
+    return () => { live = false; };
+  }, [universe, farCode, shown?.kind === "far" && universe?.farNumbers(shown) !== null]); // asked again when its cube has come
+  const loaded = (report?.loaded ?? 0) + 100 * named;
   const card = useMemo(() => {
     if (ready === null || shown === null) return null;
     const one = cardFor(shown, ready, names, deepNames, near);
@@ -197,10 +206,30 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
   const starRow = shown !== null && (shown.kind === "star" || shown.kind === "planet") ? shown.row : -1;
   const layers = ready !== null && report?.inside === true && picked === null ? insideOf(ready, target!, title ?? "") : null;
   const showPanel = science && starRow >= 0 && !shut && trip === null;
+  // Tells the picture what lies over it, so that what one looks at stands in the open. Not in flight, where the
+  // card is only a name, and not under the open card of a phone, which covers everything.
+  const face = useRef<HTMLDivElement>(null);
+  const told = useRef("");
   useEffect(() => {
-    const panel = showPanel ? document.querySelector(".space .star-panel") : null;
-    universe?.covered(panel === null ? 0 : panel.getBoundingClientRect().width);
+    if (universe === null || report === null || report.flying || face.current === null) return;
+    const all = face.current.getBoundingClientRect();
+    const box = (what: string): DOMRect | undefined => face.current!.querySelector(what)?.getBoundingClientRect();
+    const narrow = all.width < 700;
+    let sides = { top: 0, right: 0, bottom: 0, left: 0 };
+    const [panel, voyage, greet, one] = [box(".star-panel"), box(".voyage__say"), box(".greet"), box(".space__card")];
+    if (panel !== undefined) sides = narrow ? { ...sides, bottom: all.height - panel.top } : { ...sides, right: all.right - panel.left };
+    else if (voyage !== undefined) sides = { ...sides, bottom: all.height - voyage.top + 24 };
+    else if (greet !== undefined) sides = all.width < 1100 ? { ...sides, top: 56, bottom: all.height - greet.top } : { ...sides, left: greet.right };
+    else if (one !== undefined && narrow) {
+      if (more) return;
+      sides = { ...sides, top: 56, bottom: all.height - one.top };
+    } else if (one !== undefined && all.width < 1180) sides = { ...sides, left: one.right };
+    const now = JSON.stringify(sides);
+    if (now === told.current) return;
+    told.current = now;
+    universe.setClear(Object.values(sides).some((x) => x > 0) ? sides : null);
   });
+  useEffect(() => { universe?.setQuiet(trip !== null); }, [universe, trip !== null]);
   const solar = report !== null && inSolarSystem(report);
   const timing = solar && (clock || report?.clock.live === false);
   const tabs = (plain: boolean) => (guide !== null && world !== null && report !== null && shown !== null && layers === null && !near && !report.standing
@@ -221,7 +250,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
     if ((e.target as Element).closest(".space__card, .star-panel, [popover]") === null) canvas.current?.dispatchEvent(new WheelEvent("wheel", e.nativeEvent));
   };
   return (
-    <div className="face" onWheel={wheel} data-panel={showPanel ? "open" : "closed"} data-voyage={trip !== null || undefined} style={{ "--foot": `${high}px`, ...(aura === null ? {} : { "--aura": aura }) } as React.CSSProperties}>
+    <div ref={face} className="face" onWheel={wheel} data-panel={showPanel ? "open" : "closed"} data-voyage={trip !== null || undefined} style={{ "--foot": `${high}px`, ...(aura === null ? {} : { "--aura": aura }) } as React.CSSProperties}>
       <div className="space__top">
         <div className="search" role="search">
           <RoundButton className="search__open" label="Find something" {...opens("search-field")}><Icon name="search" /></RoundButton>
