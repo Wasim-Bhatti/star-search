@@ -29,7 +29,7 @@ import { bind, NOISE, Program, SCREEN_VERTEX, type GL } from "./kit";
 const SHAPE = `
 uniform float uArms, uWind, uBar, uBroken, uSeed, uBulgeWide, uCore, uThick, uForm, uBent; uniform vec3 uFrom;
 /** A neighbour has pulled at it: the farther out, the more it lies to one side. */
-vec2 pulled(vec2 p) { return p - uBent * 0.42 * dot(p, p) * vec2(cos(uSeed * 17.0), sin(uSeed * 17.0)); }
+vec2 pulled(vec2 p) { return p - uBent * 0.2 * dot(p, p) * vec2(cos(uSeed * 17.0), sin(uSeed * 17.0)); }
 /** How strong the arms are at a place in the plane: x the arm, y the dust lane on its inner edge. */
 vec2 armsAt(vec2 p, float wander) {
   if (uArms < 0.5) return vec2(0.55, 0.3);
@@ -97,11 +97,12 @@ void main() {
       before = t;
       if (dt <= 0.0) continue;
       vec3 p = uFrom + d * t;
+      float edge = uBent > 0.0 ? smoothstep(1.42, 0.95, length(p.xy)) : 1.0; // where the walk ends, whatever is pulled out to there
       if (uOwn < 0.0) p.xy = pulled(p.xy);
       float r = length(p.xy), z = abs(p.z);
       if (r > 1.42) continue;
       if (z > uThick * 2.2 && uOwn < 0.0) { // above the gas there are only old stars, and they are smooth
-        light += through * old * vec3(1.0, 1.06, 1.18) * exp(-r / 0.30) * smoothstep(1.42, 0.95, r) * exp(-z / uThick) / uThick * 0.13 * (1.0 - uBulge * 0.6) * dt;
+        light += through * old * vec3(1.0, 1.06, 1.18) * exp(-r / 0.30) * smoothstep(1.42, 0.95, r) * edge * exp(-z / uThick) / uThick * 0.13 * (1.0 - uBulge * 0.6) * dt;
         continue;
       }
       float wide = max(uPixelAngle * t, within ? dt * 0.12 : 0.0);
@@ -115,7 +116,7 @@ void main() {
       float fine = fbmFine(vec3(p.xy, p.z * 1.6) * 15.0 + uSeed * 5.0, 8, wide * 15.0);
       float strength = mix(arm.x, smoothstep(-0.12, 0.42, feather) * (0.35 + 0.65 * arm.x), uBroken * 0.8);
       float off = uForm > 1.5 ? length(p.xy - 0.18 * vec2(cos(uSeed * 40.0), sin(uSeed * 40.0))) : r;
-      float fall = exp(-off / 0.30) * smoothstep(1.42, 0.95, r);
+      float fall = exp(-off / 0.30) * smoothstep(1.42, 0.95, r) * edge;
       float core = uBar > 0.0 ? smoothstep(uBar * 0.55, uBar * 1.2, r) : smoothstep(uBulgeWide * 0.5, uBulgeWide * 2.4, r);
       float clump = max(0.0, 0.62 + 1.25 * fine + 0.7 * feather);
       float sheet = exp(-z / (uThick * 0.4)) / uThick;

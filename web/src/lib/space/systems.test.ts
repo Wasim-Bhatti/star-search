@@ -71,7 +71,7 @@ describe("the list the site ships", async () => {
         const w = orbitOf(s, i);
         expect(w.orbit / (s.numbers.radiusSuns * 7.35e-8), p.name).toBeGreaterThan(1);
         expect(w.orbit, p.name).toBeLessThan(1);
-        expect(warmthOf(s, i), p.name).toBeGreaterThan(2);
+        expect(warmthOf(s, i), p.name).toBeGreaterThan(1); // some go round so far out that hardly any light reaches them
         expect(warmthOf(s, i), p.name).toBeLessThan(10_000); // the hottest go round the bare, burning heart of a star
       });
     }

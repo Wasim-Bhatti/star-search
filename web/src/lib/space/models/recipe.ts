@@ -21,7 +21,7 @@
 //       within its half width; our radius for them is twice that (mapdata/neighbours.py). A ragged one has
 //       no bright heart either: its middle is one wide faint ball.
 //     its own face: where its photograph was judged (faces.ts), the number of arms, their winding, the bar and the
-//       size of the middle are those. What "tight" or "small" means in numbers is ours, by eye, within the
+//       size of the middle are those. The surer the answer about the winding, the more it counts against the type. What "tight" or "small" means in numbers is ours, by eye, within the
 //       spread of the two papers above.
 //   Measured masses are used where there is one. `holeMeasured` says which, and the card repeats it.
 import { KM_PER_LY } from "../worlds";
@@ -109,7 +109,7 @@ export function galaxyRecipe(k: number, stage: number, radiusLy: number, name: s
     pale: dwarf ? 0.05 : 1, // three magnitudes: the Fornax and Sagittarius dwarfs have 23 to 25 in a square second of arc, big discs 21 to 22 (McConnachie 2012, AJ 144, 4)
     flat: k === 1 ? 0.68 + 0.3 * dice(3) : k === 2 ? 0.6 : 0.72,
     arms: !spiral ? 0 : face.arms ? face.arms.answer : (k === 4 || dice(4) < 0.6 ? 2 : dice(4) < 0.75 ? 3 : 4),
-    pitch: spiral ? (face.wound ? WOUND[face.wound.answer - 1] : OPEN[s - 1]) * (0.75 + 0.5 * dice(5)) : 0,
+    pitch: spiral ? (face.wound ? between(face.wound.sure, 40, 80, OPEN[s - 1], WOUND[face.wound.answer - 1]) : OPEN[s - 1]) * (0.75 + 0.5 * dice(5)) : 0,
     // A list may call it barred where the picture shows none for sure: then a weak one stands.
     bar: bar === 3 ? 0.2 + 0.14 * dice(6) : bar === 2 || k === 4 ? 0.1 + 0.08 * dice(6) : 0,
     dust: k === 1 ? 0 : k === 2 ? 0.12 : k === 5 ? 0.35 : between(s, 1, 4, 0.7, 1),

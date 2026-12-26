@@ -40,6 +40,7 @@ export function lightLeft(ly: number, year: number): string {
 }
 
 export function widthWords(radiusSuns: number): string {
+  if (radiusSuns < 1e-3) return `It is only about ${about(radiusSuns * 1_391_400)} kilometres wide.`;
   if (radiusSuns < 0.05) return `It is about ${about(radiusSuns * 109.1)} times as wide as the Earth, and as heavy as a star.`;
   if (radiusSuns < 0.8) return `It is about ${Math.round(radiusSuns * 100)}% as wide as the Sun.`;
   if (radiusSuns < 1.25) return "It is about as wide as the Sun.";
