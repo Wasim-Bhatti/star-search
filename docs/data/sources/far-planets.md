@@ -24,7 +24,7 @@ Marks on a row, there only when true:
 | `lyOff` (star) | The distance may be off by this many percent. Given where it is over 10 (197 stars) |
 | `guess` (star) | Nobody has seen this star, only weighed it: `M` or `heat` is the usual one for its weight, read off the archive's other stars (180 stars, most found by the bending of light) |
 
-**Left empty:** numbers that the archive filled in by a rule. It says so itself ("Calculated Value", "M-R relationship"), for about half of all weights and a quarter of all widths. Our near list, `data/map/planets.json`, was made before we knew this and still shows such numbers.
+**Left empty:** numbers that the archive filled in by a rule. It says so itself ("Calculated Value", "M-R relationship"), for about half of all weights and a quarter of all widths. In our near list, `data/map/planets.json`, such numbers stay but are marked (`radius_by_rule`, `mass_by_rule`, `mass_at_least`): 517 of its 683 widths are of this kind.
 
 **Left out:** 233 planets whose star has no distance good to 30%, or no stated error, or no known light; and two round a star of our own list, under a name that list does not have.
 
