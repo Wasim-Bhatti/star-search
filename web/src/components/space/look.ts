@@ -99,7 +99,7 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
   }
   if (t.kind === "pgc") {
     const g = u.outerFacts(t.pgc);
-    if (g === null) return { title: `PGC ${t.pgc}`, what: "Looking up where it is…", lines: [], honest: "" };
+    if (g === null) return { title: `PGC ${t.pgc}`, what: u.wantOuter() ? "This number is not on our map. The galaxy may be there under its name: try the search." : "Looking up where it is…", lines: [], honest: "" };
     return galaxyCard(`PGC ${t.pgc}`, g.kind, g.radiusLy, g.ly, u.faceOf(t));
   }
   if (t.kind === "point") return pointCard(t.layer === "quasars", length(u.placeOf(t)));

@@ -1136,7 +1136,8 @@ export class Universe {
 
   private heart(): Report["heart"] {
     const hole = this.stage === "off" ? this.hole(this.target) : null;
-    return hole === null ? "none" : this.pilot.reach() < holeRadiusLy(hole.suns) * 400 ? "near" : "there";
+    // why not the pilot's reach: that is a few thousand kilometres beside the Earth too, and a trip that sets off from there would count as being at the hole.
+    return hole === null ? "none" : length(this.pilot.from(hole.at)) < holeRadiusLy(hole.suns) * 400 ? "near" : "there";
   }
   /** Dives to the black hole in the middle of what we look at. */
   toHeart(): void {
