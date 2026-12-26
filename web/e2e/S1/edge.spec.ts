@@ -41,7 +41,9 @@ async function places(page: Page, what: "points" | "patches" | "nothing"): Promi
       if (what === "patches" || (dark ? most < 30 : own === most && own > 240)) found.push({ x, y, light: dark ? -sum : what === "patches" ? sum : own });
     }
     const free = found.filter((p) => document.elementFromPoint(p.x, p.y)?.classList.contains("space__picture"));
-    return free.sort((a, b) => b.light - a.light).filter((p, i, all) => all.slice(0, i).every((q) => Math.hypot(p.x - q.x, p.y - q.y) > 60)).slice(0, 6);
+    const apart: typeof free = [];
+    for (const p of free.sort((a, b) => b.light - a.light)) if (apart.length < 6 && apart.every((q) => Math.hypot(p.x - q.x, p.y - q.y) > 60)) apart.push(p);
+    return apart;
   }, { b64: png, what });
 }
 
