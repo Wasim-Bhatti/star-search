@@ -30,6 +30,7 @@ const GALAXIES: readonly Rgb[] = [FAINT, OLD, OLD, YOUNG, YOUNG, YOUNG, FAINT];
 const [FED, ASLEEP]: readonly Rgb[] = [[255, 184, 128], [184, 181, 203]];
 /** The blue that empty places have in the cosmic web. */
 const HOLLOW: Rgb = [140, 170, 250];
+const MOLTEN: Rgb = [255, 158, 104];
 const SCENES: Readonly<Record<SceneId, Rgb>> = {
   solar: [255, 232, 204], neighbours: [227, 197, 138], sky: [204, 219, 255], galaxy: [236, 214, 174], group: YOUNG, web: [188, 184, 236], deep: [240, 184, 158], all: [244, 176, 132],
 };
@@ -67,7 +68,11 @@ export function auraOf(t: Target, u: Universe, near: boolean): Rgb {
       const system = u.systemOf(t);
       if (system === null) return FAINT;
       const p = system.planets[t.index];
-      return legible(impression(p.name, p.radiusEarth ?? 2, warmthOf(system, t.index)).style.colourB.map((c) => Math.round(255 * Math.min(1, c) ** (1 / 2.2))) as unknown as Rgb);
+      const { style } = impression(p.name, p.radiusEarth ?? 2, warmthOf(system, t.index));
+      // The land would be grey on both. What one sees first is the sea, and the cracks that glow.
+      if (style.look === "sea") return WORLDS.Earth;
+      if (style.look === "lava") return MOLTEN;
+      return legible(style.colourB.map((c) => Math.round(255 * Math.min(1, c) ** (1 / 2.2))) as unknown as Rgb);
     }
     case "nebula": return CLOUDS[u.cloud(t.index)?.kind ?? "hii"];
     case "deep": return t.layer === "globulars" ? OLD : t.layer === "clusters" ? YOUNG : GALAXIES[u.galaxyType(t.index)] ?? FAINT;

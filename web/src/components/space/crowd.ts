@@ -28,6 +28,7 @@ export function crowdWords(a: Around): string | null {
   }
   const place = a.name === null ? "" : `In the ${a.name}. `;
   if (a.ratio < 0.001) return `Almost no stars out here.${near}`;
+  if (a.ratio >= 0.4 && a.ratio < 0.6) return `${place}About half as many stars here as round the Sun.`;
   if (a.ratio < 0.6) return `${place}Lonely: about ${oneIn(a.ratio)} of the stars there are round the Sun.`;
   if (a.ratio > 1.6) return `${place}Crowded: about ${times(a.ratio)} times as many stars here as round the Sun.`;
   return `${place}About as many stars here as round the Sun.`;

@@ -431,9 +431,8 @@ body:has(.space) {
 }
 .space__worlds {
   display: flex;
+  flex-wrap: wrap;
   margin: 0.75rem 0 0;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 .space__worlds button {
   flex: none;
