@@ -118,8 +118,10 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
   if (t.kind === "host" || t.kind === "world") {
     const system = u.systemOf(t);
     if (system === null) return { title: "A star with planets", what: "Looking up where it is…", lines: [], honest: "" };
-    if (t.kind === "world") return planetCard(system.planets[t.index], warmthOf(system, t.index), orbitOf(system, t.index).orbit / LY_PER_AU, system.id, "Confirmed"); // their list gives the year of the paper that made sure
-    return starCard(system.id, system.numbers, length(system.at), system.planets.length, false, year);
+    if (t.kind === "world") return planetCard(system.planets[t.index], warmthOf(system, t.index), orbitOf(system, t.index).orbit / LY_PER_AU, system.id);
+    const { lyOff, unseen } = u.hosts[t.index];
+    const card = starCard(system.id, system.numbers, length(system.at), system.planets.length, lyOff !== null, year);
+    return unseen ? { ...card, honest: "Nobody has seen this star, only weighed it. Its light, colour and size are the usual ones for its weight." } : card;
   }
   if (t.kind === "void") {
     const v = u.voids[t.index];

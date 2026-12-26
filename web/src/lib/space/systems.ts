@@ -10,7 +10,7 @@
 //   How far a planet is from its star comes from the length of its year (Kepler's third law), unless the list
 //   gives it. Where on its orbit it is today, and how the orbit is turned, nobody knows for nearly all of
 //   them. They are drawn at a place that is tied to the planet's name, the same on every visit.
-import { DataError, type Planet, type Source } from "../data";
+import { DataError, mark, type Planet, type Source } from "../data";
 import { place, type Vec3 } from "./frame";
 import { LY_PER_AU } from "./planets";
 import { allLight, massGuess, type StarNumbers } from "./starlook";
@@ -29,6 +29,10 @@ export type Host = {
   readonly mag: number; readonly heat: number | null;
   /** The same star among the tiles, if it is there. */
   readonly tile: { readonly key: string; readonly row: number } | null;
+  /** How far off its distance may be, in percent, where that is over ten. */
+  readonly lyOff: number | null;
+  /** Nobody has seen this star, only weighed it: its light, and often its heat, are the usual ones for its weight. */
+  readonly unseen: boolean;
   /** Weight and width in Suns, where somebody measured them. */
   readonly mass: number | null; readonly radius: number | null;
   /** Gaia's number for it (DR3), which outlives other names. */
@@ -60,12 +64,14 @@ export function parseHosts(json: unknown): readonly Host[] {
     return {
       name: text(h.name, "a star's name"), ly, at: place(figure(h.l, "l", 0, 360), figure(h.b, "b", -90, 90), ly),
       mag: figure(h.M, "M", -12, 30), heat: maybe(h.heat, "heat", 3e5), mass: maybe(h.mass, "mass", 300), radius: maybe(h.radius, "radius", 3000), gaia: h.gaia == null ? null : text(h.gaia, "Gaia's number"), from: cited(h.from),
+      lyOff: maybe(h.lyOff, "lyOff", 100), unseen: Array.isArray(h.guess),
       tile: inTiles ? { key: h.key as string, row: figure(h.row, "row", 0, 8191) } : null,
       planets: (h.planets as unknown[]).map((p): World => {
         if (!isRecord(p)) return bad("a planet is not a record");
         return {
           name: text(p.name, "a planet's name"), method: text(p.method, "a method"), year: maybe(p.year, "year", 3000), periodD: maybe(p.periodD, "periodD", 1e9),
           radiusEarth: maybe(p.radiusEarth, "radiusEarth", 1e4), massEarth: maybe(p.massEarth, "massEarth", 1e6), kelvin: maybe(p.warmK, "warmK", 1e5), au: maybe(p.au, "au", 1e5), from: cited(p.from),
+          atLeast: mark(p.atLeast), doubt: mark(p.doubt), warmSeen: mark(p.warmSeen),
         };
       }),
     };

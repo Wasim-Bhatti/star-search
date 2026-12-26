@@ -1672,14 +1672,64 @@
    "evidence": "Berger and others 2020: 5,900 K, where the Sun has 5,772; the year is tested in shipped.test.ts."
   },
   {
-   "says": "Nobody knows what the ground is made of, or if there is any air.",
+   "says": "Astronomers still argue about whether it is there at all.",
    "rests_on": "source",
-   "evidence": "Its weight has not been measured, and no telescope has seen its light."
+   "evidence": "Mullally and others 2018, AJ 155, 210, on whether Kepler-452 b can be confirmed; NASA's Exoplanet Archive marks it as questioned (systems.json, doubt), checked by shipped.test.ts."
   },
   {
    "says": "Nobody has seen the face of any of these worlds.",
    "rests_on": "source",
    "evidence": "All were found by the dimming of their star. None shows a disc in any telescope."
+  },
+  {
+   "says": "About half of the weights there, and a quarter of the widths, are worked out by a rule and not measured.",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/far-planets.md, from the archive's own marks."
+  },
+  {
+   "says": "Planets of stars farther than 90 light years: the same archive, with the paper behind each planet on its card.",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/far-planets.md; the Sources tab names the papers."
+  },
+  {
+   "says": "Many sizes come from Berger and others (2020), Astronomical Journal 160, 108, and Bonomo and others (2017), Astronomy and Astrophysics 602, A107.",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/far-planets.md"
+  },
+  {
+   "says": "Names and years come from Rowe and others (2014), Astrophysical Journal 784, 45, Morton and others (2016), Astrophysical Journal 822, 86, and Weiss and others (2018), Astronomical Journal 155, 48.",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/far-planets.md"
+  },
+  {
+   "says": "The two million stars of the 3D view: Gaia DR3, by the Gaia Collaboration (2023), Astronomy and Astrophysics 674, A1.",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/star-tiles.md: 2,146,518 stars in tiles.json."
+  },
+  {
+   "says": "How bright they look to an eye is worked out after Riello and others (2021), Astronomy and Astrophysics 649, A3.",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/star-tiles.md"
+  },
+  {
+   "says": "Voids: Tully and others (2019), Astrophysical Journal 880, 24; Kirshner and others (1987), Astrophysical Journal 314, 493; Kopylov and Kopylova (2002), Astronomy and Astrophysics 382, 389; Pustilnik and others (2019), Monthly Notices of the Royal Astronomical Society 482, 4329; and Douglass and others (2023), Astrophysical Journal Supplement 265, 7.",
+   "rests_on": "source",
+   "evidence": "The credits in voids.json."
+  },
+  {
+   "says": "More sizes, tilts and types of galaxies: the Siena Galaxy Atlas 2020, by Moustakas and others (2023), Astrophysical Journal Supplement 269, 3, through NOIRLab's Astro Data Lab.",
+   "rests_on": "source",
+   "evidence": "The credits in faces.json."
+  },
+  {
+   "says": "Department of Energy, Office of Science, Office of High Energy Physics under Award Number DE-SC0020086 and from the National Science Foundation under grant AST-1616414.",
+   "rests_on": "source",
+   "evidence": "The credit the atlas asks for, word for word."
+  },
+  {
+   "says": "Walmsley and others (2023), Monthly Notices of the Royal Astronomical Society 526, 4768.",
+   "rests_on": "source",
+   "evidence": "The credits in faces.json."
   }
  ]
 }

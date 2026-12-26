@@ -7,7 +7,7 @@
 //   The engine knows a dozen kinds of target and the guide asks the same few questions of each. This
 //   file answers them once, so the tabs, the missions and the logbook never look at a kind
 //   themselves. A question without an answer gets null and the tab leaves the line out.
-import type { Catalogue, Planets, Source } from "../data";
+import { widthSeen, type Catalogue, type Planets, type Source } from "../data";
 import type { NamedLayer3, Target, Universe } from "../space/engine";
 import type { Space } from "../space/universe";
 import { length } from "../space/frame";
@@ -146,14 +146,14 @@ export function numbersOf(t: Target, w: World): Numbers {
   if (t.kind === "planet") {
     // why only planets seen to cross their star: the archive works out the width of the others from their weight.
     const p = w.universe.planetsOf(t.row)[t.index];
-    return { ...none, ly: w.stars.derived.distLy[t.row], radiusEarths: (p.method === "Transit" ? p.radiusEarth : null) ?? NaN };
+    return { ...none, ly: w.stars.derived.distLy[t.row], radiusEarths: widthSeen(p) ? p.radiusEarth! : NaN };
   }
   if (t.kind === "host" || t.kind === "world") {
     const host = w.universe.hosts[t.kind === "host" ? t.index : t.host];
     if (host === undefined) return none;
     if (t.kind === "host") return { ly: host.ly, radiusSuns: host.radius ?? NaN, radiusEarths: (host.radius ?? NaN) * 109.1, kelvin: host.heat ?? NaN };
     const p = host.planets[t.index];
-    return { ...none, ly: host.ly, radiusEarths: (p.method === "Transit" ? p.radiusEarth : null) ?? NaN };
+    return { ...none, ly: host.ly, radiusEarths: widthSeen(p) ? p.radiusEarth! : NaN };
   }
   if (t.kind === "far") {
     const n = w.universe.farNumbers(t); // its width is a guess, so it has none here

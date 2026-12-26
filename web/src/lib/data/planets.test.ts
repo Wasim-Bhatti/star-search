@@ -3,7 +3,7 @@
 // The known-planets file: read when good, refused when not.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { parsePlanets } from "./planets";
+import { parsePlanets, widthSeen } from "./planets";
 
 const planet = { name: "Proxima Cen b", year: 2016, method: "Radial Velocity", period_d: 11.18, radius_earth: null, mass_earth: 1.07 };
 const file = (stars: unknown) => ({ format: "star-search-planets", version: 1, stars });
@@ -14,6 +14,11 @@ describe("planets.json", () => {
       { name: "Proxima Cen b", year: 2016, method: "Radial Velocity", periodD: 11.18, radiusEarth: null, massEarth: 1.07, kelvin: null },
     ]);
     expect(parsePlanets(file({})).size).toBe(0);
+  });
+  it("keeps the marks of what was worked out, and only where they are true", () => {
+    const [p] = parsePlanets(file({ 1: [{ ...planet, radius_earth: 1.02, radius_by_rule: true, mass_at_least: true, mass_by_rule: false }] })).get(1)!;
+    expect([p.widthByRule, p.atLeast, p.weightByRule]).toEqual([true, true, undefined]);
+    expect([widthSeen(p), widthSeen({ ...p, widthByRule: undefined }), widthSeen({ ...p, widthByRule: undefined, method: "Imaging" })]).toEqual([false, true, false]);
   });
   const bad: [string, unknown][] = [
     ["no format", { stars: {} }], ["a star that is not a number", file({ __proto__x: [planet] })], ["an empty list", file({ 1: [] })],

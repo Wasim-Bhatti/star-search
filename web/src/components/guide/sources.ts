@@ -52,8 +52,8 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
     const from = "NASA Exoplanet Archive, table of composite parameters";
     const star = starLines(w, t.row, await loadPanelData(w.stars, w.source)).filter((l) => l.what === "How far away");
     return [
-      ...(p.radiusEarth === null ? [] : [line("Width", `${about(p.radiusEarth)} times the Earth's`, p.method === "Transit" ? from : `${from}. This planet was found by "${p.method}", so its width is worked out from its weight`, "exoplanets")]),
-      ...(p.massEarth === null ? [] : [line("Weight", `${about(p.massEarth)} times the Earth's`, `${from}${p.method === "Radial Velocity" ? ". For a planet found by its star's wobble this is the least it can weigh, unless its tilt is known" : ""}`, "exoplanets")]),
+      ...(p.radiusEarth === null ? [] : [line("Width", `${about(p.radiusEarth)} times the Earth's`, p.widthByRule ? `${from}. Not measured: the archive works it out from the weight` : from, "exoplanets")]),
+      ...(p.massEarth === null ? [] : [line("Weight", `${about(p.massEarth)} times the Earth's`, p.weightByRule ? `${from}. Not measured: the archive works it out from the width` : p.atLeast ? `${from}. The least it can weigh: its star's wobble tells no more` : from, "exoplanets")]),
       ...(p.periodD === null ? [] : [line("Its year", `${about(p.periodD, 3)} days`, from, "exoplanets")]),
       ...(p.kelvin === null ? [] : [line("Warmth without air", `${about(p.kelvin, 3)} K`, from, "exoplanets")]),
       line("Found by", `${p.method}${p.year === null ? "" : `, ${Math.round(p.year)}`}`, from, "exoplanets"),
@@ -117,8 +117,19 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
       ...cite(host.from[0], ["Width", host.radius, "times the Sun's"], ["Weight", host.mass, "times the Sun's"], ["Surface", host.heat, "K"]),
     ];
     const p = host.planets[t.index];
-    const orbit = p.from.find((f) => f.startsWith(ORBIT))?.slice(ORBIT.length) ?? p.from[0];
-    return [...cite(p.from[0], ["Width", p.radiusEarth, "times the Earth's"], ["Weight", p.massEarth, "times the Earth's"]), ...cite(orbit, ["Its year", p.periodD, "days"]), ...cite(p.from[0], ["From its star", p.au, "times the Earth's distance from the Sun"])];
+    // The list says which paper gave the width, and for some the weight or the year. For the rest it names the papers together.
+    const [first, ...others] = p.from.filter((f) => !f.startsWith("Name"));
+    const oneOf = (all: readonly string[]): string => (all.length < 2 ? (all[0] ?? first) : `One of these: ${all.join("; ")}`);
+    const rest = oneOf(p.radiusEarth === null ? p.from : others);
+    const [sized, weighed] = [first?.startsWith("Berger"), first?.startsWith("Bonomo")];
+    const orbit = p.from.find((f) => f.startsWith(ORBIT))?.slice(ORBIT.length);
+    return [
+      ...cite(first, ["Width", p.radiusEarth, "times the Earth's"]),
+      ...cite(weighed ? first : p.atLeast ? `${rest}. The least it can weigh: its star's wobble tells no more` : rest, ["Weight", p.massEarth, "times the Earth's"]),
+      ...cite(orbit ?? (weighed ? first : rest), ["Its year", p.periodD, "days"]),
+      ...cite(sized || weighed ? first : rest, ["From its star", p.au, "times the Earth's distance from the Sun"]),
+      line("Found by", `${p.method}${p.year === null ? "" : `, ${p.year}`}`, `NASA Exoplanet Archive${p.doubt ? ". It notes that a published paper questions this planet" : ""}`, "exoplanets"),
+    ];
   }
   if (t.kind === "void") {
     const v = u.voids[t.index];

@@ -61,6 +61,15 @@ describe("the words", () => {
     }
     expect(planetCard(p, 230, 0.05, "A").honest).toContain("Artist's impression");
   });
+  it("say what nobody measured, and which planet is in doubt", () => {
+    const p = { ...planets.get(70890)![0], radiusEarth: 1.02, massEarth: 1.07, widthByRule: undefined, atLeast: undefined } as Planet;
+    const said = (more: Partial<typeof p>): string => planetCard({ ...p, ...more }, 230, 0.05, "A").lines.join(" ");
+    expect(said({ widthByRule: true, atLeast: true })).toMatch(/Nobody has measured that.*at least 1\.1 times as much/);
+    expect(said({ method: "Transit" })).not.toMatch(/Nobody|at least|sure/);
+    expect(said({ doubt: true })).toContain("Not every astronomer is sure");
+    expect(said({ method: "Imaging" })).not.toContain("Without any air");
+    expect(said({ method: "Imaging", warmSeen: true })).toContain("Its own glow shows that it is about -43 °C");
+  });
   it("give every real planet a look and a description", () => {
     for (const list of planets.values()) for (const p of list) {
       const { style, words } = impression(p.name, p.radiusEarth ?? 2, p.kelvin ?? 300);

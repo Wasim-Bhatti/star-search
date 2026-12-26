@@ -83,7 +83,8 @@ describe("the shipped 3D files", () => {
     const [dimmer, near, crowd, small, ours] = [hosts[85].planets[0], hosts[142].planets[0], hosts[359], hosts[470].planets[4], hosts[1578].planets[0]];
     expect(dimmer.periodD).toBeCloseTo(3.5, 1);
     expect(near.periodD! * 24).toBeCloseTo(26, 0);
-    expect(crowd.planets).toHaveLength(7);
+    expect(crowd.planets).toHaveLength(8);
+    expect([dimmer, near, small, ours].map((p) => p.doubt ?? false)).toEqual([false, false, true, true]); // the journey says so of the last two
     for (const p of crowd.planets) expect(p.au).toBeLessThan(1);
     expect(small.radiusEarth).toBeLessThan(1.5);
     expect((small.kelvin! / 278.5) ** 4).toBeLessThan(0.5); // a dark ball where we are has 278.5 K, and warmth goes with the fourth root of light

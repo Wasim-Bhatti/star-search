@@ -9,7 +9,7 @@
 //   Suns wide". The last line always says what was measured and what was drawn, because a
 //   convincing picture of something nobody has seen is the easiest way for this page to
 //   mislead.
-import type { Planet } from "../../lib/data";
+import { widthSeen, type Planet } from "../../lib/data";
 import type { SceneId } from "../../lib/space/engine";
 import { formatLy } from "../../lib/render";
 import { FAMOUS } from "../../lib/space/gl/discs";
@@ -73,7 +73,7 @@ export function starCard(name: string, n: StarNumbers, ly: number, planets: numb
   };
 }
 
-export function planetCard(p: Planet, warmth: number, orbitAu: number, starName: string, found = "Found"): Card {
+export function planetCard(p: Planet, warmth: number, orbitAu: number, starName: string): Card {
   const size = p.radiusEarth ?? 2;
   const { words } = impression(p.name, size, warmth);
   const year = p.periodD === null ? null : p.periodD < 2 ? `${about(p.periodD * 24)} hours` : p.periodD < 700 ? `${about(p.periodD)} days` : `${about(p.periodD / 365.25)} of our years`;
@@ -81,10 +81,13 @@ export function planetCard(p: Planet, warmth: number, orbitAu: number, starName:
     title: p.name,
     what: `A planet of ${starName}: ${words}.`,
     lines: [
-      p.radiusEarth !== null ? `It is about ${about(p.radiusEarth)} times as wide as the Earth.` : "Nobody has measured its width.",
+      ...(p.doubt ? ["Not every astronomer is sure that this planet is there."] : []),
+      p.radiusEarth === null ? "Nobody has measured its width." : `It is about ${about(p.radiusEarth)} times as wide as the Earth.${widthSeen(p) ? "" : p.widthByRule ? " Nobody has measured that. It is the usual width for its weight." : " That is worked out from its glow."}`,
+      ...(p.massEarth === null || p.weightByRule ? [] : [`It weighs ${p.atLeast ? "at least" : "about"} ${about(p.massEarth)} times as much as the Earth.`]),
       ...(year !== null ? [`Its year lasts about ${year}. It is about ${about(orbitAu)} times as far from its star as we are from the Sun.`] : []),
-      `Without any air to warm it, it would be about ${about(warmth - 273.15)} °C.`,
-      ...(p.year !== null ? [`${found} in ${Math.round(p.year)}.`] : []),
+      // why: a planet seen by its own glow is young and still hot from its birth, so what its star's light alone would do says nothing.
+      ...(p.warmSeen ? [`Its own glow shows that it is about ${about(warmth - 273.15)} °C.`] : p.method === "Imaging" ? [] : [`Without any air to warm it, it would be about ${about(warmth - 273.15)} °C.`]),
+      ...(p.year !== null ? [`Found in ${Math.round(p.year)}.`] : []),
     ],
     honest: "Artist's impression. Its size and orbit are measured or worked out. Its face is invented, because nobody has a picture of it, and so are the tilt of its orbit and where it is on it today.",
   };
