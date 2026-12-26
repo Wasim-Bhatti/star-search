@@ -57,6 +57,7 @@ What is wrong, unfinished or unproven. Each has a plan or a named owner.
 | The outline for an unknown width (3.8 rows) is larger than the Sun's disc (2.3 rows) | An unknown star can look bigger than a known one | To be decided with the designer |
 | The designer's concept script (`docs/design/concept/source/build-concept-v2.mjs`) still has the old portrait size and grain rules | The boards differ from the built portraits | Designer |
 | `slow-reference.mjs` is proposed as SUPPORTING | A tier proposal Wasim has not seen | `docs/learning/LEARNING_MAP.md`, "Tier changes" |
+| The address of one of Gaia's stars (`#far-r07-12`) is its place in our file | After the star files are made anew the link shows another star | Put Gaia's own number in the address |
 | The WebKit browser check is skipped here | Portraits were compared in WebKit once by hand, not on every run | Install the WebKit this Playwright expects |
 
 ## Never run against the real thing

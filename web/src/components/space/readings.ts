@@ -155,6 +155,10 @@ export function readings(t: Target, u: Universe, stars: Catalogue, days: number,
       const f = u.fieldFacts(t.index);
       return f === null || f.star ? [] : [light(lightTook(f.info, f.ly), f.read ? "measured" : "worked out")];
     }
+    case "pgc": {
+      const g = u.outerFacts(t.pgc);
+      return g === null ? [] : [wide(2 * g.radiusLy, MILKY, "Milky Way", "measured", against((2 * g.radiusLy) / MILKY, "Milky Way", "Milky Ways")), farOff(g.ly)];
+    }
     case "own": case "scene": return [];
   }
 }

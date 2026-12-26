@@ -128,6 +128,13 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
       ...(v.crowd === null ? [] : [line("Galaxies in it", `${Math.round(v.crowd * 100)}% of the usual number for its size`, "Our own count on this map, inside it and in a shell round it")]),
     ];
   }
+  if (t.kind === "pgc") {
+    const g = u.outerFacts(t.pgc);
+    return g === null ? [] : [
+      line("Width of its bright disc", lightYears(2 * g.radiusLy), "HyperLEDA's width on the sky, at the distance our map has for it", "leda"),
+      ...(g.kind === 0 ? [] : [line("Type and tilt", ["", "round", "lens-shaped", "spiral", "barred spiral", "no clear shape"][g.kind] ?? "", "HyperLEDA", "leda")]),
+    ];
+  }
   if (t.kind === "scene" || t.kind === "own") return [];
   return deepLines(t, w, await newcomers());
 }
