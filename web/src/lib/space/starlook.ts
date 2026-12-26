@@ -13,6 +13,13 @@ import type { StarLook } from "./gl/bodies";
 import type { Vec3 } from "./frame";
 
 export type StarNumbers = { readonly kelvin: number; readonly radiusSuns: number; readonly lightSuns: number };
+
+/** All the light of a star in Suns, from its absolute magnitude: hot and cool stars give much of theirs where eyes see nothing. A fit to the usual correction, within about a fifth from 3,300 to 30,000 kelvin (Reed 1998, JRASC 92, 36). */
+export const allLight = (mag: number, kelvin: number): number => {
+  const x = Math.log10(Math.max(3300, Math.min(50_000, kelvin))) - 4;
+  const unseen = -8.499 * x ** 4 + 13.421 * x ** 3 - 8.131 * x ** 2 - 3.901 * x - 0.438;
+  return 10 ** (-0.4 * (mag + unseen - 4.74));
+};
 export type StarKind = "white dwarf" | "red dwarf" | "orange dwarf" | "Sun-like star" | "white star" | "blue star" | "subgiant" | "giant" | "supergiant";
 
 /** Mass in Suns, estimated from light: L grows as about M to the 3.5 for hydrogen-burning stars. */

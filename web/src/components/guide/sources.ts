@@ -105,7 +105,7 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
       ...(n.measured ? [line("Surface", `about ${about(n.kelvin, 2)} K`, "worked out by us from its colour in Gaia DR3", "gaia3")] : []),
     ];
   }
-  if (t.kind === "scene" || t.kind === "own") return [];
+  if (t.kind === "scene" || t.kind === "own" || t.kind === "host" || t.kind === "world") return [];
   return deepLines(t, w, await newcomers());
 }
 /** Galaxies from this row on come from another list, and that list measured their width in another way. */

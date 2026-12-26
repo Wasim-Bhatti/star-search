@@ -1,0 +1,48 @@
+// Study tier: SUPPORTING
+//
+// Far stars with planets: which lists are refused, and that what we work out agrees with known planets.
+// Approach and trade-offs: the sums are tried on the Earth and on TRAPPIST-1 with published numbers typed here, because
+// the shipped list would only prove that we can read it back.
+import { describe, expect, it } from "vitest";
+import { length } from "./frame";
+import { LY_PER_AU } from "./planets";
+import { hostNumbers, orbitOf, parseHosts, systemOfHost, warmthOf } from "./systems";
+
+const planet = { name: "Made-up b", periodD: 365.25, radiusEarth: 1, massEarth: 1, au: null, warmK: null, method: "Transit", year: 2020 };
+const host = { name: "Made-up", l: 40, b: 10, ly: 900, M: 4.83, heat: 5772, key: "r07", row: 12, mass: 1, radius: null, planets: [planet] };
+const file = (h: object = {}, p: object = {}): unknown => ({ format: "star-search-systems", version: 1, credits: [], hosts: [{ ...host, planets: [{ ...planet, ...p }], ...h }] });
+
+describe("the list of far stars with planets", () => {
+  it("is refused when a value is not one that can be", () => {
+    expect(parseHosts(file())).toHaveLength(1);
+    for (const h of [{ ly: -4 }, { l: 400 }, { M: "bright" }, { heat: NaN }, { row: 9000 }, { planets: [] }, { name: "" }, { name: "x".repeat(200) }]) expect(() => parseHosts(file(h)), JSON.stringify(h)).toThrow();
+    for (const p of [{ name: 3 }, { periodD: -1 }, { radiusEarth: 1e9 }, { method: null }]) expect(() => parseHosts(file({}, p)), JSON.stringify(p)).toThrow();
+    for (const all of [null, [], {}, { format: "star-search-systems", version: 2, hosts: [] }]) expect(() => parseHosts(all)).toThrow();
+  });
+  it("keeps what nobody measured as nothing", () => {
+    const [h] = parseHosts(file({ heat: null, mass: null, key: null, row: null }, { radiusEarth: null, periodD: null }));
+    expect([h.heat, h.mass, h.tile, h.planets[0].radiusEarth, h.planets[0].periodD]).toEqual([null, null, null, null, null]);
+  });
+});
+
+describe("what is worked out", () => {
+  it("puts the Earth of a second Sun where the Earth is, at the warmth it would have without air", () => {
+    const s = systemOfHost(parseHosts(file())[0]);
+    // The sum for all of a star's light is good to about a fifth (starlook.ts); the warmth goes with its fourth root.
+    expect(Math.abs(hostNumbers(parseHosts(file())[0]).lightSuns - 1)).toBeLessThan(0.2);
+    expect(orbitOf(s, 0).orbit / LY_PER_AU).toBeCloseTo(1, 2);
+    expect(length(orbitOf(s, 0).from)).toBeCloseTo(orbitOf(s, 0).orbit, 12);
+    expect(warmthOf(s, 0)).toBeGreaterThan(270); // 278 K for a black ball
+    expect(warmthOf(s, 0)).toBeLessThan(286);
+  });
+  it("finds TRAPPIST-1 e's distance from the length of its year", () => {
+    // Agol and others 2021 (PSJ 2, 1): 0.0898 Suns, 6.101 days, 0.02925 au.
+    const s = systemOfHost(parseHosts(file({ mass: 0.0898 }, { periodD: 6.101013 }))[0]);
+    expect(orbitOf(s, 0).orbit / LY_PER_AU).toBeCloseTo(0.02925, 4);
+  });
+  it("takes a measured distance over a worked-out one, and draws the same place each time", () => {
+    const s = systemOfHost(parseHosts(file({}, { au: 5.2 }))[0]);
+    expect(orbitOf(s, 0).orbit / LY_PER_AU).toBeCloseTo(5.2, 9);
+    expect(orbitOf(s, 0)).toEqual(orbitOf(systemOfHost(parseHosts(file({}, { au: 5.2 }))[0]), 0));
+  });
+});

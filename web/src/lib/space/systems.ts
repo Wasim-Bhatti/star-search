@@ -1,0 +1,92 @@
+// Study tier: SUPPORTING
+//
+// Stars with planets that are too far or too faint for our own list of stars: what is known of them, and
+// where each planet is drawn.
+//
+// Approach and trade-offs:
+//   Every confirmed planet has a star, but most of those stars are fainter than the ones we ship. So the list
+//   brings the star along: its place, brightness, heat, and weight and width where somebody measured them.
+//   What is missing is worked out from the light, as for any star, and the card says so.
+//   How far a planet is from its star comes from the length of its year (Kepler's third law), unless the list
+//   gives it. Where on its orbit it is today, and how the orbit is turned, nobody knows for nearly all of
+//   them. They are drawn at a place that is tied to the planet's name, the same on every visit.
+import { DataError, type Planet, type Source } from "../data";
+import { place, type Vec3 } from "./frame";
+import { LY_PER_AU } from "./planets";
+import { allLight, massGuess, type StarNumbers } from "./starlook";
+import { basisFor, unit } from "./camera";
+import { chance, EARTH_RADIUS_LY, orbitLy } from "./worlds";
+
+export type World = Planet & { /** Distance from the star in astronomical units, where the list has it. */ readonly au: number | null };
+export type Host = {
+  readonly name: string; readonly at: Vec3; readonly ly: number;
+  /** Absolute magnitude, and heat in kelvin or null. */
+  readonly mag: number; readonly heat: number | null;
+  /** The same star among the tiles, if it is there. */
+  readonly tile: { readonly key: string; readonly row: number } | null;
+  /** Weight and width in Suns, where somebody measured them. */
+  readonly mass: number | null; readonly radius: number | null;
+  readonly planets: readonly World[];
+};
+/** A star and its planets, wherever they came from. `id` is the same on every visit. */
+export type System = { readonly id: string; readonly at: Vec3; readonly numbers: StarNumbers; readonly mass: number; readonly planets: readonly (Planet & { readonly au?: number | null })[] };
+
+const FILE = "systems.json";
+const bad = (why: string): never => {
+  throw new DataError(FILE, "format", why);
+};
+const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
+const text = (x: unknown, what: string, most = 80): string => (typeof x === "string" && x.length > 0 && x.length <= most ? x : bad(`${what} is not a short text`));
+const figure = (x: unknown, what: string, least: number, most: number): number => (typeof x === "number" && x >= least && x <= most ? x : bad(`${what} is not a number from ${least} to ${most}`));
+const maybe = (x: unknown, what: string, most: number): number | null => (x === null || x === undefined ? null : figure(x, what, 0, most));
+
+export function parseHosts(json: unknown): readonly Host[] {
+  if (!isRecord(json) || json.format !== "star-search-systems" || json.version !== 1 || !Array.isArray(json.hosts) || json.hosts.length > 20_000) return bad("not a version 1 list of stars with planets");
+  return (json.hosts as unknown[]).map((h): Host => {
+    if (!isRecord(h) || !Array.isArray(h.planets) || h.planets.length < 1 || h.planets.length > 30) return bad("a star needs a list of planets");
+    const ly = figure(h.ly, "ly", 1, 1e5);
+    const inTiles = typeof h.key === "string" && /^r[0-7]{0,12}$/.test(h.key);
+    return {
+      name: text(h.name, "a star's name"), ly, at: place(figure(h.l, "l", 0, 360), figure(h.b, "b", -90, 90), ly),
+      mag: figure(h.M, "M", -12, 30), heat: maybe(h.heat, "heat", 3e5), mass: maybe(h.mass, "mass", 300), radius: maybe(h.radius, "radius", 3000),
+      tile: inTiles ? { key: h.key as string, row: figure(h.row, "row", 0, 8191) } : null,
+      planets: (h.planets as unknown[]).map((p): World => {
+        if (!isRecord(p)) return bad("a planet is not a record");
+        return {
+          name: text(p.name, "a planet's name"), method: text(p.method, "a method"), year: maybe(p.year, "year", 3000), periodD: maybe(p.periodD, "periodD", 1e9),
+          radiusEarth: maybe(p.radiusEarth, "radiusEarth", 1e4), massEarth: maybe(p.massEarth, "massEarth", 1e6), kelvin: maybe(p.warmK, "warmK", 1e5), au: maybe(p.au, "au", 1e5),
+        };
+      }),
+    };
+  });
+}
+export const loadHosts = async (source: Source): Promise<readonly Host[]> => parseHosts(await source.json(FILE, 8e6));
+
+/** Heat, light and width of a host: what was measured, and the rest from its light. */
+export function hostNumbers(h: Host): StarNumbers {
+  const kelvin = h.heat ?? 5500;
+  const lightSuns = allLight(h.mag, kelvin);
+  return { kelvin, lightSuns, radiusSuns: h.radius ?? Math.sqrt(lightSuns) * (5772 / kelvin) ** 2 };
+}
+export function systemOfHost(h: Host): System {
+  const numbers = hostNumbers(h);
+  return { id: h.name, at: h.at, numbers, mass: h.mass ?? massGuess(numbers), planets: h.planets };
+}
+
+export type Orbit = { /** From its star, in light years. A small number: added to the star's place it would lose its last digits. */ readonly from: Vec3; readonly radiusLy: number; readonly orbit: number; readonly up: Vec3 };
+/** Where a planet is drawn. Its distance from the star is measured or worked out; its place on the orbit is made up. */
+export function orbitOf(s: System, index: number): Orbit {
+  const p = s.planets[index];
+  const orbit = p.au != null ? p.au * LY_PER_AU : orbitLy(p.periodD ?? 30, s.mass);
+  const up = unit([chance(s.id, 5) - 0.5, chance(s.id, 6) - 0.5, 0.35 + chance(s.id, 7) * 0.4]);
+  const [a, b] = basisFor(up);
+  const angle = chance(p.name, 9) * 2 * Math.PI;
+  return {
+    from: [0, 1, 2].map((i) => orbit * (Math.cos(angle) * a[i] + Math.sin(angle) * b[i])) as unknown as Vec3,
+    radiusLy: (p.radiusEarth ?? 2) * EARTH_RADIUS_LY, orbit, up,
+  };
+}
+/** A planet's warmth in kelvin: from the list, or from its star's light and its distance. */
+export function warmthOf(s: System, index: number): number {
+  return s.planets[index].kelvin ?? (278 * s.numbers.lightSuns ** 0.25) / Math.sqrt(orbitOf(s, index).orbit / LY_PER_AU);
+}

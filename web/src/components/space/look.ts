@@ -14,6 +14,7 @@ import { length } from "../../lib/space/frame";
 import { massGuess } from "../../lib/space/starlook";
 import type { Space } from "../../lib/space/universe";
 import { bodyNamed, bodyPlace, EARTH_RADIUS_LY, KM_PER_LY, orbitLy } from "../../lib/space/worlds";
+import { orbitOf, warmthOf } from "../../lib/space/systems";
 import { LY_PER_AU } from "../../lib/space/planets";
 import { cloudCard } from "./cloudcard";
 import { bodyCard, fieldCard, galaxyCard, insideCard, planetCard, SCENE_WORDS, starCard, SUN_CARD, type Card, clusterCard, holeCard, sleeperCard } from "./facts";
@@ -109,6 +110,12 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
   if (t.kind === "nebula") return cloudCard(u.cloud(t.index));
   if (t.kind === "own") return { title: u.nameOf(t), what: `About ${formatLy(Number(length(u.placeOf(t)).toPrecision(3)))} light years from the Sun.`, lines: [], honest: "This comes from the table you opened. We have not checked it." };
   if (t.kind === "field") return fieldCard(u.nameOf(t), u.fieldFacts(t.index));
+  if (t.kind === "host" || t.kind === "world") {
+    const system = u.systemOf(t);
+    if (system === null) return { title: "A star with planets", what: "Looking up where it is…", lines: [], honest: "" };
+    if (t.kind === "world") return planetCard(system.planets[t.index], warmthOf(system, t.index), orbitOf(system, t.index).orbit / LY_PER_AU, system.id);
+    return starCard(system.id, system.numbers, length(system.at), system.planets.length, false, year);
+  }
   const star = names === null ? "This star" : names.proper[t.row] || names.name[t.row];
   const n = u.starNumbers(t.row);
   if (t.kind === "planet") {

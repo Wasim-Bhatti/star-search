@@ -192,6 +192,7 @@ nothing else changed.
 | 121 | `web/src/lib/space/gl/steady.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; STUDY: "Keeping the last picture" | | A sharp turning picture for a sixth of the work |
 | 122 | `web/src/lib/space/gl/milky.ts`, `gl/baked.ts` and `galactic.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | The Milky Way as a body one flies through: which part is measured and which is a guess; working out once what never changes |
 | 123 | `web/src/lib/space/gl/web.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Glow, hollows and the hatched veil of the unknown |
+| 124 | `web/src/lib/space/systems.ts` and `systems.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | A planet's place from the length of its year, and what is not known about its orbit |
 
 Planned modules get a row when the package that writes them starts.
 
