@@ -7,6 +7,7 @@ What is wrong, unfinished or unproven. Each has a plan or a named owner.
 | Issue | Effect | Plan |
 |---|---|---|
 | CORE C1 to C13 are unreviewed | They are on `main` since 2026-12-26, at his request, and he has not studied them yet | Wasim's review |
+| CORE C14 (`tree.ts`) is unreviewed, and unlike C1 to C13 it is not on `main` | The new way of pointing cannot go to `main` before his review, unless he says so | Wasim's review |
 | 16% of our periods for steady stars differ from the published ones, and nobody has looked at which side is right | The page says so in "About the data" | Look at the 63 by hand |
 | Eclipsing pairs with two like dips come out at half their orbit (28% of the pairs we checked). Against TESS's own list of pairs, 67 of 112 match | Said on "How it works"; "How accurate is it?" calls it not good enough yet | More sectors, or the colour of each dip. Changes C4, which is CORE |
 | About eight companions of near stars have only an infrared brightness and are not on the map: GJ 10065 B, 11048, 11871 B, 11906 B, 12178 B, 12528 B, 12586, 11006 | Small gaps between 33 and 82 light years | A brightness in visible light from another list |
@@ -42,7 +43,8 @@ What is wrong, unfinished or unproven. Each has a plan or a named owner.
 | Clouds in the 3D view's Milky Way are invented, and its far side is a guess | Said on its card | None: nobody can see it |
 | The dust map ends 9,800 light years from us. Beyond, dust is drawn by a smooth law with the arms in it | Said on the card and in the sources | None: nobody has such a map |
 | How crowded with stars a place in the Milky Way is comes from a smooth law, not from a count | The page says "about" | Count Gaia's stars, once the full set is in and its own thinning out is allowed for |
-| The new Milky Way, the voids and the stars in pieces have been seen only on a graphics card made of software | Their speed on a real one is unknown | Wasim's PC and phone first |
+| The new Milky Way, the voids and the stars in pieces have been seen only on a graphics card made of software | Their speed on a real one is unknown | Wasim's PC and phone first: `#measure` in the address gives the numbers as text to copy |
+| The clock on the graphics card that `#measure` reads has only been tried with a made-up card in a unit test | Its lines about the card may be missing or wrong on a real one | The first run on Wasim's PC |
 | Galaxies within a crowd are stretched into streaks that point at us | Said on the card | Would mean guessing their motion. Left as measured |
 | Dust between the stars is ignored in "true brightness" and in the widths worked out from it | Far stars come out too faint: 5,206 stars use our own sum, 3,061 of them beyond 326 light years | A map of the dust in three dimensions, or say so in the panel |
 | Distance is one over the parallax, with no correction for the bias that brings, nor for Gaia's small zero-point | Matters for the 1,247 "rough" stars | Published distances that allow for it (Bailer-Jones et al. 2021) |
