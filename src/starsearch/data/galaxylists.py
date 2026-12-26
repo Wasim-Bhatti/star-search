@@ -1,4 +1,4 @@
-"""Eight lists of galaxies and quasars with measured redshifts, each read into the same shape.
+"""Nine lists of galaxies and quasars with measured redshifts, each read into the same shape.
 
 Study tier: PLUMBING
 
@@ -9,7 +9,8 @@ surveys with each other and takes out what is left.
 
 DESI comes as files from its own site (the "clustering" catalogues of Data Release 1, bad
 spectra and doubtful areas already out), SDSS by question in slices of redshift, since it cuts
-an answer at 500,000 rows, and the others from VizieR. The numbers in the SQL are our own.
+an answer at 500,000 rows, Milliquas from NASA's HEASARC, and the others from VizieR. The
+numbers in the SQL are our own, or places from one of these lists, written out from floats.
 """
 
 from __future__ import annotations
@@ -24,7 +25,7 @@ from pathlib import Path
 
 import numpy as np
 
-from starsearch.data import vizier
+from starsearch.data import datalab, vizier
 from starsearch.data.http import fetch
 
 #: One galaxy: its survey's number, place, redshift with error, and up to four magnitudes.
@@ -53,6 +54,12 @@ SDSS_SLICES = {
     "QSO": (0.1, 1.2, 1.7, 2.1, 2.5, 7),
 }
 MOST_ROWS = 500_000
+HEASARC = "https://heasarc.gsfc.nasa.gov/xamin/vo/tap/sync?"
+#: All known quasars (Q) and blazars (B) that a small telescope shows: brighter than 17.5 in red.
+MILLIQUAS = (
+    "SELECT ra, dec, broad_type, redshift FROM milliquas "
+    "WHERE rmag > 1 AND rmag < 17.5 AND (broad_type LIKE 'Q%' OR broad_type LIKE 'B%')"
+)
 
 
 def empty(count: int) -> np.ndarray:
@@ -276,4 +283,58 @@ def quaia(keep: Callable) -> np.ndarray:
         out[ours] = [float(r[theirs]) for r in rows]
     for i, band in enumerate(("BP", "G", "RP", "W1")):
         out["mag"][:, i] = [number(r[f"{band}mag"]) + TO_AB["quaia"][i] for r in rows]
+    return out
+
+
+def milliquas(keep: Callable) -> tuple[np.ndarray, np.ndarray]:
+    """(rows, which are blazars) of the Million Quasars list, version 8: every quasar that anyone
+    has published. It has no numbers and no trustworthy magnitudes: see ``in_gaia``."""
+    form = {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "text/plain", "MAXREC": 200_000}
+    url = HEASARC + urllib.parse.urlencode(form | {"QUERY": MILLIQUAS})
+    text = keep(
+        "list_milliquas", lambda: fetch(url, timeout=300, retries=2)[1].decode("utf-8"), MILLIQUAS
+    )
+    return milliquas_rows(text)
+
+
+def milliquas_rows(text: str) -> tuple[np.ndarray, np.ndarray]:
+    lines = [[x.strip() for x in line.split("|")] for line in text.splitlines() if "|" in line]
+    if not lines or lines[0] != ["ra", "dec", "broad_type", "redshift"]:
+        raise OSError(f"HEASARC did not answer the question: {text[:200]}")
+    # A redshift with one decimal was guessed from colours. "null" is none at all.
+    body = [r for r in lines[1:] if re.fullmatch(r"\d\.\d\d+", r[3]) and 0.01 < float(r[3]) < 7]
+    out = empty(len(body))
+    for i, name in ((0, "ra"), (1, "dec"), (3, "z")):
+        out[name] = [float(r[i]) for r in body]
+    out["dz"] = 0.002 * (1 + out["z"])  # lines of a quasar are broad: about 600 km/s
+    return out, np.array([r[2].startswith("B") for r in body], bool)
+
+
+def in_gaia(rows: np.ndarray, keep: Callable, at_once: int = 90) -> np.ndarray:
+    """The same rows with Gaia DR3's number and brightness. 0 where Gaia has nothing within one
+    second of arc. Of several, as behind a lens, the brightest."""
+    reach = 1 / 3600
+    wide = reach / np.cos(np.radians(rows["dec"]))
+
+    def ask(part: slice) -> list[dict]:
+        boxes = " OR ".join(
+            f"(ra BETWEEN {r - w:.7f} AND {r + w:.7f} AND "
+            f"dec BETWEEN {d - reach:.7f} AND {d + reach:.7f})"
+            for r, d, w in zip(rows["ra"][part], rows["dec"][part], wide[part], strict=True)
+        )
+        return datalab.query(
+            f"SELECT source_id, ra, dec, phot_g_mean_mag FROM gaia_dr3.gaia_source WHERE {boxes}"
+        )
+
+    about = rows[["ra", "dec"]].tolist()
+    out = rows.copy()
+    for start in range(0, len(rows), at_once):
+        part = slice(start, start + at_once)
+        found = keep(f"list_milliquas_gaia_{start}", lambda part=part: ask(part), about[part])
+        found = [r for r in found if r["phot_g_mean_mag"].strip()]
+        for r in sorted(found, key=lambda r: -float(r["phot_g_mean_mag"])):  # brightest last
+            ra, dec = float(r["ra"]), float(r["dec"])
+            here = (np.abs(out["dec"] - dec) < reach) & (np.abs(out["ra"] - ra) < wide)
+            out["id"][here] = int(r["source_id"])
+            out["mag"][here, 1] = float(r["phot_g_mean_mag"]) + TO_AB["quaia"][1]
     return out

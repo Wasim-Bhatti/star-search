@@ -55,7 +55,7 @@ checks. What the sky map needs from the data is in [MAP_DATA.md](MAP_DATA.md).
 | [far-planets.md](sources/far-planets.md) | 5,567 confirmed planets of 4,222 stars beyond our own list, from NASA's archive and five large papers | In use since 2026-12-26 |
 | [voids.md](sources/voids.md) | 809 voids between the galaxies | In use since 2026-12-26 |
 | [galaxy-shapes.md](sources/galaxy-shapes.md) | Measured size and tilt for 142,000 galaxies, and arms, bars and mergers (HyperLEDA, Siena Galaxy Atlas, Zoobot) | In use since 2026-12-26 |
-| [galaxy-cubes.md](sources/galaxy-cubes.md) | 1.48 million galaxies and 172,000 quasars of eight surveys, each once, in cubes (DESI, SDSS, 2MRS, 6dFGS, 2dFGRS, GAMA, HIZOA, Quaia) | Built 2026-12-26, for the page to read next |
+| [galaxy-cubes.md](sources/galaxy-cubes.md) | 1.48 million galaxies and 173,000 quasars of nine surveys, each once, in cubes (DESI, SDSS, 2MRS, 6dFGS, 2dFGRS, GAMA, HIZOA, Quaia, Milliquas) | Built 2026-12-26, for the page to read next |
 | [next-catalogues.md](sources/next-catalogues.md) | Fifteen open catalogues and four that are locked or worth asking about | Survey of 2026-12-25, in the order to add them. Numbers 2 to 5 are in use |
 
 ## What the matching engine needs

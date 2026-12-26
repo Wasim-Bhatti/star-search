@@ -16,8 +16,8 @@ import numpy as np
 import pytest
 from scipy.spatial import cKDTree
 
+from starsearch.mapdata import deep, space, startiles
 from starsearch.mapdata import galaxytiles as tiles
-from starsearch.mapdata import space, startiles
 
 SPACE = Path(__file__).parent.parent / "web/public/data/space"
 FOLDER = SPACE / "galaxies"
@@ -167,10 +167,43 @@ def test_famous_galaxies(name, pgc, mly, red, kelvin, kind):
     assert look["kind"] // 10 == kind, name
 
 
-def test_a_famous_quasar_is_there():
-    l, b, ly = places("q")  # noqa: E741
-    near = space.direction(l, b) @ space.direction(133.963, -28.719)  # 3C 48
-    assert near.max() > np.cos(np.radians(0.01)) and 4.5e9 < ly[near.argmax()] < 5.1e9
+@pytest.mark.parametrize(
+    ("name", "ra", "dec", "z"),
+    [
+        ("3C 273, the first one ever recognised", 187.27792, 2.05239, 0.158),
+        ("3C 48", 24.42208, 33.15976, 0.367),
+        ("3C 279", 194.04653, -5.78931, 0.536),
+        ("3C 454.3, which Quaia puts at less than half its distance", 343.49062, 16.14821, 0.859),
+        ("TON 618", 187.10405, 31.47714, 2.22),
+        ("APM 08279+5255", 127.92375, 52.75486, 3.91),
+        ("PKS 2155-304, a blazar", 329.71694, -30.22559, 0.116),
+        ("BL Lacertae, which gave blazars their name", 330.68038, 42.27777, 0.069),
+    ],
+)
+def test_famous_quasars_are_there_at_their_distance(name, ra, dec, z):
+    ((l, b, _),) = space.in_our_axes(np.array([[ra, dec, 0.0]]))  # noqa: E741
+    ql, qb, ly = places("q")
+    near = space.direction(ql, qb) @ space.direction(l, b)
+    assert near.max() > np.cos(np.radians(0.01)), name
+    assert ly[near.argmax()] == pytest.approx(float(deep.comoving_ly(np.array([z]))[0]), rel=0.03)
+    # and no galaxy stands on the same spot
+    apart = np.degrees(np.arccos(np.clip((AT @ space.direction(l, b)).max(), -1, 1))) * 3600
+    assert apart > 25, name
+
+
+def test_a_number_leads_to_its_galaxy():
+    parts = [np.fromfile(FOLDER / f"pgc/{i}.bin", tiles.WAY) for i in range(len(INDEX["pgc"]))]
+    assert len(list((FOLDER / "pgc").glob("*.bin"))) == len(parts)
+    assert [int(p["pgc"][0]) for p in parts] == INDEX["pgc"]
+    assert {len(p) for p in parts[:-1]} == {INDEX["room"]}
+    ways = np.concatenate(parts)
+    assert (np.diff(ways["pgc"].astype(np.int64)) > 0).all()
+    starts = np.cumsum([0] + [n[1] for n in INDEX["nodes"]])[:-1]
+    all_of_them = np.concatenate([WHO["r"], WHO["q"]])  # the order of the nodes
+    there = all_of_them[starts[ways["node"]] + ways["row"]]
+    assert (there["id"] == ways["pgc"]).all()
+    assert (there["lists"] & 15 == LISTS.index("pgc")).all()
+    assert len(ways) == (all_of_them["lists"] & 15 == LISTS.index("pgc")).sum()
 
 
 def test_lots_are_fair_and_always_the_same():

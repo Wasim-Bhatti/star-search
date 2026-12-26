@@ -101,6 +101,59 @@ def test_quasars_take_the_exact_distance_where_there_is_one():
     assert q.error[0] < 0.002 < 0.02 < q.error[1] and q.ly[0] > q.ly[1]
 
 
+def quasar(z, red):
+    return some([(0, 0)], [z], "quaia", red=red)
+
+
+def test_a_quasar_takes_the_place_of_its_galaxy_and_keeps_its_number():
+    g = some([(0, 0), (50, 0)], [0.158, 0.2], "pgc")
+    g.id[:] = [41121, 7]
+    q = quasar(0.158, -26.5)
+    out, stay = galaxylist.settled(g, q, np.array([False]))
+    assert out.tolist() == [True, False] and stay.all()
+    assert q.id[0] == 41121 and q.list[0] == CODE["pgc"]
+
+
+@pytest.mark.parametrize(("red", "blazar", "row"), [(-22, False, -1), (-26, True, -1), (-26, 0, 5)])
+def test_a_galaxy_stays_where_it_is_the_brighter_or_has_a_name(red, blazar, row):
+    g = some([(0, 0)], [0.158], "pgc")
+    g.row[:] = row
+    out, stay = galaxylist.settled(g, quasar(0.158, red), np.array([bool(blazar)]))
+    assert not out.any() and not stay.any()
+
+
+def test_a_quasar_far_behind_a_galaxy_is_no_part_of_it():
+    g = some([(4 * SECOND, 0)], [0.03], "pgc")
+    out, stay = galaxylist.settled(g, quasar(1.5, -27), np.array([False]))
+    assert not out.any() and stay.all()
+
+
+def test_the_list_of_all_quasars_is_read_without_guesses():
+    text = (
+        "ra |dec |broad_type |redshift \n 187.27791 |2.05239 |QRX |0.158 \n"
+        " 1.0 |2.0 |BR |0.2 \n 1.0 |2.0 |B |null \n 329.7|-30.2 |BR2X |0.116\n Number of rows: 4"
+    )
+    rows, blazar = lists.milliquas_rows(text)
+    assert rows["z"] == pytest.approx([0.158, 0.116]) and blazar.tolist() == [False, True]
+    with pytest.raises(OSError, match="did not answer"):
+        lists.milliquas_rows("<VOTABLE>Unsupported format</VOTABLE>")
+
+
+def test_of_several_lights_behind_a_lens_the_brightest_counts():
+    rows = lists.empty(2)
+    rows["ra"], rows["dec"] = [10, 20], [60, 0]
+    star = {"ra": "10.0002", "dec": "60.0001"}
+    found = [
+        star | {"source_id": "4295806720", "phot_g_mean_mag": "17.5"},
+        star | {"source_id": "6616660280724162688", "phot_g_mean_mag": "16.0"},
+        star | {"source_id": "5", "phot_g_mean_mag": ""},
+        {"ra": "20.0005", "dec": "0", "source_id": "6", "phot_g_mean_mag": "15"},  # 1.8" away
+    ]
+    out = lists.in_gaia(rows, lambda name, ask, about: found)
+    assert out["id"].tolist() == [6616660280724162688, 0]
+    assert out["mag"][0, 1] == pytest.approx(16.11, abs=0.001) and not rows["id"].any()
+
+
 def test_numbers_made_from_names():
     assert lists.two_mass_number("00424433+4116074") == 4244334116074
     assert lists.two_mass_number("00473313-2517196") == 10**16 + 4733132517196
