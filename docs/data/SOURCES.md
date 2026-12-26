@@ -51,7 +51,7 @@ checks. What the sky map needs from the data is in [MAP_DATA.md](MAP_DATA.md).
 | [feeding.md](sources/feeding.md) | Black holes that pull gas from a star, such as Cygnus X-1 | On the map since 2026-12-25 |
 | [dust.md](sources/dust.md) | A measured 3D map of the dust between the stars | In use since 2026-12-26 |
 | [density.md](sources/density.md) | How crowded with galaxies each place is, and where nobody has looked: our own count of three surveys | In use since 2026-12-26 |
-| [star-tiles.md](sources/star-tiles.md) | Two million of Gaia's stars, cut into cubes of space | Files ready since 2026-12-26 |
+| [star-tiles.md](sources/star-tiles.md) | Two million of Gaia's stars, cut into cubes of space | In use since 2026-12-26 |
 | [voids.md](sources/voids.md) | 809 voids between the galaxies | File ready since 2026-12-26 |
 | [next-catalogues.md](sources/next-catalogues.md) | Fifteen open catalogues and four that are locked or worth asking about | Survey of 2026-12-25, in the order to add them. Numbers 2 to 5 are in use |
 
