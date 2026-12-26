@@ -95,7 +95,7 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
     const lines = [["ly", "How far away", `${lightYears(c.ly)}, give or take ${Math.max(1, Math.round(c.off * 100))}%`], ["long", "Width", wide], ["age", "Age", `about ${about(c.age ?? NaN)} years`], ["kelvin", "Its hottest star", `about ${about(c.kelvin ?? NaN, 3)} K`], ["shell", "Kind of shell", c.shell === "F" ? "filled by the wind of a dead star" : c.shell === "C" ? "a shell with a dead star's wind in it" : "a hollow shell"]] as const;
     return lines.flatMap(([field, what, value]) => (c.from.has(field) ? [line(what, value, c.from.get(field)!, ...refsFor(c.from.get(field)!))] : []));
   }
-  if (t.kind === "scene" || t.kind === "own") return [];
+  if (t.kind === "scene" || t.kind === "own" || t.kind === "far") return [];
   return deepLines(t, w, await newcomers());
 }
 /** Galaxies from this row on come from another list, and that list measured their width in another way. */

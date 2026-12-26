@@ -89,6 +89,14 @@ export function readings(t: Target, u: Universe, stars: Catalogue, days: number,
         heat("Surface", n.kelvin, warm ? "worked out" : "guessed"),
       ];
     }
+    case "far": {
+      const n = u.farNumbers(t);
+      if (n === null) return [];
+      return [
+        wide(n.radiusSuns, 1, "Sun", "guessed", against(n.radiusSuns, "Sun", "Suns")), light(length(u.placeOf(t)), "measured"),
+        ...(n.measured ? [heat("Surface", n.kelvin, "worked out")] : []),
+      ];
+    }
     case "planet": {
       const p = u.planetsOf(t.row)[t.index];
       const size = p.radiusEarth ?? 2;
