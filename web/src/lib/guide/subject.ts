@@ -163,6 +163,7 @@ export function numbersOf(t: Target, w: World): Numbers {
   if (t.kind === "mark") return { ...none, ly: w.space.index.landmarks[t.index].ly };
   if (t.kind === "nebula") return { ...none, ly: w.universe.cloud(t.index)?.ly ?? NaN };
   if (t.kind === "void") return { ...none, ly: w.universe.voids[t.index]?.ly ?? NaN };
+  if (t.kind === "pgc") return { ...none, ly: w.universe.outerFacts(t.pgc)?.ly ?? NaN };
   if (t.kind === "deep") return { ...none, ly: length(w.universe.placeOf(t)) };
   return none;
 }

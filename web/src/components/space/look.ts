@@ -97,6 +97,11 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
     if (t.layer === "galaxies") return galaxyCard(name, u.galaxyType(t.index), u.galaxyRadius(t.index), ly);
     return clusterCard(name, t.layer === "globulars", ly, u.clusterNumbers(t.layer, t.index));
   }
+  if (t.kind === "pgc") {
+    const g = u.outerFacts(t.pgc);
+    if (g === null) return { title: `PGC ${t.pgc}`, what: "Looking up where it is…", lines: [], honest: "" };
+    return galaxyCard(`PGC ${t.pgc}`, g.kind, g.radiusLy, g.ly);
+  }
   if (t.kind === "far") {
     const n = u.farNumbers(t);
     if (n === null) return { title: "A star that Gaia measured", what: "Looking up where it is…", lines: [], honest: "" };

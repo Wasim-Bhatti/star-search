@@ -69,6 +69,8 @@ export type Target =
   | { readonly kind: "host"; readonly index: number }
   | { readonly kind: "world"; readonly host: number; readonly index: number }
   | { readonly kind: "deep"; readonly layer: NamedLayer3; readonly index: number }
+  /** A galaxy of the cosmic web with a measured shape (outer.ts), by its number in the PGC catalogue. */
+  | { readonly kind: "pgc"; readonly pgc: number }
   | { readonly kind: "mark"; readonly index: number }
   /** A cloud of glowing gas between the stars, by its place in nebulae.json. */
   | { readonly kind: "nebula"; readonly index: number }
@@ -477,6 +479,35 @@ export class Universe {
 
   // ---- loading what is not needed for the first picture ------------------------------------
 
+  /** Takes in the galaxies that have a shape: the named ones at first, later with those of the web behind them. */
+  private seat(rows: Uint16Array, shapes: Int8Array): void {
+    this.seats = new Float64Array(rows.length);
+    for (let i = 0; i < rows.length / 3; i++) this.seats.set(this.space.placeOf(rows, i), 3 * i);
+    this.shapes = shapes;
+    this.filled = fillGaps(shapes, (i, axis) => Math.abs(dot(axis, unit(this.seatOf(i)))), (i) => length(this.seatOf(i)));
+    this.discs.set(rows, this.filled);
+  }
+  private seatOf = (row: number): Vec3 => [this.seats[3 * row], this.seats[3 * row + 1], this.seats[3 * row + 2]];
+  /** The web's galaxies with a measured shape: which row each PGC number has among the seats. Empty until somebody goes among the galaxies. */
+  private outer: ReadonlyMap<number, number> = new Map();
+  private askedOuter = false;
+  private async bringOuter(): Promise<void> {
+    const [named, web] = [this.layers.get("galaxies"), this.layers.get("cosmos")];
+    if (this.askedOuter || this.source === null || named === undefined || web === undefined || this.shapes === null) return;
+    this.askedOuter = true;
+    const { loadOuter, joined } = await import("./outer");
+    const outer = await loadOuter(this.source, web.length / 3);
+    const all = joined(named, this.shapes, web, outer);
+    this.seat(all.rows, all.shapes);
+    this.outer = new Map(Array.from(outer.pgc, (pgc, i) => [pgc, named.length / 3 + i]));
+    if (this.target.kind === "pgc") this.go(this.target); // a link asked for one before the list was here
+    this.wake();
+  }
+  /** What is known of a galaxy of the web: its radius in light years and its kind as `galaxyType` says it, 0 where nobody knows. Null before the list is here, or if it is not in it. */
+  outerFacts(pgc: number): { readonly pgc: number; readonly ly: number; readonly radiusLy: number; readonly kind: number } | null {
+    const row = this.outer.get(pgc);
+    return row === undefined ? null : { pgc, ly: length(this.seatOf(row)), radiusLy: this.galaxyRadius(row) ?? 0, kind: this.galaxyType(row) };
+  }
   private async bring(): Promise<void> {
     this.wear(this.small ? "sky_small" : "sky");
     await null; // why: the page says where the files are just after it has made us
@@ -484,16 +515,12 @@ export class Universe {
       const rows = await this.space.layer(id);
       this.layers.set(id, rows);
       if (id === "galaxies") {
-        this.shapes = await this.space.shapes();
-        this.filled = fillGaps(this.shapes, (i, axis) => Math.abs(dot(axis, unit(this.space.placeOf(rows, i)))), (i) => length(this.space.placeOf(rows, i)));
-        this.discs.set(rows, this.filled);
-        this.seats = new Float64Array(rows.length);
-        for (let i = 0; i < rows.length / 3; i++) this.seats.set(this.space.placeOf(rows, i), 3 * i);
+        this.seat(rows, await this.space.shapes());
       }
       this.points.setLayer(id, rows);
       // A link can ask for a thing before the file that says where it is has come.
       const t = this.target;
-      if ((t.kind === "deep" && t.layer === id) || (t.kind === "mark" && this.rowAt(t.index)?.layer === id)) this.go(t);
+      if ((t.kind === "deep" && t.layer === id) || (t.kind === "pgc" && id === "cosmos") || (t.kind === "mark" && this.rowAt(t.index)?.layer === id)) this.go(t);
       this.wake();
     };
     await this.bringGalaxy().catch((e: unknown) => console.warn("the galaxy's own file is not here", e)); // the photograph and the first list stand without it
@@ -612,6 +639,10 @@ export class Universe {
         const rows = this.layers.get(t.layer);
         return rows === undefined ? [0, 0, 0] : this.space.placeOf(rows, t.index);
       }
+      case "pgc": {
+        const row = this.outer.get(t.pgc);
+        return row === undefined ? [0, 0, 0] : this.seatOf(row);
+      }
       case "mark": {
         // why not the landmark's own place: it is rounded, and the thing drawn there stands where its row says.
         const thing = this.rowAt(t.index);
@@ -665,13 +696,12 @@ export class Universe {
   private sleeperAxis = (s: Sleeper): Vec3 => cross(s.axes[0], s.axes[1]);
   /** The galaxy a target is, or is the middle of. */
   private galaxyModel(t: Target): GalaxyModel | null {
-    const row = t.kind === "deep" && t.layer === "galaxies" ? t.index : t.kind === "mark" ? this.galaxyAt(t.index) : -1;
+    const row = t.kind === "deep" && t.layer === "galaxies" ? t.index : t.kind === "pgc" ? (this.outer.get(t.pgc) ?? -1) : t.kind === "mark" ? this.galaxyAt(t.index) : -1;
     return row < 0 ? null : this.modelOf(row);
   }
   private modelOf(row: number): GalaxyModel | null {
-    const rows = this.layers.get("galaxies");
-    if (rows === undefined || this.filled === null) return null;
-    return this.show.model(row, this.space.placeOf(rows, row), this.filled, this.heartName(row), this.famousRows().indexOf(row));
+    if (this.filled === null) return null;
+    return this.show.model(row, this.seatOf(row), this.filled, this.heartName(row), this.famousRows().indexOf(row));
   }
   /** The name under which its black hole may have been weighed. */
   private heartName(row: number): string {
@@ -715,7 +745,7 @@ export class Universe {
 
   /** How wide and how far every named galaxy is, for ranking one among them; NaN where nobody has measured it. */
   galaxyScales(): { readonly wide: Float64Array; readonly far: Float64Array } {
-    const n = this.seats.length / 3;
+    const n = (this.layers.get("galaxies")?.length ?? 0) / 3;
     return {
       wide: Float64Array.from({ length: n }, (_, i) => this.galaxyRadius(i) ?? NaN),
       far: Float64Array.from({ length: n }, (_, i) => Math.hypot(this.seats[3 * i], this.seats[3 * i + 1], this.seats[3 * i + 2])),
@@ -745,7 +775,7 @@ export class Universe {
 
   /** How far a thing with no surface reaches. */
   private spread(t: Target): number {
-    return t.kind === "nebula" ? (this.clouds?.radius(t.index) ?? 0) : t.kind === "void" ? (this.voids[t.index]?.radiusLy ?? 0) : t.kind === "deep" && t.layer === "galaxies" ? (this.galaxyRadius(t.index) ?? 0) : 0;
+    return t.kind === "nebula" ? (this.clouds?.radius(t.index) ?? 0) : t.kind === "void" ? (this.voids[t.index]?.radiusLy ?? 0) : t.kind === "pgc" ? (this.outerFacts(t.pgc)?.radiusLy ?? 0) : t.kind === "deep" && t.layer === "galaxies" ? (this.galaxyRadius(t.index) ?? 0) : 0;
   }
 
   /** How wide the dark middle of a black hole looks, or 0: light within 2.6 times its radius falls in. */
@@ -816,7 +846,7 @@ export class Universe {
     if (s !== null && s.feeds !== null) return { focus, dist: Math.max(1.7 * s.au * LY_PER_AU + 3.6 * s.star.radiusSuns * SUN_RADIUS_LY, 0.6 * this.fitting(s.au * LY_PER_AU + s.star.radiusSuns * SUN_RADIUS_LY)), yaw: anglesFor(starBeside(s, this.days), basisFor(this.sleeperAxis(s))).yaw - 1.15, pitch: 0.36, basis: basisFor(this.sleeperAxis(s)) };
     // From above the plane of the orbit, so that its true shape shows, and not quite from the pole.
     if (s !== null) return { focus, dist: s.au * LY_PER_AU * 4.4 * (1 + 0.5 * s.squash), yaw: 0.6, pitch: 0.75, basis: basisFor(this.sleeperAxis(s)) };
-    const size = t.kind === "deep" && galaxy !== null ? galaxy.radiusLy * 3.4 : cluster !== null ? cluster.halfLy * (cluster.count > 5000 ? 14 : 9) : t.kind === "deep" ? 160 : this.markSize(t.index);
+    const size = t.kind !== "mark" && galaxy !== null ? galaxy.radiusLy * 3.4 : cluster !== null ? cluster.halfLy * (cluster.count > 5000 ? 14 : 9) : t.kind === "deep" || t.kind === "pgc" ? 160 : this.markSize(t.index);
     return { focus, dist: Math.min(size, length(focus) * 0.8), yaw: back.yaw, pitch: back.pitch, basis };
   }
 
@@ -847,9 +877,10 @@ export class Universe {
       void this.galactic?.shelf?.bring(t.key).then((tile) => tile !== null && t.row < tile.node.count && sameTarget(this.target, t) && this.go(t));
       return;
     }
+    if (t.kind === "pgc") this.bringOuter().catch((e: unknown) => console.warn(e));
     if (t.kind === "nebula") this.bringClouds().catch((e: unknown) => console.warn(e));
     // why not yet: its place is in a file still on its way, and `bring` calls again when it is there.
-    if (t.kind === "nebula" ? this.clouds !== null : t.kind === "void" ? t.index < this.voids.length : t.kind !== "deep" || this.layers.has(t.layer)) this.pilot.fly(this.goalFor(t), performance.now());
+    if (t.kind === "nebula" ? this.clouds !== null : t.kind === "void" ? t.index < this.voids.length : t.kind === "pgc" ? this.outer.has(t.pgc) : t.kind !== "deep" || this.layers.has(t.layer)) this.pilot.fly(this.goalFor(t), performance.now());
     this.labelled = this.built = 0;
     this.wake();
   }
@@ -1489,6 +1520,7 @@ export class Universe {
     const abroad = logStep(Math.max(eyeFar, 1), 3e5, 1e6);
     const near = Math.max(logStep(R, 6e4, 6e5), 0.6 * abroad) * (1 - logStep(R, 1.5e8, 6e8));
     if (near > 0) {
+      if (!this.askedOuter && eyeFar > 1e6) this.bringOuter().catch((e: unknown) => console.warn("the web's galaxies stay points", e));
       const famous = this.wear("famous");
       this.discs.draw(v, Math.max(R, 3e6 * abroad), near * 1.5, pixelAngle, R, this.wear("galaxies"), famous, this.famousRows(), NORTH, this.show.heroes.map((h) => ({ index: h.model.index, share: h.share })));
     }
@@ -2041,6 +2073,7 @@ export class Universe {
       case "world": return this.systemOf(t)?.planets[t.index].name ?? "";
       case "mark": return this.space.index.landmarks[t.index].name;
       case "deep": return (t.layer === "galaxies" ? this.famous(t.index) : null) ?? this.deepNames?.[t.layer]?.[t.index] ?? "";
+      case "pgc": return `PGC ${t.pgc}`;
       case "nebula": return this.cloud(t.index)?.name ?? "";
       case "void": return this.voids[t.index]?.name ?? "";
       case "own": return this.own?.name(t.index) ?? "";
@@ -2067,7 +2100,7 @@ export class Universe {
       target: this.target, standing: pilot.standing && this.stage === "off", reachLy: round(pilot.reach()), fromSunLy: round(eyeFar),
       flying: pilot.travelling, speed: pilot.travelling ? Number(pilot.speed.toPrecision(1)) : 0,
       picked: this.picked, choices: this.choices,
-      lock: { target: this.locked, on: !pilot.loose || this.locked.kind === "scene" }, inside: this.open.want === 1, stage: this.stage, heart: this.heart(), loaded: this.layers.size + (this.clouds === null ? 0 : 1) + (this.voids.length > 0 ? 1 : 0) + (this.hosts.length > 0 ? 1 : 0),
+      lock: { target: this.locked, on: !pilot.loose || this.locked.kind === "scene" }, inside: this.open.want === 1, stage: this.stage, heart: this.heart(), loaded: this.layers.size + (this.clouds === null ? 0 : 1) + (this.voids.length > 0 ? 1 : 0) + (this.hosts.length > 0 ? 1 : 0) + (this.outer.size > 0 ? 1 : 0),
       around: this.feel(pilot.look().eye),
       clock: { days: Number(this.toldDays.toFixed(3)), rate: this.rate, live: this.live },
     };
@@ -2121,9 +2154,10 @@ export class Universe {
     if (reach > 60) this.space.index.landmarks.forEach((m, i) => reach > m.ly * 0.04 && reach < m.ly * 30 && offer(m.at, { kind: "mark", index: i }, 5));
     if (this.clouds !== null && reach > 60 && reach < 4e4) this.clouds.list.forEach((c, i) => (i < this.clouds!.famous || reach > 600) && offer(c.at, { kind: "nebula", index: i }, i < this.clouds!.famous ? 5 : 0));
     for (const i of this.voidsNamed(reach)) offer(this.voids[i].at, { kind: "void", index: i }, 5);
-    const rows = this.layers.get("galaxies");
-    if (rows !== undefined && reach > 1e5 && reach < 6e8) for (let i = 0; i < rows.length / 3; i++) {
-      if (this.filled !== null) offer(this.space.placeOf(rows, i), { kind: "deep", layer: "galaxies", index: i }, 0, this.galaxyRadius(i) ?? 0);
+    if (this.filled !== null && reach > 1e5 && reach < 6e8) {
+      const named = (this.layers.get("galaxies")?.length ?? 0) / 3;
+      for (let i = 0; i < named; i++) offer(this.seatOf(i), { kind: "deep", layer: "galaxies", index: i }, 0, this.galaxyRadius(i) ?? 0);
+      for (const [pgc, i] of this.outer) offer(this.seatOf(i), { kind: "pgc", pgc }, 0, this.galaxyRadius(i) ?? 0);
     }
     if (this.own !== null) for (let i = 0; i < this.own.at.length / 3; i++) offer([this.own.at[3 * i], this.own.at[3 * i + 1], this.own.at[3 * i + 2]], { kind: "own", index: i }, 6);
     // A world in front of us hides what is behind it.
