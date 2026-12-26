@@ -162,7 +162,7 @@ export class Show {
     const near = Math.min(...heroes.map((h, i) => h.radiusLy * Math.max(0.02, length(shots[i].from) - 0.9)));
     // Beside the black hole in its heart a galaxy is an even glow all round, and a few pixels say all there is to say.
     const deep = reach < 0.004 * heroes[0].radiusLy;
-    solid.slow.draw(into, v, heroes.map((h) => h.model.index).join(), small ? 0.75 : 1, deep ? 0.18 : small ? 0.4 : 0.5, near, 1, (nudge, shake, w, h) => {
+    solid.slow.draw(into, v, `${heroes.map((h) => h.model.index).join()} ${famous !== null}`, small ? 0.75 : 1, deep ? 0.18 : small ? 0.4 : 0.5, near, 1, (nudge, shake, w, h) => {
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.BLEND);

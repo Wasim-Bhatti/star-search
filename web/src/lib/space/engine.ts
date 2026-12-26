@@ -348,7 +348,7 @@ export class Universe {
     if (there !== null) return there.nearestLy < 0.25 ? { scale: "system", name: null, ratio: null, nearestLy: round(there.nearestLy), known: true } : { scale: "far stars", name: there.galaxy, ratio: null, nearestLy: round(there.nearestLy), known: true };
     if (far < 2e5) {
       const near = this.trees.get("stars");
-      const star = Math.min(far, near === undefined ? Infinity : nearestIn(near.tree, near.at, eye, far), this.galactic?.nearest(eye) ?? Infinity);
+      const star = Math.min(far, near === undefined ? Infinity : nearestIn(near.tree, near.at, eye, far), this.galactic?.nearest(eye) ?? Infinity, far < 3e4 ? Infinity : (this.strangers?.nearest(eye) ?? Infinity)); // the Large Cloud's stars are nearer than ours before we are in it
       if (star < 0.25) return { scale: "system", name: null, ratio: null, nearestLy: round(star), known: true };
       return { scale: "stars", name: this.galactic?.where(eye) ?? null, ratio: this.galactic === null ? null : round(this.galactic.crowded(eye)), nearestLy: round(star), known: true };
     }

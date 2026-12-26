@@ -150,6 +150,8 @@ describe("a place", () => {
     const at = all.place(star)!;
     expect(all.around(at)).toEqual({ galaxy: "smc", nearestLy: expect.closeTo(0, 1) });
     expect(all.around([at[0] * 0.7, at[1] * 0.7, at[2] * 0.7])).toBeNull();
+    // On the way there no galaxy is round us, and the nearest star is still one of those ahead.
+    expect(all.nearest([at[0] * 0.7, at[1] * 0.7, at[2] * 0.7])).toBeLessThan(length(at) * 0.31);
   });
 });
 

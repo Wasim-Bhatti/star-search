@@ -224,6 +224,10 @@ export class FarStars {
     }
     return null;
   }
+  /** How far off the nearest star is that we hold in any of the four, from inside or outside; Infinity when none is held. */
+  nearest(at: Vec3): number {
+    return Math.min(Infinity, ...Array.from(this.sets.values(), (s) => s.stars.nearest(minus(at, s.origin))));
+  }
   /** Offers those that the pointer could mean, as the last picture showed them. */
   offer<T>(finder: Finder<T>, make: (star: FarStar) => T): void {
     for (const s of this.sets.values()) if (s.shown !== null) s.stars.offer(finder, s.shown.eye, s.shown.exposure, sunsOf, {}, (row, { node }) => make({ in: s.galaxy, key: node.key, row }));
