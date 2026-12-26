@@ -20,6 +20,8 @@ export type Entry = {
   /** Who found it, and when, by Wikidata. */
   readonly by: string | null;
   readonly year: number | null;
+  /** The address of a better source for that than Wikidata, which has a wrong date for some. */
+  readonly foundIn?: string;
   /** How bright it looks from the Earth, all its light together. */
   readonly mag: number | null;
 };
@@ -52,6 +54,7 @@ function parseEntry(e: unknown): Entry | null {
     article: whole ? { title: e.title as string, revision: e.revision as number, item: e.item as string, says: e.says as string } : null,
     by: isText(e.by, 200) ? e.by : null,
     year: isWhole(e.year, 2100) ? e.year : null,
+    ...(isText(e.found_source, 200) && /^https:\/\/[\w./-]+$/.test(e.found_source) ? { foundIn: e.found_source } : {}),
     mag: typeof e.mag === "number" && Math.abs(e.mag) < 40 ? e.mag : null,
   };
 }
@@ -92,6 +95,7 @@ export const itemOf = (a: Article): string | null => (a.item === "" ? null : `ht
 
 /** "Found by William Herschel in 1785." or null when we do not know. */
 export function foundWords(e: Entry): string | null {
+  if (e.foundIn !== undefined && e.by !== null && e.year !== null) return `First written about by ${e.by}, in about ${e.year}.`; // known to people long before
   if (e.by !== null) return `Found by ${e.by}${e.year === null ? "" : ` in ${e.year}`}.`;
   return e.year === null ? null : `Found in ${e.year}.`;
 }

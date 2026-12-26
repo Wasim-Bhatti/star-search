@@ -59,6 +59,11 @@ describe("articles", () => {
     expect(foundWords({ ...e, year: 1785 })).toBe("Found in 1785.");
     expect(foundWords({ ...e, by: "William Herschel", year: 1785 })).toBe("Found by William Herschel in 1785.");
   });
+  it("names who first wrote of Andromeda, and the thesis that says so", async () => {
+    const { entry } = await guidePage(sourceOf("guide"), "galaxies:Messier 31");
+    expect(foundWords(entry!)).toBe("First written about by Abd al-Rahman al-Sufi, in about 964.");
+    expect(paperAt(entry!.foundIn!)).toBe("alSufi");
+  });
   it.runIf(existsSync("public/data/guide/names.json"))("has the well-known things, each with its version", async () => {
     const guide = sourceOf("guide");
     for (const t of [star("Sirius"), star("Betelgeuse"), mark("Pleiades"), { kind: "body", name: "Saturn" } as const, { kind: "sun" } as const, cloud("Orion Nebula"), cloud("Abell 21")]) {

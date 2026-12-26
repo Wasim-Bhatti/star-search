@@ -1,6 +1,6 @@
 // Study tier: SUPPORTING
 //
-// Real stars in four other galaxies: Andromeda, Triangulum and the two Magellanic Clouds, 484,000 that Gaia saw one by one.
+// Real stars in four other galaxies: Andromeda, Triangulum and the two Magellanic Clouds, 565,000 that Gaia saw one by one.
 // docs/data/sources/far-stars.md says how they were chosen and what about them is measured.
 //
 // Approach and trade-offs:

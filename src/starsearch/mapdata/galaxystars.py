@@ -28,10 +28,10 @@ Approach and trade-offs:
     Two things in the lists would make false shapes. Andromeda has a round middle, and spread over
     a disc that we see so slantwise it would become a bar 20,000 light years long. So within 4
     minutes of arc a star's depth is drawn as in a ball. Stars of its small companions M32 and
-    M110 go, or they would be a streak across the disc. And the list of the Large Cloud ends too
-    early to the east and west: 4 degrees out it has only a tenth of the Cepheids that we know
-    there. Drawn as it is, the Cloud would look cut out with scissors. So we thin both Clouds out
-    by lot from the middle outwards, the same in every direction, before the lists end.
+    M110 go, or they would be a streak across the disc. And the lists of the Clouds end sooner to
+    the east and west than to the north and south: the Large Cloud's falls from full to nothing
+    between 5 and 6 degrees there. Drawn as it is, the Cloud would have two straight sides. So we
+    thin both Clouds out by lot from the middle outwards, the same in every direction.
 
     Members of the lists that show a parallax are stars of our own galaxy in front, and go.
     Brightness and heat follow the same laws as the Milky Way's tiles (``startiles.py``), and as
@@ -100,8 +100,8 @@ GALAXIES = {
                   ball=4 / 60, others=((10.674, 40.865, 1 / 60), (10.092, 41.685, 3 / 60))),
     "m33": Galaxy("Triangulum", *KNOWN_DISCS["Triangulum"][:2], 2.0**16, 60_000, 3),
     "lmc": Galaxy("Large Magellanic Cloud", *KNOWN_DISCS["Large Magellanic Cloud"][:2],
-                  2.0**16, 60_000, 2, fade=(3.0, 5.0)),
-    "smc": Galaxy("Small Magellanic Cloud", 13.187, -72.829, 2.0**16, 60_000, 2, fade=(2.5, 4.0)),
+                  2.0**16, 60_000, 2, fade=(4.0, 7.0)),
+    "smc": Galaxy("Small Magellanic Cloud", 13.187, -72.829, 2.0**16, 60_000, 2, fade=(2.5, 4.5)),
 }  # fmt: skip
 
 

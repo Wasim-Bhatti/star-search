@@ -254,9 +254,12 @@ function heartRefs(w: World, t: Target, source: string | null): RefId[] {
 
 /** What the guide itself adds: brightness, who found it. */
 function guideLines(t: Target, w: World, entry: Entry | null): Cited[] {
+  const first = entry?.foundIn === undefined ? null : paperAt(entry.foundIn);
   const mag = entry?.mag ?? (t.kind === "mark" || t.kind === "deep" ? SHINES[w.universe.nameOf(t)] ?? null : null);
   return [
     ...(mag === null ? [] : [line("How bright it looks", `magnitude ${mag.toFixed(1)}, all its light together`, "OpenNGC", "ngc")]),
-    ...(entry !== null && (entry.by ?? entry.year) !== null ? [line("Who found it", [entry.by, entry.year].filter((x) => x !== null).join(", "), entry.article?.item ? `Wikidata, item ${entry.article.item}` : "Wikidata")] : []),
+    ...(entry === null || (entry.by ?? entry.year) === null ? [] : [first === null
+      ? line("Who found it", [entry.by, entry.year].filter((x) => x !== null).join(", "), entry.article?.item ? `Wikidata, item ${entry.article.item}` : "Wikidata")
+      : line("Who first wrote about it", `${entry.by}, about ${entry.year}`, `${REFS[first].authors} ${REFS[first].year}`, first)]),
   ];
 }
