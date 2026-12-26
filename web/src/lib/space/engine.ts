@@ -248,7 +248,7 @@ export class Universe {
     this.galactic = new Galactic(this.gl, this.bodies.noise, this.small, this.source, () => {
       if (this.target.kind === "far" && !this.placed) this.go(this.target); // a link asked for a star before the list of cubes was here
       this.wake();
-    });
+    }, () => this.wakeSoon());
     this.wake();
   }
   /** Far stars with planets (systems.ts). A link may be waiting for one. */
@@ -752,7 +752,7 @@ export class Universe {
     const radius = this.radiusOf(t);
     const low = t.kind === "body" ? bodyNamed(t.name)!.low : 0.25;
     // On a tall, narrow screen the width decides what fits, so stand farther back.
-    const dist = this.width < this.height ? (p.dist * 0.92 * this.height) / this.width / (this.height / this.width > 1.6 ? 1.25 : 1) : p.dist;
+    const dist = this.width < this.height && t.kind !== "void" ? (p.dist * 0.92 * this.height) / this.width / (this.height / this.width > 1.6 ? 1.25 : 1) : p.dist;
     const hole = this.hole(t);
     return { pose: { ...p, dist }, radius, floor: radius > 0 ? radius * low : hole !== null ? holeRadiusLy(hole.suns) * 2.2 : Math.max(1e-9, dist * 1e-4) };
   }
@@ -793,7 +793,7 @@ export class Universe {
     if (t.kind === "nebula") return { focus, dist: Math.min(this.clouds === null ? 60 : Math.max(this.clouds.radius(t.index) * 3.6, this.fitting(this.clouds.radius(t.index))), length(focus) * 0.8), yaw: back.yaw, pitch: back.pitch, basis };
     if (t.kind === "void") {
       // The whole ball and what is round it, from the side with the fewest galaxies in the way.
-      const dist = Math.max(1, this.fitting(this.spread(t)) * 1.5);
+      const dist = Math.max(1, this.fitting(this.spread(t)) * (this.width < this.height ? 1.05 : 1.5));
       const sides = Array.from({ length: 12 }, (_, i): Pose => ({ focus, dist, yaw: (i * Math.PI) / 6, pitch: 0.35, basis }));
       const crowd = (p: Pose): number => {
         const { eye } = lookOf(p);
@@ -1292,6 +1292,18 @@ export class Universe {
     this.moving = true;
     if (this.frame === 0 && !this.lost) this.frame = requestAnimationFrame(this.tick);
   }
+  /** For what comes in hundreds of pieces: each at once on the card, but a new picture only now and then, or a slow machine does nothing but draw. */
+  private wakeSoon(): void {
+    if (this.soon) return;
+    this.soon = true;
+    setTimeout(() => {
+      this.soon = false;
+      this.wake();
+    }, Math.max(150, 5 * this.cost));
+  }
+  private soon = false;
+  /** How long the last picture held up the page, in milliseconds. */
+  private cost = 0;
   stop(): void {
     cancelAnimationFrame(this.frame);
     this.frame = -1; // `wake` now does nothing
@@ -1317,7 +1329,9 @@ export class Universe {
     // A boiling star does not need more than 30 pictures a second while you hold still.
     if (alive || fading || this.moving || now - this.lastDrawn > 32) {
       this.moving = false;
+      const from = performance.now();
       this.draw(now, before, gone);
+      this.cost = performance.now() - from;
       if (alive) this.pace(now - this.lastDrawn, now);
       this.lastDrawn = now;
     }
@@ -1344,7 +1358,8 @@ export class Universe {
       a.share = a.want > a.share ? Math.min(1, a.share + gone / 0.8) : Math.max(0, a.share - gone / 0.8);
     }
     const e = this.adapted;
-    if (Math.abs(e.want.power - e.now.power) > 0.005 || Math.abs(e.want.dim - e.now.dim) > 0.02) {
+    if (this.calm) e.now = e.want;
+    else if (Math.abs(e.want.power - e.now.power) > 0.01 || Math.abs(e.want.dim - e.now.dim) > 0.04) {
       filling = true;
       const share = 1 - Math.exp(-gone * 5);
       e.now = { power: mix(e.now.power, e.want.power, share), dim: mix(e.now.dim, e.want.dim, share) };
@@ -1867,7 +1882,7 @@ export class Universe {
       const wide = this.spread(t);
       if (this.shadowOf(t) / reach > 0.03) return out; // beside a black hole its name is on its card, and the sky behind is bent, so no name would point at its star
       // The name of a cloud that fills the view is on its card, and would lie on what there is to see.
-      if (r / reach < 0.02 && !(t.kind === "nebula" && wide / reach > 0.08)) out.push({ text: this.nameOf(t), at: this.placeOf(t), strong: true, offset: Math.min(0.32 * this.width, (wide / reach) * f * (this.height / 2) * 0.8) });
+      if (r / reach < 0.02 && !(t.kind === "nebula" && wide / reach > 0.08)) out.push({ text: this.nameOf(t), at: this.placeOf(t), strong: true, offset: t.kind === "void" ? 0 : Math.min(0.32 * this.width, (wide / reach) * f * (this.height / 2) * 0.8) });
     }
     if (length(look.eye) < 0.05 && !this.pilot.standing) {
       if (t.kind !== "sun") out.push({ text: "Sun", at: [0, 0, 0], strong: false, offset: 0 });

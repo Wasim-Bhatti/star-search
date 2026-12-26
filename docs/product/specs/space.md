@@ -101,7 +101,7 @@ Beside a sleeping black hole the star moves as the clock runs, on the orbit Gaia
 
 ## Stars in pieces
 
-The stars of `stars/` are in memory from the start. Gaia's others come in cubes (`startiles.ts`): the largest holds the truly brightest stars, and each of its eight parts the next brightest there. So near the Sun we fetch small cubes full of faint stars, and from far off only the few large ones, since a faint star cannot be seen from there. A cube is asked for when its brightest star could be seen from where the eye is, and only its bright part is drawn. At most 300 cubes stay in the graphics card's memory, 90 on a phone. Those that add least to the view make way first.
+The stars of `stars/` are in memory from the start. Gaia's others come in cubes (`startiles.ts`): the largest holds the truly brightest stars, and each of its eight parts the next brightest there. So near the Sun we fetch small cubes full of faint stars, and from far off only the few large ones, since a faint star cannot be seen from there. A cube is asked for when its brightest star could be seen from where the eye is. Of the stars in the cubes only one in five can be seen near the Sun, and one in a hundred farther out, so the processor picks them out as the eye moves, and the graphics card draws those alone. Hundreds of cubes arrive one after another; the picture is drawn again now and then, not for each. At most 300 cubes stay in the graphics card's memory, 90 on a phone. Those that add least to the view make way first.
 
 Each star is dimmed by the dust between it and the eye, not between it and us. A tap on any of them locks it, and a flight there shows a ball of its heat and size.
 

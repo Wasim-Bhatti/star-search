@@ -142,3 +142,27 @@ describe("an eye before a crowd of stars", () => {
     expect(last.dim).toBeGreaterThan(2);
   });
 });
+
+describe("picking out the stars that can be seen", () => {
+  const out = new Uint32Array(TILES.most * 2);
+  const slow = (t: Tile, eye: Vec3, limit: number): Set<number> => new Set(Array.from({ length: t.node.count }, (_, i) => i).filter((i) => t.mag(i) <= faintest(limit, length([t.places[3 * i] - eye[0], t.places[3 * i + 1] - eye[1], t.places[3 * i + 2] - eye[2]]))));
+  it("finds the same ones as asking each star, and gives them their numbers", () => {
+    for (const eye of [[0, 0, 0], [500, 600, 400], [-3000, 2000, 900]] as Vec3[])
+      for (const limit of [3, 6.5, 9])
+        for (const t of first) {
+          const end = t.sift(eye, limit, 0, out, 7, 1000);
+          const picked = [...out.subarray(7, end)].map((n) => n - 1000);
+          const real = slow(t, eye, limit);
+          // Within a hundred-thousandth of the edge of sight the two may round differently.
+          const off = picked.filter((i) => !real.has(i)).length + [...real].filter((i) => !picked.includes(i)).length;
+          expect(off, `${t.node.key} ${eye} ${limit}`).toBeLessThanOrEqual(1);
+        }
+  });
+  it("misses none while the eye stays within the slack", () => {
+    const [eye, slack] = [[500, 600, 400] as Vec3, 40];
+    for (const t of first) {
+      const picked = new Set(out.subarray(0, t.sift(eye, 7, slack, out, 0, 0)));
+      for (const step of [[1, 0, 0], [0, -1, 0], [0.6, 0, 0.8], [-0.57, 0.57, -0.57]] as Vec3[]) for (const i of slow(t, [eye[0] + slack * step[0], eye[1] + slack * step[1], eye[2] + slack * step[2]], 7)) expect(picked.has(i), t.node.key).toBe(true);
+    }
+  });
+});

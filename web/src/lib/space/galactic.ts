@@ -22,8 +22,8 @@ import { faintest, gapTo, Shelf, sunsOf, type About, type Tile } from "./startil
 
 /** A star of the tiles: which cube, and which one in it. */
 export type FarRow = { readonly key: string; readonly row: number };
-/** The least light worth a point under the usual law: a star with less is a twentieth of white on the screen. */
-const LEAST = 1e-3;
+/** The least light worth a point under the usual law: a star with less is a fourteenth of white on the screen. */
+const LEAST = 2e-3;
 /** How many pixels of the page the smallest star lights fully, all in all. */
 const DOT_SIZE = 3.5;
 /** The most the power of the law goes up before a crowd. */
@@ -92,16 +92,19 @@ export class Galactic {
   private readonly steady: Steady;
   private readonly small: boolean;
   private readonly onReady: () => void;
+  private readonly onStars: () => void;
   private crowd: Crowd | null = null;
   shelf: Shelf | null = null;
   dust: Uint8Array | null = null;
-  private asked: { eye: Vec3; limit: number } | null = null;
+  private asked: { eye: Vec3; limit: number; slack: number } | null = null;
 
-  constructor(gl: GL, noise: WebGLTexture, small: boolean, source: Source, onReady: () => void) {
+  /** `onReady` is called when something came that changes the picture at once, `onStars` for each cube of stars: there can be hundreds. */
+  constructor(gl: GL, noise: WebGLTexture, small: boolean, source: Source, onReady: () => void, onStars: () => void) {
     this.milky = new Milky(gl, noise, small ? 1024 : 1536);
     this.steady = new Steady(gl);
     this.small = small;
     this.onReady = onReady;
+    this.onStars = onStars;
     void this.bring(gl, source);
   }
   private async bring(gl: GL, source: Source): Promise<void> {
@@ -116,7 +119,7 @@ export class Galactic {
     const tiles = Shelf.open(source, room, (tile, gone) => {
       if (gone !== null) this.crowd?.drop(gone);
       if (tile !== null) this.crowd?.add(tile);
-      this.onReady();
+      this.onStars();
     }).then((shelf) => {
       this.crowd = new Crowd(gl, room);
       this.shelf = shelf;
@@ -152,11 +155,15 @@ export class Galactic {
     const { eye } = v.look;
     const limit = limitFor(e, LEAST ** (USUAL / (e.power ?? USUAL)));
     const was = this.asked;
-    if (was === null || Math.abs(was.limit - limit) > 0.25 || Math.hypot(eye[0] - was.eye[0], eye[1] - was.eye[1], eye[2] - was.eye[2]) > 0.05 * e.reach) {
-      this.asked = { eye: [...eye], limit };
+    const slack = 0.05 * e.reach;
+    if (was === null || Math.abs(was.limit - limit) > 0.25 || Math.hypot(eye[0] - was.eye[0], eye[1] - was.eye[1], eye[2] - was.eye[2]) > Math.min(slack, was.slack)) {
+      this.asked = { eye: [...eye], limit, slack };
       this.shelf.look(eye, limit);
+      this.crowd.stale = true;
     }
-    this.crowd.draw(v, e, (t: Tile) => (inSight(t.node.middle, t.node.half, v) ? t.upTo(faintest(limit, gapTo(t.node, eye))) : 0), skip);
+    const now = this.asked!;
+    if (this.crowd.stale) this.crowd.sift(now.eye, now.limit + 0.25, now.slack);
+    this.crowd.draw(v, e, skip);
   }
   /** How the eye adapts to the stars in this picture, if they may light `most` pixels of the page. */
   adapt(v: PointView, e: Exposure, most: number): Adapted {
@@ -211,7 +218,12 @@ export class Galactic {
     for (const tile of this.shelf?.held.values() ?? []) {
       if (gapTo(tile.node, eye) >= best) continue;
       const { places } = tile;
-      for (let i = 0; i < places.length; i += 3) best = Math.min(best, Math.hypot(places[i] - eye[0], places[i + 1] - eye[1], places[i + 2] - eye[2]));
+      let least = best * best;
+      for (let i = 0; i < places.length; i += 3) {
+        const d = (places[i] - eye[0]) ** 2 + (places[i + 1] - eye[1]) ** 2 + (places[i + 2] - eye[2]) ** 2;
+        if (d < least) least = d;
+      }
+      best = Math.sqrt(least);
     }
     return best;
   }
