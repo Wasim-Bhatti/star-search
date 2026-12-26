@@ -20,6 +20,7 @@ All anonymous and read-only, one at a time, by `python -m starsearch.mapdata.mea
 | VizieR, Harvard mirror | `J/A+A/675/A199/lmxbcat`, `J/A+A/671/A149/tablea`, `J/A+A/442/1135/hmxb` ([sources/feeding.md](sources/feeding.md)) | 200. A fourth, `J/A+A/684/A124/lmxbcat`, answered too, with two black holes in the wrong place |
 | Gaia archive (ESA), as jobs | `gaiadr3.gaia_source` in slices of brightness ([sources/star-tiles.md](sources/star-tiles.md)) | COMPLETED in about 10 s a slice on 2026-12-26. `gaiadr4.gaia_source` ran past the limit of 60 s each time that day. Without `MAXREC`, 50,000 rows and no warning |
 | VizieR, Harvard mirror | `J/A+A/649/A6/table1c`, `J/MNRAS/482/4329/table1`, `J/ApJS/265/7/table1` | 200 on 2026-12-26 |
+| VizieR, Harvard mirror | `VII/237/pgc`, every galaxy with a width ([sources/galaxy-shapes.md](sources/galaxy-shapes.md)) | 200 on 2026-12-26: 939,544 rows, 78 MB in 65 s |
 | Mamajek's own page, `www.pas.rochester.edu` | the table of temperatures | Refused by this workspace's network. The published table is at VizieR, J/ApJS/208/9 |
 
 ## 2026-12-14, later: TIC joins, TESS coverage, fixtures
