@@ -251,8 +251,8 @@ export class Universe {
     const { Galactic } = await import("./galactic");
     this.galactic = new Galactic(this.gl, this.bodies.noise, this.small, this.source, () => {
       if (this.target.kind === "far" && !this.placed) this.go(this.target); // a link asked for a star before the list of cubes was here
-      this.wake();
-    }, () => this.wakeSoon());
+      this.wakeSoon();
+    }, () => this.wakeSoon(5));
     this.wake();
   }
   /** Far stars with planets (systems.ts). A link may be waiting for one. */
@@ -268,7 +268,7 @@ export class Universe {
     this.points.setFamily("hosts", new Float32Array(this.alone.flatMap((h) => this.hosts[h].at)), colour, new Float32Array(this.alone.map((h) => sunsOf(this.hosts[h].mag))));
     const { target } = this;
     if (target.kind === "host" || target.kind === "world" || target.kind === "far") this.go(target);
-    this.wake();
+    this.wakeSoon();
   }
   /** How crowded with galaxies space is, and its picture (crowding.ts, gl/web.ts). */
   private web: Web | null = null;
@@ -279,7 +279,7 @@ export class Universe {
     const crowding = await loadCrowding(this.source);
     this.web = new Web(this.gl, this.bodies.noise, crowding);
     this.crowdedAt = (p) => crowdingAt(crowding, p);
-    this.wake();
+    this.wakeSoon();
     const { loadVoids, voidAt } = await import("./voids");
     this.voids = await loadVoids(this.source);
     this.voidAt = (p, ratio) => voidAt(this.voids, p, ratio);
@@ -335,7 +335,7 @@ export class Universe {
     this.points.setFamily("clouds", ...this.clouds.points());
     if (this.target.kind === "nebula") this.go(this.target); // a link asked for one before the list was here
     this.labelled = this.built = 0;
-    this.wake();
+    this.wakeSoon();
   }
   /** One cloud of the list, once it is here. */
   cloud(index: number): Cloud | null {
@@ -439,10 +439,10 @@ export class Universe {
     this.show = new Show(gl, noise, this.points, this.small);
     this.show.onReady = () => {
       this.built = 0;
-      this.wake();
+      this.wakeSoon();
     };
     this.bodies = new Bodies(gl, noise, this.small ? 6 : 12);
-    this.bodies.tiles.onReady = () => this.wake();
+    this.bodies.tiles.onReady = () => this.wake(); // the map of the world in front of you, and the next pieces are asked for by a picture
     this.warp = new Warp(gl);
     this.lines = new Lines(gl);
     this.dark = plainTexture(gl, [0, 0, 0, 255]);
@@ -516,7 +516,7 @@ export class Universe {
     this.seat(all.rows, all.shapes);
     this.outer = new Map(Array.from(outer.pgc, (pgc, i) => [pgc, named.length / 3 + i] as const).filter(([pgc]) => pgc > 0)); // one without a number is drawn, and has no address
     if (this.target.kind === "pgc") this.go(this.target); // a link asked for one before the list was here
-    this.wake();
+    this.wakeSoon();
   }
   /** What is known of a galaxy of the web: its radius in light years and its kind as `galaxyType` says it, 0 where nobody knows. Null before the list is here, or if it is not in it. */
   outerFacts(pgc: number): { readonly pgc: number; readonly ly: number; readonly radiusLy: number; readonly kind: number } | null {
@@ -538,7 +538,7 @@ export class Universe {
       // A link can ask for a thing before the file that says where it is has come.
       const t = this.target;
       if ((t.kind === "deep" && t.layer === id) || (t.kind === "pgc" && id === "cosmos") || (t.kind === "mark" && this.rowAt(t.index)?.layer === id)) this.go(t);
-      this.wake();
+      this.wakeSoon();
     };
     await this.bringGalaxy().catch((e: unknown) => console.warn("the galaxy's own file is not here", e)); // the photograph and the first list stand without it
     for (const id of ["clusters", "globulars", "hot", "galaxies", "cosmos", "quasars"] as const) await get(id).catch(() => undefined); // one missing layer must not stop the rest
@@ -568,7 +568,7 @@ export class Universe {
   setText(text: StarText): void {
     this.text = text;
     this.labelled = this.built = 0;
-    this.wake();
+    this.wakeSoon();
   }
 
   // ---- what things are and where -----------------------------------------------------------
@@ -1348,14 +1348,14 @@ export class Universe {
     this.moving = true;
     if (this.frame === 0 && !this.lost) this.frame = requestAnimationFrame(this.tick);
   }
-  /** For what comes in hundreds of pieces: each at once on the card, but a new picture only now and then, or a slow machine does nothing but draw. */
-  private wakeSoon(): void {
+  /** For files that arrive: each at once on the card, but a new picture only after `pause` times as long as one takes, or a slow machine does nothing but draw. Star cubes come by the hundred and wait longest. Three seconds at most, since the first picture of all is far slower than the rest. */
+  private wakeSoon(pause = 1): void {
     if (this.soon) return;
     this.soon = true;
     setTimeout(() => {
       this.soon = false;
       this.wake();
-    }, Math.max(150, 5 * this.cost));
+    }, Math.min(3000, Math.max(150, pause * this.cost)));
   }
   private soon = false;
   /** Where the eye stood and looked in the last picture. */
@@ -1403,9 +1403,9 @@ export class Universe {
       this.lastDrawn = now;
     }
     if (this.frame !== 0 || document.hidden) return;
-    if (alive || fading || this.moving || lively) this.frame = requestAnimationFrame(this.tick);
-    else if (this.show.busy || this.clouds?.busy || this.galactic?.busy || this.web?.busy) {
-      // A still picture that only gets finer can wait. Where each takes long, the page gets as much time in between for buttons and words.
+    if (alive || fading || this.moving || (lively && this.cost < 100)) this.frame = requestAnimationFrame(this.tick);
+    else if (lively || this.show.busy || this.clouds?.busy || this.galactic?.busy || this.web?.busy) {
+      // A still picture that only gets finer can wait, and so can a world that only turns. Where each takes long, the page gets as much time in between for buttons and words.
       if (this.cost < 100) this.frame = requestAnimationFrame(this.tick);
       else if (!this.finer) {
         this.finer = true;
@@ -1434,7 +1434,8 @@ export class Universe {
     let filling = false;
     for (const a of [this.around, this.quiet]) {
       filling ||= a.share !== a.want;
-      a.share = a.want > a.share ? Math.min(1, a.share + gone / 0.8) : Math.max(0, a.share - gone / 0.8);
+      // why: with motion off nothing eases. Each step is a whole picture, and on a slow machine they kept the page from its own work for seconds.
+      a.share = this.calm ? a.want : a.want > a.share ? Math.min(1, a.share + gone / 0.8) : Math.max(0, a.share - gone / 0.8);
     }
     const e = this.adapted;
     if (this.calm) e.now = e.want;
@@ -1444,7 +1445,10 @@ export class Universe {
       e.now = { power: mix(e.now.power, e.want.power, share), dim: mix(e.now.dim, e.want.dim, share) };
     }
     const c = this.clear;
-    if (c.now !== c.want) {
+    if (this.calm && c.now !== c.want) {
+      filling = true;
+      c.now = c.want;
+    } else if (c.now !== c.want) {
       filling = true;
       // The same share of the way that is left in each moment, however long pictures take.
       const share = 1 - Math.exp(-gone * 7);

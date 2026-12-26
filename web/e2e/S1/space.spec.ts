@@ -135,6 +135,25 @@ test("somebody who types before the page has loaded still gets an answer", async
   await expect(page.getByRole("option").first()).toContainText("Algol", { timeout: 30_000 });
 });
 
+test("an answer in the search stays while more names arrive", async ({ page }) => {
+  let release = (): void => undefined;
+  const held = new Promise<void>((go) => (release = go));
+  await page.route("**/data/guide/papers.json", async (route) => { await held; await route.continue(); }); // the guide, and its nicknames, come late
+  await page.goto("/");
+  await page.getByRole("combobox").fill("Algol");
+  const first = page.getByRole("option").first();
+  await expect(first).toContainText("Algol", { timeout: 30_000 });
+  await page.evaluate(() => {
+    const list = document.querySelector(".answers__list")!;
+    new MutationObserver(() => { if (list.children.length === 0) document.body.dataset.gone = "yes"; }).observe(list, { childList: true });
+  });
+  const more = page.waitForResponse("**/data/guide/names.json");
+  release();
+  await more;
+  await expect(first).toContainText("Algol");
+  expect(await page.evaluate(() => document.body.dataset.gone)).toBeUndefined();
+});
+
 test("a made-up address opens at home", async ({ page }) => {
   const errors = await open(page, "#star-<script>alert(1)</script>-99");
   await expect(page.getByRole("heading", { name: "This is home." })).toBeVisible();
