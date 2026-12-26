@@ -18,9 +18,14 @@
 //       None is guessed below a billion Suns of stars: the evidence that most galaxies have one
 //       reaches down to there (Greene, Strader & Ho 2020, ARA&A 58, 257).
 //     dwarfs: a small round galaxy has no bright heart. One Plummer ball fits it, half of whose light lies
-//       within its half width; our radius for them is twice that (mapdata/neighbours.py).
+//       within its half width; our radius for them is twice that (mapdata/neighbours.py). A ragged one has
+//       no bright heart either: its middle is one wide faint ball.
+//     its own face: where its photograph was judged (faces.ts), the number of arms, their winding, the bar and the
+//       size of the middle are those. The surer the answer about the winding, the more it counts against the type. What "tight" or "small" means in numbers is ours, by eye, within the
+//       spread of the two papers above.
 //   Measured masses are used where there is one. `holeMeasured` says which, and the card repeats it.
 import { KM_PER_LY } from "../worlds";
+import { NO_FACE, type Face } from "./faces";
 
 export type GalaxyRecipe = {
   /** round: a ball of old stars. disc: with or without arms. ragged: no clear shape. */
@@ -30,6 +35,8 @@ export type GalaxyRecipe = {
   readonly bulgeWide: number;
   /** How much light each ball inside the last one adds: 0 where the middle is no brighter than a single ball. */
   readonly core: number;
+  /** How bright a piece of it is beside the same piece of a big galaxy. */
+  readonly pale: number;
   /** Height over width of the ball. */
   readonly flat: number;
   readonly arms: number;
@@ -41,6 +48,8 @@ export type GalaxyRecipe = {
   readonly gas: number;
   /** 0: two clean arms. 1: many broken ones. */
   readonly broken: number;
+  /** How far something has pulled it out of shape, 0 to 1. */
+  readonly bent: number;
   /** The black hole in the middle, in Suns, or 0 for none we could defend. */
   readonly holeSuns: number;
   readonly holeMeasured: boolean;
@@ -63,6 +72,11 @@ export const WEIGHED: Readonly<Record<string, { suns: number; fed: number; sourc
 const BULGE = [0.31, 0.22, 0.2, 0.13, 0.08, 0.06, 0.08] as const;
 const OPEN = [9, 12.6, 18.2, 19.4, 20.9, 26.2, 25.5] as const;
 
+/** What the answers about its photograph mean here (faces.ts): share of the light in the middle, degrees the arms open by, and how far it is out of shape. */
+const MIDDLE = [0.02, 0.08, 0.2, 0.34, 0.5] as const;
+const WOUND = [10, 18, 28] as const;
+const BENT = [0, 0.25, 0.6, 1] as const;
+
 const between = (x: number, a: number, b: number, from: number, to: number): number => from + (to - from) * Math.max(0, Math.min(1, (x - a) / (b - a)));
 
 /** Gives an even random number for each question, the same every time. */
@@ -76,26 +90,32 @@ export function guessType(dice: Dice, slim: number): readonly [number, number] {
   return [kind, kind === 3 || kind === 4 ? 2 + Math.floor(dice(2) * 5) : 0];
 }
 
-/** `kind` and `stage` as in shapes.bin. */
-export function galaxyRecipe(k: number, stage: number, radiusLy: number, name: string | null, dice: Dice): GalaxyRecipe {
+/** `kind` and `stage` as in shapes.bin; `face` what its own photograph shows. */
+export function galaxyRecipe(k: number, stage: number, radiusLy: number, name: string | null, dice: Dice, face: Face = NO_FACE): GalaxyRecipe {
   const s = stage > 0 ? Math.min(stage, 7) : 4;
   const dwarf = k === 1 && stage === 1;
   const form = k === 1 ? "round" : k === 5 ? "ragged" : "disc";
-  const bulge = k === 1 ? 1 : k === 2 ? 0.22 : k === 5 ? 0.04 : BULGE[s - 1];
+  const flatOnes = k === 2 || k === 3 || k === 4; // the questions about arms and bars make sense for these alone
+  const spiral = k === 3 || k === 4;
+  const bar = flatOnes ? (face.bar?.answer ?? (k === 4 ? 3 : 1)) : 1;
+  const bulge = k === 1 ? 1 : flatOnes && face.bulge ? MIDDLE[face.bulge.answer - 1] : k === 2 ? 0.22 : k === 5 ? 0.04 : BULGE[s - 1];
   const weighed = name === null ? undefined : WEIGHED[name];
   // A big disc of 50,000 light years' radius holds about 60 billion Suns of stars, and weight grows as about the square of size.
   const weight = 6e10 * (radiusLy / 50_000) ** 2 * (k === 1 ? 2.2 : 1);
   return {
     form, bulge,
-    bulgeWide: dwarf ? 0.5 : k === 1 ? 0.3 : between(bulge, 0.05, 0.31, 0.07, 0.11),
-    core: dwarf ? 0 : 0.165,
+    bulgeWide: dwarf || k === 5 ? 0.5 : k === 1 ? 0.3 : between(bulge, 0.05, 0.31, 0.07, 0.11),
+    core: dwarf || k === 5 ? 0 : 0.165,
+    pale: dwarf ? 0.05 : 1, // three magnitudes: the Fornax and Sagittarius dwarfs have 23 to 25 in a square second of arc, big discs 21 to 22 (McConnachie 2012, AJ 144, 4)
     flat: k === 1 ? 0.68 + 0.3 * dice(3) : k === 2 ? 0.6 : 0.72,
-    arms: k === 3 || k === 4 ? (k === 4 || dice(4) < 0.6 ? 2 : dice(4) < 0.75 ? 3 : 4) : 0,
-    pitch: k === 3 || k === 4 ? OPEN[s - 1] * (0.75 + 0.5 * dice(5)) : 0,
-    bar: k === 4 ? 0.2 + 0.14 * dice(6) : 0,
+    arms: !spiral ? 0 : face.arms ? face.arms.answer : (k === 4 || dice(4) < 0.6 ? 2 : dice(4) < 0.75 ? 3 : 4),
+    pitch: spiral ? (face.wound ? between(face.wound.sure, 40, 80, OPEN[s - 1], WOUND[face.wound.answer - 1]) : OPEN[s - 1]) * (0.75 + 0.5 * dice(5)) : 0,
+    // A list may call it barred where the picture shows none for sure: then a weak one stands.
+    bar: bar === 3 ? 0.2 + 0.14 * dice(6) : bar === 2 || k === 4 ? 0.1 + 0.08 * dice(6) : 0,
     dust: k === 1 ? 0 : k === 2 ? 0.12 : k === 5 ? 0.35 : between(s, 1, 4, 0.7, 1),
     gas: k === 1 || k === 2 ? 0 : k === 5 ? 1 : between(s, 1, 6, 0.35, 1),
-    broken: k === 3 || k === 4 ? Math.min(1, between(s, 1, 7, 0.15, 0.75) + 0.25 * (dice(7) - 0.5)) : 1,
+    broken: spiral ? (face.arms?.answer === 5 ? 0.85 : Math.min(1, between(s, 1, 7, 0.15, 0.75) + 0.25 * (dice(7) - 0.5))) : 1,
+    bent: BENT[(face.merging?.answer ?? 1) - 1],
     holeSuns: weighed?.suns ?? (dwarf || bulge < 0.05 || weight < 1e9 ? 0 : Number((weight * bulge * 0.0049).toPrecision(1))),
     holeMeasured: weighed !== undefined,
     // Most big holes starve: only about one galaxy in ten has a bright middle.

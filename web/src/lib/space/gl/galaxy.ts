@@ -27,7 +27,9 @@ import { bind, NOISE, Program, SCREEN_VERTEX, type GL } from "./kit";
 
 /** Where the arms run; used by the gas and by the stars alike, or they would come apart. */
 const SHAPE = `
-uniform float uArms, uWind, uBar, uBroken, uSeed, uBulgeWide, uCore, uThick, uForm; uniform vec3 uFrom;
+uniform float uArms, uWind, uBar, uBroken, uSeed, uBulgeWide, uCore, uThick, uForm, uBent; uniform vec3 uFrom;
+/** A neighbour has pulled at it: the farther out, the more it lies to one side. */
+vec2 pulled(vec2 p) { return p - uBent * 0.2 * dot(p, p) * vec2(cos(uSeed * 17.0), sin(uSeed * 17.0)); }
 /** How strong the arms are at a place in the plane: x the arm, y the dust lane on its inner edge. */
 vec2 armsAt(vec2 p, float wander) {
   if (uArms < 0.5) return vec2(0.55, 0.3);
@@ -95,10 +97,12 @@ void main() {
       before = t;
       if (dt <= 0.0) continue;
       vec3 p = uFrom + d * t;
+      float edge = uBent > 0.0 ? smoothstep(1.42, 0.95, length(p.xy)) : 1.0; // where the walk ends, whatever is pulled out to there
+      if (uOwn < 0.0) p.xy = pulled(p.xy);
       float r = length(p.xy), z = abs(p.z);
       if (r > 1.42) continue;
       if (z > uThick * 2.2 && uOwn < 0.0) { // above the gas there are only old stars, and they are smooth
-        light += through * old * vec3(1.0, 1.06, 1.18) * exp(-r / 0.30) * smoothstep(1.42, 0.95, r) * exp(-z / uThick) / uThick * 0.13 * (1.0 - uBulge * 0.6) * dt;
+        light += through * old * vec3(1.0, 1.06, 1.18) * exp(-r / 0.30) * smoothstep(1.42, 0.95, r) * edge * exp(-z / uThick) / uThick * 0.13 * (1.0 - uBulge * 0.6) * dt;
         continue;
       }
       float wide = max(uPixelAngle * t, within ? dt * 0.12 : 0.0);
@@ -112,7 +116,7 @@ void main() {
       float fine = fbmFine(vec3(p.xy, p.z * 1.6) * 15.0 + uSeed * 5.0, 8, wide * 15.0);
       float strength = mix(arm.x, smoothstep(-0.12, 0.42, feather) * (0.35 + 0.65 * arm.x), uBroken * 0.8);
       float off = uForm > 1.5 ? length(p.xy - 0.18 * vec2(cos(uSeed * 40.0), sin(uSeed * 40.0))) : r;
-      float fall = exp(-off / 0.30) * smoothstep(1.42, 0.95, r);
+      float fall = exp(-off / 0.30) * smoothstep(1.42, 0.95, r) * edge;
       float core = uBar > 0.0 ? smoothstep(uBar * 0.55, uBar * 1.2, r) : smoothstep(uBulgeWide * 0.5, uBulgeWide * 2.4, r);
       float clump = max(0.0, 0.62 + 1.25 * fine + 0.7 * feather);
       float sheet = exp(-z / (uThick * 0.4)) / uThick;
@@ -175,7 +179,7 @@ void main() {
     float far = -0.30 * log(max(r.x * r.y, 1e-6)), turn = 6.2831853 * r.z;
     if (far > 1.35) return;
     vec3 p = vec3(far * cos(turn), far * sin(turn), 0.0);
-    float arm = uForm < 0.5 ? 0.0 : armsAt(p.xy, 0.0).x;
+    float arm = uForm < 0.5 ? 0.0 : armsAt(pulled(p.xy), 0.0).x;
     if (uForm < 0.5) { float up = 2.0 * k.x - 1.0; p = far * 1.2 * vec3(sqrt(1.0 - up * up) * vec2(cos(turn), sin(turn)), up * uFlat); }
     else { if (r.w > 0.12 + 0.88 * arm) return; p.z = uThick * 0.5 * sign(k.x - 0.5) * -log(max(1.0 - abs(2.0 * k.x - 1.0), 1e-3)); }
     v = p - uFrom;
@@ -190,7 +194,7 @@ void main() {
     v = (vec3(i) - uRest + r.xyz) * uCell;
     vec3 p = uFrom + v;
     float flat_ = length(p.xy), ball = length(vec3(p.xy, p.z / uFlat));
-    float arm = uForm < 0.5 ? 0.0 : armsAt(p.xy, 0.0).x;
+    float arm = uForm < 0.5 ? 0.0 : armsAt(pulled(p.xy), 0.0).x;
     float full = uForm < 0.5 ? 0.0 : exp(-flat_ / 0.4) * exp(-abs(p.z) / uThick) * (0.45 + 0.9 * arm);
     full += uBulge * 1.6 * pow(1.0 + ball * ball / (uBulgeWide * uBulgeWide), -1.6);
     if (r.w > full) return;
@@ -253,18 +257,16 @@ export class Galaxies {
     const { recipe: r } = g;
     return {
       uFrom: g.from, uRight: g.right, uUp: g.up, uAhead: g.ahead, uFocal: g.focal, uShift: g.shift, uForm: r.form === "round" ? 0 : r.form === "disc" ? 1 : 2,
-      uArms: r.arms, uWind: r.pitch > 0 ? 1 / Math.tan((r.pitch * Math.PI) / 180) : 0, uBar: r.bar, uBroken: r.broken, uSeed: g.seed, uBulge: r.bulge, uBulgeWide: r.bulgeWide, uCore: r.core,
+      uArms: r.arms, uWind: r.pitch > 0 ? 1 / Math.tan((r.pitch * Math.PI) / 180) : 0, uBar: r.bar, uBroken: r.broken, uBent: g.own === null ? r.bent : 0, /* a photograph is out of shape by itself */ uSeed: g.seed, uBulge: r.bulge, uBulgeWide: r.bulgeWide, uCore: r.core,
       uFlat: r.flat, uThick: r.form === "ragged" ? 0.05 : 0.016, uGas: r.gas, uDust: r.dust,
     };
   }
 
-  /** One sample of the gas and the unresolved stars, into whatever is being drawn. `sample` moves the walk's steps. */
-  paint(g: GalaxyShot, famous: WebGLTexture, sample: number, width: number, height: number): void {
-    // Spread evenly by the golden ratio and its relative in two dimensions.
-    const part = (k: number): number => (sample * k) % 1;
+  /** One sample of the gas and the unresolved stars, into whatever is being drawn. `nudge` moves it by a part of a pixel, `shake` (0 to 1) moves the walk's steps. */
+  paint(g: GalaxyShot, famous: WebGLTexture, nudge: readonly [number, number], shake: number): void {
     this.light.use({
-      ...this.shape(g), uNoise: bind(this.gl, 0, this.noise, this.gl.TEXTURE_3D), uFamous: bind(this.gl, 1, famous), uShare: g.share, uShake: part(0.618034),
-      uNudge: sample === 0 ? [0, 0] : [(2 * part(0.754878) - 1) / width, (2 * part(0.569841) - 1) / height], uPixelAngle: g.pixelAngle,
+      ...this.shape(g), uNoise: bind(this.gl, 0, this.noise, this.gl.TEXTURE_3D), uFamous: bind(this.gl, 1, famous), uShare: g.share, uShake: shake,
+      uNudge: nudge, uPixelAngle: g.pixelAngle,
       uOwn: g.own?.index ?? -1, uOwnWide: g.own?.wide ?? 1, uEast: g.own?.east ?? [1, 0, 0], uTop: g.own?.north ?? [0, 1, 0], uTilt: g.own?.tilt ?? 1,
     });
     this.gl.drawArrays(this.gl.TRIANGLES, 0, 3);

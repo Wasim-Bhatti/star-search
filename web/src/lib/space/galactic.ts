@@ -1,0 +1,242 @@
+// Study tier: SUPPORTING
+//
+// Our own galaxy close up: its glow and dust as a body, and its stars by the million. One file of its own,
+// fetched after the first picture is up.
+//
+// Approach and trade-offs:
+//   Three things share the measured dust and so live together here: the glow (gl/milky.ts), the stars in
+//   tiles (gl/crowd.ts) and the answer to "how crowded is it where I am". Each of the three files behind
+//   them can fail to come, and the rest goes on without it: no dust means a galaxy with invented dust, no
+//   tiles means the stars of the first list alone.
+import type { Source } from "../data";
+import { ARMS, armRadius, KLY_PER_KPC } from "./arms";
+import { dustAt, loadDust } from "./dust";
+import { length, type Vec3 } from "./frame";
+import { MILKY_WAY } from "./gl/backdrop";
+import { Crowd, inSight } from "./gl/crowd";
+import type { GL, Target } from "./gl/kit";
+import { Milky } from "./gl/milky";
+import { USUAL, type Exposure, type PointView } from "./gl/points";
+import { Steady } from "./gl/steady";
+import { sunsOf } from "./starlook";
+import { faintest, gapTo, Shelf, type About, type Tile } from "./startiles";
+
+/** A star of the tiles: which cube, and which one in it. */
+export type FarRow = { readonly key: string; readonly row: number };
+/** The least light worth a point under the usual law: a star with less is a fourteenth of white on the screen. */
+const LEAST = 2e-3;
+/** How many pixels of the page the smallest star lights fully, all in all. */
+const DOT_SIZE = 3.5;
+/** The most the power of the law goes up before a crowd. */
+const STEEP = 0.8;
+/** Magnitudes above full strength that are counted, and all that are. */
+const [BRIGHTER, STEPS] = [6, 15];
+export type Adapted = { readonly power: number; readonly dim: number };
+/**
+ * How the eye adapts to the stars it sees. In the dark it sees faint ones well, and before a crowd it loses them first.
+ * So where they would light more than `most` pixels of the page, the power in the law of `show` (gl/points.ts)
+ * goes up, and if that is not enough, all are dimmed by `dim` magnitudes. The bright ones then stand out, the rest is a
+ * haze, and a full sky can be told from an empty one. Without this two million stars are white noise.
+ * `steps` holds how many stars there are in each magnitude, the first of them BRIGHTER magnitudes above full strength.
+ */
+export function adaptTo(steps: ArrayLike<number>, most: number): Adapted {
+  const lit = (power: number, dim: number): number => {
+    let sum = 0;
+    for (let i = 0; i < steps.length; i++) sum += steps[i] * 10 ** (-0.4 * power * Math.max(0, i - BRIGHTER - 0.5 + dim));
+    return sum * DOT_SIZE;
+  };
+  const least = (low: number, high: number, enough: (x: number) => boolean): number => {
+    for (let i = 0; i < 8; i++) {
+      const half = (low + high) / 2;
+      if (enough(half)) high = half;
+      else low = half;
+    }
+    return high;
+  };
+  if (lit(USUAL, 0) <= most) return { power: USUAL, dim: 0 };
+  if (lit(STEEP, 0) <= most) return { power: least(USUAL, STEEP, (x) => lit(x, 0) <= most), dim: 0 };
+  return { power: STEEP, dim: least(0, BRIGHTER, (x) => lit(STEEP, x) <= most) };
+}
+/** The magnitude a star seems to have from the eye when it sends this much light under this exposure. */
+const limitFor = (e: Exposure, light: number): number => 4.83 - 2.5 * Math.log10((light * 32.6156 ** 2) / (e.gain * e.reach ** 2));
+
+/** How many stars there are in a place, counted against the Sun's surroundings: two discs and the bar (Juric and others 2008, ApJ 673, 864). */
+export function starsAgainstHome(p: Vec3): number {
+  const at = (x: number, y: number, z: number): number => {
+    const r = Math.hypot(x - MILKY_WAY.sunToCentre, y);
+    const disc = Math.exp(-r / MILKY_WAY.discScale) * Math.exp(-Math.abs(z) / MILKY_WAY.discHeight) + 0.12 * Math.exp(-r / 11_700) * Math.exp(-Math.abs(z) / 2_900);
+    // The halo of old stars: half a percent of the disc's number here, thinning out in all directions.
+    const round = Math.hypot(r, z / 0.64);
+    return disc + 0.0051 * Math.exp(-MILKY_WAY.sunToCentre / MILKY_WAY.discScale) * (MILKY_WAY.sunToCentre / Math.max(round, 1500)) ** 2.77;
+  };
+  return at(p[0], p[1], p[2]) / at(0, 0, 0);
+}
+
+/** The arm a place is in, as one says it ("Local Arm"), if it is in a stretch that somebody measured, or null. */
+export function armAt(p: Vec3): string | null {
+  const [x, y] = [MILKY_WAY.sunToCentre - p[0], p[1]];
+  const kpc = Math.hypot(x, y) / 1000 / KLY_PER_KPC;
+  const beta = (Math.atan2(y, x) * 180) / Math.PI;
+  let best: { name: string; off: number } | null = null;
+  for (const arm of ARMS) {
+    for (const b of [beta, beta + 360]) {
+      if (b < arm.range[0] || b > arm.range[1]) continue;
+      const off = Math.abs(kpc - armRadius(arm, b)) / (arm.width * 1.3);
+      if (off < 1 && (best === null || off < best.off)) best = { name: arm.name, off };
+    }
+  }
+  return best === null || Math.abs(p[2]) > 1000 ? null : `${best.name} Arm`;
+}
+
+export class Galactic {
+  private readonly milky: Milky;
+  private readonly steady: Steady;
+  private readonly small: boolean;
+  private readonly onReady: () => void;
+  private readonly onStars: () => void;
+  private crowd: Crowd | null = null;
+  shelf: Shelf | null = null;
+  dust: Uint8Array | null = null;
+  private asked: { eye: Vec3; limit: number; slack: number } | null = null;
+
+  /** `onReady` is called when something came that changes the picture at once, `onStars` for each cube of stars: there can be hundreds. */
+  constructor(gl: GL, noise: WebGLTexture, small: boolean, source: Source, onReady: () => void, onStars: () => void) {
+    this.milky = new Milky(gl, noise, small ? 1024 : 1536);
+    this.steady = new Steady(gl);
+    this.small = small;
+    this.onReady = onReady;
+    this.onStars = onStars;
+    void this.bring(gl, source);
+  }
+  private async bring(gl: GL, source: Source): Promise<void> {
+    const dust = loadDust(source).then((map) => {
+      this.dust = map;
+      const texture = this.milky.setDust(map);
+      this.steady.rest();
+      this.onReady();
+      return { map, texture };
+    });
+    const room = this.small ? 90 : 300;
+    const tiles = Shelf.open(source, room, (tile, gone) => {
+      if (gone !== null) this.crowd?.drop(gone);
+      if (tile !== null) this.crowd?.add(tile);
+      this.onStars();
+    }).then((shelf) => {
+      this.crowd = new Crowd(gl, room);
+      this.shelf = shelf;
+      this.onReady();
+    });
+    await tiles.catch((e: unknown) => console.warn("the far stars are not here", e));
+    await dust.then(({ map, texture }) => this.crowd?.setDust(map, texture)).catch((e: unknown) => console.warn("the measured dust is not here", e));
+    this.onReady();
+  }
+
+  /** True while waiting makes the picture better. */
+  get busy(): boolean {
+    return this.steady.busy;
+  }
+
+  /** The glow of the stars too faint to be points, and the dust before them. */
+  drawGlow(v: PointView, into: Target, share: number, pixelAngle: number, reach: number): void {
+    // Memory costs little and pixels much: remember a picture as fine as the screen up to a point, work out a ninth of it.
+    const fine = Math.min(1, (this.small ? 700 : 1100) / Math.max(into.width, into.height));
+    // What is near enough to shift: the gas round the eye when in the disc, or the whole galaxy from outside.
+    const { eye } = v.look;
+    const near = Math.max(150, Math.min(reach, 2500), Math.abs(eye[2]) * 0.6, 0.35 * (Math.hypot(eye[0] - MILKY_WAY.sunToCentre, eye[1]) - 50_000));
+    this.milky.prepare();
+    this.steady.draw(into, v, "", fine, 0.34, near, share, (nudge, shake) => this.milky.paint(v, nudge, shake, pixelAngle / fine, this.small ? 48 : 72));
+  }
+  rest(): void {
+    this.steady.rest();
+  }
+
+  /** The stars of the tiles. `e` is the exposure they share with the stars of the first list. */
+  drawStars(v: PointView, e: Exposure, skip: FarRow | null): void {
+    if (this.crowd === null || this.shelf === null) return;
+    const { eye } = v.look;
+    const limit = limitFor(e, LEAST ** (USUAL / (e.power ?? USUAL)));
+    const was = this.asked;
+    const slack = 0.05 * e.reach;
+    if (was === null || Math.abs(was.limit - limit) > 0.25 || Math.hypot(eye[0] - was.eye[0], eye[1] - was.eye[1], eye[2] - was.eye[2]) > Math.min(slack, was.slack)) {
+      this.asked = { eye: [...eye], limit, slack };
+      this.shelf.look(eye, limit);
+      this.crowd.stale = true;
+    }
+    const now = this.asked!;
+    if (this.crowd.stale) this.crowd.sift(now.eye, now.limit + 0.25, now.slack);
+    this.crowd.draw(v, e, skip);
+  }
+  /** How the eye adapts to the stars in this picture, if they may light `most` pixels of the page. */
+  adapt(v: PointView, e: Exposure, most: number): Adapted {
+    if (this.shelf === null) return { power: USUAL, dim: 0 };
+    const { eye } = v.look;
+    const full = limitFor(e, 1);
+    // How many stars there are in each step of one magnitude, from some that are brighter than full strength down.
+    const steps = new Float64Array(STEPS);
+    for (const tile of this.shelf.held.values()) {
+      const { middle, half } = tile.node;
+      if (!inSight(middle, half, v)) continue;
+      // The stars of a cube are taken to be as far as its middle, but not nearer than they are on average when the eye is in it.
+      const ly = Math.max(half, Math.hypot(middle[0] - eye[0], middle[1] - eye[1], middle[2] - eye[2]));
+      let before = 0;
+      for (let i = 0; i < steps.length; i++) {
+        const n = tile.upTo(faintest(full + i - BRIGHTER, ly));
+        steps[i] += n - before;
+        before = n;
+      }
+    }
+    return adaptTo(steps, most);
+  }
+  get drawn(): number {
+    return this.crowd?.drawn ?? 0;
+  }
+
+  /** Every star of the tiles that a pointer could mean: where it is and how much light it sends here, for the brightest of each cube. */
+  offer(v: { readonly eye: Vec3 }, reach: number, tell: (at: Vec3, light: number, star: FarRow) => void): void {
+    if (this.shelf === null) return;
+    const { eye } = v;
+    for (const [key, tile] of this.shelf.held) {
+      // Only stars about as bright as those that get a name: pointing at faint specks would be a lottery.
+      const n = tile.upTo(4.83 - 2.5 * Math.log10((0.02 * Math.max(gapTo(tile.node, eye), 1) ** 2) / reach ** 2));
+      const { places } = tile;
+      for (let i = 0; i < n; i++) {
+        const [x, y, z] = [places[3 * i], places[3 * i + 1], places[3 * i + 2]];
+        const light = (sunsOf(tile.mag(i)) * reach * reach) / ((x - eye[0]) ** 2 + (y - eye[1]) ** 2 + (z - eye[2]) ** 2);
+        if (light > 0.02) tell([x, y, z], light, { key, row: i });
+      }
+    }
+  }
+  tile(key: string): Tile | null {
+    return this.shelf?.held.get(key) ?? null;
+  }
+  about(s: FarRow): Promise<About | null> {
+    return this.shelf?.about(s.key, s.row) ?? Promise.resolve(null);
+  }
+
+  /** The nearest star of the tiles, in light years; Infinity when none is held. */
+  nearest(eye: Vec3): number {
+    let best = Infinity;
+    for (const tile of this.shelf?.held.values() ?? []) {
+      if (gapTo(tile.node, eye) >= best) continue;
+      const { places } = tile;
+      let least = best * best;
+      for (let i = 0; i < places.length; i += 3) {
+        const d = (places[i] - eye[0]) ** 2 + (places[i + 1] - eye[1]) ** 2 + (places[i + 2] - eye[2]) ** 2;
+        if (d < least) least = d;
+      }
+      best = Math.sqrt(least);
+    }
+    return best;
+  }
+  /** How many stars there are here beside the Sun's surroundings, by the smooth law. */
+  crowded(eye: Vec3): number {
+    return starsAgainstHome(eye);
+  }
+  /** What part of the galaxy a place is in, in a few words. */
+  where(eye: Vec3): string | null {
+    const here = this.dust === null ? null : dustAt(this.dust, eye);
+    // The Local Bubble: the hollow the Sun is in, about 500 light years to its walls (Zucker and others 2022).
+    if (here !== null && length(eye) < 450 && here < 4e-4) return "Local Bubble";
+    return armAt(eye);
+  }
+}

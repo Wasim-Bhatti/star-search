@@ -487,14 +487,19 @@
    "evidence": "Abell 1656, with over a thousand members known."
   },
   {
-   "says": "Every star people can see with their own eyes and whose distance is known, and thousands more.",
+   "says": "Two million stars, each at its measured distance.",
+   "rests_on": "test",
+   "evidence": "The tiles hold 2,146,518 of Gaia's stars (docs/data/sources/star-tiles.md). tests/test_startiles.py checks how they are cut."
+  },
+  {
+   "says": "Every star you can see with your own eyes is here, if its distance is known.",
    "rests_on": "test",
    "evidence": "tests/test_truth.py counts the naked-eye stars against the Bright Star Catalogue; the 3D view draws every star with a distance."
   },
   {
    "says": "They thin out with distance only because faint, far stars are not in our list.",
    "rests_on": "design",
-   "evidence": "Selection rule in src/starsearch/mapdata/base_catalogue.py: near stars and naked-eye stars."
+   "evidence": "Selection rules in src/starsearch/mapdata/base_catalogue.py and startiles.py: near stars, naked-eye stars, and stars whose distance Gaia knows to a tenth."
   },
   {
    "says": "Our galaxy: hundreds of billions of stars, and we are inside it.",
@@ -507,9 +512,14 @@
    "evidence": "The farthest spacecraft, Voyager 1, is 0.003 light years away; the disc is about 100,000 across."
   },
   {
-   "says": "The galaxies nearest to ours.",
+   "says": "From this far, our own galaxy and its neighbours are drawn 4 times wider than they are, and those far behind up to 24 times.",
    "rests_on": "design",
-   "evidence": "The view is centred on us and shows the galaxies of Cosmicflows-4 and of neighbours.py inside a few million light years."
+   "evidence": "The factors in web/src/lib/space/engine.ts by which galaxies are drawn wider when seen from far away."
+  },
+  {
+   "says": "Come closer than a million light years, and each has its true width.",
+   "rests_on": "design",
+   "evidence": "The same factors fall to one within a million light years of the eye."
   },
   {
    "says": "Half a million galaxies, in walls and threads.",
@@ -1287,11 +1297,6 @@
    "evidence": "Gaia's table of orbits, docs/data/sources/gaia.md."
   },
   {
-   "says": "One is on 2 August 2027, at about 10:00 UTC, over Egypt.",
-   "rests_on": "test",
-   "evidence": "web/src/lib/guide/guide.test.ts: the check holds at that hour by the orbits on the map. NASA's eclipse list gives 10:07 as the middle, near Luxor."
-  },
-  {
    "says": "The Moon is 400 times narrower than the Sun, and about 400 times nearer.",
    "rests_on": "source",
    "evidence": "IAU radii 695,700 and 1,737.4 km: 400.4. Mean distances 149.6 million and 384,400 km: 389."
@@ -1475,6 +1480,256 @@
    "says": "That is how most of the known black holes in our galaxy were found.",
    "rests_on": "source",
    "evidence": "Corral-Santana and others 2016, A&A 587, A61, list 59 candidates found by a burst of X-rays; Gaia's fourth release has 26 found by the wobble of a star. Wikipedia, Stellar black hole, read 2026-12-25: \"Most of these candidates are members of X-ray binary systems in which the compact object draws matter from its partner via an accretion disk.\""
+  },
+  {
+   "says": "You have gone from home to the oldest light there is.",
+   "rests_on": "source",
+   "evidence": "The journey ends at the light of the early universe, redshift 1,090: no older light can reach us. docs/data/sources/sky-catalogues.md."
+  },
+  {
+   "says": "Everybody you have ever met comes from the first of those eight stops.",
+   "rests_on": "design",
+   "evidence": "The first of the eight stops is the Earth (web/src/components/space/journeys.ts). Nobody has been born anywhere else."
+  },
+  {
+   "says": "The Sun's is about half told.",
+   "rests_on": "source",
+   "evidence": "Wikipedia, Sun: about 4.6 billion years old, and roughly halfway through the main-sequence stage of its life."
+  },
+  {
+   "says": "Nearly half of the stars like ours have a partner.",
+   "rests_on": "source",
+   "evidence": "Raghavan and others 2010, ApJS 190, 1: of 454 stars like the Sun within 25 parsecs, 56 percent are single, so 44 percent have at least one companion."
+  },
+  {
+   "says": "You cannot see any of them.",
+   "rests_on": "design",
+   "evidence": "The five stops are black holes, which give no light of their own; what shows is gas or a neighbour (web/src/components/space/journeys.ts)."
+  },
+  {
+   "says": "Look only through proper eclipse glasses.",
+   "rests_on": "source",
+   "evidence": "NASA's advice for the partial and ring phases of a solar eclipse: use eclipse glasses or a safe solar viewer at all times."
+  },
+  {
+   "says": "They are crumbs of a small body, probably 2003 EH1, burning up in our air.",
+   "rests_on": "source",
+   "evidence": "International Meteor Organization and Wikipedia, Quadrantids: the parent body is thought to be the minor planet 2003 EH1. docs/data/sources/events.md."
+  },
+  {
+   "says": "Everything else is farther away.",
+   "rests_on": "design",
+   "evidence": "The Earth is where the reader is, so nothing on the map is nearer."
+  },
+  {
+   "says": "Up to 80 shooting stars an hour in a perfect sky.",
+   "rests_on": "source",
+   "evidence": "International Meteor Organization, 2026 Meteor Shower Calendar, hourly rate under a perfect sky (ZHR) of the Quadrantids, read 2026-12-26; docs/data/sources/events.md."
+  },
+  {
+   "says": "Up to 18 shooting stars an hour in a perfect sky.",
+   "rests_on": "source",
+   "evidence": "International Meteor Organization, 2026 Meteor Shower Calendar, hourly rate under a perfect sky (ZHR) of the Lyrids, read 2026-12-26; docs/data/sources/events.md."
+  },
+  {
+   "says": "Up to 50 shooting stars an hour in a perfect sky.",
+   "rests_on": "source",
+   "evidence": "International Meteor Organization, 2026 Meteor Shower Calendar, hourly rate under a perfect sky (ZHR) of the Eta Aquariids, read 2026-12-26; docs/data/sources/events.md."
+  },
+  {
+   "says": "Up to 25 shooting stars an hour in a perfect sky.",
+   "rests_on": "source",
+   "evidence": "International Meteor Organization, 2026 Meteor Shower Calendar, hourly rate under a perfect sky (ZHR) of the Southern Delta Aquariids, read 2026-12-26; docs/data/sources/events.md."
+  },
+  {
+   "says": "Up to 100 shooting stars an hour in a perfect sky.",
+   "rests_on": "source",
+   "evidence": "International Meteor Organization, 2026 Meteor Shower Calendar, hourly rate under a perfect sky (ZHR) of the Perseids, read 2026-12-26; docs/data/sources/events.md."
+  },
+  {
+   "says": "Up to 20 shooting stars an hour in a perfect sky.",
+   "rests_on": "source",
+   "evidence": "International Meteor Organization, 2026 Meteor Shower Calendar, hourly rate under a perfect sky (ZHR) of the Orionids, read 2026-12-26; docs/data/sources/events.md."
+  },
+  {
+   "says": "Up to 15 shooting stars an hour in a perfect sky.",
+   "rests_on": "source",
+   "evidence": "International Meteor Organization, 2026 Meteor Shower Calendar, hourly rate under a perfect sky (ZHR) of the Leonids, read 2026-12-26; docs/data/sources/events.md."
+  },
+  {
+   "says": "Up to 150 shooting stars an hour in a perfect sky.",
+   "rests_on": "source",
+   "evidence": "International Meteor Organization, 2026 Meteor Shower Calendar, hourly rate under a perfect sky (ZHR) of the Geminids, read 2026-12-26; docs/data/sources/events.md."
+  },
+  {
+   "says": "Up to 10 shooting stars an hour in a perfect sky.",
+   "rests_on": "source",
+   "evidence": "International Meteor Organization, 2026 Meteor Shower Calendar, hourly rate under a perfect sky (ZHR) of the Ursids, read 2026-12-26; docs/data/sources/events.md."
+  },
+  {
+   "says": "The dust between the stars: Vergely, Lallement and Cox (2022), Astronomy and Astrophysics 664, A174.",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/dust.md; the shipped map is held to three dark clouds that others measured, tests/test_dust.py."
+  },
+  {
+   "says": "It reaches 9,800 light years from us; beyond that the dust you see is our guess.",
+   "rests_on": "source",
+   "evidence": "Their map is 6,000 parsecs across with the Sun in the middle: 3,000 parsecs, 9,785 light years, each way."
+  },
+  {
+   "says": "More than a thousand galaxies live close together here.",
+   "rests_on": "source",
+   "evidence": "The Virgo Cluster has over a thousand known members."
+  },
+  {
+   "says": "It begins right beside our own group of galaxies and is almost 200 million light years wide.",
+   "rests_on": "source",
+   "evidence": "Tully and others 2019, ApJ 880, 24; docs/data/sources/voids.md: 194 million light years."
+  },
+  {
+   "says": "Light needs about 300 million years to cross it.",
+   "rests_on": "source",
+   "evidence": "Kirshner and others 1987, ApJ 314, 493, on today's scale: 298 million light years wide. The first dinosaurs lived about 230 million years ago."
+  },
+  {
+   "says": "Now all of it at once.",
+   "rests_on": "design",
+   "evidence": "The view of the cosmic web shows every galaxy we have."
+  },
+  {
+   "says": "Most of space is like that.",
+   "rests_on": "source",
+   "evidence": "Cautun and others 2014, MNRAS 441, 2923, introduction: \"the cosmic web volume is dominated by vast and near empty regions known as voids\"."
+  },
+  {
+   "says": "Most of space is empty.",
+   "rests_on": "source",
+   "evidence": "Cautun and others 2014, MNRAS 441, 2923, introduction: \"the cosmic web volume is dominated by vast and near empty regions known as voids\"."
+  },
+  {
+   "says": "It is the nearest great crowd to us.",
+   "rests_on": "source",
+   "evidence": "The Virgo Cluster is the nearest big cluster of galaxies, about 54 million light years away."
+  },
+  {
+   "says": "Four planets and a crowded star, from a year of 26 hours to one like ours.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/space/shipped.test.ts, \"say true things of the far planets on the way\""
+  },
+  {
+   "says": "HD 209458 b, a giant close to its star.",
+   "rests_on": "source",
+   "evidence": "Bonomo and others 2017, A&A 602, A107: 15 times as wide as the Earth, 0.047 of our distance from the Sun."
+  },
+  {
+   "says": "In 1999 it was the first planet that anybody saw pass in front of another sun.",
+   "rests_on": "source",
+   "evidence": "Charbonneau and others 2000, ApJ 529, L45, and Henry and others 2000, ApJ 529, L41: seen in September and November 1999."
+  },
+  {
+   "says": "The star grew a little dimmer, as it still does every three and a half days.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/space/shipped.test.ts, \"say true things of the far planets on the way\""
+  },
+  {
+   "says": "WASP-12 b.",
+   "rests_on": "design",
+   "evidence": "The name of the stop."
+  },
+  {
+   "says": "It is so near its star that a year lasts 26 hours.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/space/shipped.test.ts, \"say true things of the far planets on the way\""
+  },
+  {
+   "says": "Kepler-90, a star with eight known planets, as many as the Sun has.",
+   "rests_on": "source",
+   "evidence": "Shallue and Vanderburg 2018, AJ 155, 94, found the eighth."
+  },
+  {
+   "says": "All of them would fit between the Sun and the Earth.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/space/shipped.test.ts, \"say true things of the far planets on the way\". The eighth is nearer to the star than the outermost."
+  },
+  {
+   "says": "Kepler-186 f.",
+   "rests_on": "design",
+   "evidence": "The name of the stop."
+  },
+  {
+   "says": "Kepler-452 b.",
+   "rests_on": "design",
+   "evidence": "The name of the stop."
+  },
+  {
+   "says": "It gets less than half the light we get.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/space/shipped.test.ts, \"say true things of the far planets on the way\""
+  },
+  {
+   "says": "Its star is much like ours, and its year lasts 385 days.",
+   "rests_on": "source",
+   "evidence": "Berger and others 2020: 5,900 K, where the Sun has 5,772; the year is tested in shipped.test.ts."
+  },
+  {
+   "says": "Astronomers still argue about whether it is there at all.",
+   "rests_on": "source",
+   "evidence": "Mullally and others 2018, AJ 155, 210, on whether Kepler-452 b can be confirmed; NASA's Exoplanet Archive marks it as questioned (systems.json, doubt), checked by shipped.test.ts."
+  },
+  {
+   "says": "Nobody has seen the face of any of these worlds.",
+   "rests_on": "source",
+   "evidence": "All were found by the dimming of their star. None shows a disc in any telescope."
+  },
+  {
+   "says": "About half of the weights there, and a quarter of the widths, are worked out by a rule and not measured.",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/far-planets.md, from the archive's own marks."
+  },
+  {
+   "says": "Planets of stars farther than 90 light years: the same archive, with the paper behind each planet on its card.",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/far-planets.md; the Sources tab names the papers."
+  },
+  {
+   "says": "Many sizes come from Berger and others (2020), Astronomical Journal 160, 108, and Bonomo and others (2017), Astronomy and Astrophysics 602, A107.",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/far-planets.md"
+  },
+  {
+   "says": "Names and years come from Rowe and others (2014), Astrophysical Journal 784, 45, Morton and others (2016), Astrophysical Journal 822, 86, and Weiss and others (2018), Astronomical Journal 155, 48.",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/far-planets.md"
+  },
+  {
+   "says": "The two million stars of the 3D view: Gaia DR3, by the Gaia Collaboration (2023), Astronomy and Astrophysics 674, A1.",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/star-tiles.md: 2,146,518 stars in tiles.json."
+  },
+  {
+   "says": "How bright they look to an eye is worked out after Riello and others (2021), Astronomy and Astrophysics 649, A3.",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/star-tiles.md"
+  },
+  {
+   "says": "Voids: Tully and others (2019), Astrophysical Journal 880, 24; Kirshner and others (1987), Astrophysical Journal 314, 493; Kopylov and Kopylova (2002), Astronomy and Astrophysics 382, 389; Pustilnik and others (2019), Monthly Notices of the Royal Astronomical Society 482, 4329; and Douglass and others (2023), Astrophysical Journal Supplement 265, 7.",
+   "rests_on": "source",
+   "evidence": "The credits in voids.json."
+  },
+  {
+   "says": "More sizes, tilts and types of galaxies: the Siena Galaxy Atlas 2020, by Moustakas and others (2023), Astrophysical Journal Supplement 269, 3, through NOIRLab's Astro Data Lab.",
+   "rests_on": "source",
+   "evidence": "The credits in faces.json."
+  },
+  {
+   "says": "Department of Energy, Office of Science, Office of High Energy Physics under Award Number DE-SC0020086 and from the National Science Foundation under grant AST-1616414.",
+   "rests_on": "source",
+   "evidence": "The credit the atlas asks for, word for word."
+  },
+  {
+   "says": "Walmsley and others (2023), Monthly Notices of the Royal Astronomical Society 526, 4768.",
+   "rests_on": "source",
+   "evidence": "The credits in faces.json."
   }
  ]
 }

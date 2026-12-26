@@ -8,8 +8,9 @@
 //   a curve whose distance from the centre grows by the same factor for every degree you go
 //   round, with one place where the winding changes. They were measured only on our side of the
 //   galaxy: gas behind the centre is too far for the method. To draw a whole galaxy we carry each
-//   arm on past its measured end at 10 degrees, the average winding, and draw that part at a
-//   lower strength. So the near side is measurement and the far side is a guess in the same
+//   arm on past its measured end at 12 degrees, about the average winding, and draw that part at a
+//   lower strength. Two of the arms, Perseus and Scutum-Centaurus, hold most of the stars; in the others
+//   there is mostly gas (Churchwell et al. 2009, PASP 121, 213), so those are drawn weaker. So the near side is measurement and the far side is a guess in the same
 //   style. The picture is polar (angle across, distance up), so one row is one circle, and the
 //   shader reads it once per step instead of working out seven curves.
 export type Arm = { readonly name: string; readonly range: readonly [number, number]; readonly kink: number; readonly kpc: number; readonly before: number; readonly after: number; readonly width: number };
@@ -23,8 +24,8 @@ export const ARMS: readonly Arm[] = [
   { name: "Outer", range: [-16, 71], kink: 18, kpc: 12.24, before: 3.0, after: 9.4, width: 0.65 },
 ];
 export const KLY_PER_KPC = 3.26156;
-/** The winding used where no arm has been measured, in degrees. */
-export const GUESSED_PITCH = 10;
+/** The winding used where no arm has been measured, in degrees: about the mean of the measured stretches. */
+export const GUESSED_PITCH = 12;
 const RAD = Math.PI / 180;
 
 /** Distance from the centre in kiloparsecs at `beta` degrees round (0 towards the Sun, growing the way the galaxy turns). */
@@ -37,6 +38,7 @@ export function armRadius(arm: Arm, beta: number): number {
 
 export const ARM_MAP = { angles: 512, radii: 256, edgeKly: 60 } as const;
 
+const MAIN: ReadonlySet<string> = new Set(["Perseus", "Scutum-Centaurus"]);
 /** Red: young stars in the arms. Green: dust, on each arm's inner side. Blue: how much of it was measured. */
 export function armMap(): Uint8Array {
   const { angles, radii, edgeKly } = ARM_MAP;
@@ -54,7 +56,7 @@ export function armMap(): Uint8Array {
         const known = beta >= arm.range[0] && beta <= arm.range[1];
         // An arm fades as it winds on: a real one does not go round for ever.
         const beyond = Math.max(arm.range[0] - beta, beta - arm.range[1], 0);
-        const strength = (known ? 1 : 0.85 * Math.exp(-Math.max(0, beyond - 170) / 90)) * (short ? 0.6 : 1);
+        const strength = (known ? 1 : 0.85 * Math.exp(-Math.max(0, beyond - (MAIN.has(arm.name) ? 200 : 90)) / 45)) * (short ? 0.6 : MAIN.has(arm.name) ? 1 : 0.55);
         if (strength < 0.03) continue;
         // Reid et al. find arms widen outward by about 36 parsecs for each kiloparsec.
         const width = (arm.width + (known ? 0 : 0.036 * Math.max(0, kpc - arm.kpc))) * 1.25;

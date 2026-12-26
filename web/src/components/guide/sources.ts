@@ -8,17 +8,21 @@
 //   and the engine read. What is worked out by us says from what, and what is a guess says so:
 //   a list of sources that leaves out the guesses would be worse than none.
 import { describeStar, figureInput, loadPanelData, type PanelData } from "../panel";
-import { fetchSource } from "../../lib/data";
+import { fetchSource, type Planet } from "../../lib/data";
 import { DEEP_BASE, loadDeepSky } from "../../lib/deep";
 import type { DeepLayer } from "../../lib/deep/deep";
 import { formatLy } from "../../lib/render";
 import type { Target } from "../../lib/space/engine";
+import { length } from "../../lib/space/frame";
+import { QUESTIONS, type Face, type Question } from "../../lib/space/models/faces";
 import { bodyNamed } from "../../lib/space/worlds";
 import { refsFor, type Cited, type RefId } from "../../lib/guide/cite";
 import type { Entry } from "../../lib/guide/articles";
+import { GALAXIES } from "../../lib/guide/kinds";
 import { PAIR_COLUMNS, pairOf } from "../../lib/guide/pairs";
 import { deepRow, numbersOf, SHINES, type World } from "../../lib/guide/subject";
 
+const ORBIT = "Name and orbit: ";
 const line = (what: string, value: string, from: string, ...refs: readonly RefId[]): Cited => ({ what, value, from, refs });
 const about = (x: number, figures = 2): string => (x >= 1e6 ? formatLy(Number(x.toPrecision(figures))) : Number(x.toPrecision(figures)).toLocaleString("en-GB"));
 const lightYears = (ly: number): string => `about ${about(ly, 3)} light years`;
@@ -49,14 +53,7 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
     const p = u.planetsOf(t.row)[t.index];
     const from = "NASA Exoplanet Archive, table of composite parameters";
     const star = starLines(w, t.row, await loadPanelData(w.stars, w.source)).filter((l) => l.what === "How far away");
-    return [
-      ...(p.radiusEarth === null ? [] : [line("Width", `${about(p.radiusEarth)} times the Earth's`, p.method === "Transit" ? from : `${from}. This planet was found by "${p.method}", so its width is worked out from its weight`, "exoplanets")]),
-      ...(p.massEarth === null ? [] : [line("Weight", `${about(p.massEarth)} times the Earth's`, `${from}${p.method === "Radial Velocity" ? ". For a planet found by its star's wobble this is the least it can weigh, unless its tilt is known" : ""}`, "exoplanets")]),
-      ...(p.periodD === null ? [] : [line("Its year", `${about(p.periodD, 3)} days`, from, "exoplanets")]),
-      ...(p.kelvin === null ? [] : [line("Warmth without air", `${about(p.kelvin, 3)} K`, from, "exoplanets")]),
-      line("Found by", `${p.method}${p.year === null ? "" : `, ${Math.round(p.year)}`}`, from, "exoplanets"),
-      ...star.map((l) => ({ ...l, what: "How far away its star is" })),
-    ];
+    return [...planetLines(p, from, from, from), ...star.map((l) => ({ ...l, what: "How far away its star is" }))];
   }
   if (t.kind === "body" || t.kind === "sun") {
     const b = t.kind === "body" ? bodyNamed(t.name)! : null;
@@ -79,11 +76,11 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
       line("Width of the star", `${about(sleeper.star.radiusSuns)} times the Sun's`, f.width, ...refsFor(f.width)),
     ];
   }
-  if (sleeper !== null) return [
-    line("How far away", lightYears(sleeper.ly), "Gaia DR4, orbits of black holes and their stars", "gaia4"),
-    line("Weight", `${about(sleeper.suns)} Suns, between ${about(sleeper.between[0])} and ${about(sleeper.between[1])}`, "Gaia DR4, orbits of black holes and their stars", "gaia4"),
-    line("Once round", `${about(sleeper.days, 4)} days`, "Gaia DR4, orbits of black holes and their stars", "gaia4"),
-  ];
+  if (sleeper !== null) return ([
+    ["How far away", lightYears(sleeper.ly)],
+    ["Weight", `${about(sleeper.suns)} Suns, between ${about(sleeper.between[0])} and ${about(sleeper.between[1])}`],
+    ["Once round", `${about(sleeper.days, 4)} days`],
+  ] as const).map(([what, value]) => line(what, value, "Gaia DR4, orbits of black holes and their stars", "gaia4"));
   if (t.kind === "field") return [
     line("The picture", "every galaxy cut out of one photograph", "Hubble Ultra Deep Field", "hudf"),
     line("How far away", lightYears(u.fieldFacts(t.index)?.ly ?? NaN), "Rafelski and others 2015, from its spectrum or its colours", "field"),
@@ -94,6 +91,48 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
     const wide = c.long === null ? "" : `${about(c.long, 3)}${c.short !== null && c.short !== c.long ? ` by ${about(c.short, 3)}` : ""} arcminutes on the sky`;
     const lines = [["ly", "How far away", `${lightYears(c.ly)}, give or take ${Math.max(1, Math.round(c.off * 100))}%`], ["long", "Width", wide], ["age", "Age", `about ${about(c.age ?? NaN)} years`], ["kelvin", "Its hottest star", `about ${about(c.kelvin ?? NaN, 3)} K`], ["shell", "Kind of shell", c.shell === "F" ? "filled by the wind of a dead star" : c.shell === "C" ? "a shell with a dead star's wind in it" : "a hollow shell"]] as const;
     return lines.flatMap(([field, what, value]) => (c.from.has(field) ? [line(what, value, c.from.get(field)!, ...refsFor(c.from.get(field)!))] : []));
+  }
+  if (t.kind === "far") {
+    const [n, more] = [u.farNumbers(t), await u.farAbout(t)];
+    if (n === null || more === null) return [];
+    return [
+      line("How far away", `${lightYears(length(u.placeOf(t)))}, give or take ${Math.max(1, Math.round(more.off * 100))}%${more.doubtful ? ". Gaia's own checks doubt this one" : ""}`, `Gaia DR3 ${more.id}, from its parallax`, "gaia3"),
+      line("Brightness", `magnitude ${more.mag.toFixed(1)} in Gaia's broad band`, `Gaia DR3 ${more.id}`, "gaia3"),
+      ...(n.measured ? [line("Surface", `about ${about(n.kelvin, 2)} K`, "worked out by us from its colour in Gaia DR3", "gaia3")] : []),
+    ];
+  }
+  if (t.kind === "host" || t.kind === "world") {
+    const host = u.hosts[t.kind === "host" ? t.index : t.host];
+    if (host === undefined) return [];
+    // The first paper is the one of the size. Others say in front what they gave: "Name and orbit: …".
+    const cite = (from: string | undefined, ...rows: readonly (readonly [string, number | null, string])[]): Cited[] =>
+      from === undefined ? [] : rows.flatMap(([what, value, unit]) => (value === null ? [] : [line(what, `${about(value, 3)} ${unit}`, from, ...refsFor(from))]));
+    if (t.kind === "host") return [
+      line("How far away", lightYears(host.ly), host.gaia === null ? "NASA Exoplanet Archive" : `Gaia DR3 ${host.gaia}, from its parallax`, host.gaia === null ? "exoplanets" : "gaia3"),
+      ...cite(host.from[0], ["Width", host.radius, "times the Sun's"], ["Weight", host.mass, "times the Sun's"], ["Surface", host.unseen ? null : host.heat, "K"]),
+    ];
+    const p = host.planets[t.index];
+    // The list says which paper gave the width, and for some the weight or the year. For the rest it names the papers together.
+    const [first, ...others] = p.from.filter((f) => !f.startsWith("Name"));
+    const all = p.radiusEarth === null ? p.from : others;
+    const rest = all.length < 2 ? (all[0] ?? first) : `One of these: ${all.join("; ")}`;
+    const weighed = first?.startsWith("Bonomo") ? first : rest;
+    return [
+      ...planetLines(p, first, weighed, p.from.find((f) => f.startsWith(ORBIT))?.slice(ORBIT.length) ?? weighed),
+      ...cite(first?.startsWith("Berger") ? first : weighed, ["From its star", p.au, "times the Earth's distance from the Sun"]),
+    ];
+  }
+  if (t.kind === "void") {
+    const v = u.voids[t.index];
+    return v === undefined ? [] : [
+      line("How far away", `${lightYears(v.ly)}, to its middle`, v.source, ...refsFor(v.source)),
+      line("Width", lightYears(2 * v.radiusLy), v.source, ...refsFor(v.source)),
+      ...(v.crowd === null ? [] : [line("Galaxies in it", `${Math.round(v.crowd * 100)}% of the usual number for its size`, "Our own count on this map, inside it and in a shell round it")]),
+    ];
+  }
+  if (t.kind === "pgc") {
+    const g = u.outerFacts(t.pgc);
+    return g === null ? [] : shapeLines(g.radiusLy, g.kind, u.faceOf(t));
   }
   if (t.kind === "scene" || t.kind === "own") return [];
   return deepLines(t, w, await newcomers());
@@ -132,9 +171,36 @@ function deepLines(t: Target & { kind: "deep" | "mark" }, w: World, added: DeepL
   ];
   return [
     far,
-    ...(radius === null ? [] : [line("Width of its bright disc", lightYears(2 * radius), "HyperLEDA's width on the sky, at the distance above", "leda")]),
-    ...(type === 0 ? [] : [line("Type and tilt", ["", "round", "lens-shaped", "spiral", "barred spiral", "no clear shape"][type] ?? "", "HyperLEDA, or the RC3 catalogue (de Vaucouleurs and others 1991) where that has none", "leda")]),
+    ...shapeLines(radius, type, u.faceOf(t)),
     ...holeLine,
+  ];
+}
+/** Width, type and what the photograph shows of a galaxy, each with who said so. */
+function shapeLines(radius: number | null, type: number, face: Face): Cited[] {
+  const program = "Judged from its photograph by the program Zoobot";
+  const said = (q: Question, what: string): Cited[] => {
+    const a = face[q];
+    return a === undefined ? [] : [line(what, QUESTIONS[q][a.answer - 1], `${program}, which expects ${a.sure} of 100 people to agree`, "zoobot")];
+  };
+  const atlas = ["The Siena Galaxy Atlas", "siena"] as const;
+  const by: readonly [string, RefId] = face.kindBy === "program" ? [program, "zoobot"] as const : face.kindBy === "atlas" ? atlas : ["HyperLEDA, or the RC3 catalogue (de Vaucouleurs and others 1991) where that has none", "leda"] as const;
+  const [list, ref] = face.widthBy === "atlas" ? atlas : ["HyperLEDA", "leda"] as const;
+  return [
+    ...(radius === null ? [] : [line("Width of its bright disc", lightYears(2 * radius), `${list}'s width on the sky, at the distance our map has for it`, ref)]),
+    ...(type === 0 ? [] : [line("Type", GALAXIES[type] ?? "", by[0], by[1])]),
+    ...said("arms", "Arms"), ...said("bar", "Bar"), ...said("merging", "Pulled out of shape"),
+  ];
+}
+/** A planet's numbers, and what each rests on: the width, the weight, the year. */
+function planetLines(p: Planet, width: string, weight: string, year: string): Cited[] {
+  const byRule = ". Not measured: a rule of the archive gives it";
+  const row = (what: string, x: number | null, unit: string, from: string, more = ""): Cited[] => (x === null ? [] : [line(what, `${about(x, 3)} ${unit}`, from + more, ...refsFor(from))]);
+  return [
+    ...row("Width", p.radiusEarth, "times the Earth's", width, p.widthByRule ? byRule : ""),
+    ...row("Weight", p.massEarth, "times the Earth's", weight, p.weightByRule ? byRule : p.atLeast ? ". The least it can weigh: its star's wobble tells no more" : ""),
+    ...row("Its year", p.periodD, "days", year),
+    ...row(p.warmSeen ? "Warmth of its glow" : "Warmth without air", p.kelvin, "K", p.warmSeen ? weight : "Its star's light"),
+    line("Found by", `${p.method}${p.year === null ? "" : `, ${p.year}`}`, `NASA Exoplanet Archive${p.doubt ? ". A published paper questions this planet" : ""}`, "exoplanets"),
   ];
 }
 /** The collection a weight was read in, or the paper itself where we know it. */

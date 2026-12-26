@@ -43,13 +43,19 @@ describe("a galaxy's recipe", () => {
   });
   it("fills only what the list leaves open", () => {
     const listed = Int8Array.from([10, 20, 120, 55, 33, 0, 0, 0, 0, 0, 0, 0, 127, 40, 0]);
-    const full = fillGaps(listed, () => 1);
+    const full = fillGaps(listed, () => 1, () => 3e8);
     expect([...full.slice(0, 5)]).toEqual([...listed.slice(0, 5)]);
     expect([...full.slice(10, 14)]).toEqual([...listed.slice(10, 14)]);
     expect(full[8]).toBeGreaterThan(0);
     expect(full[9]).toBeGreaterThan(9);
     expect(full[14]).toBeGreaterThan(9);
     expect(Math.hypot(full[5], full[6], full[7])).toBeCloseTo(127, -1);
+  });
+  it("guesses a dwarf, not a giant nobody noticed, where one near us has no listed size", () => {
+    const near = fillGaps(new Int8Array(5), () => 1, () => 2.6e6);
+    expect(100 * 10 ** (near[3] / 20)).toBeLessThan(1_000);
+    expect([11, 50]).toContain(near[4]);
+    expect(100 * 10 ** (fillGaps(new Int8Array(5), () => 1, () => 3e8)[3] / 20)).toBeGreaterThan(25_000);
   });
   it("dims the glare smoothly on the way in, and never to nothing", () => {
     for (const kind of [1, 2, 3, 4, 5]) {

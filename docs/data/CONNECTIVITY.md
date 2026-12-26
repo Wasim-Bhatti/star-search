@@ -18,6 +18,12 @@ All anonymous and read-only, one at a time, by `python -m starsearch.mapdata.mea
 | VizieR, Harvard mirror | ten tables for the nebulae ([sources/nebulae.md](sources/nebulae.md)) | 200. Three times the answer was a page of regrets with status 200, which reads as an empty table; asking again worked. `nebulae.py` refuses an empty table |
 | VizieR, Harvard mirror | `J/ApJ/893/47`, `J/AJ/144/4`, `VII/237`, `J/ApJ/944/94/table2` ([sources/neighbours.md](sources/neighbours.md)) | 200. Without `/table2` the last one answered with its table of groups instead of galaxies |
 | VizieR, Harvard mirror | `J/A+A/675/A199/lmxbcat`, `J/A+A/671/A149/tablea`, `J/A+A/442/1135/hmxb` ([sources/feeding.md](sources/feeding.md)) | 200. A fourth, `J/A+A/684/A124/lmxbcat`, answered too, with two black holes in the wrong place |
+| Gaia archive (ESA), as jobs | `gaiadr3.gaia_source` in slices of brightness ([sources/star-tiles.md](sources/star-tiles.md)) | COMPLETED in about 10 s a slice on 2026-12-26. `gaiadr4.gaia_source` ran past the limit of 60 s each time that day. Without `MAXREC`, 50,000 rows and no warning |
+| VizieR, Harvard mirror | `J/A+A/649/A6/table1c`, `J/MNRAS/482/4329/table1`, `J/ApJS/265/7/table1` | 200 on 2026-12-26 |
+| VizieR, Harvard mirror | `VII/237/pgc`, every galaxy with a width ([sources/galaxy-shapes.md](sources/galaxy-shapes.md)) | 200 on 2026-12-26: 939,544 rows, 78 MB in 65 s |
+| VizieR, Harvard mirror | `J/AJ/160/108/table1`, `J/AJ/159/280/table2`, `J/A+A/602/A107`, `J/ApJ/784/45/table3`, `J/ApJ/822/86/table6`, `J/AJ/155/48/table1`, `J/ApJS/210/20/table1`; and `I/355/gaiadr3` with lists of 20 places by POST ([sources/far-planets.md](sources/far-planets.md)) | 200 on 2026-12-26. About two seconds a place, so 1,600 stars took a quarter of an hour with three lists at once. VizieR's query service (`tapvizier`) cut the line twice |
+| NASA Exoplanet Archive | `pscomppars`, 30 columns ([sources/far-planets.md](sources/far-planets.md)) | 200 on 2026-12-26: 6,488 planets, 7 MB in 2 s |
+| Astro Data Lab (NOIRLab), TAP | `sga2020.ellipse` and `sga2020.zoobot`, whole ([sources/galaxy-shapes.md](sources/galaxy-shapes.md)) | 200 on 2026-12-26: 383,620 rows each, in 20 s to 2 minutes. Two of the first tries came back with status 200 and an XML page that says the service is busy |
 | Mamajek's own page, `www.pas.rochester.edu` | the table of temperatures | Refused by this workspace's network. The published table is at VizieR, J/ApJS/208/9 |
 
 ## 2026-12-14, later: TIC joins, TESS coverage, fixtures

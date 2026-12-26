@@ -13,11 +13,21 @@ import type { StarLook } from "./gl/bodies";
 import type { Vec3 } from "./frame";
 
 export type StarNumbers = { readonly kelvin: number; readonly radiusSuns: number; readonly lightSuns: number };
-export type StarKind = "white dwarf" | "red dwarf" | "orange dwarf" | "Sun-like star" | "white star" | "blue star" | "subgiant" | "giant" | "supergiant";
+
+/** True brightness in Suns, in the yellow-green light that magnitudes here are measured in. */
+export const sunsOf = (M: number): number => 10 ** (-0.4 * (M - 4.83));
+/** All the light of a star in Suns, from its absolute magnitude: hot and cool stars give much of theirs where eyes see nothing. A fit to the usual correction, within about a fifth from 3,300 to 30,000 kelvin (Reed 1998, JRASC 92, 36). */
+export const allLight = (mag: number, kelvin: number): number => {
+  const x = Math.log10(Math.max(3300, Math.min(50_000, kelvin))) - 4;
+  const unseen = -8.499 * x ** 4 + 13.421 * x ** 3 - 8.131 * x ** 2 - 3.901 * x - 0.438;
+  return 10 ** (-0.4 * (mag + unseen - 4.74));
+};
+export type StarKind = "pulsar" | "white dwarf" | "red dwarf" | "orange dwarf" | "Sun-like star" | "white star" | "blue star" | "subgiant" | "giant" | "supergiant";
 
 /** Mass in Suns, estimated from light: L grows as about M to the 3.5 for hydrogen-burning stars. */
 export function massGuess(s: StarNumbers): number {
   const kind = kindOf(s);
+  if (kind === "pulsar") return 1.4;
   if (kind === "white dwarf") return 0.6;
   if (kind === "giant" || kind === "subgiant") return Math.min(4, Math.max(1.1, 1.1 * s.lightSuns ** 0.12));
   if (kind === "supergiant") return Math.max(8, 1.6 * s.lightSuns ** 0.21);
@@ -26,6 +36,7 @@ export function massGuess(s: StarNumbers): number {
 
 export function kindOf(s: StarNumbers): StarKind {
   const { kelvin: T, radiusSuns: R, lightSuns: L } = s;
+  if (R < 1e-3) return "pulsar";
   if (R < 0.08 && T > 3800) return "white dwarf";
   if (L > 12_000 && R > 15) return "supergiant";
   // The widest a hydrogen-burning star of this temperature gets, before we call it swollen.
@@ -55,7 +66,7 @@ export function starLook(s: StarNumbers, seed: number): StarLook {
   // true size and only appear when you come close.
   const cells = across > 500 ? Math.min(900, across) : Math.max(2.2, Math.min(46, across ** 0.6 * 0.9));
   // Real rule: gas boils at the surface of stars cooler than about 7,500 K; hotter ones are still.
-  const boil = kind === "white dwarf" ? 0.03 : (1 - between(s.kelvin, 6400, 8200)) * (kind === "giant" || kind === "supergiant" ? 1.15 : 0.75) + 0.02;
+  const boil = kind === "pulsar" || kind === "white dwarf" ? 0.03 : (1 - between(s.kelvin, 6400, 8200)) * (kind === "giant" || kind === "supergiant" ? 1.15 : 0.75) + 0.02;
   // Real rule: small, cool stars are the most spotted; giants and hot stars show few.
   const spots = kind === "red dwarf" ? 0.85 : kind === "orange dwarf" ? 0.6 : kind === "Sun-like star" ? 0.1 : kind === "subgiant" ? 0.2 : kind === "giant" ? 0.12 : 0;
   return {
@@ -66,7 +77,7 @@ export function starLook(s: StarNumbers, seed: number): StarLook {
     // Real rule: the edge is darker, by about 60% of the light for the Sun, more for cooler stars.
     dark: 0.72 - 0.42 * between(s.kelvin, 3500, 12_000),
     seed,
-    corona: kind === "white dwarf" ? 0.35 : kind === "supergiant" ? 1.5 : kind === "blue star" ? 1.35 : 1,
+    corona: kind === "pulsar" || kind === "white dwarf" ? 0.35 : kind === "supergiant" ? 1.5 : kind === "blue star" ? 1.35 : 1,
     ragged: boil * (spots > 0 ? 1 : 0.4),
     // Bent on purpose: a blue star gives 100 times the light of a red one for its size, and drawn
     // truly one of them would always be a blank white or black disc.
@@ -75,6 +86,7 @@ export function starLook(s: StarNumbers, seed: number): StarLook {
 }
 
 export const KIND_WORDS: Record<StarKind, string> = {
+  pulsar: "Pulsar: the crushed core of a heavy star that exploded. It is as wide as a city, heavier than the Sun, and spins like a top.",
   "white dwarf": "White dwarf: the hot, bare core that a dead star leaves behind. About as big as the Earth.",
   "red dwarf": "Red dwarf: small, cool and careful with its fuel. Most stars are like this, and none can be seen with the eye alone.",
   "orange dwarf": "Orange dwarf: a little smaller, cooler and longer-lived than the Sun.",

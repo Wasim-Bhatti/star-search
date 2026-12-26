@@ -14,7 +14,21 @@ export type Planet = {
   readonly massEarth: number | null;
   /** How warm it would be with no air, in kelvin. */
   readonly kelvin: number | null;
+  // Marks of doubt, there only where they are true.
+  /** Its width was worked out from its weight by a rule, or its weight from its width. Nobody measured it. */
+  readonly widthByRule?: true;
+  readonly weightByRule?: true;
+  /** Its weight is the least it can have: from its star's wobble alone one learns no more. */
+  readonly atLeast?: true;
+  /** A published paper questions this planet. */
+  readonly doubt?: true;
+  /** `kelvin` was seen in the planet's own glow. */
+  readonly warmSeen?: true;
 };
+/** Whether its width was seen, as a dip in its star's light. The width of a planet known only by its glow comes from a model. */
+export const widthSeen = (p: Planet): boolean => p.radiusEarth !== null && p.widthByRule !== true && p.method !== "Imaging";
+/** A mark that is there only when it is true. */
+export const mark = (x: unknown): true | undefined => (x === true ? true : undefined);
 export type Planets = ReadonlyMap<number, readonly Planet[]>;
 
 const FILE = "planets.json";
@@ -42,6 +56,7 @@ export function parsePlanets(json: unknown): Planets {
           radiusEarth: figure(p.radius_earth, "radius_earth", 1e4),
           massEarth: figure(p.mass_earth, "mass_earth", 1e6),
           kelvin: figure(p.temperature_k ?? null, "temperature_k", 1e5),
+          widthByRule: mark(p.radius_by_rule), weightByRule: mark(p.mass_by_rule), atLeast: mark(p.mass_at_least),
         };
       }),
     );

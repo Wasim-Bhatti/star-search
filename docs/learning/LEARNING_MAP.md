@@ -179,6 +179,32 @@ nothing else changed.
 | 108 | `web/src/lib/guide/articles.ts`, `web/src/lib/guide/subject.ts` and `web/src/lib/guide/logbook.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Many small files found by a hash; one question asked of a dozen kinds of targets; reading back what may have been tampered with |
 | 109 | `web/src/components/guide/CardTabs.tsx`, `web/src/components/guide/Logbook.tsx`, `web/src/components/guide/Watcher.tsx` and `web/src/components/guide/sources.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [space.md, "The guide"](../product/specs/space.md) | | A part of the page fetched after the first picture; a watcher that needs nobody else to know about missions |
 | 110 | `web/src/lib/space/feeding.ts` and `feeding.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | From nine measured numbers to a star, a stream and a disc; colours that go by what is in view, because no screen can show the true range |
+| 111 | `web/src/components/space/Face.tsx`, `Card.tsx`, `Voyage.tsx` and `look.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | A page that loads its controls after its first picture; one thing asked of the reader at a time |
+| 112 | `web/src/components/space/aura.ts` and `readings.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | A colour and three numbers that come from the measurements, not from a designer |
+| 113 | `web/src/components/space/depth.ts` and `depth.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | A logarithmic scale from the Earth to the oldest light, on which each step is about as long as the last |
+| 114 | `web/src/components/guide/Atlas.tsx`, `Happening.tsx` and `web/src/lib/guide/wonders.ts`, `progress.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Progress that is kept in the browser only, and a next step chosen by distance |
+| 115 | `web/src/lib/guide/events.ts` and `experience.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Why a meteor shower comes back at an angle of the Earth's orbit and not at a date |
+| 116 | `web/src/components/space/voice.ts`, `sound.ts` and `voice.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Sound made from measured numbers with the browser's own audio parts |
+| 117 | `web/src/components/space/crowd.ts` and `crowd.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Empty, usual and never looked at: three things that all look black |
+| 118 | `src/starsearch/mapdata/dust.py`, `web/src/lib/space/dust.ts` and `tests/test_dust.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [dust.md](../data/sources/dust.md) | | Packing numbers that differ a thousandfold into one byte; adding up dust along a line |
+| 119 | `src/starsearch/mapdata/density.py`, `web/src/lib/space/crowding.ts`, `tests/test_density.py` and `crowding.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [density.md](../data/sources/density.md); STUDY: "Empty, or not looked at" | | How to tell a void from the edge of a survey |
+| 120 | `web/src/lib/space/startiles.ts` and `startiles.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; STUDY: "Loading only the stars you could see" | | An octree, and why a dark box may be skipped whole |
+| 121 | `web/src/lib/space/gl/steady.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; STUDY: "Keeping the last picture" | | A sharp turning picture for a sixth of the work |
+| 122 | `web/src/lib/space/gl/milky.ts`, `gl/baked.ts` and `galactic.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | The Milky Way as a body one flies through: which part is measured and which is a guess; working out once what never changes |
+| 123 | `web/src/lib/space/gl/web.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Glow, hollows and the hatched veil of the unknown |
+| 124 | `web/src/lib/space/systems.ts` and `systems.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | A planet's place from the length of its year, and what is not known about its orbit |
+| 125 | `web/src/lib/space/voids.ts` and `voids.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [voids.md](../data/sources/voids.md) | | Which empty room a place is in, and why two of the balls in the list are wrong about us |
+| 126 | `web/src/lib/space/outer.ts` and `outer.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Two lists that work as one, and a link that outlives the file it points into |
+| 127 | `web/src/lib/space/models/faces.ts` and `faces.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [galaxy-shapes.md](../data/sources/galaxy-shapes.md) | | Answers that carry how sure they are, and a model that guesses only the rest |
+| 130 | `src/starsearch/mapdata/startiles.py` and `tests/test_startiles.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [star-tiles.md](../data/sources/star-tiles.md) | | An octree: cutting space into cubes that each keep their brightest, so that two million stars load only where they can be seen; matching two lists by moving stars to the same date |
+| 131 | `src/starsearch/mapdata/voids.py` and `tests/test_voids.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [voids.md](../data/sources/voids.md) | | Checking a published list against data of our own, and leaving out what fails; putting old distances on today's scale |
+| 132 | `src/starsearch/data/gaiajobs.py`, `src/starsearch/data/gaiastars.py` | PLUMBING | 2026-12-26 | Their headers | | Asking a busy archive for millions of rows, in slices that are cut in two when they take too long |
+| 133 | `src/starsearch/mapdata/galaxyshapes.py` and `tests/test_galaxyshapes.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [galaxy-shapes.md](../data/sources/galaxy-shapes.md) | | Joining two lists by place on the sky, and working out how often a match is chance; from an ellipse on a photograph to a disc in space |
+| 134 | `src/starsearch/mapdata/systems.py` and `tests/test_systems.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [far-planets.md](../data/sources/far-planets.md) | | Reading several papers into one kind of row; how warm a dark ball gets at a distance from its star; checking data from two sources with Kepler's third law |
+| 135 | `src/starsearch/data/gaiafind.py` | PLUMBING | 2026-12-26 | Its header | | Asking for many places at once, and picking the star that is meant |
+| 136 | `src/starsearch/mapdata/nasaplanets.py` and `tests/test_nasaplanets.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [far-planets.md](../data/sources/far-planets.md) | | Joining two lists that disagree, and deciding which one wins for which number; telling a measurement from a rule of thumb; the usual light of a star from its weight |
+| 137 | `src/starsearch/mapdata/galaxyfaces.py` and `tests/test_galaxyfaces.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [galaxy-shapes.md](../data/sources/galaxy-shapes.md) | | When to believe what a trained program says: checking it against known answers, and keeping its doubt beside each answer; a step that can be run twice |
+| 138 | `src/starsearch/data/datalab.py` | PLUMBING | 2026-12-26 | Its header | | An error that comes with "200 OK" |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -257,8 +283,25 @@ above.
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-26** `galaxyfaces.py` and its test, new: SUPPORTING (they decide what kind a galaxy is drawn
+  as, and when a program's judgement counts). `datalab.py`, new: PLUMBING. Proposed; Wasim to confirm
+  or raise.
+- **2026-12-26** `nasaplanets.py` and its test, new: SUPPORTING (they decide which planets exist on the
+  map, and which of their numbers count as measured). Proposed; Wasim to confirm or raise.
+- **2026-12-26** `systems.py` and its test, new: SUPPORTING (they decide which far planets exist on the
+  map, and round which star). `gaiafind.py`, new: PLUMBING. Proposed; Wasim to confirm or raise.
+- **2026-12-26** `galaxyshapes.py` and its test, new: SUPPORTING (they decide how wide a galaxy is drawn
+  and how it leans). Proposed; Wasim to confirm or raise.
+- **2026-12-26** `startiles.py`, `voids.py` and their tests, new: SUPPORTING (they decide which stars
+  and voids a visitor sees). `gaiajobs.py` and `gaiastars.py`, new: PLUMBING (they ask and keep
+  answers, and change none). Proposed; Wasim to confirm or raise.
 - **2026-12-25** `web/src/lib/space/feeding.ts` and its test, new: SUPPORTING (they decide what a feeding
   black hole looks like). No CORE code. Proposed by the worker; Wasim to confirm or raise.
+- **2026-12-26** The new page: `components/space/` (`Face`, `Card`, `Rail`, `Readings`, `Voyage`, `aura`, `depth`,
+  `look`, `progress`, `readings`), `components/guide/` (`Atlas`, `Happening`) and `lib/guide/` (`events`,
+  `progress`, `wonders`, `experience.test`). SUPPORTING where they decide what a visitor is told;
+  `Rail.tsx`, `Readings.tsx`, `Happening.tsx`, `progress.ts` of the page are PLUMBING. No CORE code. Proposed by the
+  agent that wrote them; Wasim to confirm or raise.
 - **2026-12-25** `feeding.py` and `test_feeding.py`, new: SUPPORTING (they decide which feeding black
   holes exist on the map, and where). No CORE code. Row 100, because two open branches use 92 to 99.
   Proposed by the worker; Wasim to confirm or raise.

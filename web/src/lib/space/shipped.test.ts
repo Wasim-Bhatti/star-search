@@ -15,6 +15,8 @@ import { SCENE_WORDS } from "../../components/space/facts";
 import { dot, unit } from "./camera";
 import { length, magnitudeAt, minus, place, seenFrom, SUN_ABSOLUTE_MAG, type Vec3 } from "./frame";
 import { loadSpace, parseSpaceIndex, type SpaceIndex } from "./universe";
+import { parseHosts } from "./systems";
+import { parseVoids } from "./voids";
 import { bodyPlace, BODIES } from "./worlds";
 import { LY_PER_AU } from "./planets";
 
@@ -24,6 +26,8 @@ const bytes = (p: string): ArrayBuffer => new Uint8Array(readFileSync(at(p))).bu
 const { near } = json("space/measured.json") as { near: { name: string }[] };
 const feeding = json("space/feeding.json") as { list: { name: string }[] };
 const clouds = json("space/nebulae.json") as { list: { name: string }[] };
+const voids = parseVoids(json("space/voids.json"));
+const hosts = parseHosts(json("space/systems.json"));
 const names = ["glon_deg", "glat_deg", "dist_pc", "dist_class", "mag", "teff_k", "star_id", "hip"] as const;
 const stars = decodeCatalogue(json("map/stars/columns.json"), Object.fromEntries(names.map((n) => [n, bytes(`map/stars/${n}.bin`)])));
 const index: SpaceIndex = parseSpaceIndex(json("space/space.json"));
@@ -69,7 +73,22 @@ describe("the shipped 3D files", () => {
         if ("hip" in s.to) expect(length(hip(s.to.hip)), String(s.to.hip)).toBeGreaterThan(1);
         else if ("mark" in s.to) expect([...index.landmarks, ...near, ...feeding.list].map((m) => m.name)).toContain(s.to.mark);
         else if (s.to.kind === "nebula") expect(s.say).toContain(clouds.list[s.to.index].name);
+        // why: these stops are places in a list, so a list in another order would fly to the wrong thing.
+        else if (s.to.kind === "void") expect(s.say).toContain(voids[s.to.index].name);
+        else if (s.to.kind === "host") expect(s.say).toContain(`${hosts[s.to.index].name}, a star`);
+        else if (s.to.kind === "world") expect(s.say).toContain(hosts[s.to.host].planets[s.to.index].name);
       }
+  });
+  it("say true things of the far planets on the way", () => {
+    const [dimmer, near, crowd, small, ours] = [hosts[85].planets[0], hosts[142].planets[0], hosts[359], hosts[470].planets[4], hosts[1578].planets[0]];
+    expect(dimmer.periodD).toBeCloseTo(3.5, 1);
+    expect(near.periodD! * 24).toBeCloseTo(26, 0);
+    expect(crowd.planets).toHaveLength(8);
+    expect([dimmer, near, small, ours].map((p) => p.doubt ?? false)).toEqual([false, false, true, true]); // the journey says so of the last two
+    for (const p of crowd.planets) expect(p.au).toBeLessThan(1);
+    expect(small.radiusEarth).toBeLessThan(1.5);
+    expect((small.kelvin! / 278.5) ** 4).toBeLessThan(0.5); // a dark ball where we are has 278.5 K, and warmth goes with the fourth root of light
+    expect(Math.round(ours.periodD!)).toBe(385);
   });
   it("say eight stops where there are eight", () => {
     expect(JOURNEYS[0].line).toContain("Eight stops");

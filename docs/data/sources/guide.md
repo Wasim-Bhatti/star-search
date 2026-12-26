@@ -8,6 +8,7 @@ Read and fetched 2026-12-25. Built by `python -m starsearch.mapdata.guide` into 
 |---|---|---|---|
 | `articles/0.json` to `63.json` | For each thing: the first sentences of its article word for word, the number of the exact version they stand in, who found it and when, how bright it looks | English Wikipedia (words), Wikidata (which article, who and when), [OpenNGC](https://github.com/mattiaverga/OpenNGC) (brightness) | Words and brightness CC BY-SA 4.0, Wikidata CC0 |
 | `names.json` | Nicknames and other names, so that search finds "Sombrero Galaxy", and in how many languages there is an article | OpenNGC, Wikipedia's titles, Wikidata | CC BY-SA 4.0 |
+| `papers.json` | The papers behind the numbers: authors, year, title, journal and link. Written by hand from Crossref's and arXiv's records | Crossref, arXiv | Facts, no licence needed |
 | `borders.json` | The 357 lines between the 88 constellations | Roman 1987, VizieR VI/42 | Free to use with credit |
 | `zones.json` | The place of the city that names each time zone | The IANA time zone database, `zone.tab` and `tzdata.zi` as they come with Linux | Public domain |
 

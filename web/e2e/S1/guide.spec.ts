@@ -17,6 +17,12 @@ async function open(page: Page, code: string, title: string): Promise<string[]> 
   return errors;
 }
 const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
+/** Opens the lower half of the card, where the finer points and the guide's tabs are. */
+const more = (page: Page) => page.getByRole("button", { name: "More about it" }).click();
+const atlas = async (page: Page, part: string) => {
+  await page.getByRole("button", { name: "Atlas" }).click({ timeout: 40_000 });
+  await tab(page, part).click({ timeout: 20_000 });
+};
 const readable = async (page: Page, part: string): Promise<void> => {
   const { violations } = await new AxeBuilder({ page }).include(part).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
@@ -25,6 +31,7 @@ const readable = async (page: Page, part: string): Promise<void> => {
 test("a card quotes its article, with a link to the very version that was read", async ({ page }) => {
   // Not a star: the sample stars have numbers of their own, so none of them has an article here.
   await open(page, "#body-Jupiter", "Jupiter");
+  await more(page);
   await expect(page.locator(".space__card")).toContainText("fifth planet from the Sun", { timeout: 20_000 });
   await expect(page.locator('.space__card a[href*="oldid="]').first()).toHaveAttribute("href", /^https:\/\/en\.wikipedia\.org\/w\/index\.php\?.*oldid=\d+/);
 });
@@ -32,6 +39,7 @@ test("a card quotes its article, with a link to the very version that was read",
 test("a card says where to look for it, what is near it, and who measured it", async ({ page }) => {
   test.setTimeout(120_000);
   const errors = await open(page, "#star-586693", "Sirius");
+  await more(page);
   await tab(page, "In your sky").click();
   await expect(page.locator(".space__card")).toContainText("It stands in the constellation Canis Major");
   await expect(page.locator(".space__card")).toContainText("Seen from Karachi");
@@ -49,13 +57,15 @@ test("a card says where to look for it, what is near it, and who measured it", a
 test("a nebula is found by its number, tells its story, and names its papers", async ({ page }) => {
   test.setTimeout(120_000);
   const errors = await open(page, "#body-Earth", "Earth");
+  await more(page);
   await expect(tab(page, "Story")).toBeVisible({ timeout: 40_000 }); // the guide is here, and with it the names of nebulae
   const search = page.getByRole("combobox").first();
   await search.fill("M42");
   await page.getByRole("option", { name: /Orion Nebula/ }).first().click({ timeout: 20_000 });
   await expect(page.getByRole("heading", { name: "Orion Nebula", exact: true })).toBeVisible({ timeout: 20_000 });
   const card = page.locator(".space__card");
-  await expect(card).toContainText("Did you know?", { timeout: 20_000 });
+  await expect(card.getByRole("region", { name: "Did you know?" })).toContainText("Source: Wikipedia", { timeout: 20_000 });
+  await more(page);
   await tab(page, "In your sky").click();
   await expect(card).toContainText("It stands in the constellation Orion");
   await expect(card).toContainText("with your own eyes");
@@ -71,6 +81,7 @@ test("a black hole that feeds has its story, its place in the sky and its own pa
   const card = page.locator(".space__card");
   await expect(card).toContainText("Stephen Hawking bet in 1975", { timeout: 20_000 });
   await expect(page.getByRole("status").filter({ hasText: "Mission done" })).toContainText("A hole at its meal", { timeout: 40_000 });
+  await more(page);
   await tab(page, "In your sky").click();
   await expect(card).toContainText("It stands in the constellation Cygnus");
   await expect(card).toContainText("a small telescope shows the star it feeds on");
@@ -85,11 +96,11 @@ test("a black hole that feeds has its story, its place in the sky and its own pa
 test("tonight's list goes by the place you choose, and remembers it", async ({ page }) => {
   test.setTimeout(120_000);
   await open(page, "#body-Earth", "Earth");
-  await page.getByRole("button", { name: "Tonight" }).click();
+  await atlas(page, "Happening now");
   const box = page.locator("#tonight");
   await expect(box).toContainText(/Dark from \d\d:\d\d to \d\d:\d\d/, { timeout: 20_000 });
   await expect(box).toContainText("Seen from Karachi");
-  await readable(page, "#tonight");
+  await readable(page, "#atlas");
   await box.getByRole("region", { name: "Bright stars" }).getByRole("button").first().click();
   await expect(page.getByRole("heading", { name: "Earth", exact: true })).toHaveCount(0, { timeout: 20_000 });
 });
@@ -99,10 +110,10 @@ test("a mission is done by going there, however you go, and stays done", async (
   await open(page, "#star-1440825", "Proxima Centauri");
   await expect(page.getByRole("status").filter({ hasText: "Mission done" })).toContainText("The star next door", { timeout: 20_000 });
   await page.reload();
-  await page.getByRole("button", { name: "Logbook" }).click({ timeout: 40_000 });
-  const book = page.locator("#logbook");
+  await atlas(page, "Logbook");
+  const book = page.locator("#atlas");
   await expect(book).toContainText("1 of 13 done", { timeout: 20_000 });
-  await readable(page, "#logbook");
+  await readable(page, "#atlas");
   // One slip must not empty it.
   await book.getByRole("button", { name: "Start again" }).click();
   await book.getByRole("button", { name: "Keep it" }).click();
@@ -116,9 +127,9 @@ test("a mission is done by going there, however you go, and stays done", async (
 test("the game asks, answers with the numbers and their source, and keeps the score", async ({ page }) => {
   test.setTimeout(120_000);
   await open(page, "#body-Earth", "Earth");
-  await page.getByRole("button", { name: "Logbook" }).click();
+  await atlas(page, "Logbook");
   await tab(page, "Which one?").click();
-  const game = page.locator("#logbook");
+  const game = page.locator("#atlas");
   const choices = game.locator(".guide__pair button");
   await expect(choices).toHaveCount(2, { timeout: 20_000 });
   await choices.first().click();
@@ -133,13 +144,14 @@ test("everything fits a phone", async ({ page }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, "#star-586693", "Sirius");
-  for (const name of ["Tonight", "Logbook"]) {
-    const button = page.getByRole("button", { name, exact: true });
-    const at = (await button.boundingBox())!;
+  for (const name of ["Next wonder", "Atlas", "Constellations"]) {
+    const at = (await page.getByRole("button", { name, exact: true }).boundingBox())!;
     expect(at.x + at.width, `${name} is on the screen`).toBeLessThanOrEqual(382); // with room for letters that are a little wider elsewhere
-    await button.click();
-    const panel = page.locator(`#${name.toLowerCase()}`);
-    await expect(panel.getByRole("heading").first()).toBeVisible({ timeout: 20_000 });
+  }
+  for (const name of ["Wonders", "Journeys", "Happening now", "Logbook"]) {
+    await atlas(page, name);
+    const panel = page.locator("#atlas");
+    await expect(panel.getByRole("tabpanel").first()).toBeVisible({ timeout: 20_000 });
     expect(await panel.evaluate((e) => e.scrollWidth <= e.clientWidth), `${name} has no sideways scroll`).toBe(true);
     await page.keyboard.press("Escape");
   }

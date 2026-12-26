@@ -1,0 +1,61 @@
+{
+ "format": "star-search-faces",
+ "version": 1,
+ "credits": [
+  "Sizes, tilts and kinds of galaxies: Siena Galaxy Atlas 2020, Moustakas and others 2023, ApJS 269, 3, through NOIRLab's Astro Data Lab. The Siena Galaxy Atlas was made possible by funding support from the U.S. Department of Energy, Office of Science, Office of High Energy Physics under Award Number DE-SC0020086 and from the National Science Foundation under grant AST-1616414.",
+  "Its pictures: DESI Legacy Imaging Surveys, https://www.legacysurvey.org/acknowledgment/",
+  "Arms, bars, bulges and mergers: judged from those pictures by the program Zoobot, trained on the answers of Galaxy Zoo's volunteers (Walmsley and others 2023, MNRAS 526, 4768)."
+ ],
+ "bytes": [
+  "flags",
+  "arms",
+  "arms_sure",
+  "wound",
+  "wound_sure",
+  "bar",
+  "bar_sure",
+  "bulge",
+  "bulge_sure",
+  "merging",
+  "merging_sure"
+ ],
+ "answers": {
+  "arms": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "more than 4"
+  ],
+  "wound": [
+   "tight",
+   "medium",
+   "loose"
+  ],
+  "bar": [
+   "none",
+   "weak",
+   "strong"
+  ],
+  "bulge": [
+   "none",
+   "small",
+   "moderate",
+   "large",
+   "dominant"
+  ],
+  "merging": [
+   "no",
+   "a little disturbed",
+   "much disturbed",
+   "merging"
+  ]
+ },
+ "flags": {
+  "judged": 1,
+  "kind_from_atlas": 2,
+  "kind_judged": 4,
+  "width_from_atlas": 8,
+  "tilt_from_atlas": 16
+ }
+}

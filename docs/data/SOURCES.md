@@ -37,7 +37,7 @@ checks. What the sky map needs from the data is in [MAP_DATA.md](MAP_DATA.md).
 | [ztf.md](sources/ztf.md) | Zwicky Transient Facility (IRSA) | Second wave |
 | [kepler-k2.md](sources/kepler-k2.md) | Kepler and K2 (MAST, AWS) | Second wave |
 | [asas-sn.md](sources/asas-sn.md) | ASAS-SN Sky Patrol v2 | Second wave |
-| [nasa-exoplanet-archive.md](sources/nasa-exoplanet-archive.md) | NASA Exoplanet Archive | Second wave |
+| [nasa-exoplanet-archive.md](sources/nasa-exoplanet-archive.md) | NASA Exoplanet Archive | In use: planets near ([planets.json](../../web/public/data/map/planets.json)) and far ([far-planets.md](sources/far-planets.md)) |
 | [jwst.md](sources/jwst.md) | James Webb Space Telescope (MAST, AWS) | Leave out; star pages later |
 | [hubble.md](sources/hubble.md) | Hubble Space Telescope (MAST, AWS) | Leave out |
 | [ogle.md](sources/ogle.md) | OGLE Collection of Variable Stars | Leave out |
@@ -49,6 +49,12 @@ checks. What the sky map needs from the data is in [MAP_DATA.md](MAP_DATA.md).
 | [nebulae.md](sources/nebulae.md) | Clouds of glowing gas, remnants of supernovas, dying stars (ten lists) | File ready since 2026-12-25; the model that draws them is being built |
 | [neighbours.md](sources/neighbours.md) | The small galaxies near us, and names for 7,600 others | In use since 2026-12-25 |
 | [feeding.md](sources/feeding.md) | Black holes that pull gas from a star, such as Cygnus X-1 | On the map since 2026-12-25 |
+| [dust.md](sources/dust.md) | A measured 3D map of the dust between the stars | In use since 2026-12-26 |
+| [density.md](sources/density.md) | How crowded with galaxies each place is, and where nobody has looked: our own count of three surveys | In use since 2026-12-26 |
+| [star-tiles.md](sources/star-tiles.md) | Two million of Gaia's stars, cut into cubes of space | In use since 2026-12-26 |
+| [far-planets.md](sources/far-planets.md) | 5,567 confirmed planets of 4,222 stars beyond our own list, from NASA's archive and five large papers | In use since 2026-12-26 |
+| [voids.md](sources/voids.md) | 809 voids between the galaxies | In use since 2026-12-26 |
+| [galaxy-shapes.md](sources/galaxy-shapes.md) | Measured size and tilt for 142,000 galaxies, and arms, bars and mergers (HyperLEDA, Siena Galaxy Atlas, Zoobot) | In use since 2026-12-26 |
 | [next-catalogues.md](sources/next-catalogues.md) | Fifteen open catalogues and four that are locked or worth asking about | Survey of 2026-12-25, in the order to add them. Numbers 2 to 5 are in use |
 
 ## What the matching engine needs
