@@ -8,6 +8,8 @@ import { KINDS } from "../components/deep/DeepPanel";
 import { SCENES } from "../lib/deep/scenes";
 import { bodyCard, clusterCard, fieldCard, galaxyCard, holeCard, sleeperCard, SCENE_WORDS, SUN_CARD } from "../components/space/facts";
 import { JOURNEYS } from "../components/space/journeys";
+import { ECLIPSES, eclipseWords, SHOWERS, showerWords } from "../lib/guide/events";
+import { CHAPTERS } from "../lib/guide/wonders";
 import { KINDS as FIELD_GUIDE } from "../lib/guide/kinds";
 import { MISSIONS } from "../lib/guide/missions";
 import { TOPICS } from "../lib/guide/quiz";
@@ -32,7 +34,7 @@ const panels = Object.values(KINDS).flatMap((k) => [...split(k.text), ...split(k
 const marks = (JSON.parse(readFileSync("public/data/deep/deep.json", "utf8")) as { landmarks: { name: string; what: string }[] }).landmarks.map((m) => `${m.name}: ${m.what}`);
 const space = [
   ...Object.values(SCENE_WORDS).flatMap((s) => [s.what, s.honest]), SUN_CARD.what, ...SUN_CARD.lines, SUN_CARD.honest,
-  ...JOURNEYS.flatMap((j) => [j.line, ...j.stops.map((s) => s.say)]), ...Object.values(KIND_WORDS), ...BODIES.map((b) => b.line),
+  ...JOURNEYS.flatMap((j) => [j.line, ...j.stops.map((s) => s.say), j.end]), ...Object.values(KIND_WORDS), ...BODIES.map((b) => b.line),
   ...BODIES.map((b) => bodyCard(b, 1, 1).honest),
   ...[...Object.values(INTERIORS), ...(Object.keys(KIND_WORDS) as StarKind[]).flatMap((k) => [starInterior(k, 0.2), starInterior(k, 1), starInterior(k, 9)])].flatMap((i) => [i.words, ...i.layers.map((l) => l.what)]),
   galaxyCard("Andromeda Galaxy", 3, 1, 1).honest, galaxyCard("x", 3, 1, 1).honest, galaxyCard("x", 0, 1, 1).honest, galaxyCard("x", 0, null, 1).honest,
@@ -41,7 +43,12 @@ const space = [
 ].flatMap(split);
 // Missions, the field guide, the game and what you need to see each world. Quotations from articles are not ours to list.
 const guide = [...MISSIONS.flatMap((m) => [m.ask, m.hint, m.learnt]), ...FIELD_GUIDE.map((k) => k.what), ...TOPICS.map((t) => t.why), ...[...Object.values(WORLD_AID), ...Object.values(CLOUD_AID)].map((x) => x ?? "")].flatMap(split);
-const said = [...new Set([...pages, ...map, ...panels, ...marks, ...space, ...guide].filter(isStrong))];
+// The Atlas: its chapters, and what is coming in the sky.
+const atlas = [...CHAPTERS.map((c) => c.line), ...ECLIPSES.map((e) => eclipseWords(e).say), ...SHOWERS.map((x) => showerWords(x, 0, null))].flatMap(split);
+// The text that stands in the components themselves.
+const FACE = readFileSync("src/components/space/Face.tsx", "utf8");
+const greeting = [.../<section className="greet[\s\S]*?<\/section>/.exec(FACE)![0].matchAll(/<(h2|p)[^>]*>([^<{]*)<\/\1>/g)].flatMap((m) => split(m[2]));
+const said = [...new Set([...pages, ...map, ...panels, ...marks, ...space, ...guide, ...atlas, ...greeting].filter(isStrong))];
 
 describe("what the site claims", () => {
   it("every strong sentence is listed with what it rests on", () => {

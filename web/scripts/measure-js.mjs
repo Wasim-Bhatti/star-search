@@ -5,10 +5,11 @@
 // Each file is compressed alone, with gzip level 9 and brotli quality 11. Exits with an error when
 // either limit is passed (1 kB = 1000 bytes, as in docs/architecture/stack.md).
 //
-// Three limits. The first is for what a page needs to work. It was 150 kB with Preact and is 200 kB
-// since the move to React (2026-12-24), which weighs 66 kB more. The other two are for what is fetched
+// Several limits. The first is for what a page needs to work. It was 150 kB with Preact and is 200 kB
+// since the move to React (2026-12-24), which weighs 66 kB more. The others are for what is fetched
 // after the first picture is up, so that nobody waits for it: the guide (story, sky, sources,
-// logbook), and Three.js, which only browsers with WebGPU ask for.
+// logbook), what draws the Milky Way, clouds, galaxies up close and voids, and Three.js, which only
+// browsers with WebGPU ask for.
 import { readFileSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -17,7 +18,9 @@ import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 export const LIMIT_BYTES = 200_000;
 /** What comes after the first picture: which files, and how much they may weigh. */
 export const LATER = [
+  { name: "What lies over the picture", files: /^src\/components\/space\/Face\./, limit: 75_000 },
   { name: "The guide", files: /^src\/components\/guide\//, limit: 40_000 },
+  { name: "Deeper space", files: /^src\/lib\/space\/(?:galactic|crowding|feeding|gl\/web|models\/(?:solid|clouds))\./, limit: 40_000 },
   { name: "Three.js, with WebGPU", files: /^src\/lib\/space\/three\//, limit: 260_000 },
 ];
 
@@ -44,7 +47,7 @@ export function measure(distDir, page = "index.html") {
   }
 
   const seen = new Set();
-  const later = LATER.map(() => new Set());
+  const later = LATER.map(() => []);
   while (queue.length) {
     const file = queue.shift();
     if (seen.has(file)) continue;
@@ -53,8 +56,26 @@ export function measure(distDir, page = "index.html") {
     for (const key of [...(entry?.imports ?? []), ...(entry?.dynamicImports ?? [])]) {
       const next = byKey.get(key);
       const group = LATER.findIndex((g) => g.files.test(key));
-      if (next && group >= 0) later[group].add(next.file);
+      if (next && group >= 0) later[group].push(next.file);
       else if (next) queue.push(next.file);
+    }
+  }
+
+  // Each group brings its own imports along. What an earlier group or the page itself has loaded already is not counted twice.
+  const counted = new Set(seen);
+  const groups = later.map(() => []);
+  const open = later.map((files) => [...files]);
+  // The groups load in this order, so a file that two of them need counts for the first.
+  for (let i = open.findIndex((q) => q.length > 0); i >= 0; i = open.findIndex((q) => q.length > 0)) {
+    const file = open[i].shift();
+    if (counted.has(file)) continue;
+    counted.add(file);
+    groups[i].push(file);
+    const entry = byFile.get(file);
+    for (const key of [...(entry?.imports ?? []), ...(entry?.dynamicImports ?? [])]) {
+      const next = byKey.get(key);
+      const own = LATER.findIndex((g) => g.files.test(key));
+      if (next) open[own < 0 ? i : own].push(next.file);
     }
   }
 
@@ -84,7 +105,7 @@ export function measure(distDir, page = "index.html") {
     (t, r) => ({ raw: t.raw + r.raw, gzip: t.gzip + r.gzip, brotli: t.brotli + r.brotli }),
     { raw: 0, gzip: 0, brotli: 0 },
   );
-  const after = later.map((files) => [...files].map((f) => gzipSync(readFileSync(join(distDir, f)), { level: 9 }).length).reduce((a, b) => a + b, 0));
+  const after = groups.map((files) => files.map((f) => gzipSync(readFileSync(join(distDir, f)), { level: 9 }).length).reduce((a, b) => a + b, 0));
   return { rows, total, files: seen.size, inline, later: after };
 }
 

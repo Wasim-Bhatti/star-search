@@ -24,7 +24,12 @@ export type Target =
   | { readonly kind: "deep"; readonly layer: "clusters" | "globulars" | "galaxies"; readonly index: number }
   | { readonly kind: "landmark"; readonly index: number }
   /** Only the 3D view has these. */
-  | { readonly kind: "nebula"; readonly index: number };
+  | { readonly kind: "nebula"; readonly index: number }
+  | { readonly kind: "void"; readonly index: number }
+  | { readonly kind: "host"; readonly index: number }
+  | { readonly kind: "world"; readonly host: number; readonly index: number }
+  | { readonly kind: "body"; readonly name: string }
+  | { readonly kind: "scene"; readonly id: "solar" | "neighbours" | "sky" | "galaxy" | "group" | "web" | "deep" | "all" };
 export type Entry = {
   readonly target: Target;
   /** What the list shows. */

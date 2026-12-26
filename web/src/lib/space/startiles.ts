@@ -1,0 +1,244 @@
+// Study tier: SUPPORTING
+//
+// Millions of stars, of which only those that matter from where you are get fetched and drawn.
+//
+// Approach and trade-offs:
+//   Space is cut into cubes inside cubes (an octree). Each cube's file holds its truly brightest stars
+//   that no bigger cube has taken, brightest first; the rest are in the eight cubes inside it. So the
+//   first file holds the great lights of the whole neighbourhood, and the small cubes the common stars
+//   that can only be seen from near. How bright a cube's stars can look from here follows from its
+//   distance and its brightest star: that says whether to fetch it, and in which order.
+//   Because each file is sorted, "all stars that can be seen from here" is a front part of it. Finding
+//   where it ends takes eight halvings; the graphics card is then given just that part. Two million stars on
+//   the disk become some hundred thousand on the card, with none missing that you could have seen.
+//   The same trick by distance alone (thinning out far cubes) would drop bright far stars and keep faint
+//   near ones, which is the wrong way round for a sky.
+import { DataError, type Source } from "../data";
+import { place, type Vec3 } from "./frame";
+
+export const TILES = {
+  /** Side of the biggest cube in light years, the Sun in its middle. */
+  edge: 65_536, most: 8192, bytes: 8, logMin: 1, logMax: 5,
+  /** The absolute magnitude of byte 0, and how many magnitudes 255 steps are. */
+  brightest: -10, span: 25, coolest: 2000, hottest: 50_000,
+} as const;
+const FILE = "tiles.json";
+const KEY = /^r[0-7]{0,12}$/;
+
+export type Node = {
+  readonly key: string; readonly count: number;
+  /** Absolute magnitudes: the brightest star's and the faintest's. */
+  readonly top: number; readonly low: number;
+  readonly middle: Vec3; readonly half: number;
+};
+export type TileIndex = { readonly nodes: readonly Node[]; readonly credits: readonly string[]; readonly cuts: unknown; readonly total: number };
+
+/** Where a cube is, from its key: each digit says which of the eight inside the last one. */
+export function cubeOf(key: string): { middle: Vec3; half: number } {
+  let half: number = TILES.edge / 2;
+  const middle = [0, 0, 0];
+  for (const digit of key.slice(1)) {
+    half /= 2;
+    for (let i = 0; i < 3; i++) middle[i] += Number(digit) & (1 << i) ? half : -half;
+  }
+  return { middle: middle as unknown as Vec3, half };
+}
+
+export function parseTiles(json: unknown): TileIndex {
+  const bad = (what: string): never => {
+    throw new DataError(FILE, "shape", what);
+  };
+  const j = (typeof json === "object" && json !== null ? json : bad("not an object")) as Record<string, unknown>;
+  if (j.format !== "star-search-tiles" || j.version !== 1) return bad("not a version 1 star-search-tiles file");
+  if (!Array.isArray(j.nodes) || j.nodes.length < 1 || j.nodes.length > 20_000) return bad("nodes");
+  const seen = new Set<string>();
+  const nodes = j.nodes.map((n: unknown): Node => {
+    if (!Array.isArray(n) || n.length < 4) return bad("a node is not a list of four");
+    const [key, count, top, low] = n as unknown[];
+    if (typeof key !== "string" || !KEY.test(key) || seen.has(key)) return bad("a node's key");
+    if (key !== "r" && !seen.has(key.slice(0, -1))) return bad(`${key} comes before the cube it is in`);
+    seen.add(key);
+    const real = (v: unknown, lo: number, hi: number): number => (typeof v === "number" && v >= lo && v <= hi ? v : bad(`${key}: a number out of range`));
+    const n4 = real(count, 1, TILES.most);
+    if (!Number.isInteger(n4)) return bad(`${key}: count`);
+    return { key, count: n4, top: real(top, -20, 40), low: real(low, -20, 40), ...cubeOf(key) };
+  });
+  return { nodes, credits: Array.isArray(j.credits) ? j.credits.slice(0, 20).map((c) => String(c).slice(0, 600)) : bad("credits"), cuts: j.cuts ?? null, total: nodes.reduce((s, n) => s + n.count, 0) };
+}
+
+const magOf = (byte: number): number => TILES.brightest + (byte / 255) * TILES.span;
+export const heatOf = (byte: number): number | null => (byte === 0 ? null : TILES.coolest * (TILES.hottest / TILES.coolest) ** (byte / 255));
+
+/** One cube's stars, as they came. */
+export class Tile {
+  readonly node: Node;
+  readonly rows: Uint16Array;
+  readonly bytes: Uint8Array;
+  /** Three numbers for each star, for pointing at them; made when first needed. */
+  private at: Float32Array | null = null;
+
+  constructor(node: Node, file: ArrayBuffer) {
+    if (file.byteLength !== node.count * TILES.bytes) throw new DataError(`tiles/${node.key}.bin`, "truncated", `${file.byteLength} bytes, expected ${node.count * TILES.bytes}`);
+    this.node = node;
+    this.rows = new Uint16Array(file);
+    this.bytes = new Uint8Array(file);
+  }
+  mag(i: number): number {
+    return magOf(this.bytes[8 * i + 6]);
+  }
+  kelvin(i: number): number | null {
+    return heatOf(this.bytes[8 * i + 7]);
+  }
+  place(i: number): Vec3 {
+    const { rows } = this;
+    return place(((rows[4 * i] + 0.5) / 65536) * 360, (rows[4 * i + 1] / 65535) * 180 - 90, 10 ** (TILES.logMin + (rows[4 * i + 2] / 65535) * (TILES.logMax - TILES.logMin)));
+  }
+  get places(): Float32Array {
+    if (this.at === null) {
+      this.at = new Float32Array(3 * this.node.count);
+      for (let i = 0; i < this.node.count; i++) this.at.set(this.place(i), 3 * i);
+    }
+    return this.at;
+  }
+  /** How many of its stars, from the front, are at least this bright (absolute magnitude). Cost: the logarithm of their number. */
+  upTo(M: number): number {
+    let [lo, hi] = [0, this.node.count];
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (magOf(this.bytes[8 * mid + 6]) <= M) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  }
+  /**
+   * Writes the numbers of the stars that an eye can see that sees down to `limit`, each plus `first`, into `out` from place
+   * `at` on, and gives the place after the last. They stay right until the eye has moved by `slack`. Cost: one look at each
+   * star that is bright enough for the nearest corner. It is no slower than drawing one star in a hundred for nothing.
+   */
+  sift(eye: Vec3, limit: number, slack: number, out: Uint32Array, at: number, first: number): number {
+    const n = this.upTo(faintest(limit, gapTo(this.node, eye) - slack));
+    const { bytes, places } = this;
+    // How far off a star can be seen depends on its brightness alone, and that has only 256 steps.
+    const [x, y, z] = eye;
+    let [byte, far] = [-1, 0];
+    for (let i = 0; i < n; i++) {
+      if (bytes[8 * i + 6] !== byte) {
+        byte = bytes[8 * i + 6];
+        far = (32.6156 * 10 ** ((limit - magOf(byte)) / 5) + slack) ** 2;
+      }
+      if ((places[3 * i] - x) ** 2 + (places[3 * i + 1] - y) ** 2 + (places[3 * i + 2] - z) ** 2 <= far) out[at++] = first + i;
+    }
+    return at;
+  }
+}
+
+/** The shortest way from the eye to a cube; 0 inside it. */
+export function gapTo(n: Node, eye: Vec3): number {
+  const d = (i: 0 | 1 | 2): number => Math.max(0, Math.abs(eye[i] - n.middle[i]) - n.half);
+  return Math.hypot(d(0), d(1), d(2));
+}
+/** The faintest true brightness (as an absolute magnitude) that can be seen at this distance by an eye that sees down to `limit`. */
+export const faintest = (limit: number, ly: number): number => limit - 5 * Math.log10(Math.max(ly, 0.01) / 32.6156);
+
+export type Want = { readonly node: Node; /** Magnitudes to spare: how much brighter its best star may look than the faintest we show. */ readonly spare: number };
+/** The cubes with a star that could be seen from here, the most rewarding first. A cube inside one that has none has none either. */
+export function wanted(index: TileIndex, eye: Vec3, limit: number): Want[] {
+  const out: Want[] = [];
+  const dark = new Set<string>();
+  for (const node of index.nodes) {
+    if (dark.has(node.key.slice(0, -1))) {
+      dark.add(node.key);
+      continue;
+    }
+    const spare = faintest(limit, gapTo(node, eye)) - node.top;
+    if (spare > 0) out.push({ node, spare });
+    else dark.add(node.key); // its children are nearer to nothing and fainter still
+  }
+  return out.sort((a, b) => b.spare - a.spare);
+}
+
+/** Fetches cubes a few at a time, keeps the most useful ones and forgets the rest. */
+export class Shelf {
+  readonly index: TileIndex;
+  readonly held = new Map<string, Tile>();
+  private readonly source: Source;
+  private readonly coming = new Set<string>();
+  private readonly failed = new Map<string, number>();
+  private readonly room: number;
+  private readonly onTile: (t: Tile | null, gone: string | null) => void;
+  private list: Want[] = [];
+
+  /** `room` is how many cubes fit. `onTile` hears of each that came, and of each that had to go. */
+  constructor(index: TileIndex, source: Source, room: number, onTile: (t: Tile | null, gone: string | null) => void) {
+    this.index = index;
+    this.source = source;
+    this.room = room;
+    this.onTile = onTile;
+  }
+  static async open(source: Source, room: number, onTile: (t: Tile | null, gone: string | null) => void): Promise<Shelf> {
+    return new Shelf(parseTiles(await source.json(FILE, 2e6)), source, room, onTile);
+  }
+  get busy(): boolean {
+    return this.coming.size > 0;
+  }
+
+  /** Says from where we look, and how faint a star may be. */
+  look(eye: Vec3, limit: number): void {
+    this.list = wanted(this.index, eye, limit).slice(0, this.room);
+    this.more();
+  }
+  /** Asks for one cube whatever we look at: a link may point at a star in it. */
+  async bring(key: string): Promise<Tile | null> {
+    const have = this.held.get(key);
+    if (have !== undefined) return have;
+    const node = this.index.nodes.find((n) => n.key === key);
+    if (node === undefined) return null;
+    await this.fetch(node);
+    return this.held.get(key) ?? null;
+  }
+  private more(): void {
+    for (const { node } of this.list) {
+      if (this.coming.size >= 6) return;
+      if (this.held.has(node.key) || this.coming.has(node.key) || (this.failed.get(node.key) ?? 0) > 2) continue;
+      void this.fetch(node).then(() => this.more());
+    }
+  }
+  private async fetch(node: Node): Promise<void> {
+    this.coming.add(node.key);
+    try {
+      const tile = new Tile(node, await this.source.bytes(`tiles/${node.key}.bin`, node.count * TILES.bytes));
+      if (this.held.size >= this.room) this.letGo();
+      this.held.set(node.key, tile);
+      this.onTile(tile, null);
+    } catch (e) {
+      this.failed.set(node.key, (this.failed.get(node.key) ?? 0) + 1);
+      console.warn("a piece of the stars did not come", e);
+    } finally {
+      this.coming.delete(node.key);
+    }
+  }
+  /** Makes room: out goes a cube nobody wants now, or else the one wanted least. */
+  private letGo(): void {
+    const rank = new Map(this.list.map((w, i) => [w.node.key, i]));
+    let [worst, at] = ["", -1];
+    for (const key of this.held.keys()) {
+      const r = rank.get(key) ?? 1e9;
+      if (r > at) [worst, at] = [key, r];
+    }
+    this.held.delete(worst);
+    this.onTile(null, worst);
+  }
+
+  /** What Gaia calls a star, and how sure its distance is. Fetched only when somebody asks. */
+  async about(key: string, row: number): Promise<About | null> {
+    const node = this.index.nodes.find((n) => n.key === key);
+    if (node === undefined || !(row >= 0 && row < node.count)) return null;
+    const file = await this.source.bytes(`tiles/${key}.ids.bin`, node.count * 12);
+    if (file.byteLength !== node.count * 12) throw new DataError(`tiles/${key}.ids.bin`, "truncated", `${file.byteLength} bytes`);
+    const v = new DataView(file, 12 * row, 12);
+    const flags = v.getUint8(11);
+    return { id: v.getBigUint64(0, true).toString(), mag: v.getUint16(8, true) / 1000, off: v.getUint8(10) / 100, guessed: (flags & 1) > 0, host: (flags & 2) > 0, doubtful: (flags & 4) > 0 };
+  }
+}
+/** `id` is text, because it has 19 digits and a JavaScript number holds 15. `off` is the error of the distance, as a share of it. */
+export type About = { readonly id: string; readonly mag: number; readonly off: number; readonly guessed: boolean; readonly host: boolean; readonly doubtful: boolean };

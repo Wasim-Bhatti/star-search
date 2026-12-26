@@ -80,15 +80,16 @@ export async function around(t: Target, w: World, days: number): Promise<Around 
     return { what: family.length > 1 ? "Its family of worlds" : "Other planets", list: list.sort((a, b) => a.ly - b.ly).slice(0, COUNT), loose: false };
   }
   const deep = deepRow(t, w);
-  if (deep !== null) {
-    const at = u.placeOf({ kind: "deep", layer: deep.layer, index: deep.index });
-    const layers = deep.layer === "galaxies" ? (["galaxies"] as const) : (["clusters", "globulars"] as const);
-    const found = await Promise.all(layers.map(async (layer) => nearest(at, await placesOf(w, layer), COUNT, layer === deep.layer ? deep.index : -1).map(({ index, ly }): Neighbour => {
+  // One of Gaia's millions has its star clusters listed: its nearest neighbours are as nameless as itself.
+  if (deep !== null || t.kind === "far") {
+    const at = u.placeOf(deep === null ? t : { kind: "deep", layer: deep.layer, index: deep.index });
+    const layers = deep?.layer === "galaxies" ? (["galaxies"] as const) : (["clusters", "globulars"] as const);
+    const found = await Promise.all(layers.map(async (layer) => nearest(at, await placesOf(w, layer), COUNT, layer === deep?.layer ? deep.index : -1).map(({ index, ly }): Neighbour => {
       const target = { kind: "deep", layer, index } as const;
       return { target, name: name(target), ly };
     })));
     const list = found.flat().filter((n) => n.name !== "").sort((a, b) => a.ly - b.ly).slice(0, COUNT);
-    return { what: deep.layer === "galaxies" ? "The nearest galaxies on our map" : "The nearest star clusters on our map", list, loose: (list[0]?.ly ?? Infinity) < 0.1 * Math.hypot(...at) };
+    return { what: deep?.layer === "galaxies" ? "The nearest galaxies on our map" : "The nearest star clusters on our map", list, loose: (list[0]?.ly ?? Infinity) < 0.1 * Math.hypot(...at) };
   }
   if (t.kind === "nebula") {
     const clouds: Vec3[] = [];

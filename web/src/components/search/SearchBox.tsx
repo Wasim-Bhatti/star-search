@@ -28,12 +28,20 @@ export function SearchBox({ load, onChoose }: Props) {
   const wanted = useRef(false);
   const latest = useRef(load);
   latest.current = load;
+  // Which load was asked for last, and which one the list on show came from.
+  const turn = useRef(0);
+  const shown = useRef(0);
 
   const begin = () => {
     if (asked.current) return;
     asked.current = wanted.current = true;
     const mine = load;
-    load().then((list) => mine === latest.current && setEntries(list), () => {
+    const my = ++turn.current;
+    load().then((list) => {
+      if (my < shown.current) return; // a fuller list is here already
+      shown.current = my;
+      setEntries(list);
+    }, () => {
       if (mine !== latest.current) return;
       asked.current = false; // coming back to the box tries again
       setFailed(true);
@@ -41,9 +49,9 @@ export function SearchBox({ load, onChoose }: Props) {
   };
   useEffect(() => {
     asked.current = false;
-    setEntries(null);
     setFailed(false);
-    // why: the list grows as more of the page's data arrives. Somebody already typing must get the new one.
+    // why: the list grows as more of the page's data arrives. Somebody already typing must get the new one,
+    // and keeps the old one until then: thrown away each time, it left a slow machine without an answer.
     if (wanted.current) begin();
   }, [load]);
 
@@ -71,7 +79,7 @@ export function SearchBox({ load, onChoose }: Props) {
   };
 
   const typed = open && text.trim() !== "";
-  const message = !typed ? "" : failed ? "The names could not be loaded." : entries === null ? "Loading the names" : results.length === 0 ? "Nothing here has that name." : "";
+  const message = !typed ? "" : entries === null && failed ? "The names could not be loaded." : entries === null ? "Loading the names" : results.length === 0 ? "Nothing here has that name." : "";
   // React's types ask for a `list` attribute with this role, which the pattern does not use.
   const combobox = {
     role: "combobox", "aria-expanded": results.length > 0, "aria-controls": `${id}-list`, "aria-autocomplete": "list",

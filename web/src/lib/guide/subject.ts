@@ -7,7 +7,7 @@
 //   The engine knows a dozen kinds of target and the guide asks the same few questions of each. This
 //   file answers them once, so the tabs, the missions and the logbook never look at a kind
 //   themselves. A question without an answer gets null and the tab leaves the line out.
-import type { Catalogue, Planets, Source } from "../data";
+import { widthSeen, type Catalogue, type Planets, type Source } from "../data";
 import type { NamedLayer3, Target, Universe } from "../space/engine";
 import type { Space } from "../space/universe";
 import { length } from "../space/frame";
@@ -109,9 +109,20 @@ export function inSky(t: Target, w: World): InSky | null {
   const fixed = toSky(t.kind === "planet" ? w.universe.starPlace(t.row) : w.universe.placeOf(t));
   const at = (): SkyAt => fixed;
   if (t.kind === "star") return { at, moves: false, mag: w.stars.column("mag")[t.row], wide: false, aid: null };
+  if (t.kind === "far") {
+    const own = w.universe.farNumbers(t)?.mag ?? null; // as from 32.6 light years away, so the distance has to be added
+    return { at, moves: false, mag: own === null ? null : own + 5 * Math.log10(length(w.universe.placeOf(t)) / 32.6156), wide: false, aid: null };
+  }
+  if (t.kind === "host" || t.kind === "world") {
+    const host = w.universe.hosts[t.kind === "host" ? t.index : t.host];
+    if (host === undefined) return null; // the list is on its way
+    const mag = host.mag + 5 * Math.log10(host.ly / 32.6156);
+    return { at, moves: false, mag: t.kind === "host" ? mag : null, wide: false, aid: t.kind === "host" ? null : starAid(mag) };
+  }
   if (t.kind === "planet") return { at, moves: false, mag: null, wide: false, aid: starAid(w.stars.column("mag")[t.row]) };
   // why no words for a small shell: its brightness is its own, and the guide has it.
   if (cloud !== null) return { at, moves: false, mag: null, wide: true, aid: CLOUD_AID[cloud.name] ?? (cloud.kind === "planetary" ? null : CLOUD_FAINT) };
+  if (t.kind === "void") return w.universe.voids[t.index] === undefined ? null : { at, moves: false, mag: null, wide: true, aid: "There is nothing to see there, and that is how it was found." };
   if (t.kind === "field") return { at, moves: false, mag: null, wide: true, aid: "Only the largest telescopes show it, after many hours of looking." };
   if (t.kind === "mark") {
     const { name } = w.space.index.landmarks[t.index];
@@ -135,11 +146,24 @@ export function numbersOf(t: Target, w: World): Numbers {
   if (t.kind === "planet") {
     // why only planets seen to cross their star: the archive works out the width of the others from their weight.
     const p = w.universe.planetsOf(t.row)[t.index];
-    return { ...none, ly: w.stars.derived.distLy[t.row], radiusEarths: (p.method === "Transit" ? p.radiusEarth : null) ?? NaN };
+    return { ...none, ly: w.stars.derived.distLy[t.row], radiusEarths: widthSeen(p) ? p.radiusEarth! : NaN };
+  }
+  if (t.kind === "host" || t.kind === "world") {
+    const host = w.universe.hosts[t.kind === "host" ? t.index : t.host];
+    if (host === undefined) return none;
+    if (t.kind === "host") return { ly: host.ly, radiusSuns: host.radius ?? NaN, radiusEarths: (host.radius ?? NaN) * 109.1, kelvin: host.heat ?? NaN };
+    const p = host.planets[t.index];
+    return { ...none, ly: host.ly, radiusEarths: widthSeen(p) ? p.radiusEarth! : NaN };
+  }
+  if (t.kind === "far") {
+    const n = w.universe.farNumbers(t); // its width is a guess, so it has none here
+    return n === null ? none : { ...none, ly: length(w.universe.placeOf(t)), kelvin: n.measured ? n.kelvin : NaN };
   }
   if (t.kind === "body") return { ...none, ly: 0, radiusEarths: bodyNamed(t.name)!.radiusKm / KM_PER_LY / EARTH_RADIUS_LY };
   if (t.kind === "mark") return { ...none, ly: w.space.index.landmarks[t.index].ly };
   if (t.kind === "nebula") return { ...none, ly: w.universe.cloud(t.index)?.ly ?? NaN };
+  if (t.kind === "void") return { ...none, ly: w.universe.voids[t.index]?.ly ?? NaN };
+  if (t.kind === "pgc") return { ...none, ly: w.universe.outerFacts(t.pgc)?.ly ?? NaN };
   if (t.kind === "deep") return { ...none, ly: length(w.universe.placeOf(t)) };
   return none;
 }

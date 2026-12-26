@@ -55,7 +55,7 @@ export const MISSIONS: readonly Mission[] = [
     done: ({ report: r, world: w }) => there(r) && starAt(r.target) && numbersOf(r.target, w).radiusSuns > 215,
   },
   {
-    id: "ember", name: "A star the size of the Earth", ask: "Find a white dwarf.", hint: "The field guide in this logbook can show you one.",
+    id: "ember", name: "A star the size of the Earth", ask: "Find a white dwarf.", hint: "The field guide in the logbook can show you one.",
     learnt: "It is what is left of a star like the Sun: about half the Sun's weight in a ball the size of the Earth. A teaspoon of it weighs several tonnes.",
     refs: ["gaia3"], done: ({ report: r, world: w }) => there(r) && starAt(r.target) && numbersOf(r.target, w).radiusSuns < 0.05,
   },
@@ -65,7 +65,7 @@ export const MISSIONS: readonly Mission[] = [
     refs: ["exoplanets"], done: ({ report: r, world: w }) => { const n = numbersOf(r.target, w).radiusEarths; return there(r) && r.target.kind === "planet" && n > 0.8 && n < 1.25; },
   },
   {
-    id: "look-home", name: "Look back at the Sun", ask: "Stand on another star, more than 10 light years away, and look at its sky.", hint: "Fly to a star and press \"Look at the sky from here\".",
+    id: "look-home", name: "Look back at the Sun", ask: "Stand on another star, more than 10 light years away, and look at its sky.", hint: "Fly to a star and press \"See the sky from here\".",
     learnt: "From 33 light years away, the Sun is a star of magnitude 4.8: you would only just see it, on a dark night. From most stars on this map you would need a telescope to find it.",
     refs: [], done: ({ report: r, world: w }) => r.standing && starAt(r.target) && numbersOf(r.target, w).ly > 10,
   },
@@ -92,13 +92,13 @@ export const MISSIONS: readonly Mission[] = [
     refs: ["corral"], done: ({ report: r, world: w }) => there(r) && (w.universe.sleeper(r.target)?.feeds ?? null) !== null,
   },
   {
-    id: "eclipse", name: "Shadow on the Earth", ask: "Move the clock to an eclipse of the Sun.", hint: "Go to the Earth. One is on 2 August 2027, at about 10:00 UTC, over Egypt. Set the day, then let time run slowly.",
+    id: "eclipse", name: "Shadow on the Earth", ask: "Move the clock to an eclipse of the Sun.", hint: "Open the Atlas at \"Happening now\" and pick an eclipse of the Sun.",
     learnt: "The Moon is 400 times narrower than the Sun, and about 400 times nearer. That is why it can just cover the Sun, and why the dark spot on the ground is so small.",
     refs: ["orbits"],
     done: ({ report: r }) => r.target.kind === "body" && (r.target.name === "Earth" || r.target.name === "Moon") && sunToMoon(r.clock.days) < SHADOW,
   },
   {
-    id: "field", name: "The dark spot of sky", ask: "Fly into the Hubble Ultra Deep Field.", hint: "Press \"Deep field\" in the row of steps, then scroll or pinch until you are among the galaxies.",
+    id: "field", name: "The dark spot of sky", ask: "Fly into the Hubble Ultra Deep Field.", hint: "Search for \"deep field\", then scroll or pinch until you are among the galaxies.",
     learnt: "Hubble looked at one dark spot, a tenth as wide as the full Moon, for over eleven days in all. It found about 10,000 galaxies there.",
     refs: ["hudf", "field"], done: ({ report: r }) => r.stage === "in",
   },

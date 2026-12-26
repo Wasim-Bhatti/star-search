@@ -9,16 +9,17 @@
 //   Suns wide". The last line always says what was measured and what was drawn, because a
 //   convincing picture of something nobody has seen is the easiest way for this page to
 //   mislead.
-import type { Planet } from "../../lib/data";
+import { widthSeen, type Planet } from "../../lib/data";
 import type { SceneId } from "../../lib/space/engine";
 import { formatLy } from "../../lib/render";
 import { FAMOUS } from "../../lib/space/gl/discs";
 import { lightTook, type FieldInfo } from "../../lib/space/field";
 import type { Interior } from "../../lib/space/interiors";
+import { NO_FACE, type Face } from "../../lib/space/models/faces";
 import { holeRadiusLy } from "../../lib/space/models/recipe";
 import type { Feeds, Sleeper } from "../../lib/space/models/measured";
 import { LY_PER_AU } from "../../lib/space/planets";
-import { impression, KM_PER_LY, type Body } from "../../lib/space/worlds";
+import { impression, KM_PER_LY, type Body, widthOf } from "../../lib/space/worlds";
 import { kindOf, KIND_WORDS, type StarNumbers } from "../../lib/space/starlook";
 
 export type Card = { readonly title: string; readonly what: string; readonly lines: readonly string[]; readonly honest: string };
@@ -40,6 +41,7 @@ export function lightLeft(ly: number, year: number): string {
 }
 
 export function widthWords(radiusSuns: number): string {
+  if (radiusSuns < 1e-3) return `It is only about ${about(radiusSuns * 1_391_400)} kilometres wide.`;
   if (radiusSuns < 0.05) return `It is about ${about(radiusSuns * 109.1)} times as wide as the Earth, and as heavy as a star.`;
   if (radiusSuns < 0.8) return `It is about ${Math.round(radiusSuns * 100)}% as wide as the Sun.`;
   if (radiusSuns < 1.25) return "It is about as wide as the Sun.";
@@ -74,16 +76,18 @@ export function starCard(name: string, n: StarNumbers, ly: number, planets: numb
 }
 
 export function planetCard(p: Planet, warmth: number, orbitAu: number, starName: string): Card {
-  const size = p.radiusEarth ?? 2;
+  const size = widthOf(p);
   const { words } = impression(p.name, size, warmth);
   const year = p.periodD === null ? null : p.periodD < 2 ? `${about(p.periodD * 24)} hours` : p.periodD < 700 ? `${about(p.periodD)} days` : `${about(p.periodD / 365.25)} of our years`;
   return {
     title: p.name,
-    what: `A planet of ${starName}: ${words}.`,
+    what: `A planet of ${starName}: ${words}.${p.doubt ? " Not every astronomer is sure that it is there." : ""}`,
     lines: [
-      p.radiusEarth !== null ? `It is about ${about(p.radiusEarth)} times as wide as the Earth.` : "Nobody has measured its width.",
+      p.radiusEarth === null ? `Nobody has measured its width.${p.massEarth === null ? "" : ` A planet of its weight is usually about ${about(size)} times as wide as the Earth.`}` : `It is about ${about(p.radiusEarth)} times as wide as the Earth.${widthSeen(p) ? "" : p.widthByRule ? " Nobody has measured that. It is the usual width for its weight." : " That is worked out from its glow."}`,
+      ...(p.massEarth === null || p.weightByRule ? [] : [`It weighs ${p.atLeast ? "at least" : "about"} ${about(p.massEarth)} times as much as the Earth.`]),
       ...(year !== null ? [`Its year lasts about ${year}. It is about ${about(orbitAu)} times as far from its star as we are from the Sun.`] : []),
-      `Without any air to warm it, it would be about ${about(warmth - 273.15)} °C.`,
+      // why: a planet seen by its own glow is young and still hot from its birth, so what its star's light alone would do says nothing.
+      ...(p.warmSeen ? [`Its own glow shows that it is about ${about(warmth - 273.15)} °C.`] : p.method === "Imaging" ? [] : [`Without any air to warm it, it would be about ${about(warmth - 273.15)} °C.`]),
       ...(p.year !== null ? [`Found in ${Math.round(p.year)}.`] : []),
     ],
     honest: "Artist's impression. Its size and orbit are measured or worked out. Its face is invented, because nobody has a picture of it, and so are the tilt of its orbit and where it is on it today.",
@@ -91,7 +95,17 @@ export function planetCard(p: Planet, warmth: number, orbitAu: number, starName:
 }
 
 const GALAXY_KINDS = ["a galaxy", "a round (elliptical) galaxy", "a lens-shaped galaxy", "a spiral galaxy", "a barred spiral galaxy", "a galaxy with no clear shape", "a dwarf galaxy: round, very faint and with few stars"] as const;
-export function galaxyCard(name: string, code: number, radiusLy: number | null, ly: number): Card {
+const ARMS = ["One arm", "Two arms", "Three arms", "Four arms", "More than four arms"] as const;
+/** What a galaxy's photograph shows, as the program judged it, in one sentence; null where it was sure of nothing worth saying. */
+export function faceWords(f: Face): string | null {
+  const bar = f.bar === undefined ? "" : (["no bar", "a weak bar", "a strong bar"] as const)[f.bar.answer - 1];
+  const parts = [...(f.arms === undefined ? [] : [ARMS[f.arms.answer - 1]]), ...(bar === "" || (f.arms === undefined && f.bar!.answer === 1) ? [] : [bar])].join(" and ");
+  const pulled = f.merging === undefined || f.merging.answer < 3 ? "" : f.merging.answer === 4 ? "it is merging with another galaxy" : "something has pulled it out of shape";
+  const said = [parts, pulled].filter((x) => x !== "").join(", and ");
+  return said === "" ? null : `${said[0].toUpperCase()}${said.slice(1)}. A computer program judged that from its photograph.`;
+}
+export function galaxyCard(name: string, code: number, radiusLy: number | null, ly: number, face: Face = NO_FACE): Card {
+  const seen = faceWords(face);
   const kind = GALAXY_KINDS[code] ?? GALAXY_KINDS[0];
   return {
     title: name,
@@ -99,6 +113,7 @@ export function galaxyCard(name: string, code: number, radiusLy: number | null, 
     lines: [
       `It is about ${lightYears(ly)} away, so we see it as it was ${ly > 1e8 ? "about that long" : `about ${about(ly)} years`} ago.`,
       radiusLy === null ? "Nobody has measured its size well." : `It is about ${lightYears(radiusLy * 2)} across. The Milky Way's bright disc is about 100,000.`,
+      ...(seen === null ? [] : [seen]),
     ],
     honest: `${FAMOUS.some(([n]) => n === name)
       ? "Its place, size and tilt are measured. Its large shapes come from its own photograph, laid on its true plane, and the finer detail is invented."
@@ -108,6 +123,8 @@ export function galaxyCard(name: string, code: number, radiusLy: number | null, 
           ? "Its place, size and tilt are measured. Its type is a guess."
           : code === 6
             ? "Its place, size and type are measured. It is drawn much brighter than your eyes would see it."
+          : face.kindBy === "program"
+            ? "Its place, size and tilt are measured. A computer program judged its type from a photograph. What you see is a model built from all that."
           : "Its place, size, type and tilt are measured. What you see is a model built from those numbers."} Its single stars are not in our data, so every star and cloud you meet inside it is drawn, not observed. In wide views galaxies are drawn up to 24 times too big, so that you can see them.`,
   };
 }
@@ -252,9 +269,9 @@ export function fieldCard(name: string, f: { ly: number; info: FieldInfo; star: 
 export const SCENE_WORDS: Record<SceneId, { what: string; honest: string }> = {
   solar: { what: "The Sun and its planets, each in its true place.", honest: "Places are worked out for the time shown, any day from 1900 to 2050, and checked against NASA's own positions." },
   neighbours: { what: "The stars around us, each at its measured distance.", honest: "Colours are the stars' own. The band of light behind is the Milky Way as the Gaia spacecraft mapped it." },
-  sky: { what: "Every star people can see with their own eyes and whose distance is known, and thousands more.", honest: "They thin out with distance only because faint, far stars are not in our list. Space does not." },
+  sky: { what: "Two million stars, each at its measured distance. Every star you can see with your own eyes is here, if its distance is known.", honest: "They thin out with distance only because faint, far stars are not in our list. Space does not. In a crowded view the faintest stars are left out, as your eye would lose them." },
   galaxy: { what: "Our galaxy: hundreds of billions of stars, and we are inside it.", honest: "This is a model. On our side the arms follow what radio telescopes have traced. The far side is a guess in the same style. Nobody has seen our galaxy from outside." },
-  group: { what: "The galaxies nearest to ours.", honest: "Places, sizes and tilts are measured. Eight famous galaxies wear their own photographs. The others borrow that of a real galaxy of the same type." },
+  group: { what: "Two big galaxies, ours and Andromeda, with a crowd of small ones around them.", honest: "Places, sizes and tilts are measured. From this far, our own galaxy and its neighbours are drawn 4 times wider than they are, and those far behind up to 24 times. Come closer than a million light years, and each has its true width. Eight famous galaxies wear their own photographs. The others borrow that of a real galaxy of the same type." },
   web: { what: "Half a million galaxies, in walls and threads.", honest: "The nearest are drawn up to 24 times too big, so that you can see them. The straight edges are where the three surveys we use stop, and not the edge of anything real. Long streaks that point at us are not real: galaxies in a crowd move fast, and that blurs their distances." },
   deep: { what: "One small, dark spot of sky, a tenth as wide as the full Moon, as the Hubble telescope saw it. Scroll or pinch to fly into it.", honest: "This is one photograph, the Hubble Ultra Deep Field, with its depth given back. Every galaxy is cut out of it and hung at its own distance. About one distance in fifty is measured from the galaxy's spectrum. The others are judged from its colours, and a few of them will be badly wrong. Sideways everything is stretched 1,900 times, or the whole field would be a thread too thin to see." },
   all: { what: "All that light has had time to reach us from.", honest: "The outer shell is a real map of the oldest light, made by the Planck spacecraft, with its tiny differences in warmth made visible. The two pale fans are quasars, the bright hearts of far galaxies. They fan out because the survey we use looked in those directions, and dust in our own galaxy hides others." },

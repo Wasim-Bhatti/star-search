@@ -9,7 +9,7 @@
 //   between kinds of stars are round numbers of ours, where nature has a slope; astronomers
 //   draw them by the lines in a star's light. A planet counts where its width was measured as it
 //   crossed its star, or where it is so heavy that it can only be a giant.
-import type { Planet } from "../data";
+import { widthSeen, type Planet } from "../data";
 import type { Report, Target } from "../space/engine";
 import { kindOf, KIND_WORDS, type StarKind } from "../space/starlook";
 import { deepRow, type World } from "./subject";
@@ -40,10 +40,10 @@ export const KINDS: readonly Kind[] = [
 ];
 
 const CLOUDS = { hii: "glowing cloud", remnant: "supernova remnant", planetary: "planetary nebula" } as const;
-const GALAXIES = [null, "round galaxy", "lens galaxy", "spiral galaxy", "barred galaxy", "shapeless galaxy", "dwarf galaxy"] as const;
+export const GALAXIES = [null, "round galaxy", "lens galaxy", "spiral galaxy", "barred galaxy", "shapeless galaxy", "dwarf galaxy"] as const;
 /** A width of six Earths, or a weight of fifty: past either a planet is mostly gas. "Hot" is over 1,000 kelvin, about where rock begins to glow, and a year under 20 days. */
 export function planetKind(p: Planet): string | null {
-  const wide = p.method === "Transit" ? p.radiusEarth : null;
+  const wide = widthSeen(p) ? p.radiusEarth : null;
   if (wide !== null && wide <= 6) return wide < 2 ? "rocky" : "between";
   if (wide === null && !(p.massEarth !== null && p.massEarth >= 50)) return null;
   return p.kelvin !== null && p.kelvin > 1000 && p.periodD !== null && p.periodD < 20 ? "hot giant" : "giant planet";

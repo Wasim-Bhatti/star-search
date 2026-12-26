@@ -26,8 +26,8 @@ Wasim's direction of 2026-12-24: take the stack and the phases of the plan he sh
 |---|---|
 | 1. Solar System, camera, timeline, inspection | **Done** for places, time and steering. Planets agree with JPL Horizons within 0.22 degrees, most within 0.03; moons within 0.5; our Moon within 0.02; four real eclipses within 90 km |
 | 2. Stellar neighbourhood | **Done** to 100 light years, with known planets. Close pairs circle. Missing: motion of the stars through time, orbits of pairs far apart |
-| 3. Milky Way | A model and 17,765 stars. The big step is Gaia by the million, streamed |
-| 4. Deep universe | **Done** in a first form: half a million galaxies, quasars, the oldest light, the Hubble deep field |
+| 3. Milky Way | **Done** in a first form: 2,146,518 of Gaia's stars, loaded cube by cube, and a body to fly through, with its dust as measured near us. Its far side is a guess |
+| 4. Deep universe | **Done** in a first form: half a million galaxies, coloured by how crowded their place is, 809 voids, quasars, the oldest light, the Hubble deep field |
 | 5. Sandbox | Not started |
 | 6. Scientific platform | Begun: own tables, downloads, charts, matching. Missing: notebooks, saved and repeatable views, lessons, an assistant |
 
@@ -36,7 +36,7 @@ Wasim's direction of 2026-12-24: take the stack and the phases of the plan he sh
 1. Planets agree with JPL Horizons within written tolerances: **yes**, `horizons.test.ts`.
 2. Steering stays exact from planets to galaxies: **yes**, `pilot.test.ts`.
 3. An ordinary school laptop runs it smoothly: **not known**. Nobody has tried one.
-4. Every number shown can be traced to its source: **mostly**. The credits and cards say it in words. A mark on each number (measured, derived, estimated, simulated, drawn) is not built.
+4. Every number shown can be traced to its source: **mostly**. The credits and cards say it in words. The three numbers on each card say if they were measured, worked out, measured roughly or guessed. The Science view does not yet.
 
 ## Now, in order
 
@@ -44,7 +44,7 @@ Wasim's direction of 2026-12-24: take the stack and the phases of the plan he sh
 2. WebGPU for Saturn and its rings, Uranus, Neptune, Venus, Titan and the Sun; then phones.
 3. The five marks (measured, derived, estimated, simulated, drawn) on every value in the Science view.
 4. Real mountains: heights in the patches of the Moon and Mars.
-5. Gaia by the million: Parquet and DuckDB in the pipeline, tiles in space in the browser.
+5. **Done on 2026-12-26:** Gaia by the million, in cubes of space. Next: the fourth release, with distances about twice as sharp, once its archive answers. Parquet and DuckDB were not needed.
 6. The first experiment, with REBOUND: take Jupiter away and watch.
 
 ## What we changed from the plan, and why

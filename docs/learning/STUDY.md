@@ -439,6 +439,62 @@ Every even number is turned into exactly one value. You must be able to work out
 You can stop as soon as almost nothing gets through, and the rest cannot matter.
 </details>
 
+### Keeping the last picture
+
+**In one line.** When you only turn your head, almost everything you will see was in the last picture, just somewhere else.
+
+**Picture it.** Slide a photograph instead of painting it again, and paint only the strip that came in at the edge. For each pixel: which way does it look? Where was that direction in the last picture? Take the colour from there and mix in one new sample: `new = (old × n + sample) / (n + 1)`.
+
+**Here.** The Milky Way, the cosmic web and galaxies up close (`gl/steady.ts`). Each picture works out only a part of the pixels, a little shifted every time, so after some pictures all are sharp.
+
+**Check yourself.** Why does this go wrong for a thing right beside you when you walk, but not for the Moon?
+
+<details><summary>Answer</summary>
+A step shifts near things a lot and far things hardly at all. So old pictures are kept when you turn, and mostly dropped when your step is large beside the nearest thing.
+</details>
+
+### Loading only the stars you could see
+
+**In one line.** Cut space into boxes, put the brightest stars in the big boxes, and fetch a box only if its brightest star could be seen from here.
+
+**Picture it.** Lamps in a city at night. From a hill you see floodlights; to see bicycle lamps you must be in their street. A star of true brightness `M` can be seen to a distance of `10^((limit − M + 5) / 5)` parsecs, so for a box one sum with its brightest star and its nearest corner decides.
+
+**Here.** `startiles.ts`. Each box has eight smaller boxes in it, and so on (an octree). Stars in a box are sorted from bright to faint, so of a box far off only the front part is drawn.
+
+**Check yourself.** If a box is dark from here, why may we also skip all the boxes inside it?
+
+<details><summary>Answer</summary>
+They hold only fainter stars, and none of them is nearer than the box around them.
+</details>
+
+### Leave out what nobody would see
+
+**In one line.** The graphics card works as hard on a star behind your back as on one in front of you, so do not send it.
+
+**Picture it.** A theatre sells tickets only for seats with a view. For each thing: how far is it ahead (`deep`), and how far to the side? If the side is more than `deep × width of the view + its own size`, it is outside. That is a few sums, while drawing it takes hundreds.
+
+**Here.** Stars in the cubes (`Tile.sift` in `startiles.ts`) and galaxies (`sift` in `gl/discs.ts`). With 134,000 galaxies loaded, about 8,000 are drawn, and the picking takes two milliseconds.
+
+**Check yourself.** Why must the size of the thing be in the sum, and not only its middle?
+
+<details><summary>Answer</summary>
+A wide galaxy can have its middle outside the picture and its arm inside. Without its size it would vanish at the edge while you still see part of it.
+</details>
+
+### Empty, or not looked at
+
+**In one line.** "None found" means something only beside "how many should I have found?".
+
+**Picture it.** No fish in the net says a lot about a lake where you usually catch fifty, and nothing if the net was in the boat. So divide: `found / expected`. Near 1 is usual, 0.2 is a void. If `expected` is itself close to 0, there is no answer.
+
+**Here.** `density.py`. A survey sees fewer galaxies the farther it looks, so what it should find at each distance is fitted first.
+
+**Check yourself.** Five were expected and two found. Is that a void?
+
+<details><summary>Answer</summary>
+Not surely. With five expected, two or fewer turn up by chance about one time in eight. So we count over a wide enough neighbourhood, and pull small counts towards the usual.
+</details>
+
 ### Why a black hole shows its far side
 
 **In one line.** Light passing near is bent, so light from the gas behind it comes up over the top and reaches you.
@@ -692,6 +748,7 @@ Questions that are not answered yet. Move each one into an entry when it is.
 | 2026-12-16 | Entries added with CORE C3: "Removing drift: divide by a rolling median", "The window decides what is drift", "Never across a gap" | Not yet reviewed |
 | 2026-12-25 | Entries added with CORE C12: "Random numbers that follow a law", "Adding light along a line of sight", "Why a black hole shows its far side" | Not yet reviewed |
 | 2026-12-25 | Entries added with the guide: "Why the stars rise four minutes earlier each day", "Magnitudes, and why a big galaxy is hard to see" | Not yet reviewed |
+| 2026-12-26 | Entries added with the renderer: "Keeping the last picture", "Loading only the stars you could see", "Leave out what nobody would see", "Empty, or not looked at" | Not yet reviewed |
 | 2026-12-25 | Entries added with CORE C13: "Forward modelling: guess, work out, compare", "Try, and wait longer after each failure" | Not yet reviewed |
 
 ## Entry template

@@ -1,6 +1,6 @@
 /* Study tier: PLUMBING
  *
- * The guide: tabs on the card, the panels "Tonight" and "Logbook", and the message at the top.
+ * The guide: tabs on the card, the Atlas, and the message at the top.
  */
 .guide {
   margin-top: 0.875rem;
@@ -32,7 +32,7 @@
   color: var(--text);
 }
 .guide p,
-.space__panel p {
+.atlas p {
   margin: 0.375rem 0;
   font-size: var(--size-small);
   line-height: 1.45;
@@ -41,13 +41,13 @@
   margin-top: 0;
 }
 .guide .guide__small,
-.space__panel .guide__small,
+.atlas .guide__small,
 .guide__news .guide__small {
   color: var(--muted);
   font-size: 0.8125rem;
 }
 .guide a,
-.space__panel a,
+.atlas a,
 .guide__news a {
   color: var(--accent);
 }
@@ -350,8 +350,279 @@
     }
   }
 }
+
+/* The Atlas: a sheet over the picture. */
+.atlas {
+  inset: 0;
+  width: min(46rem, calc(100vw - 1rem));
+  height: min(52rem, calc(100dvh - 1rem));
+  box-sizing: border-box;
+  margin: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  padding: 1.25rem clamp(1rem, 4vw, 2rem) 2rem;
+  border: var(--hairline) solid var(--line);
+  border-radius: 1rem;
+  background: var(--ground);
+  color: var(--text);
+}
+.atlas::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+.atlas h2 {
+  margin: 0 3rem 0.5rem 0;
+  font: 500 2rem / 1.1 var(--font-serif);
+}
+.atlas__tabs {
+  position: sticky;
+  z-index: 2;
+  top: -1.25rem;
+  gap: 1rem;
+  margin: 0 0 1rem;
+  background: var(--ground);
+}
+.atlas__tabs button {
+  padding: 0;
+  font-size: var(--size-body);
+}
+.atlas .atlas__lead {
+  margin: 0 0 1rem;
+  font-size: var(--size-body);
+}
+/* The chart of finds: home at the left, the edge at the right. */
+.finds {
+  position: relative;
+  height: 11rem;
+  margin: 0 0.75rem 2.75rem;
+  border-bottom: var(--hairline) solid var(--line);
+}
+.finds svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.finds polyline {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1;
+  opacity: 0.6;
+  vector-effect: non-scaling-stroke;
+}
+.finds i {
+  position: absolute;
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 50%;
+  background: var(--faint);
+  translate: -50% -50%;
+}
+.finds i[data-lit="true"] {
+  width: 0.5625rem;
+  height: 0.5625rem;
+  background: var(--aura);
+}
+.finds span {
+  position: absolute;
+  top: calc(100% + 0.375rem);
+  color: var(--muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+.finds span:nth-of-type(even) {
+  top: calc(100% + 1.375rem);
+}
+.finds span:first-of-type {
+  translate: -0.5rem 0;
+}
+.finds span:last-of-type {
+  translate: calc(-100% + 0.5rem) 0;
+}
+.chapter {
+  border-top: var(--hairline) solid var(--line);
+}
+.chapter summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 1rem;
+  min-height: 3.5rem;
+  padding: 0.5rem 0;
+  cursor: pointer;
+  list-style: none;
+}
+.chapter summary::-webkit-details-marker {
+  display: none;
+}
+.chapter summary strong {
+  font: 500 1.25rem / 1.3 var(--font-serif);
+}
+.chapter summary span {
+  grid-row: 2;
+  color: var(--muted);
+  font-size: var(--size-small);
+}
+.chapter summary em {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  color: var(--muted);
+  font-size: var(--size-small);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.chapter summary:hover strong {
+  color: var(--accent);
+}
+.chapter ul {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+.chapter li button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0.5rem 0 0.5rem 1.25rem;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.chapter li {
+  position: relative;
+}
+.chapter li::before {
+  position: absolute;
+  top: 1.1875rem;
+  left: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: var(--hairline) solid var(--faint);
+  border-radius: 50%;
+  content: "";
+}
+.chapter li[data-found="true"]::before {
+  border-color: var(--aura);
+  background: var(--aura);
+}
+.chapter li strong {
+  color: var(--aura);
+  font-weight: 600;
+}
+.chapter q {
+  font: 400 1rem / 1.4 var(--font-serif);
+  quotes: none;
+}
+.chapter li button span {
+  color: var(--muted);
+  font-size: var(--size-small);
+  white-space: nowrap;
+}
+.chapter li button:hover span {
+  color: var(--accent);
+}
+.atlas .chapter li p {
+  margin: 0 0 0.5rem 1.25rem;
+  color: var(--muted);
+}
+.journeys {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.journeys button {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 0.125rem 1.5rem;
+  align-content: center;
+  width: 100%;
+  min-height: 6.5rem;
+  padding: 0.75rem 0;
+  border: 0;
+  border-bottom: var(--hairline) solid var(--line);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.journeys .chart {
+  grid-row: 1 / 4;
+  align-self: center;
+  width: 9rem;
+  height: 4rem;
+}
+.journeys strong {
+  align-self: end;
+  font: 500 1.375rem / 1.2 var(--font-serif);
+}
+.journeys span {
+  color: var(--muted);
+}
+.journeys em {
+  color: var(--accent);
+  font-size: var(--size-small);
+  font-style: normal;
+}
+.journeys button:hover strong {
+  color: var(--accent);
+}
+.events {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.events li {
+  padding: 0.875rem 0 1rem;
+  border-bottom: var(--hairline) solid var(--line);
+}
+.events h3,
+#tonight h3 {
+  margin: 0;
+  font: 500 1.375rem / 1.2 var(--font-serif);
+}
+.atlas .events__when {
+  margin: 0 0 0.25rem;
+  color: var(--muted);
+}
+.events__when strong {
+  margin-right: 0.5rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+.events .pill {
+  margin-top: 0.5rem;
+  background: none;
+  font-size: var(--size-small);
+}
+#tonight {
+  margin-top: 2rem;
+}
 @media (max-width: 599px) {
-  .space__card.is-short .guide {
-    display: none;
+  .journeys button {
+    grid-template-columns: 6rem 1fr;
+    gap: 0.125rem 1rem;
+  }
+  .journeys .chart {
+    width: 6rem;
+  }
+  .atlas__tabs {
+    gap: 0.875rem;
+  }
+  .atlas__tabs button {
+    font-size: var(--size-small);
+  }
+  .chapter li button {
+    gap: 0.75rem;
   }
 }

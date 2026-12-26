@@ -27,6 +27,7 @@ test.afterAll(() => new Promise((done) => gate.close(done)));
 
 for (const [address, there] of [["/#body-Earth", ".space__where"], ["/map", ".map canvas"], ["/about-the-data", "main"]] as const)
   test(`${address} gets all of its files when it stands behind a login`, async ({ page, context }) => {
+    test.setTimeout(90_000); // the 3D page fetches some 240 files since the stars come in pieces, and leaves time for pictures in between
     const home = `http://127.0.0.1:${(gate.address() as AddressInfo).port}`;
     await context.addCookies([{ name: "login", value: "yes", url: home, httpOnly: true, sameSite: "Lax" }]);
     refused.length = 0;

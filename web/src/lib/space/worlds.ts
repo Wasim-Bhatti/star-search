@@ -135,6 +135,13 @@ export function chance(text: string, salt = 0): number {
 /** Clear air of a colour: what it scatters most is what we see. */
 const airOf = (colour: Vec3, strength: number): Air => ({ depth: scaled(colour, strength * 0.4), height: 0.006, colour: [1, 1, 1], lobe: 0 });
 
+/** How wide a planet is in Earths: from the list, or the usual width for its weight (Chen & Kipping 2017, ApJ 834, 17), or twice the Earth where nobody knows either. */
+export function widthOf(p: { readonly radiusEarth: number | null; readonly massEarth: number | null }): number {
+  if (p.radiusEarth !== null) return p.radiusEarth;
+  const m = p.massEarth;
+  if (m === null || !(m > 0)) return 2;
+  return m < 2.04 ? 1.008 * m ** 0.279 : m < 132 ? 0.808 * m ** 0.589 : 17.74 * m ** -0.044; // rock, then ice and gas, then giants that hardly grow
+}
 /** An artist's impression of a planet nobody has seen, from its size (in Earths) and warmth (in kelvin). */
 export function impression(name: string, radiusEarth: number, kelvin: number): { style: WorldStyle; words: string } {
   const pick = chance(name, 1);

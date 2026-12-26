@@ -17,7 +17,9 @@ import type { Look } from "../camera";
 import type { Vec3 } from "../frame";
 import { Program, type GL } from "./kit";
 
-const LAW = `
+/** The eye works on ratios: this power of the light is how bright a star looks. */
+export const USUAL = 0.42;
+export const LAW = `
 uniform vec3 uEye, uRight, uUp, uAhead;
 uniform vec2 uFocal;      // focal length over half the width and half the height
 uniform vec2 uShift;      // moves the middle of the picture, as a shift lens does
@@ -26,6 +28,7 @@ uniform float uGain;      // light of a typical point at that distance
 uniform float uPixel;     // device pixels per CSS pixel
 uniform vec2 uNear;       // light years: points nearer than x are hidden, full from y
 uniform float uMost;      // the biggest a point is drawn, in CSS pixels
+uniform float uPower;     // how much fainter the faint look: more before a crowd (galactic.ts)
 out vec4 vColour;
 void show(vec3 at, vec3 colour, float power) {
   vec3 v = at - uEye;
@@ -34,7 +37,7 @@ void show(vec3 at, vec3 colour, float power) {
   float ratio = uReach / d;
   float light = uGain * power * ratio * ratio * smoothstep(uNear.x, uNear.y, d);
   // The eye works on ratios: 100 times the light looks a few times brighter.
-  float seen = pow(min(light, 1e8), 0.42);
+  float seen = pow(min(light, 1e8), light < 1.0 ? uPower : ${USUAL});
   if (s.z <= 0.0 || seen < 0.004) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
   gl_Position = vec4(s.xy * uFocal + uShift * s.z, 0.0, s.z);
   float size = clamp(1.9 + 1.5 * max(0.0, seen - 0.35), 1.9, uMost);
@@ -66,9 +69,11 @@ void main() {
 const LINE = `
 in vec4 vColour; out vec4 o;
 void main() { o = vColour; }`;
-const PACKED = `
-in uvec3 aRow;
+/** The packed layers. `dress` may change the colour and the light of each by where it is: void dress(vec3 at, inout vec3 colour, inout float power). */
+export const packed = (dress = "void dress(vec3 at, inout vec3 colour, inout float power) {}"): string => `
+layout(location = 0) in uvec3 aRow;
 ${LAW}
+${dress}
 uniform vec2 uLog; uniform vec3 uTint;
 void main() {
   float l = (float(aRow.x) + 0.5) * 9.587379924285257e-5;
@@ -76,9 +81,12 @@ void main() {
   float d = pow(10.0, uLog.x + float(aRow.z) / 65535.0 * (uLog.y - uLog.x));
   // A little variety in colour and strength, the same for each object every time.
   float vary = fract(sin(float(gl_VertexID) * 12.9898) * 43758.5453);
-  show(d * vec3(cos(b) * cos(l), cos(b) * sin(l), sin(b)), uTint * (0.85 + 0.3 * vary), 0.4 + 1.2 * vary * vary);
+  vec3 at = d * vec3(cos(b) * cos(l), cos(b) * sin(l), sin(b)), colour = uTint * (0.85 + 0.3 * vary);
+  float power = 0.4 + 1.2 * vary * vary;
+  dress(at, colour, power);
+  show(at, colour, power);
 }`;
-const DOT = `
+export const DOT = `
 in vec4 vColour; out vec4 o;
 void main() {
   vec2 p = gl_PointCoord * 2.0 - 1.0;
@@ -88,11 +96,13 @@ void main() {
 }`;
 
 export type PointView = { look: Look; focal: readonly [number, number]; pixel: number; /** Where the middle of the view sits on the screen, from -1 to 1 across and up. */ shift: readonly [number, number] };
-export type Exposure = { reach: number; gain: number; near?: readonly [number, number]; most?: number };
+export type Exposure = { reach: number; gain: number; near?: readonly [number, number]; most?: number; /** USUAL where nothing is said. */ power?: number };
 
-const common = (v: PointView, e: Exposure) => ({
+export type Dressed = { readonly program: Program; readonly values: Parameters<Program["use"]>[0] };
+
+export const common = (v: PointView, e: Exposure) => ({
   uEye: v.look.eye, uRight: v.look.right, uUp: v.look.up, uAhead: v.look.ahead, uFocal: v.focal, uShift: v.shift,
-  uReach: e.reach, uGain: e.gain, uPixel: v.pixel, uNear: e.near ?? [0, 0], uMost: e.most ?? 9,
+  uReach: e.reach, uGain: e.gain, uPixel: v.pixel, uNear: e.near ?? [0, 0], uMost: e.most ?? 9, uPower: e.power ?? USUAL,
 });
 
 export class PointLayers {
@@ -109,7 +119,7 @@ export class PointLayers {
     this.gl = gl;
     this.log = log;
     this.star = new Program(gl, STAR, DOT);
-    this.packed = new Program(gl, PACKED, DOT);
+    this.packed = new Program(gl, packed(), DOT);
     this.streak = new Program(gl, STREAK, LINE);
   }
 
@@ -172,7 +182,7 @@ export class PointLayers {
   /** Places are from the cluster's own middle, so 32 bits are plenty. */
   setFamily(id: string, at: Float32Array, colour: Uint8Array, power: Float32Array): void {
     const { gl } = this;
-    const oldest = [...this.families.keys()].find((k) => k !== "clouds"); // the clouds between the stars stay
+    const oldest = [...this.families.keys()].find((k) => k !== "clouds" && k !== "hosts"); // those that are always in the picture stay
     if (this.families.size >= 6 && oldest !== undefined) {
       const gone = this.families.get(oldest)!;
       gl.deleteVertexArray(gone.vao);
@@ -188,11 +198,11 @@ export class PointLayers {
     gl.bindVertexArray(null);
     this.families.set(id, { vao, buffers, count: power.length });
   }
-  /** `v.look.eye` is the eye as seen from the cluster's middle. */
-  drawFamily(id: string, v: PointView, e: Exposure): void {
+  /** `v.look.eye` is the eye as seen from the cluster's middle; `skip` one that is drawn as a ball instead. */
+  drawFamily(id: string, v: PointView, e: Exposure, skip = -1): void {
     const f = this.families.get(id);
     if (f === undefined) return;
-    this.star.use({ ...common(v, e), uSkip: -1 });
+    this.star.use({ ...common(v, e), uSkip: skip });
     this.gl.bindVertexArray(f.vao);
     this.gl.drawArrays(this.gl.POINTS, 0, f.count);
   }
@@ -229,10 +239,11 @@ export class PointLayers {
     this.gl.drawArraysInstanced(this.gl.LINES, 0, 2, this.stars.count);
   }
 
-  drawLayer(id: string, v: PointView, e: Exposure, tint: readonly [number, number, number]): void {
+  /** `dressed` is another program for the same rows (see `packed`), with what it needs. */
+  drawLayer(id: string, v: PointView, e: Exposure, tint: readonly [number, number, number], dressed?: Dressed): void {
     const layer = this.layers.get(id);
     if (layer === undefined || e.gain <= 1e-6) return;
-    this.packed.use({ ...common(v, e), uLog: this.log, uTint: tint });
+    (dressed?.program ?? this.packed).use({ ...common(v, e), uLog: this.log, uTint: tint, ...dressed?.values });
     this.gl.bindVertexArray(layer.vao);
     this.gl.drawArrays(this.gl.POINTS, 0, layer.count);
   }

@@ -10,6 +10,7 @@
 //   pairs, and what is left is safe to call right or wrong.
 //   Things are drawn by lot from those with a name, because a guess about a name you know is
 //   worth more than one about two catalogue numbers.
+import { widthSeen } from "../data";
 import type { Target } from "../space/engine";
 import { refsFor, type RefId } from "./cite";
 import type { World } from "./subject";
@@ -64,7 +65,7 @@ export const TOPICS: readonly Topic[] = [
         const row = rowOf.get(id);
         if (row === undefined || !(w.stars.derived.distLy[row] > 0)) return [];
         // The archive's margins are not in our file. Widths of such planets are usually good to 5%, and we allow three times that.
-        return planets.flatMap((p, index) => (p.method === "Transit" && p.radiusEarth !== null ? [{ target: { kind: "planet", row, index } as const, name: p.name, value: p.radiusEarth, factor: 1.05, from: "NASA Exoplanet Archive", refs: ["exoplanets"] as const }] : []));
+        return planets.flatMap((p, index) => (widthSeen(p) ? [{ target: { kind: "planet", row, index } as const, name: p.name, value: p.radiusEarth!, factor: 1.05, from: "NASA Exoplanet Archive", refs: ["exoplanets"] as const }] : []));
       });
     },
   },

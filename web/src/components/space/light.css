@@ -1,16 +1,12 @@
 /* Study tier: PLUMBING
  *
- * The strip with a star's light curve, under the 3D picture. */
+ * The strip with a star's light curve, on its card. */
 .light {
   display: flex;
   align-items: flex-start;
   gap: 0.25rem;
   box-sizing: border-box;
-  width: min(27rem, calc(100vw - 2 * var(--gutter)));
-  padding: 0.5rem 1rem 0.6rem 0.25rem;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--veil);
+  margin: 0.75rem 0 0 -0.75rem;
   color: var(--muted);
   font-size: var(--size-small);
 }
@@ -39,7 +35,7 @@
 }
 .light__curve polyline {
   fill: none;
-  stroke: var(--accent);
+  stroke: var(--aura);
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
 }
@@ -76,16 +72,4 @@
   margin-top: 0.35rem;
   overflow-y: auto;
   line-height: 1.45;
-}
-@media (min-width: 600px) and (max-width: 919px) {
-  .space:has(.light) .space__card {
-    bottom: 18.5rem;
-    max-height: calc(100% - 24rem);
-  }
-}
-@media (max-width: 599px) {
-  .space:has(.light) .space__card {
-    bottom: 19.5rem;
-    max-height: 26%;
-  }
 }

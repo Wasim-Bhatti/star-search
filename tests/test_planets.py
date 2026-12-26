@@ -4,6 +4,7 @@ Study tier: PLUMBING
 """
 
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 from starsearch.data import planets
@@ -38,6 +39,23 @@ def test_a_missing_figure_stays_missing():
     found = planets.by_star([row("Proxima Cen b", "", hip_name="HIP 70890")], STARS)
     assert found[70890][0]["period_d"] is None
     assert json.loads(planets.to_json(found))["stars"]["70890"][0]["radius_earth"] is None
+
+
+def test_a_number_that_nobody_measured_is_marked():
+    rule = {"pl_rade": "12", "pl_rade_reflink": "<a>Calculated Value</a>"}
+    weighed = {"pl_bmasse": "300", "pl_bmassprov": "Msini"}
+    found = planets.by_star([row("X b", "9", hip_name="HIP 70890", **rule, **weighed)], STARS)
+    p = found[70890][0]
+    assert p["radius_by_rule"] and p["mass_at_least"] and "mass_by_rule" not in p
+    assert planets.marks(row("Y b", "9", pl_bmasse="5", pl_bmassprov="Mass")) == {}
+
+
+def test_the_near_planets_that_ship_are_marked():
+    """A planet found by its star's wobble alone was never seen to be any width."""
+    file = Path(__file__).parent.parent / "web/public/data/map/planets.json"
+    found = [p for ps in json.loads(file.read_text("utf-8"))["stars"].values() for p in ps]
+    assert sum("radius_by_rule" in p for p in found) > 400
+    assert sum("mass_at_least" in p for p in found) > 300
 
 
 def test_a_star_known_only_by_number_takes_the_name_its_planets_use():
