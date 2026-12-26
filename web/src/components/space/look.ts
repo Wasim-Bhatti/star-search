@@ -97,7 +97,7 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
     if (t.layer === "galaxies") return galaxyCard(name, u.galaxyType(t.index), u.galaxyRadius(t.index), ly, u.faceOf(t));
     return clusterCard(name, t.layer === "globulars", ly, u.clusterNumbers(t.layer, t.index));
   }
-  if (t.kind === "listed") return { title: u.nameOf(t), what: u.lookUp(t) === null ? "This number is not on our map. The galaxy may be there under its name: try the search." : "Looking up where it is…", lines: [], honest: "" };
+  if (t.kind === "listed") return { title: u.nameOf(t), what: u.lookUp(t) === null ? "This number is not on our map. We have galaxies whose distance somebody has measured, and not yet all of those." : "Looking up where it is…", lines: [], honest: "" };
   if (t.kind === "galaxy") {
     const g = u.galaxyFacts(t);
     return g === null ? { title: u.nameOf(t), what: "Looking up where it is…", lines: [], honest: "" } : farGalaxyCard(u.nameOf(t), g, u.faceOf(t));

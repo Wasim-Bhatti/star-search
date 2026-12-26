@@ -18,7 +18,7 @@ const oneIn = (x: number): string => `1 in ${Number((1 / x).toPrecision(1)).toLo
 
 export function crowdWords(a: Around): string | null {
   if (a.scale === "system") return null; // beside a star, the star is the news
-  if (!a.known) return "Nobody has mapped this part of space yet.";
+  if (!a.known) return "Too few galaxies are measured here to say how crowded it is.";
   if (a.ratio === null) return null;
   const near = a.nearestLy === null ? "" : ` The nearest ${a.scale === "stars" ? "star" : "galaxy"} on our map is ${formatLy(a.nearestLy)} light years off.`;
   if (a.scale === "galaxies") {

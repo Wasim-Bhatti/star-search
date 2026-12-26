@@ -9,7 +9,7 @@ const at = (more: Partial<Around>): Around => ({ scale: "galaxies", name: null, 
 describe("how crowded it is here", () => {
   it("never calls a place empty that nobody has looked at", () => {
     const words = crowdWords(at({ known: false, ratio: null }))!;
-    expect(words).toBe("Nobody has mapped this part of space yet.");
+    expect(words).toBe("Too few galaxies are measured here to say how crowded it is.");
   });
   it("names a void, a crowd and an ordinary place, each beside the usual number", () => {
     expect(crowdWords(at({ ratio: 0.12 }))).toBe("This is a void: for every 100 galaxies elsewhere, about 12 here. The nearest galaxy on our map is 20 million light years off.");

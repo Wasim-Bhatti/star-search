@@ -7,7 +7,7 @@ import { decodeCatalogue, parsePlanets, type Planet } from "../../lib/data";
 import { impression } from "../../lib/space/worlds";
 import { NO_FACE } from "../../lib/space/models/faces";
 import { fromCode, toCode } from "./address";
-import { faceWords, farGalaxyCard, galaxyCard, lightLeft, lightWords, planetCard, starCard, widthWords } from "./facts";
+import { earthThen, faceWords, farGalaxyCard, galaxyCard, lightLeft, lightWords, planetCard, starCard, sunsOf, widthWords } from "./facts";
 
 const FAR = { key: "r1", row: 0, ly: 2.7e9, quasar: false, mag: -22, kelvin: 5000, radiusLy: 5e4, kind: 3, guessed: { size: true, tilt: true, kind: true, colour: false, brightness: false }, rough: false, who: null } as const;
 const at = (p: string) => `public/data/map/${p}`;
@@ -84,12 +84,22 @@ describe("the words", () => {
   });
   it("say of a far galaxy what is measured and what is a guess", () => {
     const card = (guessed: Partial<typeof FAR.guessed> | object, more = {}) => farGalaxyCard("PGC 5", { ...FAR, ...more, guessed: { ...FAR.guessed, ...guessed } }, NO_FACE);
-    expect(card({}).what).toBe("A galaxy."); // the kind is a guess, so the card does not say it
+    expect(card({}).what).toBe("Its type is not in the lists we use."); // the kind is a guess, so the card does not say it
     expect(card({}).honest).toContain("Its place is measured. Its size, tilt and type are guesses, taken from another galaxy");
     expect(card({}).lines).toContain("Its size is not in the lists we use.");
     expect(card({ size: false, tilt: false, kind: false }, { rough: true })).toMatchObject({ what: "A spiral galaxy.", honest: expect.stringMatching(/^Its place is measured, its distance roughly\. Its size, tilt and type are measured too\. Every star/) });
     expect(card({ size: false }).honest).toContain("Its size is measured too. Its tilt and type are guesses");
-    expect(card({}, { who: { list: "desi", number: "39627733772076551", by: "desi", off: 0, named: null } }).lines[1]).toContain("39627733772076551");
+    expect(card({}, { who: { list: "desi", number: "39627733772076551", by: "desi", off: 0, named: null } }).lines).toContain("It has no name. In the DESI list it is number 39627733772076551.");
+  });
+  it("say what the Earth was like when a galaxy's light set out", () => {
+    const said = [1.6e5, 2.5e6, 3e7, 1.5e8, 4e8, 7e8, 2e9, 4.5e9, 6e9, 2e10].map((ly) => earthThen(ly)?.words ?? "");
+    const age = ["", "no people like us", "big dinosaurs were gone", "dinosaurs lived", "no dinosaurs yet", "first animals", "no animals yet", "Earth was young", "no Earth yet", "no Earth yet"];
+    said.forEach((s, i) => expect(s).toContain(age[i]));
+    expect(galaxyCard("M", 3, 7e4, 1.5e8).lines[1]).toBe("When it set out, dinosaurs lived on Earth.");
+  });
+  it("turn a true brightness into Suns", () => {
+    expect([4.65, -21, -22.5, -26.7, -29.6].map(sunsOf)).toEqual(["1", "18 billion", "72 billion", "3.5 trillion", "50 trillion"]);
+    expect(farGalaxyCard("M", { ...FAR, guessed: { ...FAR.guessed, brightness: true } }, NO_FACE).lines.join()).not.toContain("Suns");
   });
   it("say who judged a galaxy's arms, and only what the program was sure of", () => {
     const sure = 83;

@@ -12,6 +12,9 @@ import { fetchSource, type Planet } from "../../lib/data";
 import { DEEP_BASE, loadDeepSky } from "../../lib/deep";
 import type { DeepLayer } from "../../lib/deep/deep";
 import { formatLy } from "../../lib/render";
+import { earthThen, sunsOf } from "../space/facts";
+import { lightTook } from "../../lib/space/field";
+import type { GalaxyFacts } from "../../lib/space/galaxies";
 import type { Target } from "../../lib/space/engine";
 import { length } from "../../lib/space/frame";
 import { QUESTIONS, type Face, type Question } from "../../lib/space/models/faces";
@@ -133,7 +136,7 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
   }
   if (t.kind === "galaxy") {
     const g = u.galaxyFacts(t);
-    return g === null || g.who === null ? [] : [surveyLine(g.ly, g.who), ...(g.quasar ? [] : shapeLines(g.guessed.size ? null : g.radiusLy, g.guessed.kind ? 0 : g.kind, u.faceOf(t)))];
+    return g === null || g.who === null ? [] : [surveyLine(g.ly, g.who), ...lightLine(g), ...thenLine(g.ly), ...(g.quasar ? [] : shapeLines(g.guessed.size ? null : g.radiusLy, g.guessed.kind ? 0 : g.kind, u.faceOf(t)))];
   }
   if (t.kind === "scene" || t.kind === "own" || t.kind === "listed") return [];
   return deepLines(t, w, await newcomers());
@@ -142,14 +145,17 @@ const STRETCHED = "from how far its light has been stretched. We turned that int
 /** The surveys that measured the far galaxies, by their short names in our files. */
 const SURVEYS: Readonly<Record<string, readonly [string, ...RefId[]]>> = {
   desi: ["The Dark Energy Spectroscopic Instrument (DESI), Data Release 1", "desi"], sdss: ["The Sloan Digital Sky Survey, Data Release 18", "sdss"], "2mrs": ["The 2MASS Redshift Survey", "twomrs"],
-  gama: ["The GAMA survey (Baldry and others 2018)"], "6df": ["The 6dF Galaxy Survey (Jones and others 2009)"], "2df": ["The 2dF Galaxy Redshift Survey (Colless and others 2001)"],
-  milliquas: ["The Million Quasars catalogue (Flesch 2023)"], quaia: ["Quaia, from Gaia and unWISE (Storey-Fisher and others 2024)"], hizoa: ["HIZOA, a search by radio behind the Milky Way (Staveley-Smith and others 2016)"],
+  gama: ["The GAMA survey", "gama"], "6df": ["The 6dF Galaxy Survey", "sixdf"], "2df": ["The 2dF Galaxy Redshift Survey", "twodf"],
+  milliquas: ["The Million Quasars catalogue", "milliquas"], quaia: ["Quaia, from Gaia and unWISE", "quaia"], hizoa: ["HIZOA, a search by radio behind the Milky Way", "hizoa"],
 };
 function surveyLine(ly: number, who: Who): Cited {
   const [name, ...refs] = SURVEYS[who.by] ?? ["A survey of galaxies"];
   const off = who.off === null ? ". It may be a quarter off, or more" : who.off >= 0.03 ? `. It may be ${Math.round(100 * who.off)}% off` : "";
   return line("How far away", lightYears(ly), `${name}, ${STRETCHED}${off}`, ...refs);
 }
+/** How bright it is, and how that becomes a number of Suns. */
+const lightLine = (g: GalaxyFacts): Cited[] => (g.guessed.brightness ? [] : [line("True brightness", `about ${sunsOf(g.mag)} Suns: absolute magnitude ${g.mag.toFixed(1).replace("-", "−")} in red light`, "Worked out by us from its brightness in our sky and its distance. The Sun's own from Willmer 2018", "sunLight")]);
+const thenLine = (ly: number): Cited[] => { const then = earthThen(ly); return then === null ? [] : [line("The Earth at that time", `its light took about ${about(lightTook(ly))} years`, then.by, then.ref)]; };
 /** Galaxies from this row on come from another list, and that list measured their width in another way. */
 let asked: Promise<DeepLayer["added"]> | null = null;
 const newcomers = (): Promise<DeepLayer["added"]> => (asked ??= loadDeepSky(fetchSource(DEEP_BASE)).then((d) => d.index.layers.get("galaxies")?.added).catch((e: unknown) => { asked = null; throw e; }));
@@ -175,7 +181,7 @@ function deepLines(t: Target & { kind: "deep" | "mark" }, w: World, added: DeepL
   }
   const list = mark?.source ?? (added !== undefined && t.index >= added.from ? added.source : "Cosmicflows-4");
   const far = line("How far away", lightYears(ly), list, ...refsFor(list));
-  if (t.kind === "mark") return [far, ...holeLine];
+  if (t.kind === "mark") return [far, ...(u.galaxyRow(t.index) === null ? [] : thenLine(ly)), ...holeLine];
   const [radius, type] = [u.galaxyRadius(t.index), u.galaxyType(t.index)];
   if (type === 6) return [
     far,
@@ -183,7 +189,7 @@ function deepLines(t: Target & { kind: "deep" | "mark" }, w: World, added: DeepL
     line("Type", "dwarf, round and faint", list, ...refsFor(list)),
   ];
   return [
-    far,
+    far, ...thenLine(ly),
     ...shapeLines(radius, type, u.faceOf(t)),
     ...holeLine,
   ];

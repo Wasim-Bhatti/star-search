@@ -13,6 +13,7 @@ import { widthSeen, type Planet } from "../../lib/data";
 import type { SceneId } from "../../lib/space/engine";
 import { formatLy } from "../../lib/render";
 import { FAMOUS } from "../../lib/space/gl/discs";
+import type { RefId } from "../../lib/guide/cite";
 import type { GalaxyFacts } from "../../lib/space/galaxies";
 import { lightTook, type FieldInfo } from "../../lib/space/field";
 import type { Interior } from "../../lib/space/interiors";
@@ -95,7 +96,6 @@ export function planetCard(p: Planet, warmth: number, orbitAu: number, starName:
   };
 }
 
-/** A galaxy or a quasar of the cosmic web of which our lists know the place and nothing else. */
 const GALAXY_KINDS = ["a galaxy", "a round (elliptical) galaxy", "a lens-shaped galaxy", "a spiral galaxy", "a barred spiral galaxy", "a galaxy with no clear shape", "a dwarf galaxy: round, very faint and with few stars"] as const;
 const ARMS = ["One arm", "Two arms", "Three arms", "Four arms", "More than four arms"] as const;
 /** What a galaxy's photograph shows, as the program judged it, in one sentence; null where it was sure of nothing worth saying. */
@@ -113,6 +113,35 @@ function wayBack(ly: number): string {
     ? `It is about ${lightYears(ly)} away, so we see it as it was about ${about(took)} years ago.`
     : `It is about ${lightYears(ly)} away today. Its light set out about ${about(took)} years ago, when it was nearer: space has stretched since.`;
 }
+/** What the Earth was like when light set out that travelled `took` years, from the farthest back to the nearest, each with whom we have it from. */
+export const EARTH_THEN: readonly (readonly [from: number, words: string, by: string, ref: RefId])[] = [
+  [4.65e9, "When it set out, there was no Earth yet, and no Sun.", "The United States Geological Survey: the Earth is 4.54 billion years old", "earthAge"],
+  [4.4e9, "When it set out, the Earth was new, or still being made.", "The United States Geological Survey: the Earth is 4.54 billion years old", "earthAge"],
+  [3.75e9, "When it set out, the Earth was young. No sign of life that we have found is as old.", "The Smithsonian: the oldest signs of life lie in rocks about 3.7 billion years old", "earlyLife"],
+  [8.5e8, "When it set out, there was life on Earth, but no animals yet.", "The Smithsonian: animals came about 800 million years ago", "earlyLife"],
+  [5.8e8, "It set out in the age when the first animals came to be, down in the sea.", "The Smithsonian: between about 800 and 580 million years ago", "earlyLife"],
+  [2.5e8, "When it set out, there were animals on Earth, and no dinosaurs yet.", "The Natural History Museum: dinosaurs lived from about 245 to 66 million years ago", "dinosaurs"],
+  [6.6e7, "When it set out, dinosaurs lived on Earth.", "The Natural History Museum: dinosaurs lived from about 245 to 66 million years ago", "dinosaurs"],
+  [7e6, "When it set out, the big dinosaurs were gone, and there were no people yet.", "The Natural History Museum: dinosaurs lived until 66 million years ago, and people like us for at least 300,000 years", "dinosaurs"],
+  [1e6, "When it set out, there were no people like us yet.", "The Natural History Museum: people like us have lived for at least 300,000 years", "firstPeople"],
+];
+/** The same for something `ly` light years away. Null for light so young that nothing on Earth has changed enough to tell. */
+export function earthThen(ly: number): { readonly words: string; readonly by: string; readonly ref: RefId } | null {
+  const took = lightTook(ly);
+  const [, words, by, ref] = EARTH_THEN.find(([from]) => took >= from) ?? [];
+  return words === undefined ? null : { words, by: by!, ref: ref! };
+}
+const thenLine = (ly: number): readonly string[] => { const then = earthThen(ly); return then === null ? [] : [then.words]; };
+/** The Sun's absolute magnitude in the same red light in which our files have that of the galaxies (SDSS r, AB; Willmer 2018). */
+const SUN_MAG = 4.65;
+/** "40 billion": as many Suns give the light of something of this absolute magnitude. */
+export function sunsOf(mag: number): string {
+  const suns = 10 ** (0.4 * (SUN_MAG - mag));
+  return suns < 9.95e11 ? about(suns) : `${Number((suns / 1e12).toPrecision(2)).toLocaleString("en-GB")} trillion`;
+}
+/** Lists of galaxies by the short names in our files, as one would say them. */
+const LISTS: Readonly<Record<string, string>> = { desi: "DESI", sdss: "SDSS", "2mrs": "2MASS", gama: "GAMA", "6df": "6dF", "2df": "2dF", quaia: "Gaia", hizoa: "HIZOA", milliquas: "Milliquas" };
+
 export function galaxyCard(name: string, code: number, radiusLy: number | null, ly: number, face: Face = NO_FACE): Card {
   const seen = faceWords(face);
   const kind = GALAXY_KINDS[code] ?? GALAXY_KINDS[0];
@@ -120,7 +149,7 @@ export function galaxyCard(name: string, code: number, radiusLy: number | null, 
     title: name,
     what: `${kind[0].toUpperCase()}${kind.slice(1)}.`,
     lines: [
-      wayBack(ly),
+      wayBack(ly), ...thenLine(ly),
       radiusLy === null ? "Nobody has measured its size well." : `It is about ${lightYears(radiusLy * 2)} across. The Milky Way's bright disc is about 100,000.`,
       ...(seen === null ? [] : [seen]),
     ],
@@ -140,7 +169,11 @@ export function galaxyCard(name: string, code: number, radiusLy: number | null, 
 
 /** A galaxy or quasar without a name. What nobody measured is drawn like that of a galaxy as bright and of the same colour, and the card says which parts those are. */
 export function farGalaxyCard(name: string, g: GalaxyFacts, face: Face): Card {
-  const lines = [wayBack(g.ly), ...(g.who === null || g.who.list === "" || g.who.list === "pgc" ? [] : [`It has no name, only a number in a list: ${g.who.number}.`])];
+  const lines = [
+    wayBack(g.ly), ...thenLine(g.ly),
+    ...(g.guessed.brightness ? [] : [`It shines like about ${sunsOf(g.mag)} Suns.`]),
+    ...(g.who === null || LISTS[g.who.list] === undefined ? [] : [`It has no name. In the ${LISTS[g.who.list]} list it is number ${g.who.number}.`]),
+  ];
   const place = `Its place is measured${g.rough ? ", its distance roughly" : ""}`;
   if (g.quasar) return {
     title: name, what: "The bright heart of a far galaxy, where a giant black hole is feeding.",
@@ -153,9 +186,9 @@ export function farGalaxyCard(name: string, g: GalaxyFacts, face: Face): Card {
     return named.length < 2 ? named.join("") : `${named.slice(0, -1).join(", ")} and ${named[named.length - 1]}`;
   };
   const [known, guessed] = [parts(false), parts(true)];
-  const kind = g.guessed.kind ? GALAXY_KINDS[0] : GALAXY_KINDS[g.kind] ?? GALAXY_KINDS[0];
+  const kind = GALAXY_KINDS[g.guessed.kind ? 0 : g.kind] ?? GALAXY_KINDS[0];
   return {
-    title: name, what: `${kind[0].toUpperCase()}${kind.slice(1)}.`,
+    title: name, what: kind === GALAXY_KINDS[0] ? "Its type is not in the lists we use." : `${kind[0].toUpperCase()}${kind.slice(1)}.`,
     lines: [...lines, g.guessed.size ? "Its size is not in the lists we use." : `It is about ${lightYears(g.radiusLy * 2)} across. The Milky Way's bright disc is about 100,000.`, ...(seen === null ? [] : [seen])],
     honest: `${place}.${known === "" ? "" : ` Its ${known} ${known.includes(" and ") ? "are" : "is"} measured too.`}${guessed === "" ? "" : ` Its ${guessed} ${guessed.includes(" and ") ? "are guesses" : "is a guess"}, taken from another galaxy that is as bright and has the same colour.`} Every star and cloud you meet inside it is drawn, not observed. In wide views galaxies are drawn up to 24 times too big, so that you can see them.`,
   };
@@ -304,7 +337,7 @@ export const SCENE_WORDS: Record<SceneId, { what: string; honest: string }> = {
   sky: { what: "Two million stars, each at its measured distance. Every star you can see with your own eyes is here, if its distance is known.", honest: "They thin out with distance only because faint, far stars are not in our list. Space does not. In a crowded view the faintest stars are left out, as your eye would lose them." },
   galaxy: { what: "Our galaxy: hundreds of billions of stars, and we are inside it.", honest: "This is a model. On our side the arms follow what radio telescopes have traced, and the dark dust within 9,800 light years of us is measured. Its finest threads, and all that is farther off, are a guess in the same style. Nobody has seen our galaxy from outside." },
   group: { what: "Two big galaxies, ours and Andromeda, with a crowd of small ones around them.", honest: "Places and sizes are measured, and so is how far each one leans. Which edge is nearer to us is known for only a few. From this far, our own galaxy and its neighbours are drawn a little over 2 times wider than they are, and those far behind up to 6 times. Come closer than a million light years, and each has its true width. Eight famous galaxies wear their own photographs. The others borrow that of a real galaxy of the same type." },
-  web: { what: "One and a half million galaxies, in walls and threads.", honest: "The nearest are drawn up to 24 times too big, so that you can see them. The straight edges are where the surveys we use stop, and not the edge of anything real. Long streaks that point at us are not real: galaxies in a crowd move fast, and that blurs their distances." },
+  web: { what: "One and a half million galaxies, in walls and threads.", honest: "The nearest are drawn up to 24 times too big, so that you can see them. The straight edges are where the surveys we use stop, and not the edge of anything real. In the far south fewer galaxies have been measured, so it looks emptier than it is. Long streaks that point at us are not real: galaxies in a crowd move fast, and that blurs their distances." },
   deep: { what: "One small, dark spot of sky, a tenth as wide as the full Moon, as the Hubble telescope saw it. Scroll or pinch to fly into it.", honest: "This is one photograph, the Hubble Ultra Deep Field, with its depth given back. Every galaxy is cut out of it and hung at its own distance. About one distance in fifty is measured from the galaxy's spectrum. The others are judged from its colours, and a few of them will be badly wrong. Sideways everything is stretched 1,900 times, or the whole field would be a thread too thin to see." },
   all: { what: "All that light has had time to reach us from.", honest: "The outer shell is a real map of the oldest light, made by the Planck spacecraft, with its tiny differences in warmth made visible. The pale cloud in the middle is quasars, the bright hearts of far galaxies. It is cut in two because dust in our own galaxy hides those behind it." },
 };

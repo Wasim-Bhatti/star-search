@@ -31,7 +31,7 @@ export function WebKey({ universe }: { universe: Universe }) {
   return (
     <div className="webkey">
       <ul>
-        <li data-of="crowd">Crowded</li><li data-of="usual">As usual</li><li data-of="void">Lonely</li><li data-of="blind">Nobody has looked</li>
+        <li data-of="crowd">Crowded</li><li data-of="usual">As usual</li><li data-of="void">Lonely</li><li data-of="blind">Not known yet</li>
       </ul>
       <p className="space__honest">The colours and the glow stand for how many galaxies there are. They are not light.</p>
       <PillButton aria-pressed={on} onClick={() => { universe.showAround(!on); setOn(!on); }}>Show the voids</PillButton>

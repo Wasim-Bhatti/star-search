@@ -547,6 +547,11 @@
    "evidence": "No layer in web/public/data/space holds stars of another galaxy; web/src/lib/space/gl/galaxy.ts makes them from a hash."
   },
   {
+   "says": "It set out in the age when the first animals came to be, down in the sea.",
+   "rests_on": "source",
+   "evidence": "Smithsonian National Museum of Natural History, Early Life on Earth: DNA says animals evolved around 800 million years ago, and fossils of soft sea animals are common from about 580 million years ago. Said for light that took 580 to 850 million years."
+  },
+  {
    "says": "A quasar can outshine all the stars of the galaxy around it.",
    "rests_on": "source",
    "evidence": "NASA's page on Hubble and quasars, science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-quasars: 100 to 1,000 times as much light as an entire galaxy, read 26 December 2026. Fainter ones exist, so the card says can."
