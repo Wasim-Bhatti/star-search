@@ -4,7 +4,7 @@
 // sure it is. What they are is decided in `readings.ts`.
 import type { Reading, Sure } from "./readings";
 
-const SIGN: Record<Sure, string> = { measured: "●", "worked out": "◐", guessed: "○" };
+const SIGN: Record<Sure, string> = { measured: "●", "worked out": "◐", "measured roughly": "◐", guessed: "○" };
 const [WIDE, TALL, MOST] = [72, 40, 19];
 
 function Drawn({ draw }: { draw: Reading["draw"] }) {

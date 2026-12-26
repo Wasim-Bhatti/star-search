@@ -54,6 +54,7 @@ test("a black hole that feeds on a star shows both, and can be found by its seco
   await page.getByRole("combobox").first().fill("V616 Mon");
   await page.getByRole("option", { name: /A0620-00/ }).first().click();
   await expect(page.getByRole("heading", { name: "A0620-00", exact: true })).toBeVisible({ timeout: 40_000 });
+  await more(page);
   await expect(page.getByText("Gas spills over at its tip.")).toBeVisible();
   await page.getByRole("button", { name: "Go to its black hole" }).click();
   await expect(page.getByText("The hump over the dark middle is the far side of the disc.")).toBeVisible({ timeout: 20_000 });

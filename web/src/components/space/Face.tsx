@@ -69,6 +69,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
     if (universe === null) return;
     setShut(false);
     setFresh(false);
+    setMore(false); // a new place shows itself first
     universe.go(t);
     if (stand) universe.stand(true);
   }, [universe]);

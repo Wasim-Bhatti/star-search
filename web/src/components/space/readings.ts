@@ -8,7 +8,8 @@
 //   glance. Distance is told as the time light needs, because "8.6 years" is a number a child has
 //   lived through and "81 trillion km" is not. The word for how sure a number is follows from
 //   where our files got it, never from how it looks: "measured" is for what an instrument saw, "worked
-//   out" for what follows from that by a law, "guessed" for what is only usual for its kind.
+//   out" for what follows from that by a law, "measured roughly" where the error is
+//   large, "guessed" for what is only usual for its kind.
 import { DIST_ROUGH, type Catalogue } from "../../lib/data";
 import { formatLy } from "../../lib/render";
 import type { Target, Universe } from "../../lib/space/engine";
@@ -18,7 +19,7 @@ import { holeRadiusLy } from "../../lib/space/models/recipe";
 import { LY_PER_AU } from "../../lib/space/planets";
 import { bodyNamed, bodyPlace, EARTH_RADIUS_LY, KM_PER_LY } from "../../lib/space/worlds";
 
-export type Sure = "measured" | "worked out" | "guessed";
+export type Sure = "measured" | "worked out" | "measured roughly" | "guessed";
 export type Reading = {
   readonly name: string; readonly value: string; readonly sure: Sure;
   /** What is drawn over it: two discs to one scale, or a mark on a line from little to much (0 to 1). */
@@ -84,7 +85,7 @@ export function readings(t: Target, u: Universe, stars: Catalogue, days: number,
       const ly = stars.derived.distLy[t.row];
       return [
         wide(n.radiusSuns, 1, "Sun", known ? "worked out" : "guessed", against(n.radiusSuns, "Sun", "Suns")),
-        light(ly, stars.derived.distClass[t.row] === DIST_ROUGH ? "guessed" : "measured"),
+        light(ly, stars.derived.distClass[t.row] === DIST_ROUGH ? "measured roughly" : "measured"),
         heat("Surface", n.kelvin, warm ? "worked out" : "guessed"),
       ];
     }
