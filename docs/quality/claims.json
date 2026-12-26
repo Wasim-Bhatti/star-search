@@ -507,9 +507,24 @@
    "evidence": "100 to 400 billion stars: NASA Imagine the Universe; Bland-Hawthorn & Gerhard 2016 give the stellar mass behind it."
   },
   {
+   "says": "On our side the arms follow what radio telescopes have traced, and the dark dust within 9,800 light years of us is measured.",
+   "rests_on": "source",
+   "evidence": "Arms: Reid and others 2019, as docs/data/sources lists them. Dust: Vergely, Lallement and Cox 2022, whose map reaches 3,000 parsecs from the Sun; docs/data/sources/dust.md."
+  },
+  {
+   "says": "Its finest threads, and all that is farther off, are a guess in the same style.",
+   "rests_on": "design",
+   "evidence": "web/src/lib/space/gl/milky.ts adds drawn grain to the measured map, and fades to a drawn law where the map ends."
+  },
+  {
    "says": "Nobody has seen our galaxy from outside.",
    "rests_on": "source",
    "evidence": "The farthest spacecraft, Voyager 1, is 0.003 light years away; the disc is about 100,000 across."
+  },
+  {
+   "says": "Which edge is nearer to us is known for only a few.",
+   "rests_on": "design",
+   "evidence": "A photograph gives a disc's lean and not its near side. Only Andromeda, Triangulum and the Large Magellanic Cloud have it from the motions of their stars; src/starsearch/mapdata picks a side for the others."
   },
   {
    "says": "From this far, our own galaxy and its neighbours are drawn 4 times wider than they are, and those far behind up to 24 times.",
@@ -525,6 +540,16 @@
    "says": "Half a million galaxies, in walls and threads.",
    "rests_on": "test",
    "evidence": "web/src/lib/space/shipped.test.ts checks the count in the shipped file."
+  },
+  {
+   "says": "One of half a million galaxies on this map.",
+   "rests_on": "our count",
+   "evidence": "The cosmos layer that space.json describes holds 499,706 galaxies."
+  },
+  {
+   "says": "A quasar can outshine all the stars of the galaxy around it.",
+   "rests_on": "source",
+   "evidence": "NASA's page on Hubble and quasars, science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-quasars: 100 to 1,000 times as much light as an entire galaxy, read 26 December 2026. Fainter ones exist, so the card says can."
   },
   {
    "says": "All that light has had time to reach us from.",

@@ -39,11 +39,11 @@ const fade = (x: number, a: number, b: number): number => {
 };
 
 /** The shapes with every gap filled by a fair guess, so that no galaxy is left undrawn. `slim` says how squashed one looks, `off` how far it is. */
-export function fillGaps(shapes: Int8Array, slim: (index: number, axis: Vec3) => number, off: (index: number) => number): Int8Array {
+export function fillGaps(shapes: Int8Array, slim: (index: number, axis: Vec3) => number, off: (index: number) => number, first = 0): Int8Array {
   const out = shapes.slice();
   for (let i = 0; i < out.length / SHAPE_BYTES; i++) {
     const at = i * SHAPE_BYTES;
-    const dice = (n: number) => chance(`g${i}`, n);
+    const dice = (n: number) => chance(`g${first + i}`, n);
     if (out[at + 3] <= 0) {
       const wide = Math.max(150, Math.min(USUAL_RADIUS, off(i) * UNNOTICED));
       out[at + 3] = Math.round(20 * Math.log10(wide / 100));
