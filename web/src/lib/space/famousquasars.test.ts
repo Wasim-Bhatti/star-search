@@ -11,6 +11,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Source } from "../data";
+import { loadRefs, paperAt } from "../guide/cite";
 import { find, parseGalaxies, wayTo, CUBES } from "./galaxytiles";
 import { prepare, Tile } from "./startiles";
 
@@ -19,7 +20,7 @@ const buffer = (path: string): ArrayBuffer => {
   const b = readFileSync(DIR + path);
   return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
 };
-type Quasar = { name: string; listed: { list: string; number: string; way: string }[] };
+type Quasar = { name: string; source: string[]; hole: { source: string; doubt_source: string } | null; listed: { list: string; number: string; way: string }[] };
 const { quasars } = JSON.parse(readFileSync(`${DIR}famous-quasars.json`, "utf8")) as { quasars: Quasar[] };
 const index = parseGalaxies(JSON.parse(readFileSync(`${DIR}galaxies/galaxies.json`, "utf8")));
 
@@ -35,5 +36,11 @@ describe("the famous quasars", () => {
         expect(wayTo(node.key, tile.place(at!.row)), name).toBe(one.way);
       }
     expect(quasars.length).toBeGreaterThanOrEqual(20);
+  });
+  it("bring their papers with them, so that the Sources tab can cite each", async () => {
+    await loadRefs({ json: async () => JSON.parse(readFileSync("public/data/guide/papers.json", "utf8")) as unknown } as unknown as Source);
+    const told = quasars.flatMap((q) => [...q.source, q.hole?.source ?? "", q.hole?.doubt_source ?? ""]).filter(Boolean);
+    expect(told.filter((url) => paperAt(url) === null)).toEqual([]);
+    expect(told.length).toBeGreaterThan(40);
   });
 });

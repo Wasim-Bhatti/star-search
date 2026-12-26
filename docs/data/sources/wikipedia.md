@@ -2,14 +2,14 @@
 
 This page is about the facts written by hand. The openings of thousands more articles, quoted by a program, are in [guide.md](guide.md).
 
-Read 2026-12-25.
+Read 2026-12-25; the 53 planets of other stars on 2026-12-26.
 
 | Item | Value | Source |
 |---|---|---|
-| What we use | 73 articles of the English Wikipedia, one for each well-known thing | `web/public/data/space/facts.json` names each |
-| How | Read page by page, 56 as stored copies and three (Gaia BH1, BH2 and BH3) from the site itself. The day of each copy is in the file and on the card | |
+| What we use | 123 articles of the English Wikipedia, for 126 well-known things (three pairs share an article) | `web/public/data/space/facts.json` names each |
+| How | Read page by page. Of the first 73, 56 as stored copies and three (Gaia BH1, BH2 and BH3) from the site itself; the planets all from the site itself. The day of each copy is in the file and on the card | |
 | Licence | Text: CC BY-SA 4.0 | Stated at the foot of each article |
-| What we publish | 194 facts in our own words. Beside each, the short sentence of the article it rests on, marked as a quotation, with a link and the date | `Wonders.tsx` |
+| What we publish | 299 facts in our own words. Beside each, the short sentence of the article it rests on, marked as a quotation, with a link and the date | `Wonders.tsx` |
 | Our file's terms | CC BY-SA 4.0, unlike the star files, which are non-commercial | said in the file and on "About the data" |
 
 ## How a fact gets in
@@ -18,6 +18,14 @@ Read 2026-12-25.
 2. Write it in our own words, and keep the sentence that says so.
 3. Every number in the fact must be in the quotation. `web/src/lib/space/stories.test.ts` fails otherwise.
 4. Nothing may clash with our own measured numbers. One fact about the Sombrero Galaxy's black hole was left out for that: the article says a billion Suns, the measurement we use says 660 million. For the same reason the weight of Gaia BH1 is not among its facts ([gaia.md](gaia.md)). The article on Gaia BH1 also names a "Gaia BH27" as the nearest: Gaia's table has 26 confirmed ones and the nearest is BH21, so we did not use that sentence.
+
+## Planets of other stars
+
+Their key in the file is the planet's name as our own lists have it ("51 Peg b"). Three rules came on top:
+
+- **No refuted planet.** `tests/test_planetnames.py` compares the stories with the list of refuted ones in `systems.py`.
+- **A doubted planet says so.** NASA marks Kepler-186 f and Kepler-452 b as questioned by a published paper, so one of the facts of each says it, and a test holds us to that. The planets of Tau Ceti have no story: the article calls those on our map unconfirmed.
+- **No size that clashes with the map.** Kepler-186 f is 1.17 Earths wide in the article and 1.43 on our map. The fact only says that it was announced as about the Earth's size.
 
 A test cannot tell whether the words say what the sentence means. Somebody has to read them.
 

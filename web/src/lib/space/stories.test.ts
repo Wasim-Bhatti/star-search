@@ -18,6 +18,9 @@ const { proper, name } = JSON.parse(readFileSync("public/data/map/stars/text.jso
 const { landmarks } = JSON.parse(readFileSync("public/data/space/space.json", "utf8")) as { landmarks: { name: string }[] };
 const { near } = JSON.parse(readFileSync("public/data/space/measured.json", "utf8")) as { near: { name: string }[] };
 const feeding = (JSON.parse(readFileSync("public/data/space/feeding.json", "utf8")) as { list: { name: string }[] }).list;
+const nearby = (JSON.parse(readFileSync("public/data/map/planets.json", "utf8")) as { stars: Record<string, { name: string }[]> }).stars;
+const { hosts } = JSON.parse(readFileSync("public/data/space/systems.json", "utf8")) as { hosts: { planets: { name: string; doubt?: boolean }[] }[] };
+const far = hosts.flatMap((h) => h.planets);
 const clouds = (JSON.parse(readFileSync("public/data/space/nebulae.json", "utf8")) as { list: { name: string }[] }).list;
 
 describe("the facts", () => {
@@ -29,8 +32,13 @@ describe("the facts", () => {
     }
   });
   it("belong to something on the map", () => {
-    const there = new Set([...proper, ...name, ...landmarks.map((m) => m.name), ...near.map((h) => h.name), ...feeding.map((h) => h.name), ...clouds.map((c) => c.name), "The Sun", "The black hole in the Milky Way", "The black hole in Messier 87"]);
+    const there = new Set([...proper, ...name, ...landmarks.map((m) => m.name), ...near.map((h) => h.name), ...feeding.map((h) => h.name), ...clouds.map((c) => c.name), ...Object.values(nearby).flat().map((p) => p.name), ...far.map((p) => p.name), "The Sun", "The black hole in the Milky Way", "The black hole in Messier 87"]);
     expect([...stories.keys()].filter((n) => !there.has(n) && bodyNamed(n) === undefined)).toEqual([]);
+  });
+  it("say so when astronomers doubt that a planet is there", () => {
+    const doubted = far.filter((p) => p.doubt && stories.has(p.name));
+    expect(doubted.length).toBeGreaterThan(0);
+    for (const p of doubted) expect(stories.get(p.name)!.facts.map((f) => f.says).join(" "), p.name).toMatch(/not yet certain|disputed/);
   });
   it("are short and plain", () => {
     for (const s of stories.values()) for (const f of s.facts) {

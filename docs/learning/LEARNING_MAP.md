@@ -224,6 +224,7 @@ nothing else changed.
 | 152 | `src/starsearch/mapdata/quasarnames.py` | PLUMBING | 2026-12-26 | Its header | | The difference between a measured and an estimated weight |
 | 153 | `web/scripts/glitches.mjs` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Finding a visual fault by numbers: a page whose clock we move by hand gives the same film each time, and a picture that differs from both its neighbours is a blink |
 | 154 | `web/src/components/space/Places.tsx` and `placelist.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Giving a big thing places of its own, so that seeing it whole is a beginning and not the end |
+| 155 | `src/starsearch/mapdata/planetnames.py` and `tests/test_planetnames.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [planet-names.md](../data/sources/planet-names.md) | | How an official name is told from a catalogue number when the source does not mark it; why far stars are asked about by a list and not all |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -320,6 +321,8 @@ Newest first. Date, file, old tier, new tier, who decided, why.
 - **2026-12-26** `galaxyfaces.py` and its test, new: SUPPORTING (they decide what kind a galaxy is drawn
   as, and when a program's judgement counts). `datalab.py`, new: PLUMBING. Proposed; Wasim to confirm
   or raise.
+- **2026-12-26** `planetnames.py` and its test, new: SUPPORTING (they decide which name a visitor reads for a
+  planet or its star). Proposed; Wasim to confirm or raise.
 - **2026-12-26** `nasaplanets.py` and its test, new: SUPPORTING (they decide which planets exist on the
   map, and which of their numbers count as measured). Proposed; Wasim to confirm or raise.
 - **2026-12-26** `systems.py` and its test, new: SUPPORTING (they decide which far planets exist on the
