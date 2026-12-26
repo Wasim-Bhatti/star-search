@@ -18,7 +18,8 @@ import type { GL, Target } from "./gl/kit";
 import { Milky } from "./gl/milky";
 import { USUAL, type Exposure, type PointView } from "./gl/points";
 import { Steady } from "./gl/steady";
-import { faintest, gapTo, Shelf, sunsOf, type About, type Tile } from "./startiles";
+import { sunsOf } from "./starlook";
+import { faintest, gapTo, Shelf, type About, type Tile } from "./startiles";
 
 /** A star of the tiles: which cube, and which one in it. */
 export type FarRow = { readonly key: string; readonly row: number };

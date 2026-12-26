@@ -14,6 +14,8 @@ import type { Vec3 } from "./frame";
 
 export type StarNumbers = { readonly kelvin: number; readonly radiusSuns: number; readonly lightSuns: number };
 
+/** True brightness in Suns, in the yellow-green light that magnitudes here are measured in. */
+export const sunsOf = (M: number): number => 10 ** (-0.4 * (M - 4.83));
 /** All the light of a star in Suns, from its absolute magnitude: hot and cool stars give much of theirs where eyes see nothing. A fit to the usual correction, within about a fifth from 3,300 to 30,000 kelvin (Reed 1998, JRASC 92, 36). */
 export const allLight = (mag: number, kelvin: number): number => {
   const x = Math.log10(Math.max(3300, Math.min(50_000, kelvin))) - 4;

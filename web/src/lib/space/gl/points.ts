@@ -182,7 +182,7 @@ export class PointLayers {
   /** Places are from the cluster's own middle, so 32 bits are plenty. */
   setFamily(id: string, at: Float32Array, colour: Uint8Array, power: Float32Array): void {
     const { gl } = this;
-    const oldest = [...this.families.keys()].find((k) => k !== "clouds"); // the clouds between the stars stay
+    const oldest = [...this.families.keys()].find((k) => k !== "clouds" && k !== "hosts"); // those that are always in the picture stay
     if (this.families.size >= 6 && oldest !== undefined) {
       const gone = this.families.get(oldest)!;
       gl.deleteVertexArray(gone.vao);
@@ -198,11 +198,11 @@ export class PointLayers {
     gl.bindVertexArray(null);
     this.families.set(id, { vao, buffers, count: power.length });
   }
-  /** `v.look.eye` is the eye as seen from the cluster's middle. */
-  drawFamily(id: string, v: PointView, e: Exposure): void {
+  /** `v.look.eye` is the eye as seen from the cluster's middle; `skip` one that is drawn as a ball instead. */
+  drawFamily(id: string, v: PointView, e: Exposure, skip = -1): void {
     const f = this.families.get(id);
     if (f === undefined) return;
-    this.star.use({ ...common(v, e), uSkip: -1 });
+    this.star.use({ ...common(v, e), uSkip: skip });
     this.gl.bindVertexArray(f.vao);
     this.gl.drawArrays(this.gl.POINTS, 0, f.count);
   }

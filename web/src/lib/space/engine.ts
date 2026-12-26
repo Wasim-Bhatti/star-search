@@ -20,6 +20,7 @@
 //   star close up boils, so that keeps going, at 30 frames a second when you are not moving.
 import { formatLy } from "../render";
 import type { Catalogue, Planet, Planets, Source } from "../data";
+import { writeStarColour } from "../data/derive";
 import { cross, anglesFor, basisFor, dot, GALAXY_UP, lookOf, plus, project, scaled, unit, type Basis, type Look, type Pose } from "./camera";
 import { length, minus, place, seenFrom, type Vec3 } from "./frame";
 import { Backdrop } from "./gl/backdrop";
@@ -47,7 +48,7 @@ import type { Web } from "./gl/web";
 import type { Life } from "./living";
 import type { Cloud, Clouds } from "./models/clouds";
 import type { WorldLooks, Worlds3, WorldShot } from "./three/worlds";
-import { allLight, kindOf, massGuess, starLook, type StarNumbers } from "./starlook";
+import { allLight, kindOf, massGuess, starLook, sunsOf, type StarNumbers } from "./starlook";
 import { loadHosts, orbitOf, systemOfHost, warmthOf, type Host, type System } from "./systems";
 import { holeRadiusLy, WEIGHED } from "./models/recipe";
 import { pathAt, starBeside, starsIn, type Sleeper } from "./models/measured";
@@ -256,7 +257,12 @@ export class Universe {
     if (this.source === null) return;
     this.hosts = await loadHosts(this.source);
     this.systems.clear();
+    // Those that are in the tiles are drawn with them. The others are fainter than the tiles go, and get points of their own.
+    this.alone = this.hosts.flatMap((h, i) => (h.tile === null ? [i] : []));
     this.hosts.forEach((h, i) => h.tile !== null && this.hostAt.set(`${h.tile.key}/${h.tile.row}`, i));
+    const colour = new Uint8Array(4 * this.alone.length);
+    this.alone.forEach((h, k) => writeStarColour(colour, 4 * k, this.hosts[h].heat ?? 5500));
+    this.points.setFamily("hosts", new Float32Array(this.alone.flatMap((h) => this.hosts[h].at)), colour, new Float32Array(this.alone.map((h) => sunsOf(this.hosts[h].mag))));
     const { target } = this;
     if (target.kind === "host" || target.kind === "world" || target.kind === "far") this.go(target);
     this.wake();
@@ -540,6 +546,8 @@ export class Universe {
   }
   /** Far stars with planets. Empty until their list is here. */
   hosts: readonly Host[] = [];
+  /** Which of them are not in the tiles. */
+  private alone: readonly number[] = [];
   private readonly hostAt = new Map<string, number>();
   private readonly systems = new Map<string, System>();
   /** The star and planets that a target belongs to: one of our own stars, or one of the far list. Null for anything else. */
@@ -1467,6 +1475,7 @@ export class Universe {
     if (gone === 0) seen.now = seen.want; // no time passes, so there is nothing to ease
     const starlight = { ...bare, gain: bare.gain * 10 ** (-0.4 * seen.now.dim), power: seen.now.power };
     this.points.drawStars(v, starlight, this.hiddenRow());
+    if (eyeFar < 3e5) this.points.drawFamily("hosts", v, starlight, this.target.kind === "host" ? this.alone.indexOf(this.target.index) : this.target.kind === "world" ? this.alone.indexOf(this.target.host) : -1);
     if (eyeFar < 3e5) galactic?.drawStars(v, starlight, this.closeUp() || this.target.kind === "world" ? this.tileRow(this.target) : null);
     // Hot stars bright enough to be in our list are mostly near us, so from far off they would look
     // like a burst round the Sun. That is our choice of stars and not the sky, so they fade out first.
@@ -2102,6 +2111,11 @@ export class Universe {
       const far = length(minus(p, look.eye));
       const light = (share * this.power[i] * reach * reach) / (far * far);
       if (light > 0.01) offer(p, { kind: "star", row: i }, Math.min(8, 2 * Math.log10(1 + light * 10)));
+    }
+    if (reach < 6000) for (const index of this.alone) {
+      const { at, mag } = this.hosts[index];
+      const light = share * sunsOf(mag) * (reach / length(minus(at, look.eye))) ** 2;
+      if (light > 0.01) offer(at, { kind: "host", index }, Math.min(8, 2 + 2 * Math.log10(1 + light * 10))); // a star with planets is worth more than its light
     }
     if (reach > 20 && reach < 6000) this.galactic?.offer(look, reach, (at, light, far) => light * share > 0.02 && offer(at, { kind: "far", ...far }, Math.min(7, 2 * Math.log10(1 + light * share * 10))));
     if (reach > 60) this.space.index.landmarks.forEach((m, i) => reach > m.ly * 0.04 && reach < m.ly * 30 && offer(m.at, { kind: "mark", index: i }, 5));
