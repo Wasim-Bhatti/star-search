@@ -1,6 +1,6 @@
 // Study tier: PLUMBING
 //
-// Tonight's list: what stands in the sky over your own place this coming night, when, and what you
+// The list for tonight: what stands in the sky over your own place this coming night, when, and what you
 // need to see it. Each line flies there. The sums are in `lib/guide/tonight.ts`.
 import { useEffect, useMemo } from "react";
 import type { Target } from "../../lib/space/engine";
@@ -16,10 +16,10 @@ export function Tonight({ world, go }: { world: World; go: (t: Target) => void }
   const { spot } = useGuide();
   useEffect(askPlace, []);
   const list = useMemo(() => (spot === null ? null : tonight(world, spot, nowInDays())), [world, spot]);
-  if (spot === null) return <><h2>Tonight</h2><p>Working out your sky…</p></>;
+  if (spot === null) return <><h3>Tonight, over your head</h3><p>Working out your sky…</p></>;
   return (
     <>
-      <h2>Tonight</h2>
+      <h3>Tonight, over your head</h3>
       {list === null ? <p>The night does not get dark there now. Try another place.</p> : (
         <p>{DATE(spot.zone).format((list.night.from + 10_957.5) * 86_400_000)}. Dark from {clockAt(list.night.from, spot.zone)} to {clockAt(list.night.to, spot.zone)}.</p>
       )}
@@ -39,7 +39,7 @@ export function Tonight({ world, go }: { world: World; go: (t: Target) => void }
 function Group({ name, list, go, say, none }: { name: string; list: readonly Seen[]; go: (t: Target) => void; say: (s: Seen) => string; none: string }) {
   return (
     <section aria-label={name}>
-      <h3 className="guide__head">{name}</h3>
+      <h4 className="guide__head">{name}</h4>
       {list.length === 0 ? <p>{none}</p> : (
         <ul className="guide__list">
           {list.map((s) => (

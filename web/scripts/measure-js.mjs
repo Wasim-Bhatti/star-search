@@ -17,6 +17,7 @@ import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 export const LIMIT_BYTES = 200_000;
 /** What comes after the first picture: which files, and how much they may weigh. */
 export const LATER = [
+  { name: "What lies over the picture", files: /^src\/components\/space\/Face\./, limit: 75_000 },
   { name: "The guide", files: /^src\/components\/guide\//, limit: 40_000 },
   { name: "Three.js, with WebGPU", files: /^src\/lib\/space\/three\//, limit: 260_000 },
 ];
@@ -44,7 +45,7 @@ export function measure(distDir, page = "index.html") {
   }
 
   const seen = new Set();
-  const later = LATER.map(() => new Set());
+  const later = LATER.map(() => []);
   while (queue.length) {
     const file = queue.shift();
     if (seen.has(file)) continue;
@@ -53,8 +54,26 @@ export function measure(distDir, page = "index.html") {
     for (const key of [...(entry?.imports ?? []), ...(entry?.dynamicImports ?? [])]) {
       const next = byKey.get(key);
       const group = LATER.findIndex((g) => g.files.test(key));
-      if (next && group >= 0) later[group].add(next.file);
+      if (next && group >= 0) later[group].push(next.file);
       else if (next) queue.push(next.file);
+    }
+  }
+
+  // Each group brings its own imports along. What an earlier group or the page itself has loaded already is not counted twice.
+  const counted = new Set(seen);
+  const groups = later.map(() => []);
+  const open = later.map((files) => [...files]);
+  // The groups load in this order, so a file that two of them need counts for the first.
+  for (let i = open.findIndex((q) => q.length > 0); i >= 0; i = open.findIndex((q) => q.length > 0)) {
+    const file = open[i].shift();
+    if (counted.has(file)) continue;
+    counted.add(file);
+    groups[i].push(file);
+    const entry = byFile.get(file);
+    for (const key of [...(entry?.imports ?? []), ...(entry?.dynamicImports ?? [])]) {
+      const next = byKey.get(key);
+      const own = LATER.findIndex((g) => g.files.test(key));
+      if (next) open[own < 0 ? i : own].push(next.file);
     }
   }
 
@@ -84,7 +103,7 @@ export function measure(distDir, page = "index.html") {
     (t, r) => ({ raw: t.raw + r.raw, gzip: t.gzip + r.gzip, brotli: t.brotli + r.brotli }),
     { raw: 0, gzip: 0, brotli: 0 },
   );
-  const after = later.map((files) => [...files].map((f) => gzipSync(readFileSync(join(distDir, f)), { level: 9 }).length).reduce((a, b) => a + b, 0));
+  const after = groups.map((files) => files.map((f) => gzipSync(readFileSync(join(distDir, f)), { level: 9 }).length).reduce((a, b) => a + b, 0));
   return { rows, total, files: seen.size, inline, later: after };
 }
 

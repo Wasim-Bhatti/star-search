@@ -16,6 +16,31 @@ One eye that you steer freely: round a planet, a star or a galaxy, or out until 
 6. **One thing is always locked.** The view circles it, and zooming goes straight at it and back out along the same line, wherever the pointer is. The pointer lights up what is under it. A tap locks that instead: the view turns to it and the eye stays where it is. "Fly there", or a second tap, takes you to it. Close to a world or star a tap only picks, so a slip never costs you what you were looking at. Sliding the view or flying by hand lets go, and a button (or F) takes hold again. With a whole scene in view and nothing locked, a zoom holds still whatever is under the pointer. Where several things lie under one finger, a short list asks which.
 7. **3D first.** The flat map is one press away (2D) and keeps the star you were looking at. Old links to stars on the flat map still work.
 
+## The page
+
+Since 2026-12-26. The picture is the page; what lies over it keeps to the edges.
+
+| Part | What it is for |
+|---|---|
+| The welcome | A first visit opens at the Earth, with one question: go to the edge, or look around |
+| The card (lower left) | The name in the thing's own colour, one sentence, two or three numbers, one surprise with its source, at most two things to do, and "More about it" for the rest |
+| The rail (right; along the bottom on a phone) | How far from home you are, in eight steps from the Earth to everything. It is also the way there |
+| "Next wonder" | The one next step: the nearest wonder outward that you have not found and that is clearly farther than here |
+| The Atlas | Everything one looks up, not flies past: Wonders, Journeys, Happening now, Logbook |
+| The menu | Science view, the flat map, your own table, the text pages |
+
+**Colour.** `aura.ts` takes it from what was measured or photographed: a star's heat, a world's photograph, the light a nebula gives off, a galaxy's type. It colours the name, the marks and the numbers, never a button, because a button has to look the same everywhere.
+
+**Numbers.** `readings.ts` picks at most three for each kind of thing, compares them with something known (Suns, Earths, Milky Ways) and says of each whether it was measured, worked out or guessed.
+
+**Journeys.** On a journey the page shows only the picture, one thought and the way on. The stops are the stars of a small constellation that is drawn as you go. The title and the end are steps of their own.
+
+**Wonders.** 73, in six chapters from the Sun to the edge. Each one not found yet shows a fact and not its name. Found ones light up on a chart, joined in the order you found them.
+
+**Sound.** Off until somebody turns it on, in the menu or on a journey. It is made on the spot from three numbers (`voice.ts`): farther from home is lower, blue is brighter than red, and each bell is a neighbour, so a void falls nearly still. The menu says that space is silent.
+
+**Happening now.** Coming eclipses and meteor showers ([`../../data/sources/events.md`](../../data/sources/events.md)), then what is up over your own place tonight.
+
 ## What is real, layer by layer
 
 | Layer | Measured | Drawn by us |
@@ -78,11 +103,11 @@ A star listed as a pair says so on its card: two stars, how long a round takes, 
 
 ## Facts
 
-73 well-known things carry 194 facts, each with the Wikipedia article, the date it was read, and the sentence it rests on ([`../../data/sources/wikipedia.md`](../../data/sources/wikipedia.md)). "Next wonder" takes you to one you have not seen, and the card counts those you have found, in this browser only. Everything else says how it ranks among the things on our own map, when it stands out.
+73 well-known things carry 194 facts, each with the Wikipedia article, the date it was read, and the sentence it rests on ([`../../data/sources/wikipedia.md`](../../data/sources/wikipedia.md)). "Next wonder" takes you to one you have not found, and the card counts those you have found, in this browser only. Everything else says how it ranks among the things on our own map, when it stands out.
 
 ## The guide
 
-Every card has four parts, and Science mode has the last three under its figures. All of it is fetched after the first picture.
+"More about it" on a card has four parts, and Science view has the last three under its figures. All of it is fetched after the first picture.
 
 | Part | What it says | How it is known |
 |---|---|---|
@@ -93,9 +118,9 @@ Every card has four parts, and Science mode has the last three under its figures
 
 Nebulae have all four parts too, and the search finds them by every name they go by (M42, NGC 1976, Orion Nebula). So do the 20 black holes that feed on a star; 16 of those have an article. Beside them "Nearby" lists other black holes, because our list of stars has nothing near them.
 
-**Tonight** (bottom of the page) lists the worlds, clusters, galaxies, six nebulae and the bright stars that are up in the coming night, over your own place. The place is guessed from the device's time zone, so nobody is asked where they are. It can be changed to any city of the list or to two numbers. It stays in the browser.
+**Tonight** (in the Atlas, under "Happening now") lists the worlds, clusters, galaxies, six nebulae and the bright stars that are up in the coming night, over your own place. The place is guessed from the device's time zone, so nobody is asked where they are. It can be changed to any city of the list or to two numbers. It stays in the browser.
 
-**Logbook** (bottom of the page) holds the game. The reward is something to know. There are no points and no clock.
+**Logbook** (in the Atlas) holds the game. The reward is something to know. There are no points and no clock.
 
 - *Missions:* thirteen things to find or do, from the star next door to an eclipse. A mission is done when you are there, however you got there. What there is to learn comes then, with its source.
 - *Field guide:* 27 kinds of things. A kind counts as seen when its measured numbers say so. "Show me" takes you to one.
@@ -106,7 +131,7 @@ Nebulae have all four parts too, and the search finds them by every name they go
 1. A quotation is word for word and links to the exact version it was read in.
 2. A star whose width was guessed never counts for a mission, a kind or a question.
 3. A place in the sky is good to half a degree, and to about a degree for the Moon. Times are given to ten minutes and say so.
-4. What a visitor has done stays in their browser (`star-search-logbook`, `star-search-place`).
+4. What a visitor has done stays in their browser (`star-search-logbook`, `star-search-place`, `star-search-found`, `star-search-trips`).
 
 ## Steering
 

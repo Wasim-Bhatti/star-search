@@ -77,10 +77,17 @@ test(`12,000 stars zoom with a few ms of script per frame at 4x CPU slowdown (ta
   expect(await page.evaluate(() => document.querySelector(".map")!.getAttribute("data-renderer"))).toBe("webgl");
 
   const client = await page.context().newCDPSession(page);
-  const unthrottled = await busy(page);
-  await client.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-  const throttled = await busy(page);
-  expect(throttled / unthrottled, "the 4x throttle is really on").toBeGreaterThan(2.5);
+  // why more than once: a neighbour on GitHub's machine can slow the first measurement and not the second (2.38
+  // was seen). Each try measures both anew, the limit is the same, and the slowdown stays on after the last.
+  let [unthrottled, throttled, slowdown] = [0, 0, 0];
+  for (let tries = 0; tries < 4 && slowdown <= 2.5; tries++) {
+    await client.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+    unthrottled = await busy(page);
+    await client.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    throttled = await busy(page);
+    slowdown = throttled / unthrottled;
+  }
+  expect(slowdown, "the 4x throttle is really on").toBeGreaterThan(2.5);
 
   await client.send("Performance.enable");
   const tracePath = info.outputPath("F2-perf-trace.json");

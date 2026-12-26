@@ -49,7 +49,7 @@ test("a window that says its screen is tiny while it opens still gets the WebGPU
   });
   await page.goto("/#body-Earth");
   test.skip(!(await page.evaluate(async () => "gpu" in navigator && (await navigator.gpu.requestAdapter()) !== null)), "no WebGPU in this browser");
-  await expect(page.getByRole("group", { name: "Time" })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole("button", { name: /^Time:/ })).toBeVisible({ timeout: 60_000 });
   await expect(page.locator(".space")).toHaveAttribute("data-worlds", "webgl");
   await page.evaluate(() => (window as unknown as { growScreen: () => void }).growScreen());
   await page.setViewportSize({ width: 720, height: 500 });

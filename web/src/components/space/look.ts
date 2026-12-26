@@ -1,0 +1,114 @@
+// Study tier: SUPPORTING
+//
+// From what is loaded and what is looked at to words: which card belongs to a target, where the eye
+// is, and what stands out about a thing on our own map. The sentences themselves are in `facts.ts`.
+//
+// Approach and trade-offs:
+//   Kept apart from the components so that the card, the journeys and the line at the bottom ask
+//   the same questions in one place, and so that none of it is loaded before the first picture.
+import { DIST_ROUGH, type Catalogue, type Planets, type Source } from "../../lib/data";
+import { formatLy } from "../../lib/render";
+import { standsOut } from "../../lib/space/stories";
+import { SCENES3, type Report, type Target, type Universe } from "../../lib/space/engine";
+import { length } from "../../lib/space/frame";
+import { massGuess } from "../../lib/space/starlook";
+import type { Space } from "../../lib/space/universe";
+import { bodyNamed, bodyPlace, EARTH_RADIUS_LY, KM_PER_LY, orbitLy } from "../../lib/space/worlds";
+import { LY_PER_AU } from "../../lib/space/planets";
+import { cloudCard } from "./cloudcard";
+import { bodyCard, fieldCard, galaxyCard, insideCard, planetCard, SCENE_WORDS, starCard, SUN_CARD, type Card, clusterCard, holeCard, sleeperCard } from "./facts";
+import type { Stop } from "./journeys";
+
+export type Ready = { readonly universe: Universe; readonly stars: Catalogue; readonly space: Space; readonly planets: Planets | null; readonly source: Source };
+export type Names = { readonly proper: readonly string[]; readonly name: readonly string[] };
+export type DeepNames = { readonly [k: string]: readonly string[] };
+
+/** What is most unusual about a thing among its kind on our own map. */
+export function countedFor(t: Target, r: Ready): string | null {
+  if (t.kind === "star") {
+    const { stars } = r;
+    return standsOut([
+      { values: stars.column("mag").map((m) => -m), more: "brighter in our sky", less: "fainter in our sky" },
+      { values: stars.column("lum_lsun"), more: "giving out more light", less: "giving out less light" },
+      { values: stars.column("radius_rsun"), more: "wider", less: "narrower" },
+      { values: stars.derived.distLy, more: "farther away", less: "nearer to us" },
+    ], t.row, "stars");
+  }
+  if (t.kind !== "deep" || t.layer !== "galaxies" || !r.universe.has("galaxies")) return null;
+  const { wide, far } = r.universe.galaxyScales();
+  return standsOut([{ values: wide, more: "wider", less: "narrower" }, { values: far, more: "farther away", less: "nearer to us" }], t.index, "galaxies");
+}
+
+/** One line on where the eye is: "You are 4.2 light years from the Sun." */
+export function where(r: Report): string {
+  if (r.stage === "in" && r.fromSunLy < 1e8) return "You are at home, looking through the telescope.";
+  if (r.stage === "aim") return "Looking ever closer at one small, dark spot of sky.";
+  if (r.flying && r.speed > 10) return `Flying at ${formatLy(r.speed)} times the speed of light. Nothing real can do this.`;
+  const ly = r.fromSunLy;
+  if (r.standing && r.target.kind === "sun") return "You are where the Sun is, with the Sun left out.";
+  const au = ly / LY_PER_AU;
+  const words = ly < 1e-3 ? (au < 0.02 ? `${Math.round((ly * KM_PER_LY) / 1000) * 1000}` : "") : "";
+  if (words !== "") return `You are ${Number(words).toLocaleString("en-GB")} km from the Sun.`;
+  if (Math.abs(au - 1) < 0.05) return "You are as far from the Sun as the Earth is.";
+  if (ly < 0.02) return `You are ${au.toLocaleString("en-GB", { maximumSignificantDigits: 2 })} times as far from the Sun as the Earth is.`;
+  return `You are ${formatLy(ly)} light years from the Sun.`;
+}
+
+export function resolve(stop: Stop, ready: Ready): Target | null {
+  const to = stop.to;
+  if ("kind" in to) return to;
+  if ("mark" in to) {
+    const index = ready.space.index.landmarks.findIndex((m) => m.name === to.mark);
+    return index < 0 ? null : { kind: "mark", index };
+  }
+  const row = ready.stars.column("hip").indexOf(to.hip);
+  return row < 0 ? null : { kind: "star", row };
+}
+
+export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: DeepNames | null, near: boolean): Card {
+  const u = r.universe;
+  const sleeper = u.sleeper(t);
+  if (sleeper !== null) return sleeperCard(sleeper, near);
+  const hole = near ? u.hole(t) : null;
+  if (hole !== null) return holeCard(hole.where, hole.suns, hole.source, hole.off);
+  const year = new Date().getFullYear();
+  if (t.kind === "scene") return { title: SCENES3[t.id].name, what: SCENE_WORDS[t.id].what, lines: [], honest: SCENE_WORDS[t.id].honest };
+  if (t.kind === "sun")
+    return SUN_CARD;
+  if (t.kind === "body") {
+    const b = bodyNamed(t.name)!;
+    return bodyCard(b, length(bodyPlace(b, u.days)) / LY_PER_AU, (b.radiusKm / KM_PER_LY) / EARTH_RADIUS_LY);
+  }
+  if (t.kind === "mark") {
+    const m = r.space.index.landmarks[t.index];
+    const row = u.clusterRow(t.index);
+    if (row !== null) return clusterCard(m.name, row.layer === "globulars", m.ly, u.clusterNumbers(row.layer, row.index));
+    const galaxy = /Cluster$/.test(m.name) ? null : u.galaxyRow(t.index);
+    if (galaxy !== null) return { ...galaxyCard(m.name, u.galaxyType(galaxy), u.galaxyRadius(galaxy), m.ly), what: `${m.what[0].toUpperCase()}${m.what.slice(1)}.` };
+    return { title: m.name, what: `${m.what[0].toUpperCase()}${m.what.slice(1)}.`, lines: [`About ${formatLy(Number(m.ly.toPrecision(2)))} light years away.`], honest: `Distance from ${m.source}.` };
+  }
+  if (t.kind === "deep") {
+    const name = u.nameOf(t) || deepNames?.[t.layer]?.[t.index] || "A galaxy";
+    if (!u.has(t.layer)) return { title: name, what: "Looking up where it is…", lines: [], honest: "" };
+    const ly = length(u.placeOf(t));
+    if (t.layer === "galaxies") return galaxyCard(name, u.galaxyType(t.index), u.galaxyRadius(t.index), ly);
+    return clusterCard(name, t.layer === "globulars", ly, u.clusterNumbers(t.layer, t.index));
+  }
+  if (t.kind === "nebula") return cloudCard(u.cloud(t.index));
+  if (t.kind === "own") return { title: u.nameOf(t), what: `About ${formatLy(Number(length(u.placeOf(t)).toPrecision(3)))} light years from the Sun.`, lines: [], honest: "This comes from the table you opened. We have not checked it." };
+  if (t.kind === "field") return fieldCard(u.nameOf(t), u.fieldFacts(t.index));
+  const star = names === null ? "This star" : names.proper[t.row] || names.name[t.row];
+  const n = u.starNumbers(t.row);
+  if (t.kind === "planet") {
+    const p = u.planetsOf(t.row)[t.index];
+    return planetCard(p, u.warmth(t.row, t.index), orbitLy(p.periodD ?? 30, massGuess(n)) / LY_PER_AU, star);
+  }
+  return starCard(star, n, r.stars.derived.distLy[t.row], u.planetsOf(t.row).length, r.stars.derived.distClass[t.row] === DIST_ROUGH, year);
+}
+
+export function insideOf(r: Ready, t: Target, title: string): ReturnType<typeof insideCard> | null {
+  const i = r.universe.interior(t);
+  if (i === null) return null;
+  const km = t.kind === "body" ? bodyNamed(t.name)!.radiusKm : 695_700 * (t.kind === "star" ? r.universe.starNumbers(t.row).radiusSuns : 1);
+  return insideCard(t.kind === "sun" ? "Sun" : title, i, km);
+}

@@ -179,6 +179,12 @@ nothing else changed.
 | 108 | `web/src/lib/guide/articles.ts`, `web/src/lib/guide/subject.ts` and `web/src/lib/guide/logbook.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Many small files found by a hash; one question asked of a dozen kinds of targets; reading back what may have been tampered with |
 | 109 | `web/src/components/guide/CardTabs.tsx`, `web/src/components/guide/Logbook.tsx`, `web/src/components/guide/Watcher.tsx` and `web/src/components/guide/sources.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [space.md, "The guide"](../product/specs/space.md) | | A part of the page fetched after the first picture; a watcher that needs nobody else to know about missions |
 | 110 | `web/src/lib/space/feeding.ts` and `feeding.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | From nine measured numbers to a star, a stream and a disc; colours that go by what is in view, because no screen can show the true range |
+| 111 | `web/src/components/space/Face.tsx`, `Card.tsx`, `Voyage.tsx` and `look.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | A page that loads its controls after its first picture; one thing asked of the reader at a time |
+| 112 | `web/src/components/space/aura.ts` and `readings.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | A colour and three numbers that come from the measurements, not from a designer |
+| 113 | `web/src/components/space/depth.ts` and `depth.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | A logarithmic scale from the Earth to the oldest light, on which each step is about as long as the last |
+| 114 | `web/src/components/guide/Atlas.tsx`, `Happening.tsx` and `web/src/lib/guide/wonders.ts`, `progress.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Progress that is kept in the browser only, and a next step chosen by distance |
+| 115 | `web/src/lib/guide/events.ts` and `experience.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Why a meteor shower comes back at an angle of the Earth's orbit and not at a date |
+| 116 | `web/src/components/space/voice.ts`, `sound.ts` and `voice.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Sound made from measured numbers with the browser's own audio parts |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -259,6 +265,11 @@ Newest first. Date, file, old tier, new tier, who decided, why.
 
 - **2026-12-25** `web/src/lib/space/feeding.ts` and its test, new: SUPPORTING (they decide what a feeding
   black hole looks like). No CORE code. Proposed by the worker; Wasim to confirm or raise.
+- **2026-12-26** The new page: `components/space/` (`Face`, `Card`, `Rail`, `Readings`, `Voyage`, `aura`, `depth`,
+  `look`, `progress`, `readings`), `components/guide/` (`Atlas`, `Happening`) and `lib/guide/` (`events`,
+  `progress`, `wonders`, `experience.test`). SUPPORTING where they decide what a visitor is told;
+  `Rail.tsx`, `Readings.tsx`, `Happening.tsx`, `progress.ts` of the page are PLUMBING. No CORE code. Proposed by the
+  agent that wrote them; Wasim to confirm or raise.
 - **2026-12-25** `feeding.py` and `test_feeding.py`, new: SUPPORTING (they decide which feeding black
   holes exist on the map, and where). No CORE code. Row 100, because two open branches use 92 to 99.
   Proposed by the worker; Wasim to confirm or raise.

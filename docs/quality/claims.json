@@ -1287,11 +1287,6 @@
    "evidence": "Gaia's table of orbits, docs/data/sources/gaia.md."
   },
   {
-   "says": "One is on 2 August 2027, at about 10:00 UTC, over Egypt.",
-   "rests_on": "test",
-   "evidence": "web/src/lib/guide/guide.test.ts: the check holds at that hour by the orbits on the map. NASA's eclipse list gives 10:07 as the middle, near Luxor."
-  },
-  {
    "says": "The Moon is 400 times narrower than the Sun, and about 400 times nearer.",
    "rests_on": "source",
    "evidence": "IAU radii 695,700 and 1,737.4 km: 400.4. Mean distances 149.6 million and 384,400 km: 389."
@@ -1475,6 +1470,91 @@
    "says": "That is how most of the known black holes in our galaxy were found.",
    "rests_on": "source",
    "evidence": "Corral-Santana and others 2016, A&A 587, A61, list 59 candidates found by a burst of X-rays; Gaia's fourth release has 26 found by the wobble of a star. Wikipedia, Stellar black hole, read 2026-12-25: \"Most of these candidates are members of X-ray binary systems in which the compact object draws matter from its partner via an accretion disk.\""
+  },
+  {
+   "says": "You have gone from home to the oldest light there is.",
+   "rests_on": "source",
+   "evidence": "The journey ends at the light of the early universe, redshift 1,090: no older light can reach us. docs/data/sources/sky-catalogues.md."
+  },
+  {
+   "says": "Everybody you have ever met comes from the first of those eight stops.",
+   "rests_on": "design",
+   "evidence": "The first of the eight stops is the Earth (web/src/components/space/journeys.ts). Nobody has been born anywhere else."
+  },
+  {
+   "says": "The Sun's is about half told.",
+   "rests_on": "source",
+   "evidence": "Wikipedia, Sun: about 4.6 billion years old, and roughly halfway through the main-sequence stage of its life."
+  },
+  {
+   "says": "Nearly half of the stars like ours have a partner.",
+   "rests_on": "source",
+   "evidence": "Raghavan and others 2010, ApJS 190, 1: of 454 stars like the Sun within 25 parsecs, 56 percent are single, so 44 percent have at least one companion."
+  },
+  {
+   "says": "You cannot see any of them.",
+   "rests_on": "design",
+   "evidence": "The five stops are black holes, which give no light of their own; what shows is gas or a neighbour (web/src/components/space/journeys.ts)."
+  },
+  {
+   "says": "Look only through proper eclipse glasses.",
+   "rests_on": "source",
+   "evidence": "NASA's advice for the partial and ring phases of a solar eclipse: use eclipse glasses or a safe solar viewer at all times."
+  },
+  {
+   "says": "They are crumbs of a small body, probably 2003 EH1, burning up in our air.",
+   "rests_on": "source",
+   "evidence": "International Meteor Organization and Wikipedia, Quadrantids: the parent body is thought to be the minor planet 2003 EH1. docs/data/sources/events.md."
+  },
+  {
+   "says": "Everything else is farther away.",
+   "rests_on": "design",
+   "evidence": "The Earth is where the reader is, so nothing on the map is nearer."
+  },
+  {
+   "says": "Up to 80 shooting stars an hour in a perfect sky.",
+   "rests_on": "source",
+   "evidence": "International Meteor Organization, 2026 Meteor Shower Calendar, hourly rate under a perfect sky (ZHR) of the Quadrantids, read 2026-12-26; docs/data/sources/events.md."
+  },
+  {
+   "says": "Up to 18 shooting stars an hour in a perfect sky.",
+   "rests_on": "source",
+   "evidence": "International Meteor Organization, 2026 Meteor Shower Calendar, hourly rate under a perfect sky (ZHR) of the Lyrids, read 2026-12-26; docs/data/sources/events.md."
+  },
+  {
+   "says": "Up to 50 shooting stars an hour in a perfect sky.",
+   "rests_on": "source",
+   "evidence": "International Meteor Organization, 2026 Meteor Shower Calendar, hourly rate under a perfect sky (ZHR) of the Eta Aquariids, read 2026-12-26; docs/data/sources/events.md."
+  },
+  {
+   "says": "Up to 25 shooting stars an hour in a perfect sky.",
+   "rests_on": "source",
+   "evidence": "International Meteor Organization, 2026 Meteor Shower Calendar, hourly rate under a perfect sky (ZHR) of the Southern Delta Aquariids, read 2026-12-26; docs/data/sources/events.md."
+  },
+  {
+   "says": "Up to 100 shooting stars an hour in a perfect sky.",
+   "rests_on": "source",
+   "evidence": "International Meteor Organization, 2026 Meteor Shower Calendar, hourly rate under a perfect sky (ZHR) of the Perseids, read 2026-12-26; docs/data/sources/events.md."
+  },
+  {
+   "says": "Up to 20 shooting stars an hour in a perfect sky.",
+   "rests_on": "source",
+   "evidence": "International Meteor Organization, 2026 Meteor Shower Calendar, hourly rate under a perfect sky (ZHR) of the Orionids, read 2026-12-26; docs/data/sources/events.md."
+  },
+  {
+   "says": "Up to 15 shooting stars an hour in a perfect sky.",
+   "rests_on": "source",
+   "evidence": "International Meteor Organization, 2026 Meteor Shower Calendar, hourly rate under a perfect sky (ZHR) of the Leonids, read 2026-12-26; docs/data/sources/events.md."
+  },
+  {
+   "says": "Up to 150 shooting stars an hour in a perfect sky.",
+   "rests_on": "source",
+   "evidence": "International Meteor Organization, 2026 Meteor Shower Calendar, hourly rate under a perfect sky (ZHR) of the Geminids, read 2026-12-26; docs/data/sources/events.md."
+  },
+  {
+   "says": "Up to 10 shooting stars an hour in a perfect sky.",
+   "rests_on": "source",
+   "evidence": "International Meteor Organization, 2026 Meteor Shower Calendar, hourly rate under a perfect sky (ZHR) of the Ursids, read 2026-12-26; docs/data/sources/events.md."
   }
  ]
 }

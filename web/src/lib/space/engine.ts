@@ -604,6 +604,11 @@ export class Universe {
     const row = this.rowAt(mark);
     return row === null || row.layer === "galaxies" ? null : { layer: row.layer, index: row.index };
   }
+  /** For a landmark that is a galaxy, or a crowd named after the one in its heart: which row it is. Null for all else. */
+  galaxyRow(mark: number): number | null {
+    const row = this.rowAt(mark);
+    return row?.layer === "galaxies" ? row.index : null;
+  }
   private clusterAt(layer: "clusters" | "globulars", index: number): Cluster {
     const at = this.space.placeOf(this.layers.get(layer)!, index);
     const id = `${layer}${index}`;

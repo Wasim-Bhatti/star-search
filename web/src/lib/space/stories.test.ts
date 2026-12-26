@@ -8,7 +8,7 @@
 //   up on the way from the source to the card, which is the commonest slip.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { readFound } from "../../components/space/Wonders";
+import { ours, readProgress } from "../guide/progress";
 import { pageOf, parseStories, standsOut } from "./stories";
 import { bodyNamed } from "./worlds";
 
@@ -67,6 +67,7 @@ describe("the ranking", () => {
 });
 
 it("the wonders you have found survive only if they are ours", () => {
-  expect([...readFound('["Sirius","<img src=x>",7]', stories)]).toEqual(["Sirius"]);
-  for (const bad of [null, "", "{", '{"a":1}', "7"]) expect(readFound(bad, stories).size).toBe(0);
+  const kept = (text: string | null) => ours(readProgress(text, null).found, stories);
+  expect(kept('["Sirius","<img src=x>",7]')).toEqual(["Sirius"]);
+  for (const bad of [null, "", "{", '{"a":1}', "7"]) expect(kept(bad)).toEqual([]);
 });
