@@ -69,6 +69,7 @@ Since 2026-12-26. The picture is the page; what lies over it keeps to the edges.
 | Other named galaxies (29,000) | place, size, tilt, type | the face: from far off a photograph of another galaxy of the same type, from near a model |
 | 56 dwarf galaxies near us, and some thirty more we had | place, size, type | which stars; they are drawn much brighter than an eye would see them |
 | Any galaxy from near | place, size, tilt, type | arms, dust, clouds and every star: see "Models" |
+| The heart of a quasar | how bright it is beside a galaxy of that size | the size of the galaxy round it, in most cases; the glare, and how far the galaxy is dimmed so that both can be seen |
 | Star clusters from near | place; width, age and weight where listed (not the age of globular clusters) | which stars, and where each one stands |
 | Black holes of galaxies | that one is there; its mass for about 120 (and none in Triangulum) | the mass of the others, judged from the galaxy (none is guessed in a dwarf); the gas round it |
 | 26 sleeping black holes near us | place, mass, and the orbit of the star beside each | the star's size and colour, worked out from its light. For most, the orbit could be the mirror image, front to back |

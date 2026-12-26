@@ -215,6 +215,26 @@ const DOT = `
 in vec4 vColour; out vec4 o;
 void main() { vec2 p = gl_PointCoord * 2.0 - 1.0; float r2 = dot(p, p); if (r2 > 1.0) discard; o = vec4(vColour.rgb * exp(-4.5 * r2) * 1.5, 1.0); }`;
 
+/** How wide the glare of a quasar is drawn at most, in pixels of the page. */
+const GLARE = 420;
+const HEART = `
+uniform vec3 uFrom, uRight, uUp, uAhead; uniform vec2 uFocal, uShift; uniform float uPixel;
+void main() {
+  vec3 s = vec3(dot(-uFrom, uRight), dot(-uFrom, uUp), dot(-uFrom, uAhead));
+  gl_Position = s.z > 0.0 ? vec4(s.xy * uFocal + uShift * s.z, 0.0, s.z) : vec4(2.0, 2.0, 2.0, 1.0);
+  gl_PointSize = ${GLARE}.0 * uPixel;
+}`;
+const GLOW = `
+uniform float uLight; out vec4 o;
+void main() {
+  float r = length(gl_PointCoord * 2.0 - 1.0);
+  if (r > 1.0) discard;
+  float at = r * ${GLARE / 2}.0; // pixels from the middle
+  // A point, and round it the glare that every eye and lens adds, which falls with the square of the distance.
+  float point = exp(-at * at / 5.0) * 2.5, glare = 0.9 / (1.0 + at * at / 60.0);
+  o = vec4((point + glare) * uLight * (1.0 - smoothstep(0.2, 1.0, r)) * mix(vec3(0.36, 0.58, 1.0), vec3(0.85, 0.92, 1.0), exp(-at / 6.0)), 1.0);
+}`;
+
 /** A galaxy as the eye sees it: everything in the galaxy's own axes and in radii of its disc. */
 export type GalaxyShot = {
   readonly recipe: GalaxyRecipe;
@@ -228,6 +248,8 @@ export type GalaxyShot = {
   /** The same for its single stars, which glare does not hide. */
   readonly starShare: number;
   readonly radiusLy: number;
+  /** How bright the feeding hole in its middle looks beside it, as the eye sees it; 0 for all but quasars. */
+  readonly heart: number;
   /** For a famous one: which photograph, half its width in radii, and east and north there. */
   readonly own: { readonly index: number; readonly wide: number; readonly east: Vec3; readonly north: Vec3; readonly tilt: number } | null;
 };
@@ -242,6 +264,7 @@ export class Galaxies {
   private readonly gl: GL;
   private readonly light: Program;
   private readonly stars: Program;
+  private readonly heart: Program;
   private readonly noise: WebGLTexture;
   private readonly none: WebGLVertexArrayObject;
 
@@ -250,6 +273,7 @@ export class Galaxies {
     this.noise = noise;
     this.light = new Program(gl, SCREEN_VERTEX, LIGHT);
     this.stars = new Program(gl, STARS, DOT);
+    this.heart = new Program(gl, HEART, GLOW);
     this.none = gl.createVertexArray();
   }
 
@@ -270,6 +294,15 @@ export class Galaxies {
       uOwn: g.own?.index ?? -1, uOwnWide: g.own?.wide ?? 1, uEast: g.own?.east ?? [1, 0, 0], uTop: g.own?.north ?? [0, 1, 0], uTilt: g.own?.tilt ?? 1,
     });
     this.gl.drawArrays(this.gl.TRIANGLES, 0, 3);
+  }
+
+  /** The heart of a quasar: light from a place no wider than our solar system, so a point with glare from everywhere. */
+  drawHeart(g: GalaxyShot): void {
+    if (g.heart <= 0) return;
+    this.gl.bindVertexArray(this.none);
+    this.heart.use({ uFrom: g.from, uRight: g.right, uUp: g.up, uAhead: g.ahead, uFocal: g.focal, uShift: g.shift, uPixel: g.pixel, uLight: g.heart });
+    this.gl.drawArrays(this.gl.POINTS, 0, 1);
+    this.gl.bindVertexArray(null);
   }
 
   /** The stars one by one: a sample of the whole from afar, and cubes of them round the eye. */

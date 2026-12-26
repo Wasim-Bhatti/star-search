@@ -166,6 +166,8 @@ const step = (x: number, a: number, b: number): number => {
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
 /** The most of the picture that stars may light. */
 const FULL_SKY = 0.06;
+/** The Sun's absolute magnitude in the red light in which the cubes of galaxies are measured (SDSS r; Willmer 2018). */
+const SUN_RED = 4.65;
 const logStep = (x: number, a: number, b: number): number => step(Math.log(x), Math.log(a), Math.log(b));
 
 /** Worlds with a map. Saturn waits for its rings, and moons go with their planet: one picture lies over the other, so both must be in the same. */
@@ -779,7 +781,9 @@ export class Universe {
     if (this.filled === null) return null;
     if (3 * id < this.seats.length) return this.show.model(id, this.seatOf(id), this.filled.subarray(SHAPE_BYTES * id, SHAPE_BYTES * (id + 1)), this.heartName(id), this.famousRows().indexOf(id), faceOf(this.faces, id));
     const look = this.galaxies?.look(this.galaxies.at(id)) ?? null;
-    return look === null ? null : this.show.model(id, this.seatOf(id), look.shape, "", -1, look.face);
+    if (look === null) return null;
+    const t = this.galaxies!.at(id), facts = t.key.startsWith("q") ? this.galaxies!.facts(t) : null;
+    return this.show.model(id, this.seatOf(id), look.shape, "", -1, look.face, facts === null ? 0 : 10 ** (0.4 * (SUN_RED - facts.mag)));
   }
   /** The name under which its black hole may have been weighed. */
   private heartName(row: number): string {

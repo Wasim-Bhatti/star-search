@@ -46,7 +46,12 @@ export function squint(r: GalaxyRecipe, reach: number): number {
   return Math.min(1, (0.08 + 0.32 * fade(reach, 0, 0.6)) / light);
 }
 
-export type GalaxyModel = { readonly index: number; readonly at: Vec3; readonly radiusLy: number; readonly axis: Vec3; readonly recipe: GalaxyRecipe; readonly seed: number; /** Place in the list of famous photographs, or -1. */ readonly own: number };
+/** How many times the light of all its stars a quasar sends, by its own light in Suns. A disc of 50,000 light years' radius has about 25 billion Suns of starlight, which grows as the square of size. */
+export const outshines = (suns: number, radiusLy: number): number => suns / (2.5e10 * (radiusLy / 50_000) ** 2);
+/** How bright such a middle is drawn, and how much is left of the galaxy round it: the eye closes before the one, so the other grows faint, but never so faint that nobody sees it. The eye works on ratios, as for all points (gl/points.ts). */
+export const heartOf = (times: number): { readonly light: number; readonly round: number } => ({ light: times > 0 ? Math.min(9, 1.6 * times ** 0.42) : 0, round: Math.max(0.1, Math.max(1, times) ** -0.75) });
+
+export type GalaxyModel = { readonly index: number; readonly at: Vec3; readonly radiusLy: number; readonly axis: Vec3; readonly recipe: GalaxyRecipe; readonly seed: number; /** Place in the list of famous photographs, or -1. */ readonly own: number; /** How many times the light of all its stars its middle sends: 0 but for quasars. */ readonly heart: number };
 export type Cluster = { readonly id: string; readonly at: Vec3; readonly halfLy: number; readonly years: number; readonly count: number; /** Invent no star with more light than this, in Suns: our list of real ones would have it. */ readonly most: number };
 export type Hole = { readonly at: Vec3; readonly suns: number; readonly fed: number; /** It stands in a disc that reaches far beyond what gl/hole.ts draws. */ readonly wide?: boolean; readonly axis: Vec3; readonly seed: number };
 /** Where the eye is, seen from a place: exact even when both are far from home. */
@@ -113,13 +118,13 @@ export class Show {
     return this.solid !== null && (this.solid.slow.busy || this.solid.slowHole.busy);
   }
 
-  model(index: number, at: Vec3, shape: Int8Array, name: string | null, own: number, face: Face): GalaxyModel {
+  model(index: number, at: Vec3, shape: Int8Array, name: string | null, own: number, face: Face, heartSuns = 0): GalaxyModel {
     let m = this.models.get(index);
     if (m === undefined) {
       const radiusLy = 100 * 10 ** (shape[3] / 20);
       const code = shape[4];
       m = {
-        index, at, radiusLy, axis: unit([shape[0], shape[1], shape[2]]), own, seed: chance(`g${index}`, 20),
+        index, at, radiusLy, axis: unit([shape[0], shape[1], shape[2]]), own, heart: outshines(heartSuns, radiusLy), seed: chance(`g${index}`, 20),
         recipe: galaxyRecipe(Math.floor(code / 10), code % 10, radiusLy, name, (n) => chance(`g${index}`, n), face),
       };
       this.models.set(index, m);
@@ -165,7 +170,10 @@ export class Show {
       gl.disable(gl.SCISSOR_TEST);
       gl.disable(gl.BLEND);
     });
-    for (const s of shots) solid.galaxies.drawStars(s, reach / s.radiusLy);
+    for (const s of shots) {
+      solid.galaxies.drawStars(s, reach / s.radiusLy);
+      solid.galaxies.drawHeart(s);
+    }
   }
 
   private shotOf({ model: m, share, radiusLy }: Hero, v: PointView, eye: Vec3, reach: number, pixelAngle: number, pictured: boolean, north: Vec3): GalaxyShot {
@@ -175,11 +183,14 @@ export class Show {
     const dir = unit(m.at);
     // A dwarf is a ghost beside a big galaxy. The eye gets used to its light only when nothing else fills the view.
     const pale = m.recipe.pale + (1 - m.recipe.pale) * fade(-reach / radiusLy, -6, -3.2);
+    // The eye closes before a quasar, so the galaxy round it grows faint. Close by, its light comes apart into the disc round the hole (gl/hole.ts).
+    const heart = heartOf(m.heart);
     const up = unit([north[0] - dir[0] * dot(north, dir), north[1] - dir[1] * dot(north, dir), north[2] - dir[2] * dot(north, dir)]);
     return {
       recipe: m.recipe, seed: m.seed, radiusLy, from: scaled(own(eye), 1 / radiusLy), right: own(look.right), up: own(look.up), ahead: own(look.ahead),
       focal: v.focal, shift: v.shift, pixelAngle, pixel: v.pixel,
-      share: share * pale * squint(m.recipe, reach / radiusLy), starShare: share * pale,
+      share: share * pale * heart.round * squint(m.recipe, reach / radiusLy), starShare: share * pale * heart.round,
+      heart: share * heart.light * fade(Math.log10(length(eye)), -1.5, 0.3),
       own: m.own < 0 || !pictured ? null : { index: m.own, wide: (length(m.at) * Math.tan((FAMOUS[m.own][1] * Math.PI) / 180)) / m.radiusLy, east: own(unit(cross(north, dir))), north: own(up), tilt: Math.max(0.12, Math.abs(dot(m.axis, dir))) },
     };
   }
