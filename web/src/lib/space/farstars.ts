@@ -69,6 +69,8 @@ const plain = (n: Named): string => n.name.toLowerCase().replace(/[^a-z0-9]/g, "
 const FAMOUS = "far-stars/named.json";
 /** The famous ones that no cube holds stand in a cube of their own, which is always here. */
 const OWN = "named";
+/** The star that showed that there are other galaxies at all, so its name is seen from farthest away. */
+const FIRST = "Hubble's star V1";
 /** That cube: those with light, the brightest first, in the same eight bytes as all others. */
 function cubeOfOwn(list: readonly Named[], pack: Packing): Tile {
   const file = new ArrayBuffer(list.length * TILES.bytes);
@@ -259,10 +261,10 @@ export class FarStars {
     return n.cube === null ? { in: n.in, key: OWN, row: this.sets.get(n.in)!.own.indexOf(n) } : { in: n.in, ...n.cube };
   }
   /** The famous ones of the galaxies in the picture that is so near that names have room, each where it is drawn. */
-  famous(): { readonly star: FarStar; readonly name: string; readonly at: Vec3 }[] {
+  famous(): readonly { readonly star: FarStar; readonly name: string; readonly at: Vec3 }[] {
     return this.named.flatMap((n) => {
       const s = this.sets.get(n.in);
-      return s === undefined || s.shown === null || length(s.shown.eye) > 4 * GALAXIES[n.in].radius ? [] : [{ star: this.starOf(n), name: n.name, at: plus(s.origin, n.at) }];
+      return s === undefined || s.shown === null || length(s.shown.eye) > (n.name === FIRST ? 12 : 4) * GALAXIES[n.in].radius ? [] : [{ star: this.starOf(n), name: n.name, at: plus(s.origin, n.at) }];
     });
   }
   /** Finds a star by Gaia's number, with the cube to look in, or by its name. Null when it is not on our map. */
