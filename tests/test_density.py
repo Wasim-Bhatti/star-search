@@ -81,6 +81,7 @@ def test_the_curve_of_a_survey_that_thins_out_is_found_again():
         (0, 58, 88, 335, 5, 30),  # Coma Cluster
         (0, 150.6, -13.3, 240, 5, 30),  # Perseus Cluster
         (0, 48, 11, 75, 0, 0.35),  # the Local Void: Tully and others 2008 and 2019
+        (1, 312, 31, 660, 2.5, 10),  # the Shapley supercluster: Proust and others 2006, z 0.048
         (1, 80, 60, 700, 0, 0.45),  # the void in Bootes: Kirshner and others 1987
     ],
 )
@@ -90,11 +91,35 @@ def test_known_crowds_and_voids(block, l_deg, b_deg, mly, least, most):
     assert least <= ratio <= most
 
 
+def far_places():
+    """Distance, declination, ratio and trust of every cube of the far block, and which patch."""
+    away = density.middles(density.FAR)
+    z, y, x = np.meshgrid(away, away, away, indexing="ij")
+    d = np.sqrt(x**2 + y**2 + z**2)
+    up = (np.stack([x, y, z], axis=-1) / d[..., None] @ space.ICRS_TO_GALACTIC)[..., 2]
+    ratio = density.LEAST * (density.MOST / density.LEAST) ** (RAW[1, ..., 0] / 255)
+    return d, np.degrees(np.arcsin(up)), ratio, RAW[1, ..., 1] > 127
+
+
 def test_what_nobody_looked_at_is_marked():
     assert shipped(0, 0, 0, 200)[1] == 0  # behind the middle of our galaxy
-    assert shipped(1, 270, -30, 1500)[1] == 0  # the southern sky, which the deep surveys left out
+    assert shipped(1, 0, 0, 1500)[1] == 0
+    assert shipped(1, 270, -30, 1500)[1] > 0.5  # the south, by the 6dF survey
+    assert shipped(1, 270, -30, 2300)[1] == 0  # and farther than that survey can tell
     known = RAW[0, ..., 1] > 127
     assert 0.7 < known.mean() < 0.95
+
+
+def test_the_count_does_not_drift_with_distance_or_from_north_to_south():
+    """Space is alike on the large scale. If far places seem emptier than near ones, or the south
+    than the north, that is a survey's doing. A deep little field once did it here."""
+    d, dec, ratio, known = far_places()
+    for side in (dec < -30, dec >= -30):
+        for low in (700, 1100, 1500):
+            here = side & known & (d > low) & (d < low + 400)
+            assert here.sum() > 5000
+            assert 0.8 < ratio[here].mean() < 1.2
+            assert (ratio[here] < 0.35).mean() < 0.2
 
 
 def test_a_short_answer_of_the_catalogue_is_refused(tmp_path, monkeypatch):

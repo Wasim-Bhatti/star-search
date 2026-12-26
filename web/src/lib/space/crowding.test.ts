@@ -27,7 +27,10 @@ describe("how crowded with galaxies a place is", () => {
   });
   it("says it does not know behind the Milky Way's band, past the surveys and beyond the blocks", () => {
     expect(crowdingAt(crowds, place(0, 0, 200e6))).toBeNull();
-    expect(crowdingAt(crowds, place(270, -30, 1500e6))).toBeNull();
+    expect(crowdingAt(crowds, place(0, 0, 1500e6))).toBeNull();
+    // The 6dF survey looked at the south, but it can say nothing past 2 billion light years.
+    expect(crowdingAt(crowds, place(270, -30, 1500e6))).not.toBeNull();
+    expect(crowdingAt(crowds, place(270, -30, 2300e6))).toBeNull();
     expect(crowdingAt(crowds, place(80, 60, 9e9))).toBeNull();
   });
 });
