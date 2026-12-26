@@ -31,7 +31,7 @@ export type Node = {
   readonly top: number; readonly low: number;
   readonly middle: Vec3; readonly half: number;
 };
-export type TileIndex = { readonly nodes: readonly Node[]; readonly credit: string; readonly cuts: unknown; readonly total: number };
+export type TileIndex = { readonly nodes: readonly Node[]; readonly credits: readonly string[]; readonly cuts: unknown; readonly total: number };
 
 /** Where a cube is, from its key: each digit says which of the eight inside the last one. */
 export function cubeOf(key: string): { middle: Vec3; half: number } {
@@ -63,7 +63,7 @@ export function parseTiles(json: unknown): TileIndex {
     if (!Number.isInteger(n4)) return bad(`${key}: count`);
     return { key, count: n4, top: real(top, -20, 40), low: real(low, -20, 40), ...cubeOf(key) };
   });
-  return { nodes, credit: typeof j.credit === "string" ? j.credit.slice(0, 600) : bad("credit"), cuts: j.cuts ?? null, total: nodes.reduce((s, n) => s + n.count, 0) };
+  return { nodes, credits: Array.isArray(j.credits) ? j.credits.slice(0, 20).map((c) => String(c).slice(0, 600)) : bad("credits"), cuts: j.cuts ?? null, total: nodes.reduce((s, n) => s + n.count, 0) };
 }
 
 const magOf = (byte: number): number => TILES.brightest + (byte / 255) * TILES.span;

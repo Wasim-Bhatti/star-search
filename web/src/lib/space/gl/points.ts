@@ -66,9 +66,11 @@ void main() {
 const LINE = `
 in vec4 vColour; out vec4 o;
 void main() { o = vColour; }`;
-const PACKED = `
-in uvec3 aRow;
+/** The packed layers. `dress` may change the colour and the light of each by where it is: void dress(vec3 at, inout vec3 colour, inout float power). */
+export const packed = (dress = "void dress(vec3 at, inout vec3 colour, inout float power) {}"): string => `
+layout(location = 0) in uvec3 aRow;
 ${LAW}
+${dress}
 uniform vec2 uLog; uniform vec3 uTint;
 void main() {
   float l = (float(aRow.x) + 0.5) * 9.587379924285257e-5;
@@ -76,7 +78,10 @@ void main() {
   float d = pow(10.0, uLog.x + float(aRow.z) / 65535.0 * (uLog.y - uLog.x));
   // A little variety in colour and strength, the same for each object every time.
   float vary = fract(sin(float(gl_VertexID) * 12.9898) * 43758.5453);
-  show(d * vec3(cos(b) * cos(l), cos(b) * sin(l), sin(b)), uTint * (0.85 + 0.3 * vary), 0.4 + 1.2 * vary * vary);
+  vec3 at = d * vec3(cos(b) * cos(l), cos(b) * sin(l), sin(b)), colour = uTint * (0.85 + 0.3 * vary);
+  float power = 0.4 + 1.2 * vary * vary;
+  dress(at, colour, power);
+  show(at, colour, power);
 }`;
 export const DOT = `
 in vec4 vColour; out vec4 o;
@@ -89,6 +94,8 @@ void main() {
 
 export type PointView = { look: Look; focal: readonly [number, number]; pixel: number; /** Where the middle of the view sits on the screen, from -1 to 1 across and up. */ shift: readonly [number, number] };
 export type Exposure = { reach: number; gain: number; near?: readonly [number, number]; most?: number };
+
+export type Dressed = { readonly program: Program; readonly values: Parameters<Program["use"]>[0] };
 
 export const common = (v: PointView, e: Exposure) => ({
   uEye: v.look.eye, uRight: v.look.right, uUp: v.look.up, uAhead: v.look.ahead, uFocal: v.focal, uShift: v.shift,
@@ -109,7 +116,7 @@ export class PointLayers {
     this.gl = gl;
     this.log = log;
     this.star = new Program(gl, STAR, DOT);
-    this.packed = new Program(gl, PACKED, DOT);
+    this.packed = new Program(gl, packed(), DOT);
     this.streak = new Program(gl, STREAK, LINE);
   }
 
@@ -229,10 +236,11 @@ export class PointLayers {
     this.gl.drawArraysInstanced(this.gl.LINES, 0, 2, this.stars.count);
   }
 
-  drawLayer(id: string, v: PointView, e: Exposure, tint: readonly [number, number, number]): void {
+  /** `dressed` is another program for the same rows (see `packed`), with what it needs. */
+  drawLayer(id: string, v: PointView, e: Exposure, tint: readonly [number, number, number], dressed?: Dressed): void {
     const layer = this.layers.get(id);
     if (layer === undefined || e.gain <= 1e-6) return;
-    this.packed.use({ ...common(v, e), uLog: this.log, uTint: tint });
+    (dressed?.program ?? this.packed).use({ ...common(v, e), uLog: this.log, uTint: tint, ...dressed?.values });
     this.gl.bindVertexArray(layer.vao);
     this.gl.drawArrays(this.gl.POINTS, 0, layer.count);
   }

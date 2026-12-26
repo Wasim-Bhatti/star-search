@@ -159,6 +159,10 @@ export class Galactic {
     }
     return best;
   }
+  /** How many stars there are here beside the Sun's surroundings, by the smooth law. */
+  crowded(eye: Vec3): number {
+    return starsAgainstHome(eye);
+  }
   /** What part of the galaxy a place is in, in a few words. */
   where(eye: Vec3): string | null {
     const here = this.dust === null ? null : dustAt(this.dust, eye);

@@ -79,7 +79,7 @@ void main() {
     vec2 w = vec2(g.x * ${Math.cos(turn).toFixed(4)} + g.y * ${Math.sin(turn).toFixed(4)}, g.y * ${Math.cos(turn).toFixed(4)} - g.x * ${Math.sin(turn).toFixed(4)});
     old *= mix(0.45, 1.0, smoothstep(6.0, 15.0, r));
     float bar = exp(-2.4 * length(vec3(w.x / 8.0, w.y / 3.2, g.z / 2.6))) * 95.0 + exp(-length(g) / 0.6) * 160.0;
-    vec3 glow = old * vec3(1.0, 0.90, 0.78) + bar * vec3(1.0, 0.74, 0.47);
+    vec3 glow = 0.8 * old * vec3(1.0, 0.90, 0.78) + bar * vec3(1.0, 0.74, 0.47);
     float dust = 0.0;
     if (z < 1.9) {
       vec2 known = measured(p);
@@ -95,12 +95,12 @@ void main() {
       float arm = clamp(mapped.r * (1.0 + 1.1 * feather), 0.0, 1.6);
       float clump = max(0.0, 0.55 + 1.5 * fine + 0.6 * feather);
       float young = exp(-(r - 27.0) / 9.5) * rim * smoothstep(8.0, 14.0, r) * exp(-z / 0.33);
-      glow += young * (0.12 + 6.0 * arm * clump * clump) * vec3(0.50, 0.69, 1.0);
+      glow += young * (0.12 + 11.0 * arm * arm * clump * clump) * vec3(0.50, 0.69, 1.0);
       // Clouds lit from inside by newborn stars. Near the Sun the real ones are drawn on their own (models/clouds.ts).
       float knot = smoothstep(0.66, 0.90, noise4(vec3(g.xy * 2.1, 9.0)).z) * smoothstep(0.35, 0.9, arm) * (1.0 - 0.9 * known.y) * (1.0 - smoothstep(0.2, 0.7, wide * 2.1));
       glow += young * knot * max(0.0, 0.5 + 1.8 * fine) * 11.0 * vec3(1.0, 0.25, 0.36);
       // Dust: the map where there is one, with finer threads added, and the arms' inner edges elsewhere.
-      float guess = 0.75 * exp(-(r - 27.0) / 13.0) * smoothstep(9.0, 14.0, r) * exp(-z / 0.32) * (0.35 + 1.9 * mapped.g + 0.5 * mapped.r) * max(0.0, 0.5 + 2.2 * (ridges(vec3(g.xy * 0.8, g.z * 2.2), 4) - 0.55) + 1.4 * fine + 0.6 * feather);
+      float guess = 1.5 * exp(-(r - 27.0) / 13.0) * smoothstep(9.0, 14.0, r) * exp(-z / 0.32) * (0.35 + 1.9 * mapped.g + 0.5 * mapped.r) * max(0.0, 0.5 + 2.2 * (ridges(vec3(g.xy * 0.8, g.z * 2.2), 4) - 0.55) + 1.4 * fine + 0.6 * feather);
       guess += 3.0 * exp(-r / 2.0) * exp(-z / 0.15);
       if (known.y > 0.0) {
         // Threads: ridges for the walls between hollows, clumps for what is in them.
@@ -118,6 +118,7 @@ void main() {
     through *= pass;
     if (through.r < 0.004) break;
   }
+  light = max(mix(vec3(dot(light, vec3(0.3, 0.59, 0.11))), light, 1.45), 0.0); // as strong in colour as astronomers print it
   o = vec4(light * 0.022, 1.0);
 }`;
 

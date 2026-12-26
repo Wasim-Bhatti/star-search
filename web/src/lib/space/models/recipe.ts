@@ -18,7 +18,8 @@
 //       None is guessed below a billion Suns of stars: the evidence that most galaxies have one
 //       reaches down to there (Greene, Strader & Ho 2020, ARA&A 58, 257).
 //     dwarfs: a small round galaxy has no bright heart. One Plummer ball fits it, half of whose light lies
-//       within its half width; our radius for them is twice that (mapdata/neighbours.py).
+//       within its half width; our radius for them is twice that (mapdata/neighbours.py). A ragged one has
+//       no bright heart either: its middle is one wide faint ball.
 //   Measured masses are used where there is one. `holeMeasured` says which, and the card repeats it.
 import { KM_PER_LY } from "../worlds";
 
@@ -30,6 +31,8 @@ export type GalaxyRecipe = {
   readonly bulgeWide: number;
   /** How much light each ball inside the last one adds: 0 where the middle is no brighter than a single ball. */
   readonly core: number;
+  /** How bright a piece of it is beside the same piece of a big galaxy. */
+  readonly pale: number;
   /** Height over width of the ball. */
   readonly flat: number;
   readonly arms: number;
@@ -87,8 +90,9 @@ export function galaxyRecipe(k: number, stage: number, radiusLy: number, name: s
   const weight = 6e10 * (radiusLy / 50_000) ** 2 * (k === 1 ? 2.2 : 1);
   return {
     form, bulge,
-    bulgeWide: dwarf ? 0.5 : k === 1 ? 0.3 : between(bulge, 0.05, 0.31, 0.07, 0.11),
-    core: dwarf ? 0 : 0.165,
+    bulgeWide: dwarf || k === 5 ? 0.5 : k === 1 ? 0.3 : between(bulge, 0.05, 0.31, 0.07, 0.11),
+    core: dwarf || k === 5 ? 0 : 0.165,
+    pale: dwarf ? 0.05 : 1, // three magnitudes: the Fornax and Sagittarius dwarfs have 23 to 25 in a square second of arc, big discs 21 to 22 (McConnachie 2012, AJ 144, 4)
     flat: k === 1 ? 0.68 + 0.3 * dice(3) : k === 2 ? 0.6 : 0.72,
     arms: k === 3 || k === 4 ? (k === 4 || dice(4) < 0.6 ? 2 : dice(4) < 0.75 ? 3 : 4) : 0,
     pitch: k === 3 || k === 4 ? OPEN[s - 1] * (0.75 + 0.5 * dice(5)) : 0,

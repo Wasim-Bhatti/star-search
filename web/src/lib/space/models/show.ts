@@ -159,11 +159,13 @@ export class Show {
     const own = (a: Vec3): Vec3 => [dot(a, x), dot(a, y), dot(a, z)];
     const { look } = v;
     const dir = unit(m.at);
+    // A dwarf is a ghost beside a big galaxy. The eye gets used to its light only when nothing else fills the view.
+    const pale = m.recipe.pale + (1 - m.recipe.pale) * fade(-reach / m.radiusLy, -6, -3.2);
     const up = unit([north[0] - dir[0] * dot(north, dir), north[1] - dir[1] * dot(north, dir), north[2] - dir[2] * dot(north, dir)]);
     return {
       recipe: m.recipe, seed: m.seed, radiusLy: m.radiusLy, from: scaled(own(eye), 1 / m.radiusLy), right: own(look.right), up: own(look.up), ahead: own(look.ahead),
       focal: v.focal, shift: v.shift, pixelAngle, pixel: v.pixel,
-      share: share * squint(m.recipe, reach / m.radiusLy), starShare: share,
+      share: share * pale * squint(m.recipe, reach / m.radiusLy), starShare: share * pale,
       own: m.own < 0 || !pictured ? null : { index: m.own, wide: (length(m.at) * Math.tan((FAMOUS[m.own][1] * Math.PI) / 180)) / m.radiusLy, east: own(unit(cross(north, dir))), north: own(up), tilt: Math.max(0.12, Math.abs(dot(m.axis, dir))) },
     };
   }

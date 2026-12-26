@@ -33,7 +33,7 @@ const star = (name: string): Target & { kind: "star" } => ({ kind: "star", row: 
 const mark = (name: string): Target => ({ kind: "mark", index: w.space.index.landmarks.findIndex((m) => m.name === name) });
 const cloud = (name: string): Target => { let index = 0; while (w.universe.cloud(index)?.name !== name) index++; return { kind: "nebula", index }; };
 const report = (target: Target, more: Partial<Report> = {}): Report => ({
-  target, standing: false, reachLy: 1, fromSunLy: 1, flying: false, speed: 0, picked: null, choices: [], lock: { target, on: true }, inside: false, stage: "off", heart: "none", loaded: 6, clock: { days: 9855, rate: 0, live: true }, ...more,
+  target, standing: false, reachLy: 1, fromSunLy: 1, flying: false, speed: 0, picked: null, choices: [], lock: { target, on: true }, inside: false, stage: "off", heart: "none", loaded: 6, around: { scale: "stars", name: null, ratio: 1, nearestLy: 1, known: true }, clock: { days: 9855, rate: 0, live: true }, ...more,
 });
 const day = (iso: string): number => Date.parse(iso) / 86_400_000 - 10_957.5;
 
