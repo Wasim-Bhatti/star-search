@@ -64,6 +64,13 @@ LIGHTEST_STAR = 0.08
 SURVEY = re.compile(r"(KOI-\d|KIC \d|EPIC \d|TIC \d|TYC \d|2MASS J)")
 #: Usual names that the archive does not give (Wikipedia's articles name both, 26 December 2026).
 USUAL_NAMES = {"KOI-13": "Kepler-13", "KOI-55": "Kepler-70", "TYC 8998-760-1": "YSES 1"}
+#: What is left of a dead star in a pulsar: a ball of about 12 km (Riley and others 2021, ApJL 918,
+#: L27). Nobody has seen these shine. 100,000 K is a guess, and the brightness follows from both.
+PULSAR_M, PULSAR_HEAT = 22.4, 1e5
+#: White dwarfs for which the archive has a weight and no heat: heat, and width in Suns from weight
+#: and gravity (J/MNRAS/508/3877, hydrogen model).
+WHITE_DWARFS = {"5473389537569200896": (21650.0, 0.0064)}
+WHITE_DWARF_PAPER = "Gentile Fusillo et al. 2021, 2021MNRAS.508.3877G"
 #: The faintest a star can truly be. Beyond it, what shines there belongs to something else.
 FAINTEST = 20.0
 #: How far an orbit's size may be from what Kepler's third law makes of its year.
@@ -158,7 +165,10 @@ def host(r: dict[str, str], of_mass: Callable, number_of: Callable) -> dict | No
     v, g = number(r["sy_vmag"]), number(r["sy_gaiamag"])
     if v is None and g is not None:
         v = float(tiles.visual(np.array([g]), np.array([np.nan]))[0])
-    if v is not None:
+    pulsar = r["discoverymethod"] == "Pulsar Timing"
+    if pulsar:
+        light, heat, guess = PULSAR_M, PULSAR_HEAT, ["M", "heat"]
+    elif v is not None:
         light = v - 5 * np.log10(pc / 10)
         if light > FAINTEST:
             return None
@@ -170,18 +180,25 @@ def host(r: dict[str, str], of_mass: Callable, number_of: Callable) -> dict | No
             guess.append("heat")
     else:
         return None
-    source = number_of(paper(r["st_teff_reflink"]) or paper(r["disc_refname"]))
+    sources = [number_of(paper(r["st_teff_reflink"]) or paper(r["disc_refname"]))]
+    radius = number(r["st_rad"])
+    gaia = r["gaia_dr3_id"].split()[-1] if r["gaia_dr3_id"] else None
+    if gaia in WHITE_DWARFS:
+        heat, radius = WHITE_DWARFS[gaia]
+        sources.insert(0, number_of(WHITE_DWARF_PAPER))
     out = {
-        "name": r["hostname"], "gaia": r["gaia_dr3_id"].split()[-1] if r["gaia_dr3_id"] else None,
+        "name": r["hostname"], "gaia": gaia,
         "l": round(float(r["glon"]), 5), "b": round(float(r["glat"]), 5),
         "ly": rounded(pc * tiles.LY_PER_PC), "M": round(float(light), 2), "heat": rounded(heat),
-        "key": None, "row": None, "mass": rounded(mass), "radius": rounded(number(r["st_rad"])),
-        "from": [source], "planets": [],
+        "key": None, "row": None, "mass": rounded(mass), "radius": rounded(radius),
+        "from": sources, "planets": [],
     }  # fmt: skip
     if max(errors) > 0.1 * pc:
         out["lyOff"] = round(100 * max(errors) / pc)
     if guess:
         out["guess"] = guess
+    if pulsar or gaia in WHITE_DWARFS:
+        out["dead"] = "pulsar" if pulsar else "white dwarf"
     return out
 
 

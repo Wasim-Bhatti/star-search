@@ -24,6 +24,7 @@ Marks on a row, there only when true:
 | `warmSeen` | `warmK` was seen in the planet's own glow, not worked out (41) |
 | `lyOff` (star) | The distance may be off by this many percent. Given where it is over 10 (197 stars) |
 | `guess` (star) | Nobody has seen this star, only weighed it: `M` or `heat` is the usual one for its weight, read off the archive's other stars (180 stars, most found by the bending of light) |
+| `dead` (star) | `pulsar` (2) or `white dwarf` (1, UCAC4 328-061594). Nobody has seen the pulsars shine: their `M` and `heat` are what a ball of 12 km at a guessed 100,000 K would have. The white dwarf's heat and width are from [Gentile Fusillo and others 2021](https://doi.org/10.1093/mnras/stab2672). Other white dwarfs with planets have measured numbers and no mark |
 
 **Left empty:** numbers that the archive filled in by a rule. It says so itself ("Calculated Value", "M-R relationship"), for about half of all weights and a quarter of all widths. In our near list, `data/map/planets.json`, such numbers stay but are marked (`radius_by_rule`, `mass_by_rule`, `mass_at_least`): 517 of its 683 widths are of this kind.
 
