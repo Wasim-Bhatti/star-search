@@ -641,7 +641,7 @@ body:has(.space) {
 }
 .space__where {
   margin: 0;
-  max-width: 27rem;
+  max-width: 31rem;
   color: var(--muted);
   font-size: var(--size-small);
   text-align: center;
