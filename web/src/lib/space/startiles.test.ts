@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Source } from "../data";
 import { length, type Vec3 } from "./frame";
+import { adaptTo } from "./galactic";
 import { cubeOf, faintest, gapTo, parseTiles, Shelf, Tile, TILES, wanted } from "./startiles";
 
 const DIR = "public/data/space/";
@@ -117,5 +118,27 @@ describe("the shelf", () => {
     expect(about!.off).toBeLessThan(0.15);
     expect(await shelf.about("r", 1e6)).toBeNull();
     expect(await shelf.about("nowhere", 0)).toBeNull();
+  });
+});
+
+describe("an eye before a crowd of stars", () => {
+  /** Three times as many in each fainter magnitude, about as in the sky. */
+  const sky = (share: number): number[] => Array.from({ length: 15 }, (_, i) => share * 3 ** i);
+  it("leaves a sparse sky as it is", () => {
+    expect(adaptTo(sky(0.001), 50_000)).toEqual({ power: 0.42, dim: 0 });
+    expect(adaptTo([], 50_000)).toEqual({ power: 0.42, dim: 0 });
+  });
+  it("loses the faint first, then dims, and never jumps between the two", () => {
+    let last = { power: 0.42, dim: 0 };
+    for (let share = 0.001; share < 100; share *= 1.05) {
+      const now = adaptTo(sky(share), 50_000);
+      expect(now.power).toBeGreaterThanOrEqual(last.power - 0.002);
+      expect(now.dim).toBeGreaterThanOrEqual(last.dim - 0.03);
+      expect(now.power - last.power).toBeLessThan(0.03);
+      expect(now.dim - last.dim).toBeLessThan(0.15);
+      if (now.dim > 0) expect(now.power).toBeCloseTo(0.8, 6);
+      last = now;
+    }
+    expect(last.dim).toBeGreaterThan(2);
   });
 });

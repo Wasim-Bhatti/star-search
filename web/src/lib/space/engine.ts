@@ -29,7 +29,7 @@ import { Discs, FAMOUS, swell } from "./gl/discs";
 import { DeepField } from "./gl/field";
 import { loadPicture, noiseBlock, plainTexture, type GL } from "./gl/kit";
 import { Lines } from "./gl/lines";
-import { PointLayers, type PointView } from "./gl/points";
+import { PointLayers, USUAL, type PointView } from "./gl/points";
 import { Finisher } from "./gl/post";
 import { Warp } from "./gl/warp";
 import { fieldPlace, lyOf, STAR_FLAG, FIELD_COLUMNS, STRETCH, type Field } from "./field";
@@ -40,7 +40,7 @@ import { FOV, Pilot, type Goal } from "./pilot";
 import { daysSince2000, LY_PER_AU, orbitPath, PLANET_NAMES } from "./planets";
 import { evenTime } from "./moons";
 import type { drawMeal } from "./feeding";
-import type { Galactic } from "./galactic";
+import type { Adapted, Galactic } from "./galactic";
 import type { About } from "./startiles";
 import type { Web } from "./gl/web";
 import type { Life } from "./living";
@@ -147,6 +147,8 @@ const step = (x: number, a: number, b: number): number => {
 };
 /** Like `step`, on powers of ten: distances here span seventeen of them. */
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
+/** The most of the picture that stars may light. */
+const FULL_SKY = 0.06;
 const logStep = (x: number, a: number, b: number): number => step(Math.log(x), Math.log(a), Math.log(b));
 
 /** Worlds with a map. Saturn waits for its rings, and moons go with their planet: one picture lies over the other, so both must be in the same. */
@@ -753,7 +755,8 @@ export class Universe {
       if (t.id === "group") {
         // Square to the line between the two big ones, so that both stand in the picture side by side.
         const [x, y] = unit(focus);
-        return { focus, dist: s.dist, ...anglesFor([y, -x, s.pitch], GALAXY_UP), basis: GALAXY_UP };
+        // On a phone held upright the two would stand at the edges, so stand back a little more.
+        return { focus, dist: s.dist * (this.width < 0.6 * this.height ? 1.35 : 1), ...anglesFor([y, -x, s.pitch], GALAXY_UP), basis: GALAXY_UP };
       }
       return { focus, dist: s.dist, yaw: t.id === "galaxy" ? Math.PI : 2.6, pitch: s.pitch, basis: solar ? basisFor(ECLIPTIC_POLE) : GALAXY_UP };
     }
@@ -1315,6 +1318,12 @@ export class Universe {
       filling ||= a.share !== a.want;
       a.share = a.want > a.share ? Math.min(1, a.share + gone / 0.8) : Math.max(0, a.share - gone / 0.8);
     }
+    const e = this.adapted;
+    if (Math.abs(e.want.power - e.now.power) > 0.005 || Math.abs(e.want.dim - e.now.dim) > 0.02) {
+      filling = true;
+      const share = 1 - Math.exp(-gone * 5);
+      e.now = { power: mix(e.now.power, e.want.power, share), dim: mix(e.now.dim, e.want.dim, share) };
+    }
     const c = this.clear;
     if (c.now !== c.want) {
       filling = true;
@@ -1328,6 +1337,8 @@ export class Universe {
     return true;
   }
   private inkAlive = false;
+  /** How the eye has adapted to the stars it sees, and how it should (galactic.ts). */
+  private readonly adapted: { now: Adapted; want: Adapted } = { now: { power: USUAL, dim: 0 }, want: { power: USUAL, dim: 0 } };
 
   /** Fewer pixels when the device cannot keep up, and all of them again when it can. */
   private pace(ms: number, now: number): void {
@@ -1410,7 +1421,11 @@ export class Universe {
     // Beside a sunlit world, an eye or a camera sees few stars.
     const travel = (1 + 1.5 * warp) * (this.closeUp() && this.target.kind !== "star" && this.target.kind !== "sun" && this.target.kind !== "far" && this.target.kind !== "host" ? 0.4 : 1);
     const starGain = 1.7 * Math.min(1, (12 / R) ** 1.05) * crowd(1500, 1.5);
-    const starlight = { reach: R, gain: pilot.standing ? 2.2 : starGain * travel, most: 11 };
+    const seen = this.adapted;
+    const bare = { reach: R, gain: pilot.standing ? 2.2 : starGain * travel, most: 11 };
+    seen.want = (eyeFar < 3e5 ? galactic?.adapt(v, bare, FULL_SKY * this.width * this.height) : null) ?? { power: USUAL, dim: 0 };
+    if (gone === 0) seen.now = seen.want; // no time passes, so there is nothing to ease
+    const starlight = { ...bare, gain: bare.gain * 10 ** (-0.4 * seen.now.dim), power: seen.now.power };
     this.points.drawStars(v, starlight, this.hiddenRow());
     if (eyeFar < 3e5) galactic?.drawStars(v, starlight, this.closeUp() || this.target.kind === "world" ? this.tileRow(this.target) : null);
     // Hot stars bright enough to be in our list are mostly near us, so from far off they would look

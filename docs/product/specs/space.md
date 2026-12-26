@@ -105,6 +105,10 @@ The stars of `stars/` are in memory from the start. Gaia's others come in cubes 
 
 Each star is dimmed by the dust between it and the eye, not between it and us. A tap on any of them locks it, and a flight there shows a ball of its heat and size.
 
+### Two million stars and one screen
+
+A screen has a million pixels, so two million stars on it are white noise. The picture adapts as an eye does (`adaptTo` in `galactic.ts`): the stars may light 6% of it. Where they would light more, the faint ones fade first, and then all of them grow dimmer. So a star may look fainter in a crowded view than in an empty one. The order never changes: of two stars, the brighter one always looks brighter. It also saves work, because what is too faint to see is not drawn.
+
 ## Voids
 
 Between the stars and between the galaxies the page knows how crowded the place is where the eye is (`Report.around`): beside the Sun's surroundings for stars, by a smooth law, and beside the usual number for galaxies, by counting. Under 0.35 of the usual is a void, over 3 a crowd.

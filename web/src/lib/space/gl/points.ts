@@ -17,6 +17,8 @@ import type { Look } from "../camera";
 import type { Vec3 } from "../frame";
 import { Program, type GL } from "./kit";
 
+/** The eye works on ratios: this power of the light is how bright a star looks. */
+export const USUAL = 0.42;
 export const LAW = `
 uniform vec3 uEye, uRight, uUp, uAhead;
 uniform vec2 uFocal;      // focal length over half the width and half the height
@@ -26,6 +28,7 @@ uniform float uGain;      // light of a typical point at that distance
 uniform float uPixel;     // device pixels per CSS pixel
 uniform vec2 uNear;       // light years: points nearer than x are hidden, full from y
 uniform float uMost;      // the biggest a point is drawn, in CSS pixels
+uniform float uPower;     // how much fainter the faint look: more before a crowd (galactic.ts)
 out vec4 vColour;
 void show(vec3 at, vec3 colour, float power) {
   vec3 v = at - uEye;
@@ -34,7 +37,7 @@ void show(vec3 at, vec3 colour, float power) {
   float ratio = uReach / d;
   float light = uGain * power * ratio * ratio * smoothstep(uNear.x, uNear.y, d);
   // The eye works on ratios: 100 times the light looks a few times brighter.
-  float seen = pow(min(light, 1e8), 0.42);
+  float seen = pow(min(light, 1e8), light < 1.0 ? uPower : ${USUAL});
   if (s.z <= 0.0 || seen < 0.004) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
   gl_Position = vec4(s.xy * uFocal + uShift * s.z, 0.0, s.z);
   float size = clamp(1.9 + 1.5 * max(0.0, seen - 0.35), 1.9, uMost);
@@ -93,13 +96,13 @@ void main() {
 }`;
 
 export type PointView = { look: Look; focal: readonly [number, number]; pixel: number; /** Where the middle of the view sits on the screen, from -1 to 1 across and up. */ shift: readonly [number, number] };
-export type Exposure = { reach: number; gain: number; near?: readonly [number, number]; most?: number };
+export type Exposure = { reach: number; gain: number; near?: readonly [number, number]; most?: number; /** USUAL where nothing is said. */ power?: number };
 
 export type Dressed = { readonly program: Program; readonly values: Parameters<Program["use"]>[0] };
 
 export const common = (v: PointView, e: Exposure) => ({
   uEye: v.look.eye, uRight: v.look.right, uUp: v.look.up, uAhead: v.look.ahead, uFocal: v.focal, uShift: v.shift,
-  uReach: e.reach, uGain: e.gain, uPixel: v.pixel, uNear: e.near ?? [0, 0], uMost: e.most ?? 9,
+  uReach: e.reach, uGain: e.gain, uPixel: v.pixel, uNear: e.near ?? [0, 0], uMost: e.most ?? 9, uPower: e.power ?? USUAL,
 });
 
 export class PointLayers {

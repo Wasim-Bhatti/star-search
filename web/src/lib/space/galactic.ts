@@ -16,14 +16,48 @@ import { MILKY_WAY } from "./gl/backdrop";
 import { Crowd, inSight } from "./gl/crowd";
 import type { GL, Target } from "./gl/kit";
 import { Milky } from "./gl/milky";
-import type { Exposure, PointView } from "./gl/points";
+import { USUAL, type Exposure, type PointView } from "./gl/points";
 import { Steady } from "./gl/steady";
 import { faintest, gapTo, Shelf, sunsOf, type About, type Tile } from "./startiles";
 
 /** A star of the tiles: which cube, and which one in it. */
 export type FarRow = { readonly key: string; readonly row: number };
-/** The least light worth a point: under it a star is a two-hundredth of white on the screen. */
+/** The least light worth a point under the usual law: a star with less is a twentieth of white on the screen. */
 const LEAST = 1e-3;
+/** How many pixels of the page the smallest star lights fully, all in all. */
+const DOT_SIZE = 3.5;
+/** The most the power of the law goes up before a crowd. */
+const STEEP = 0.8;
+/** Magnitudes above full strength that are counted, and all that are. */
+const [BRIGHTER, STEPS] = [6, 15];
+export type Adapted = { readonly power: number; readonly dim: number };
+/**
+ * How the eye adapts to the stars it sees. In the dark it sees faint ones well, and before a crowd it loses them first.
+ * So where they would light more than `most` pixels of the page, the power in the law of `show` (gl/points.ts)
+ * goes up, and if that is not enough, all are dimmed by `dim` magnitudes. The bright ones then stand out, the rest is a
+ * haze, and a full sky can be told from an empty one. Without this two million stars are white noise.
+ * `steps` holds how many stars there are in each magnitude, the first of them BRIGHTER magnitudes above full strength.
+ */
+export function adaptTo(steps: ArrayLike<number>, most: number): Adapted {
+  const lit = (power: number, dim: number): number => {
+    let sum = 0;
+    for (let i = 0; i < steps.length; i++) sum += steps[i] * 10 ** (-0.4 * power * Math.max(0, i - BRIGHTER - 0.5 + dim));
+    return sum * DOT_SIZE;
+  };
+  const least = (low: number, high: number, enough: (x: number) => boolean): number => {
+    for (let i = 0; i < 8; i++) {
+      const half = (low + high) / 2;
+      if (enough(half)) high = half;
+      else low = half;
+    }
+    return high;
+  };
+  if (lit(USUAL, 0) <= most) return { power: USUAL, dim: 0 };
+  if (lit(STEEP, 0) <= most) return { power: least(USUAL, STEEP, (x) => lit(x, 0) <= most), dim: 0 };
+  return { power: STEEP, dim: least(0, BRIGHTER, (x) => lit(STEEP, x) <= most) };
+}
+/** The magnitude a star seems to have from the eye when it sends this much light under this exposure. */
+const limitFor = (e: Exposure, light: number): number => 4.83 - 2.5 * Math.log10((light * 32.6156 ** 2) / (e.gain * e.reach ** 2));
 
 /** How many stars there are in a place, counted against the Sun's surroundings: two discs and the bar (Juric and others 2008, ApJ 673, 864). */
 export function starsAgainstHome(p: Vec3): number {
@@ -116,13 +150,34 @@ export class Galactic {
   drawStars(v: PointView, e: Exposure, skip: FarRow | null): void {
     if (this.crowd === null || this.shelf === null) return;
     const { eye } = v.look;
-    const limit = 4.83 - 2.5 * Math.log10((LEAST * 32.6156 ** 2) / (e.gain * e.reach ** 2));
+    const limit = limitFor(e, LEAST ** (USUAL / (e.power ?? USUAL)));
     const was = this.asked;
     if (was === null || Math.abs(was.limit - limit) > 0.25 || Math.hypot(eye[0] - was.eye[0], eye[1] - was.eye[1], eye[2] - was.eye[2]) > 0.05 * e.reach) {
       this.asked = { eye: [...eye], limit };
       this.shelf.look(eye, limit);
     }
     this.crowd.draw(v, e, (t: Tile) => (inSight(t.node.middle, t.node.half, v) ? t.upTo(faintest(limit, gapTo(t.node, eye))) : 0), skip);
+  }
+  /** How the eye adapts to the stars in this picture, if they may light `most` pixels of the page. */
+  adapt(v: PointView, e: Exposure, most: number): Adapted {
+    if (this.shelf === null) return { power: USUAL, dim: 0 };
+    const { eye } = v.look;
+    const full = limitFor(e, 1);
+    // How many stars there are in each step of one magnitude, from some that are brighter than full strength down.
+    const steps = new Float64Array(STEPS);
+    for (const tile of this.shelf.held.values()) {
+      const { middle, half } = tile.node;
+      if (!inSight(middle, half, v)) continue;
+      // The stars of a cube are taken to be as far as its middle, but not nearer than they are on average when the eye is in it.
+      const ly = Math.max(half, Math.hypot(middle[0] - eye[0], middle[1] - eye[1], middle[2] - eye[2]));
+      let before = 0;
+      for (let i = 0; i < steps.length; i++) {
+        const n = tile.upTo(faintest(full + i - BRIGHTER, ly));
+        steps[i] += n - before;
+        before = n;
+      }
+    }
+    return adaptTo(steps, most);
   }
   get drawn(): number {
     return this.crowd?.drawn ?? 0;
