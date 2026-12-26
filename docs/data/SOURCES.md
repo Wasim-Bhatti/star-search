@@ -37,7 +37,7 @@ checks. What the sky map needs from the data is in [MAP_DATA.md](MAP_DATA.md).
 | [ztf.md](sources/ztf.md) | Zwicky Transient Facility (IRSA) | Second wave |
 | [kepler-k2.md](sources/kepler-k2.md) | Kepler and K2 (MAST, AWS) | Second wave |
 | [asas-sn.md](sources/asas-sn.md) | ASAS-SN Sky Patrol v2 | Second wave |
-| [nasa-exoplanet-archive.md](sources/nasa-exoplanet-archive.md) | NASA Exoplanet Archive | Second wave |
+| [nasa-exoplanet-archive.md](sources/nasa-exoplanet-archive.md) | NASA Exoplanet Archive | In use: planets near ([planets.json](../../web/public/data/map/planets.json)) and far ([far-planets.md](sources/far-planets.md)) |
 | [jwst.md](sources/jwst.md) | James Webb Space Telescope (MAST, AWS) | Leave out; star pages later |
 | [hubble.md](sources/hubble.md) | Hubble Space Telescope (MAST, AWS) | Leave out |
 | [ogle.md](sources/ogle.md) | OGLE Collection of Variable Stars | Leave out |
@@ -50,7 +50,7 @@ checks. What the sky map needs from the data is in [MAP_DATA.md](MAP_DATA.md).
 | [neighbours.md](sources/neighbours.md) | The small galaxies near us, and names for 7,600 others | In use since 2026-12-25 |
 | [feeding.md](sources/feeding.md) | Black holes that pull gas from a star, such as Cygnus X-1 | On the map since 2026-12-25 |
 | [star-tiles.md](sources/star-tiles.md) | Two million of Gaia's stars, cut into cubes of space | Files ready since 2026-12-26 |
-| [far-planets.md](sources/far-planets.md) | 2,169 confirmed planets of 1,579 stars beyond our own list, from five papers | File ready since 2026-12-26 |
+| [far-planets.md](sources/far-planets.md) | 5,567 confirmed planets of 4,222 stars beyond our own list, from NASA's archive and five large papers | File ready since 2026-12-26 |
 | [voids.md](sources/voids.md) | 809 voids between the galaxies | File ready since 2026-12-26 |
 | [galaxy-shapes.md](sources/galaxy-shapes.md) | Measured size and tilt for 78,244 galaxies of the deep map and 10,631 more named ones (HyperLEDA) | Files ready since 2026-12-26 |
 | [next-catalogues.md](sources/next-catalogues.md) | Fifteen open catalogues and four that are locked or worth asking about | Survey of 2026-12-25, in the order to add them. Numbers 2 to 5 are in use |
