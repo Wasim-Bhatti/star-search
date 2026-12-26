@@ -17,7 +17,7 @@ import type { Look } from "../camera";
 import type { Vec3 } from "../frame";
 import { Program, type GL } from "./kit";
 
-const LAW = `
+export const LAW = `
 uniform vec3 uEye, uRight, uUp, uAhead;
 uniform vec2 uFocal;      // focal length over half the width and half the height
 uniform vec2 uShift;      // moves the middle of the picture, as a shift lens does
@@ -78,7 +78,7 @@ void main() {
   float vary = fract(sin(float(gl_VertexID) * 12.9898) * 43758.5453);
   show(d * vec3(cos(b) * cos(l), cos(b) * sin(l), sin(b)), uTint * (0.85 + 0.3 * vary), 0.4 + 1.2 * vary * vary);
 }`;
-const DOT = `
+export const DOT = `
 in vec4 vColour; out vec4 o;
 void main() {
   vec2 p = gl_PointCoord * 2.0 - 1.0;
@@ -90,7 +90,7 @@ void main() {
 export type PointView = { look: Look; focal: readonly [number, number]; pixel: number; /** Where the middle of the view sits on the screen, from -1 to 1 across and up. */ shift: readonly [number, number] };
 export type Exposure = { reach: number; gain: number; near?: readonly [number, number]; most?: number };
 
-const common = (v: PointView, e: Exposure) => ({
+export const common = (v: PointView, e: Exposure) => ({
   uEye: v.look.eye, uRight: v.look.right, uUp: v.look.up, uAhead: v.look.ahead, uFocal: v.focal, uShift: v.shift,
   uReach: e.reach, uGain: e.gain, uPixel: v.pixel, uNear: e.near ?? [0, 0], uMost: e.most ?? 9,
 });

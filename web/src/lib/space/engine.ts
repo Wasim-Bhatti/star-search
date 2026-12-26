@@ -40,6 +40,7 @@ import { FOV, Pilot, type Goal } from "./pilot";
 import { daysSince2000, LY_PER_AU, orbitPath, PLANET_NAMES } from "./planets";
 import { evenTime } from "./moons";
 import type { drawMeal } from "./feeding";
+import type { Galactic } from "./galactic";
 import type { Life } from "./living";
 import type { Cloud, Clouds } from "./models/clouds";
 import type { WorldLooks, Worlds3, WorldShot } from "./three/worlds";
@@ -122,6 +123,7 @@ const step = (x: number, a: number, b: number): number => {
   return t * t * (3 - 2 * t);
 };
 /** Like `step`, on powers of ten: distances here span seventeen of them. */
+const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
 const logStep = (x: number, a: number, b: number): number => step(Math.log(x), Math.log(a), Math.log(b));
 
 /** Worlds with a map. Saturn waits for its rings, and moons go with their planet: one picture lies over the other, so both must be in the same. */
@@ -208,6 +210,14 @@ export class Universe {
     if (this.askedMeal) return;
     this.askedMeal = true;
     import("./feeding").then((m) => ((this.meal = m.drawMeal), this.wake()), (e: unknown) => console.warn(e)); // without it the star is a ball beside its hole
+  }
+  /** Our galaxy as a body, and its stars by the million (galactic.ts). */
+  galactic: Galactic | null = null;
+  private async bringGalaxy(): Promise<void> {
+    if (this.source === null) return;
+    const { Galactic } = await import("./galactic");
+    this.galactic = new Galactic(this.gl, this.bodies.noise, this.small, this.source, () => this.wake());
+    this.wake();
   }
   private clouds: Clouds | null = null;
   private asked = false;
@@ -320,7 +330,7 @@ export class Universe {
     this.points = new PointLayers(gl, log);
     this.discs = new Discs(gl, log);
     const noise = noiseBlock(gl);
-    this.backdrop = new Backdrop(gl, noise);
+    this.backdrop = new Backdrop(gl);
     this.small = Math.min(screen.width, screen.height) < 700;
     this.show = new Show(gl, noise, this.points, this.small);
     this.show.onReady = () => {
@@ -368,6 +378,7 @@ export class Universe {
 
   private async bring(): Promise<void> {
     this.wear(this.small ? "sky_small" : "sky");
+    await null; // why: the page says where the files are just after it has made us
     const get = async (id: SpaceLayer) => {
       const rows = await this.space.layer(id);
       this.layers.set(id, rows);
@@ -384,6 +395,7 @@ export class Universe {
       if ((t.kind === "deep" && t.layer === id) || (t.kind === "mark" && this.rowAt(t.index)?.layer === id)) this.go(t);
       this.wake();
     };
+    await this.bringGalaxy().catch((e: unknown) => console.warn("the galaxy's own file is not here", e)); // the photograph and the first list stand without it
     for (const id of ["clusters", "globulars", "hot", "galaxies", "cosmos", "quasars"] as const) await get(id).catch(() => undefined); // one missing layer must not stop the rest
     this.show.fetch(); // before anybody flies to a galaxy, so that it is there on arrival
     await this.bringClouds().catch((e: unknown) => console.warn("the clouds are not here", e)); // the rest stands without them
@@ -1099,7 +1111,7 @@ export class Universe {
       if (alive) this.pace(now - this.lastDrawn, now);
       this.lastDrawn = now;
     }
-    if ((alive || fading || this.moving || this.show.busy || this.clouds?.busy || (close && !this.calm)) && this.frame === 0 && !document.hidden) this.frame = requestAnimationFrame(this.tick);
+    if ((alive || fading || this.moving || this.show.busy || this.clouds?.busy || this.galactic?.busy || (close && !this.calm)) && this.frame === 0 && !document.hidden) this.frame = requestAnimationFrame(this.tick);
   };
 
   /** A zoom that has come close to the thing under the pointer locks on to it. */
@@ -1176,14 +1188,16 @@ export class Universe {
     gl.blendFunc(gl.ONE, gl.ONE);
     gl.disable(gl.DEPTH_TEST);
 
-    // Round the eye: Gaia's picture near the Sun, the model of the Milky Way farther off.
-    const home = 1 - logStep(Math.max(eyeFar, 1), 700, 5000);
+    // Round the eye: Gaia's photograph at home, where it is right, and everywhere else the galaxy as a body.
+    const { galactic } = this;
+    const home = galactic === null ? 1 - logStep(Math.max(eyeFar, 1), 700, 5000) : 1 - logStep(Math.max(eyeFar, 1), 25, 260);
     const sky = this.pictures.get("sky") ?? this.pictures.get("sky_small") ?? null;
     const facing = this.closeUp() ? 0.5 : 1;
     const skyShare = sky === null ? 0 : home * (pilot.standing ? 0.2 : 0.17) * facing;
     if (skyShare > 0 && sky !== null) this.backdrop.drawSky(v, sky, skyShare);
-    const milky = (1 - home) * (1 - logStep(Math.max(reach, 1), 2.5e6, 2e7));
-    if (milky > 0.001) this.backdrop.drawGalaxy(v, finisher.light, milky * (reach < 6000 ? 0.9 : 2.3), Math.min(W, H) * 0.42 > 420 ? 0.36 : 0.45);
+    const milky = (1 - home) * (1 - logStep(Math.max(reach, 1), 2.5e6, 2e7)) * facing;
+    if (milky > 0.001) galactic?.drawGlow(v, finisher.light, milky * mix(0.3, 1.1, logStep(Math.max(reach, 1), 5000, 60_000)), pixelAngle, Math.max(reach, 1));
+    else galactic?.rest();
     const oldest = logStep(Math.max(reach, 1), 6e9, 6e10);
     if (oldest > 0) this.backdrop.drawOldest(v, this.wear("oldest_light") ?? this.dark, this.space.index.oldestLightLy, oldest * 0.3);
 
@@ -1193,7 +1207,9 @@ export class Universe {
     // Beside a sunlit world, an eye or a camera sees few stars.
     const travel = (1 + 1.5 * warp) * (this.closeUp() && this.target.kind !== "star" && this.target.kind !== "sun" ? 0.4 : 1);
     const starGain = 1.7 * Math.min(1, (12 / R) ** 1.05) * crowd(1500, 1.5);
-    this.points.drawStars(v, { reach: R, gain: pilot.standing ? 2.2 : starGain * travel, most: 11 }, this.hiddenRow());
+    const starlight = { reach: R, gain: pilot.standing ? 2.2 : starGain * travel, most: 11 };
+    this.points.drawStars(v, starlight, this.hiddenRow());
+    if (eyeFar < 3e5) galactic?.drawStars(v, starlight, null);
     // Hot stars bright enough to be in our list are mostly near us, so from far off they would look
     // like a burst round the Sun. That is our choice of stars and not the sky, so they fade out first.
     const hot = logStep(R, 400, 2500) * (1 - logStep(R, 9_000, 40_000));
