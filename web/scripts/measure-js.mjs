@@ -5,17 +5,21 @@
 // Each file is compressed alone, with gzip level 9 and brotli quality 11. Exits with an error when
 // either limit is passed (1 kB = 1000 bytes, as in docs/architecture/stack.md).
 //
-// Two limits. The first is for what a page needs to work. It was 150 kB with Preact and is 200 kB
-// since the move to React (2026-12-24), which weighs 66 kB more. The second is for Three.js, which
-// is fetched after the first picture is up and only by browsers with WebGPU.
+// Three limits. The first is for what a page needs to work. It was 150 kB with Preact and is 200 kB
+// since the move to React (2026-12-24), which weighs 66 kB more. The other two are for what is fetched
+// after the first picture is up, so that nobody waits for it: the guide (story, sky, sources,
+// logbook), and Three.js, which only browsers with WebGPU ask for.
 import { readFileSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 
 export const LIMIT_BYTES = 200_000;
-export const LATER_LIMIT_BYTES = 260_000;
-const LATER = /^src\/lib\/space\/three\//;
+/** What comes after the first picture: which files, and how much they may weigh. */
+export const LATER = [
+  { name: "The guide", files: /^src\/components\/guide\//, limit: 40_000 },
+  { name: "Three.js, with WebGPU", files: /^src\/lib\/space\/three\//, limit: 260_000 },
+];
 
 /**
  * @param {string} distDir
@@ -40,7 +44,7 @@ export function measure(distDir, page = "index.html") {
   }
 
   const seen = new Set();
-  const later = new Set();
+  const later = LATER.map(() => new Set());
   while (queue.length) {
     const file = queue.shift();
     if (seen.has(file)) continue;
@@ -48,7 +52,8 @@ export function measure(distDir, page = "index.html") {
     const entry = byFile.get(file);
     for (const key of [...(entry?.imports ?? []), ...(entry?.dynamicImports ?? [])]) {
       const next = byKey.get(key);
-      if (next && LATER.test(key)) later.add(next.file);
+      const group = LATER.findIndex((g) => g.files.test(key));
+      if (next && group >= 0) later[group].add(next.file);
       else if (next) queue.push(next.file);
     }
   }
@@ -79,7 +84,7 @@ export function measure(distDir, page = "index.html") {
     (t, r) => ({ raw: t.raw + r.raw, gzip: t.gzip + r.gzip, brotli: t.brotli + r.brotli }),
     { raw: 0, gzip: 0, brotli: 0 },
   );
-  const after = [...later].map((f) => gzipSync(readFileSync(join(distDir, f)), { level: 9 }).length).reduce((a, b) => a + b, 0);
+  const after = later.map((files) => [...files].map((f) => gzipSync(readFileSync(join(distDir, f)), { level: 9 }).length).reduce((a, b) => a + b, 0));
   return { rows, total, files: seen.size, inline, later: after };
 }
 
@@ -94,8 +99,8 @@ function main() {
   for (const r of rows) console.log(`${kb(r.raw)} ${kb(r.gzip)}  ${kb(r.brotli)}    ${r.name}`);
   console.log(`${kb(total.raw)} ${kb(total.gzip)}  ${kb(total.brotli)}    TOTAL (${rows.length} files)`);
   console.log(`Budget: ${LIMIT_BYTES / 1000} kB gzip. Used: ${((total.gzip / LIMIT_BYTES) * 100).toFixed(1)}%.`);
-  if (later > 0) console.log(`Later, with WebGPU: ${kb(later)} of ${LATER_LIMIT_BYTES / 1000} kB gzip.`);
-  if (total.gzip > LIMIT_BYTES || later > LATER_LIMIT_BYTES) {
+  LATER.forEach((g, i) => { if (later[i] > 0) console.log(`Later. ${g.name}: ${kb(later[i]).trim()} of ${g.limit / 1000} kB gzip.`); });
+  if (total.gzip > LIMIT_BYTES || LATER.some((g, i) => later[i] > g.limit)) {
     console.error("Over budget.");
     process.exit(1);
   }

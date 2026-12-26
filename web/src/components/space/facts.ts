@@ -15,7 +15,10 @@ import { formatLy } from "../../lib/render";
 import { FAMOUS } from "../../lib/space/gl/discs";
 import { lightTook, type FieldInfo } from "../../lib/space/field";
 import type { Interior } from "../../lib/space/interiors";
-import { impression, type Body } from "../../lib/space/worlds";
+import { holeRadiusLy } from "../../lib/space/models/recipe";
+import type { Feeds, Sleeper } from "../../lib/space/models/measured";
+import { LY_PER_AU } from "../../lib/space/planets";
+import { impression, KM_PER_LY, type Body } from "../../lib/space/worlds";
 import { kindOf, KIND_WORDS, type StarNumbers } from "../../lib/space/starlook";
 
 export type Card = { readonly title: string; readonly what: string; readonly lines: readonly string[]; readonly honest: string };
@@ -87,7 +90,7 @@ export function planetCard(p: Planet, warmth: number, orbitAu: number, starName:
   };
 }
 
-const GALAXY_KINDS = ["a galaxy", "a round (elliptical) galaxy", "a lens-shaped galaxy", "a spiral galaxy", "a barred spiral galaxy", "a galaxy with no clear shape"] as const;
+const GALAXY_KINDS = ["a galaxy", "a round (elliptical) galaxy", "a lens-shaped galaxy", "a spiral galaxy", "a barred spiral galaxy", "a galaxy with no clear shape", "a dwarf galaxy: round, very faint and with few stars"] as const;
 export function galaxyCard(name: string, code: number, radiusLy: number | null, ly: number): Card {
   const kind = GALAXY_KINDS[code] ?? GALAXY_KINDS[0];
   return {
@@ -97,11 +100,96 @@ export function galaxyCard(name: string, code: number, radiusLy: number | null, 
       `It is about ${lightYears(ly)} away, so we see it as it was ${ly > 1e8 ? "about that long" : `about ${about(ly)} years`} ago.`,
       radiusLy === null ? "Nobody has measured its size well." : `It is about ${lightYears(radiusLy * 2)} across. The Milky Way's bright disc is about 100,000.`,
     ],
-    honest: radiusLy === null
-      ? "Its place is measured. Its look is only a sketch."
-      : (FAMOUS.some(([n]) => n === name)
-        ? "Its place, size and tilt are measured, and the picture is its own photograph, laid on its true plane."
-        : "Its place, size, type and tilt are measured. The picture is borrowed: a photograph of a real galaxy of the same type.") + " No photograph can tell us which edge of it is the nearer one. In wide views galaxies are drawn up to 24 times too big, so that you can see them.",
+    honest: `${FAMOUS.some(([n]) => n === name)
+      ? "Its place, size and tilt are measured. Its large shapes come from its own photograph, laid on its true plane, and the finer detail is invented."
+      : radiusLy === null
+        ? "Only its place is measured. The rest is a guess: a common size, and a likely type."
+        : code === 0
+          ? "Its place, size and tilt are measured. Its type is a guess."
+          : code === 6
+            ? "Its place, size and type are measured. It is drawn much brighter than your eyes would see it."
+          : "Its place, size, type and tilt are measured. What you see is a model built from those numbers."} Its single stars are not in our data, so every star and cloud you meet inside it is drawn, not observed. In wide views galaxies are drawn up to 24 times too big, so that you can see them.`,
+  };
+}
+
+/** A family of stars, or a ball of them. */
+export function clusterCard(name: string, old: boolean, ly: number, own: { half: number; age: number; suns: number }): Card {
+  const known = [own.half > 0 ? "width" : "", own.age > 0 ? "age" : "", own.suns > 0 ? "weight" : ""].filter((k) => k !== "");
+  const [first, ...rest] = [...known].reverse();
+  const measured = first === undefined ? "" : rest.length === 0 ? first : `${rest.reverse().join(", ")} and ${first}`;
+  const years = 10 ** own.age;
+  return {
+    title: name,
+    what: old ? "A ball of old stars, held together by its own weight." : "A family of stars, born together.",
+    lines: [
+      `About ${lightYears(ly)} away.`,
+      ...(own.half > 0 ? [`Half of its stars lie within ${lightYears(own.half)} of its middle.`] : []),
+      ...(own.suns > 0 ? [`Together its stars weigh about ${formatLy(Number(own.suns.toPrecision(1)))} times as much as the Sun.`] : []),
+      ...(own.age > 0 ? [`Its stars were born about ${years >= 1e9 ? `${about(years / 1e9)} billion` : `${about(years / 1e6)} million`} years ago.`] : []),
+      old ? "Its heavy stars burnt out long ago. The light ones are left, and the brightest of those have swollen into orange giants." : "Its heavy stars shine the brightest, and burn out long before the light ones.",
+    ],
+    honest: `Its place is measured, and stars bright enough to see from Earth without a telescope are the real ones. The fainter stars in it are a model: as many heavy and light ones as such clusters usually have, spread as such clusters usually are.${measured === "" ? " Its size and age here are those of a usual one, not its own." : ` Its ${measured} ${known.length === 1 ? "is" : "are"} measured${known.length === (old ? 2 : 3) ? "" : ", and the rest is what is usual"}.`}${old && first !== undefined ? " For its age we use 12 billion years, which is usual for such balls." : ""}`,
+  };
+}
+
+/** A black hole that Gaia found by the wobble of the star beside it. `near` is true once we stand in front of it. */
+/** A black hole with a star beside it that it feeds on. `f` is what is known of that. */
+function feederCard(s: Sleeper, f: Feeds, near: boolean): Card {
+  const wide = 2 * holeRadiusLy(s.suns) * KM_PER_LY;
+  const [heavy, by] = [`about ${about(s.suns)} times as much as the Sun`, (source: string) => source.split(/[:;,(]/)[0].replace(/^Distance collected by /, "").replace(/ et al\.? /, " and others ").replace(" & ", " and ").trim()];
+  const round = s.days < 2 ? `${about(s.days * 24)} hours` : `${about(s.days)} days`;
+  return {
+    title: s.name,
+    what: "A black hole that pulls gas from a star. The gas circles it in a disc before it falls in, and gets so hot that it shines in X-rays.",
+    lines: near
+      ? [`It is only ${about(wide)} km wide, and weighs ${heavy}.`, "The hump over the dark middle is the far side of the disc. The hole bends its light up and over, so you see what lies behind."]
+      : [
+          `It is about ${lightYears(s.ly)} away, and weighs ${heavy}.`,
+          `Its star is ${about(s.star.radiusSuns)} times as wide as the Sun, and goes round the hole once in ${round}.`,
+          f.wind ? "The star is hot and heavy and blows off a strong wind. The hole catches part of it." : "The star is so close that it is pulled into the shape of a drop. Gas spills over at its tip.",
+        ],
+    honest: near
+      ? "How the light bends is worked out with Einstein's law for a hole that does not spin. The disc's clumps are drawn, and its colours are steps the eye can tell apart: the real gas here is far hotter."
+      : `Measured or worked out from measurements: the weight, between ${about(s.between[0])} and ${about(s.between[1])} Suns (${by(f.weighed)}), the distance (${by(f.placed)}), the orbit and the star. Not known: which way the orbit is turned on the sky, and where the star is on it today. The disc and the falling gas are drawn as in a feast${f.wind ? "" : "; most such holes rest for years between feasts"}.`,
+  };
+}
+
+export function sleeperCard(s: Sleeper, near: boolean): Card {
+  if (s.feeds !== null) return feederCard(s, s.feeds, near);
+  const round = s.days < 60 ? `${about(s.days)} days` : s.days < 730 ? `${about(s.days / 30.44)} months` : `${about(s.days / 365.25)} years`;
+  const wide = 2 * holeRadiusLy(s.suns) * KM_PER_LY;
+  return {
+    title: s.name,
+    what: "A black hole that is asleep: nothing falls into it, so it gives no light.",
+    lines: near
+      ? [`It is only ${about(wide)} km wide, and weighs about ${about(s.suns)} times as much as the Sun.`, "You see it only by what it does to the stars behind it: it bends their light into rings."]
+      : [
+          `It is about ${lightYears(s.ly)} away, and weighs about ${about(s.suns)} times as much as the Sun.`,
+          `A star goes round it once in ${round}. The Gaia spacecraft saw that star wobble, and that gave the hole away.`,
+          `On average the two are ${about(s.au)} times as far apart as the Earth and the Sun.`,
+        ],
+    honest: near
+      ? "The bending is worked out with Einstein's law for a hole that does not spin. The stars behind it are drawn."
+      : `Its place, weight and orbit are measured (Gaia DR4); the weight lies between ${about(s.between[0])} and ${about(s.between[1])} Suns. The star is where its orbit puts it on the day of the clock. Its size and colour are worked out from its light.${s.sure ? "" : " The orbit could also be the mirror image of this one, front to back."}`,
+  };
+}
+
+/** A black hole in the middle of a galaxy. `source` says who weighed it; without one its weight is a guess from the galaxy's size. */
+export function holeCard(where: string, suns: number, source: string | null, off = 0): Card {
+  const wide = 2 * holeRadiusLy(suns);
+  const au = wide / LY_PER_AU;
+  // Neptune's orbit is 60 times as wide as the distance from the Earth to the Sun, and the Sun is 1.39 million km across.
+  const across = au > 60 ? `${about(au / 60)} times as wide as the orbit of Neptune` : au > 0.02 ? `${about((wide * KM_PER_LY) / 1.392e6)} times as wide as the Sun` : `${about(wide * KM_PER_LY)} km wide`;
+  return {
+    title: `The black hole in ${where}`,
+    what: "Its pull is so strong that light cannot get out.",
+    lines: [
+      `It weighs ${source === null ? "perhaps" : "about"} ${formatLy(Number(suns.toPrecision(2)))} times as much as the Sun.`,
+      `Its edge is ${source === null ? "perhaps" : "about"} ${across}.`,
+      "The dark middle looks 2.6 times as wide as the hole itself, because the hole bends the light that passes it.",
+      "The glow is hot gas falling in. The side that comes towards you looks brighter.",
+    ],
+    honest: `${source === null ? "We have no measured weight for this one. We judge it from the size of its galaxy, and it could be ten times more or less." : `Its weight is measured (${source})${off === 0 ? "" : off > 0.5 ? `, and could be ${about(1 + off)} times more or less` : `, to about ${about(off * 100)}%`}.`} The path of the light round it is worked out with Einstein's law for a hole that does not spin. The gas and the stars behind it are drawn.`,
   };
 }
 

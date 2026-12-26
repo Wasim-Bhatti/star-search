@@ -17,15 +17,17 @@ function fakeBuild() {
     "assets/main.js": "import './shared.js';".repeat(50),
     "assets/shared.js": "export const a = 1;".repeat(100),
     "assets/lazy.js": "export const b = 2;".repeat(100),
+    "assets/guide.js": "export const d = 4;".repeat(100),
     "assets/unused.js": "export const c = 3;".repeat(100),
   };
   for (const [f, body] of Object.entries(files)) writeFileSync(join(dir, f), body);
   writeFileSync(
     join(dir, ".vite/manifest.json"),
     JSON.stringify({
-      "index.html": { file: "assets/main.js", imports: ["shared"], dynamicImports: ["lazy"] },
+      "index.html": { file: "assets/main.js", imports: ["shared"], dynamicImports: ["lazy", "src/components/guide/index.ts"] },
       shared: { file: "assets/shared.js" },
       lazy: { file: "assets/lazy.js" },
+      "src/components/guide/index.ts": { file: "assets/guide.js" },
       unused: { file: "assets/unused.js" },
     }),
   );
@@ -52,5 +54,7 @@ describe("measure", () => {
       gzipSync(files["assets/lazy.js"], { level: 9 }).length +
       gzipSync("window.x = 1", { level: 9 }).length;
     expect(r.total.gzip).toBe(expected);
+    // The guide comes after the first picture, so it has a limit of its own and is not in the total.
+    expect(r.later).toEqual([gzipSync(files["assets/guide.js"], { level: 9 }).length, 0]);
   });
 });

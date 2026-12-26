@@ -652,7 +652,7 @@ test.describe("speed", () => {
     const pct = (a: number[], p: number) => [...a].sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * p))];
     const report: Record<string, unknown> = { stars: 12_000, cpuThrottle: 4 };
 
-    const glide = async (label: string, id: ArrangementId) => {
+    const once = async (id: ArrangementId) => {
       await page.evaluate(() => {
         const st = (window as unknown as { __perf: { all: number[]; gaps: number[]; last: number; on: boolean } }).__perf;
         st.all.length = 0;
@@ -663,11 +663,24 @@ test.describe("speed", () => {
       });
       await choose(page, id);
       await landed(page, id);
-      const got = await page.evaluate(() => {
+      return page.evaluate(() => {
         const st = (window as unknown as { __perf: { all: number[]; gaps: number[]; on: boolean } }).__perf;
         st.on = false;
         return { all: st.all.slice(), gaps: st.gaps.slice(), mine: window.F6.mineMs.slice() };
       });
+    };
+    // why again and again: a glide lasts a fixed time, and a machine that draws in software shows only 7 to 10
+    // frames of it. The median must rest on more than ten, so the same glide is repeated until it does.
+    const glide = async (label: string, from: ArrangementId, id: ArrangementId) => {
+      const got = await once(id);
+      for (let more = 0; more < 4 && got.mine.length <= 10; more++) {
+        await choose(page, from);
+        await landed(page, from);
+        const next = await once(id);
+        got.all.push(...next.all);
+        got.gaps.push(...next.gaps);
+        got.mine.push(...next.mine);
+      }
       report[label] = {
         arrangerMsPerFrame: { median: median(got.mine), p95: pct(got.mine, 0.95), max: Math.max(...got.mine), frames: got.mine.length },
         wholePageMsPerFrame: { median: median(got.all), p95: pct(got.all, 0.95), max: Math.max(...got.all), callbacks: got.all.length },
@@ -684,15 +697,15 @@ test.describe("speed", () => {
     await choose(page, "around");
     await landed(page, "around");
 
-    const toColour = await glide("aroundToColour", "colour");
-    const toLight = await glide("colourToLight", "light");
+    const toColour = await glide("aroundToColour", "around", "colour");
+    const toLight = await glide("colourToLight", "colour", "light");
     await shot(page, "light-12000-1440");
     await choose(page, "colour");
     await landed(page, "colour");
     await shot(page, "colour-12000-1440");
     await choose(page, "light");
     await landed(page, "light");
-    const home = await glide("lightToAround", "around");
+    const home = await glide("lightToAround", "light", "around");
     mkdirSync(info.outputDir, { recursive: true });
     writeFileSync(`${SCREENS}/F6-perf.json`, JSON.stringify(report, null, 2));
     console.log("PERF " + JSON.stringify(report));

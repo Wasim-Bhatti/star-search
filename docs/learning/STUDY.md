@@ -179,6 +179,34 @@ Below and to the right: 227 degrees is 47 past 180 (straight down) on the way to
 x = +6.3 light years, y = +5.8 light years downward.
 </details>
 
+### Why the stars rise four minutes earlier each day
+
+**In one line.** The Earth turns once against the stars in 23 hours 56 minutes, not in 24 hours.
+
+**Picture it.** Walk round a lamp while you spin. To face the lamp again you must turn a little more than a full turn, because you have moved. The Sun is the lamp, and a day is measured by it. The stars are so far away that one full turn is enough.
+
+**Here.** `sky.ts` finds where a star stands from two things: its fixed place among the stars, and how far the Earth has turned against them (sidereal time). Four minutes a day add up to two hours a month, which is why each thing has its season in the evening.
+
+**Check yourself.** A star is highest at midnight today. When is it highest a month from now?
+
+<details><summary>Answer</summary>
+About 22:00. Thirty days times four minutes is two hours earlier.
+</details>
+
+### Magnitudes, and why a big galaxy is hard to see
+
+**In one line.** Five magnitudes fainter means a hundred times less light, and a galaxy's light is spread over an area.
+
+**Picture it.** A spoon of butter on a cracker is thick. The same spoon on a whole loaf can hardly be seen. A star is the cracker and a galaxy is the loaf.
+
+**Here.** A star of magnitude 6 can be seen by eye on a dark night. The Triangulum Galaxy has about the same total and most people never see it. So `sky.ts` asks more of things that are wide than of stars before it says "with your own eyes".
+
+**Check yourself.** How much fainter is a star of magnitude 11 than one of magnitude 1?
+
+<details><summary>Answer</summary>
+Ten magnitudes are two steps of five: 100 times 100, so 10,000 times.
+</details>
+
 ---
 
 ## Algorithms
@@ -383,6 +411,90 @@ and nothing can bring them back. Only a string can carry all 19 digits.
 
 ---
 
+### Random numbers that follow a law
+
+**In one line.** Turn "how likely is this value?" into "below which value does this share lie?", and feed that an even random number.
+
+**Picture it.** Line up a thousand people by height. Point at a place in the line with your eyes shut. You hit average people often and giants rarely, though every place had the same chance.
+
+**Here.** Where the stars of a cluster stand and how heavy they are (`web/src/lib/space/models/population.ts`, C12).
+
+**Check yourself.** Why does this never throw a number away, and what do you need to know about the law to use it?
+
+<details><summary>Answer</summary>
+Every even number is turned into exactly one value. You must be able to work out the share below a value and turn that formula round.
+</details>
+
+### Adding light along a line of sight
+
+**In one line.** What a pixel shows is all the light along one line, each bit dimmed by the dust in front of it.
+
+**Picture it.** Street lamps in fog. The near ones are bright, the far ones faint, and past some distance there is only fog. Step along the line: add `light × clear`, then `clear` becomes `clear × e^(−dust)`.
+
+**Here.** Galaxies from near (`gl/galaxy.ts`). The dark lanes are not painted: dust is thickest in the middle plane, so light from behind it is lost.
+
+**Check yourself.** Why start the walk at the eye and not at the far end?
+
+<details><summary>Answer</summary>
+You can stop as soon as almost nothing gets through, and the rest cannot matter.
+</details>
+
+### Why a black hole shows its far side
+
+**In one line.** Light passing near is bent, so light from the gas behind it comes up over the top and reaches you.
+
+**Picture it.** For light passing far off at a distance *b* the bend is 2 / *b*, with *b* counted in radii of the hole. At 100 radii it is just over one degree. Inside 2.6 radii light does not get out again, so the dark disc is wider than the hole.
+
+**Here.** `gl/hole.ts` follows the light backwards from your eye. `models.test.ts` checks the bend against the formula.
+
+**Check yourself.** Is the dark disc the black hole itself?
+
+<details><summary>Answer</summary>
+No. It is its shadow, 2.6 times wider: every line of sight that ends in the hole.
+</details>
+
+### Showing a range that no screen can hold
+
+**In one line.** When the brightest thing is millions of times brighter than the faintest, let the scale follow what is in view.
+
+**Picture it.** You walk from a dark cellar into the sun. Your eye never sees both at once: it sets itself anew for each. A picture you can zoom has to do the same.
+
+**Here.** The disc round a feeding black hole (`dazzle` in `web/src/lib/space/models/recipe.ts`). Its true rim is a few thousand degrees and its middle millions. The colours are fixed to the distance of your eye, so the middle of the view is blue-white and its edge red, whether you see all of it or a hundredth.
+
+**Check yourself.** What does a visitor lose by this?
+
+<details><summary>Answer</summary>
+The same place changes its colour as you come nearer, so a colour cannot be read as a temperature. That is why the card says so.
+</details>
+
+### Forward modelling: guess, work out, compare
+
+**In one line.** When you cannot turn a sum round, guess the answer, do the sum forwards, and improve the guess until it matches what was measured.
+
+**Picture it.** You hear a bell and want its shape. Nobody can work that out from the sound. But you can cast a small bell, strike it, listen, and cast a better one.
+
+**Here.** Two stars from the light of one dot (`web/src/lib/space/models/pair.ts`, C13).
+
+**Check yourself.** The match is perfect. Is the guess the truth?
+
+<details><summary>Answer</summary>
+No. Another guess may match as well. Ask what else would give the same curve, and what other knowledge rules it out.
+</details>
+
+### Try, and wait longer after each failure
+
+**In one line.** If you cannot measure whether a step will work, take it, and after each failure wait twice as long before the next try.
+
+**Picture it.** A friend does not answer the phone. You ring after a minute, then two, then four. You notice soon when they are back, and you do not ring all night.
+
+**Here.** How sharp the 3D picture is (`web/src/lib/space/sharpness.ts`). A screen shows 60 pictures a second at most, so a device that is just able looks the same as one that is bored. Networks call this *exponential backoff*.
+
+**Check yourself.** Why not try again after the same time, always?
+
+<details><summary>Answer</summary>
+A slow device would stutter again at every try, for ever. With doubling, ten minutes hold only a few tries.
+</details>
+
 ## AWS
 
 Each entry ends with where it sits in the exam. The exam covers four areas: preparing
@@ -578,6 +690,9 @@ Questions that are not answered yet. Move each one into an entry when it is.
 | 2026-12-14 | Entries added with F2: "One draw call for thousands of stars", "Level of detail: dust near the centre", "A scale bar and a ladder that agree with the camera", "Placing labels so none overlap", "Losing the graphics context" | Not yet reviewed |
 | 2026-12-14 | Entries added with F1: "Parallax, and how sure a distance is", "Galactic longitude, and the Around us map", "Columns of typed arrays, not a list of objects", "Check input at the boundary" | Not yet reviewed |
 | 2026-12-16 | Entries added with CORE C3: "Removing drift: divide by a rolling median", "The window decides what is drift", "Never across a gap" | Not yet reviewed |
+| 2026-12-25 | Entries added with CORE C12: "Random numbers that follow a law", "Adding light along a line of sight", "Why a black hole shows its far side" | Not yet reviewed |
+| 2026-12-25 | Entries added with the guide: "Why the stars rise four minutes earlier each day", "Magnitudes, and why a big galaxy is hard to see" | Not yet reviewed |
+| 2026-12-25 | Entries added with CORE C13: "Forward modelling: guess, work out, compare", "Try, and wait longer after each failure" | Not yet reviewed |
 
 ## Entry template
 

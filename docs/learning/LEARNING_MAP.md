@@ -17,15 +17,16 @@ Created 2026-12-13.
   Since 2026-12-13 (Wasim: "Let it be written ahead - but remember, mark the core things
   I have to review by myself at a later date") CORE code may be written ahead of review
   on `phase-2`, with no limit on the queue, but **none of it merges to `main` until he
-  has reviewed it**. The count below is kept current by every change that adds CORE code.
+  has reviewed it**. (C1 to C13 went to `main` on 2026-12-26 at his request, before his
+  review. They stay in the queue.) The count below is kept current by every change that adds CORE code.
 
-## Waiting for Wasim's review on 2026-12-23
+## Waiting for Wasim's review on 2026-12-26
 
-**CORE: 6 changes, 140 lines of CORE code** (C4, C5 and C6 added 2026-12-23; lines of code in the
+**CORE: 13 changes, 487 lines of CORE code** (C4, C5 and C6 added 2026-12-23, C7 to C13 on 24 and 25 December; lines of code in the
 function bodies, not counting signatures, docstrings, comments or blank lines; 142 lines
 in `rolling_median.py`, 170 in `detrend.py`, 160 in `period.py` and 115 in
-`fingerprint.py` with their docstrings). These must be
-reviewed before any CORE code reaches `main`:
+`fingerprint.py` with their docstrings). They are on
+`main` since 2026-12-26 at his request, and still wait for his review:
 
 | Change | Function | Lines of code | Walkthrough |
 | --- | --- | --- | --- |
@@ -40,6 +41,8 @@ reviewed before any CORE code reaches `main`:
 | C9 | `planetPlace` (with `eccentricAnomaly`, `pointOn`, `elementsOn`) (TypeScript) | 40 | [Where are the planets?](walkthroughs/2026-12-24-where_are_the_planets.md) |
 | C10 | `planJump` (TypeScript) | 22 | [Jump](walkthroughs/2026-12-24-jump.md) |
 | C11 | `readFits` (with `readHeader`, `whole`) (TypeScript) | 74 | [Reading FITS](walkthroughs/2026-12-24-fits.md) |
+| C12 | `family` (with `series`, `plummerRadius`, `newbornMass`, `hydrogenYears`, `turnOff`, `lifeOf`) (TypeScript) | 51 | [A family of stars](walkthroughs/2026-12-25-population.md) |
+| C13 | `fitPair` (with `sharedArea`, `pairPlace`, `lobe`, `pairLight`, `foldOf`, `pairFrom`) (TypeScript) | 98 | [Two stars from one dot](walkthroughs/2026-12-25-pair.md) |
 
 Study them in that order. The public map will be built on them only after this table is
 empty, or `docs/product/roadmap.md` says which unreviewed CORE code a public page uses.
@@ -144,7 +147,38 @@ nothing else changed.
 | 76 | `web/src/lib/space/horizons.test.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | Tests whose answers come from outside: JPL's places and real eclipses |
 | 77 | `web/src/lib/space/three/worlds.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | Three.js and WebGPU: a globe in patches that each wear their own picture; a camera brought to the world and not the other way |
 | 78 | `web/src/lib/space/three/shade.ts` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | WGSL: the air added up along a line of sight, and where blue skies and red sunsets come from |
-| 79 | `web/src/components/space/Timeline.tsx` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | A React component with Tailwind and Radix; state kept in two places, and why |
+| 79 | `web/src/components/space/Timeline.tsx` | SUPPORTING | 2026-12-24 | Its "Approach and trade-offs" header | | A React component with Tailwind; state kept in two places, and why |
+| 80 | `web/src/lib/space/models/population.ts`: C12, `family` | CORE | 2026-12-25 | [Walkthrough C12](walkthroughs/2026-12-25-population.md) | | Running a law backwards on an even random number; why a cluster's age decides its colour |
+| 81 | `web/src/lib/space/models/recipe.ts` and `models.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | One model with a few handles, and which handle comes from a measurement, an average or a guess |
+| 82 | `web/src/lib/space/models/show.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Size on the screen as the only rule; an exposure set by the light in view |
+| 83 | `web/src/lib/space/gl/galaxy.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Walking along a line of sight, adding light and taking away what dust hides |
+| 84 | `web/src/lib/space/gl/hole.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Following light backwards round a black hole, with one line of Einstein's |
+| 85 | `web/src/lib/space/gl/patient.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Rough while you move, sharp when you stop: many samples averaged over time |
+| 86 | `web/src/lib/space/stories.ts` and `stories.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Facts that carry the sentence they rest on, and a test that holds each number to it |
+| 87 | `web/src/components/space/Wonders.tsx` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | A small game whose score never leaves the browser |
+| 88 | `src/starsearch/mapdata/measured.py` and `tests/test_measured.py` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [gaia.md, "Black holes"](../data/sources/gaia.md) | | Matching two lists by place without marrying neighbours; five angles of an orbit turned into two directions in space; why one orbit on the sky has a mirror twin |
+| 89 | `web/src/lib/space/models/measured.ts` and `measured.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | From a cluster's weight and age to its number of stars; a star's place on its orbit on any day |
+| 90 | `src/starsearch/mapdata/nebulae.py` and `tests/test_nebulae.py` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [nebulae.md](../data/sources/nebulae.md) | | Choosing between ten lists that disagree; why a thing without a good distance is left out; why an empty answer must be refused |
+| 91 | `src/starsearch/mapdata/neighbours.py` and `tests/test_neighbours.py` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [neighbours.md](../data/sources/neighbours.md) | | Deciding by place, not by name, that two entries are one galaxy; adding to a list without breaking old links |
+| 92 | `web/src/lib/space/models/pair.ts`: C13, `fitPair` | CORE | 2026-12-25 | [Walkthrough C13](walkthroughs/2026-12-25-pair.md) | | Guess, work out the light, compare, improve: how one dot holds the shape of two stars |
+| 93 | `web/src/lib/space/models/pair.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Slow checks nobody can doubt: counting squares, adding up a volume, finding a made-up pair again |
+| 94 | `web/src/lib/space/living.ts` and `living.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Which sides of a star are dark, from how its light goes up and down; why nothing finer can be known |
+| 95 | `web/src/lib/space/gl/pair.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Two stars pulled out of shape by each other; finding a surface by walking towards it |
+| 96 | `web/src/lib/space/models/clouds.ts` and `clouds.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Three kinds of cloud from their stories; how a star's heat decides between green-blue and red |
+| 97 | `web/src/lib/space/gl/gas.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | A cloud with no surface: adding light through a volume, and dust that hides what is behind |
+| 98 | `web/src/lib/space/sharpness.ts` and `sharpness.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Going down is easy to decide and going up needs a try; waiting longer after each failure |
+| 99 | `web/src/components/space/LightStrip.tsx`, `lightwords.ts`, `cloudcard.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Words made from the same numbers as the picture, so that the two cannot disagree |
+| 100 | `src/starsearch/mapdata/feeding.py` and `tests/test_feeding.py` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [feeding.md](../data/sources/feeding.md) | | Weighing a black hole by the speed of its star; checking typed numbers against a law instead of against themselves |
+| 101 | `src/starsearch/mapdata/guide.py` and `tests/test_guide.py` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [guide.md](../data/sources/guide.md) | | Matching by number and not by place; why a quotation beats a summary; asking a busy server politely |
+| 102 | `web/src/lib/guide/sky.ts` and `web/src/lib/guide/sky.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; STUDY: "Why the stars rise four minutes earlier each day", "Magnitudes, and why a big galaxy is hard to see" | | From a place among the stars to a height over your own horizon; what is left out, and how far off that may be; frozen answers from Astropy as the judge |
+| 103 | `web/src/lib/guide/cite.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [guide.md](../data/sources/guide.md) | | From a source label in the data to a paper; BibTeX |
+| 104 | `web/src/lib/guide/tonight.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | A night that begins and ends by the Sun's depth; a place guessed without asking |
+| 105 | `web/src/lib/guide/quiz.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | When two measurements are far enough apart to call one of them larger: errors as factors, added as squares of logarithms |
+| 106 | `web/src/lib/guide/kinds.ts` and `web/src/lib/guide/missions.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Rules on measured numbers in place of lists of examples |
+| 107 | `web/src/lib/guide/near.ts`, `web/src/lib/guide/pairs.ts` and `web/src/lib/guide/guide.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | A plain scan of every place, because it takes milliseconds; two stars of one pair whose distances disagree; what a table that thinks of one star says wrongly of two |
+| 108 | `web/src/lib/guide/articles.ts`, `web/src/lib/guide/subject.ts` and `web/src/lib/guide/logbook.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Many small files found by a hash; one question asked of a dozen kinds of targets; reading back what may have been tampered with |
+| 109 | `web/src/components/guide/CardTabs.tsx`, `web/src/components/guide/Logbook.tsx`, `web/src/components/guide/Watcher.tsx` and `web/src/components/guide/sources.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [space.md, "The guide"](../product/specs/space.md) | | A part of the page fetched after the first picture; a watcher that needs nobody else to know about missions |
+| 110 | `web/src/lib/space/feeding.ts` and `feeding.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | From nine measured numbers to a star, a stream and a disc; colours that go by what is in view, because no screen can show the true range |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -223,6 +257,23 @@ above.
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-25** `web/src/lib/space/feeding.ts` and its test, new: SUPPORTING (they decide what a feeding
+  black hole looks like). No CORE code. Proposed by the worker; Wasim to confirm or raise.
+- **2026-12-25** `feeding.py` and `test_feeding.py`, new: SUPPORTING (they decide which feeding black
+  holes exist on the map, and where). No CORE code. Row 100, because two open branches use 92 to 99.
+  Proposed by the worker; Wasim to confirm or raise.
+- **2026-12-25** `neighbours.py` and `test_neighbours.py`, new: SUPPORTING (they decide which dwarf
+  galaxies exist on the map, and what 7,600 others are called). No CORE code. Proposed by the worker;
+  Wasim to confirm or raise.
+- **2026-12-25** The guide, new files: `guide.py`, `lib/guide/` and `components/guide/`. SUPPORTING where
+  they decide what a visitor is told; `nicknames.ts`, `world.testing.ts`, `state.ts`, `index.ts`,
+  `PlacePicker.tsx`, `Tonight.tsx` and `tests/test_http.py` are PLUMBING. No CORE code. Proposed by
+  the agent that wrote them; Wasim to confirm or raise. The "reviewed by Wasim" column is left empty.
+- **2026-12-25** `nebulae.py` and `test_nebulae.py`, new: SUPPORTING (they decide which clouds exist
+  on the map, and where). No CORE code. Proposed by the worker; Wasim to confirm or raise.
+- **2026-12-25** New files of the first new catalogues. `measured.py`, `test_measured.py`,
+  `measured.ts` and `measured.test.ts`: SUPPORTING (they decide numbers a visitor reads).
+  No CORE code. Proposed by the worker; Wasim to confirm or raise.
 - **2026-12-24** The 3D view (rows 40 to 56): new files. `frame.ts`, `flight.ts` and `planets.ts`:
   CORE, because each is a short idea worth being able to explain, with a slow reference or an
   outside answer to check it. The drawing and the words: SUPPORTING. Wasim to confirm or raise.

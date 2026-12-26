@@ -212,6 +212,16 @@
    "evidence": "The reference VizieR gives for J/ApJ/944/94."
   },
   {
+   "says": "Small galaxies near ours that this list leaves out: Drlica-Wagner and others (2020), Astrophysical Journal 893, 47, and McConnachie (2012), Astronomical Journal 144, 4.",
+   "rests_on": "source",
+   "evidence": "The references VizieR gives for J/ApJ/893/47 and J/AJ/144/4. neighbours.py adds only what is not in Cosmicflows-4."
+  },
+  {
+   "says": "Other names of galaxies: HyperLEDA, by Paturel and others (2003), Astronomy and Astrophysics 412, 45.",
+   "rests_on": "source",
+   "evidence": "The reference VizieR gives for VII/237."
+  },
+  {
    "says": "Their names: the 2MASS Redshift Survey, by Huchra and others (2012), Astrophysical Journal Supplement 199, 26.",
    "rests_on": "source",
    "evidence": "The reference VizieR gives for J/ApJS/199/26."
@@ -407,9 +417,9 @@
    "evidence": "The errors in the list itself: half are under 2.2%, nine in ten under 5.1%."
   },
   {
-   "says": "A whole galaxy: billions of stars, held together by gravity.",
+   "says": "A big one has billions of stars, the smallest only about a thousand.",
    "rests_on": "source",
-   "evidence": "True of the galaxies bright enough for this list; the smallest dwarfs have fewer."
+   "evidence": "Big: true of the galaxies of Cosmicflows-4. Small: Segue 1 shines like some 300 Suns (magnitude -1.3 in Drlica-Wagner et al. 2020), and most of its stars are fainter than the Sun."
   },
   {
    "says": "Centre of the Milky Way: a black hole of 4 million Suns sits here",
@@ -499,7 +509,7 @@
   {
    "says": "The galaxies nearest to ours.",
    "rests_on": "design",
-   "evidence": "The view is centred on us and shows the Cosmicflows-4 galaxies inside a few million light years."
+   "evidence": "The view is centred on us and shows the galaxies of Cosmicflows-4 and of neighbours.py inside a few million light years."
   },
   {
    "says": "Half a million galaxies, in walls and threads.",
@@ -970,6 +980,501 @@
    "says": "Now all of them follow positions from NASA, and four real eclipses are among our checks.",
    "rests_on": "test",
    "evidence": "web/src/lib/space/horizons.test.ts: every moon against JPL Horizons, and the eclipses of 1999, 2017, 2024 and 2027."
+  },
+  {
+   "says": "Its single stars are not in our data, so every star and cloud you meet inside it is drawn, not observed.",
+   "rests_on": "design",
+   "evidence": "No layer in web/public/data/space holds stars of another galaxy; web/src/lib/space/gl/galaxy.ts makes them from a hash."
+  },
+  {
+   "says": "Only its place is measured.",
+   "rests_on": "design",
+   "evidence": "Said only when shapes.bin has no size for the galaxy; fillGaps in web/src/lib/space/models/show.ts then guesses size and type."
+  },
+  {
+   "says": "The light ones are left, and the brightest of those have swollen into orange giants.",
+   "rests_on": "source",
+   "evidence": "Globular clusters are some 12 billion years old, so stars over about 0.8 Suns have left the hydrogen stage. en.wikipedia.org/wiki/Globular_cluster."
+  },
+  {
+   "says": "Its heavy stars shine the brightest, and burn out long before the light ones.",
+   "rests_on": "source",
+   "evidence": "Light grows as about the 3.5th power of mass, so life falls as about the 2.5th. en.wikipedia.org/wiki/Mass-luminosity_relation; the same law is in web/src/lib/space/models/population.ts."
+  },
+  {
+   "says": "Its pull is so strong that light cannot get out.",
+   "rests_on": "source",
+   "evidence": "The definition of a black hole. en.wikipedia.org/wiki/Black_hole."
+  },
+  {
+   "says": "Its edge is perhaps 420 times as wide as the Sun.",
+   "rests_on": "test",
+   "evidence": "An example at 100 million Suns: twice 2.953 km for each Sun, over 1.392 million km. web/src/lib/space/models/models.test.ts checks the radius."
+  },
+  {
+   "says": "Its edge is about 420 times as wide as the Sun.",
+   "rests_on": "test",
+   "evidence": "An example at 100 million Suns: twice 2.953 km for each Sun, over 1.392 million km. web/src/lib/space/models/models.test.ts checks the radius."
+  },
+  {
+   "says": "The dark middle looks 2.6 times as wide as the hole itself, because the hole bends the light that passes it.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/space/models/models.test.ts sends light past a hole: it is caught within half the square root of 27 (2.598) radii, as Einstein's law says."
+  },
+  {
+   "says": "How large the ball of old stars in the middle is: Graham and Worley (2008), Monthly Notices of the Royal Astronomical Society 388, 1708.",
+   "rests_on": "source",
+   "evidence": "Read on the paper's arXiv page or in its abstract, 2026-12-25. The numbers are the medians of its table 4, in web/src/lib/space/models/recipe.ts."
+  },
+  {
+   "says": "How far the arms open: Yu and Ho (2019), arXiv 1812.06010.",
+   "rests_on": "source",
+   "evidence": "Read on the paper's arXiv page or in its abstract, 2026-12-25. The numbers are means over its table 1, worked out by us, in web/src/lib/space/models/recipe.ts."
+  },
+  {
+   "says": "How heavy a black hole usually is for its galaxy: Kormendy and Ho (2013), as given in arXiv 1909.10821.",
+   "rests_on": "source",
+   "evidence": "Read on the paper's arXiv page or in its abstract, 2026-12-25. 0.49% of the bulge's mass, in web/src/lib/space/models/recipe.ts."
+  },
+  {
+   "says": "Black holes that were weighed: the Milky Way's, by the GRAVITY Collaboration (2022); Andromeda's, by Bender and others (2005), Astrophysical Journal 631, 280; Messier 87's, by the Event Horizon Telescope Collaboration (2019), Astrophysical Journal Letters 875, L6; the Sombrero's, by Jardel and others (2011), Astrophysical Journal 739, 21; Centaurus A's, by Neumayer (2010), Publications of the Astronomical Society of Australia 27, 449.",
+   "rests_on": "source",
+   "evidence": "Read on the paper's arXiv page or in its abstract, 2026-12-25. The masses are WEIGHED in web/src/lib/space/models/recipe.ts."
+  },
+  {
+   "says": "That Triangulum seems to have none: Gebhardt and others (2001), Astronomical Journal 122, 2469.",
+   "rests_on": "source",
+   "evidence": "Read on the paper's arXiv page or in its abstract, 2026-12-25. They looked and found that one would have to be lighter than 1,500 Suns."
+  },
+  {
+   "says": "Facts under \"Did you know?\": Wikipedia, licence CC BY-SA 4.0.",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/wikipedia.md; web/public/data/space/facts.json names the article and the day for each."
+  },
+  {
+   "says": "Half of its stars lie within 5 light years of its middle.",
+   "rests_on": "source",
+   "evidence": "An example of the sentence. The number is the half-width of Baumgardt and Hilker (2018) or Hunt and Reffert (2024), row by row in web/public/data/space/measured.json."
+  },
+  {
+   "says": "Together its stars weigh about 1 million times as much as the Sun.",
+   "rests_on": "source",
+   "evidence": "An example of the sentence. The weight is from Baumgardt and Hilker (2018), VizieR J/MNRAS/478/1520, in web/public/data/space/measured.json."
+  },
+  {
+   "says": "For its age we use 12 billion years, which is usual for such balls.",
+   "rests_on": "design",
+   "evidence": "No age is in the list we use, so the model takes the usual one and the card says that; docs/product/specs/space.md, Models."
+  },
+  {
+   "says": "Together its stars weigh about 1,000 times as much as the Sun.",
+   "rests_on": "source",
+   "evidence": "An example of the sentence. The weight is from Hunt and Reffert (2024), VizieR J/A+A/686/A42, in web/public/data/space/measured.json."
+  },
+  {
+   "says": "Its stars were born about 100 million years ago.",
+   "rests_on": "source",
+   "evidence": "An example of the sentence. The age is the middle estimate of Hunt and Reffert (2024), VizieR J/A+A/686/A42, in web/public/data/space/measured.json."
+  },
+  {
+   "says": "A black hole that is asleep: nothing falls into it, so it gives no light.",
+   "rests_on": "source",
+   "evidence": "ESA calls them dormant black holes: found by the wobble of a star, with no X-rays seen. cosmos.esa.int/web/gaia/dr4-black-holes, read 2026-12-25. The gas is left out in web/src/lib/space/gl/hole.ts."
+  },
+  {
+   "says": "You see it only by what it does to the stars behind it: it bends their light into rings.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/space/models/models.test.ts sends light past a hole and compares the bending with Einstein's law."
+  },
+  {
+   "says": "A star goes round it once in 5.7 months.",
+   "rests_on": "test",
+   "evidence": "The example is Gaia BH21. tests/test_measured.py holds the times of BH1, BH2 and BH3 to their discovery papers."
+  },
+  {
+   "says": "On average the two are 1.3 times as far apart as the Earth and the Sun.",
+   "rests_on": "test",
+   "evidence": "The example is Gaia BH21. From the two weights and the time of one round by Kepler's third law; tests/test_measured.py compares it with the swing Gaia saw."
+  },
+  {
+   "says": "Its place, weight and orbit are measured (Gaia DR4); the weight lies between 9.5 and 11 Suns.",
+   "rests_on": "source",
+   "evidence": "The example is Gaia BH21. Table gaiadr4.bh_two_body_orbit, asked on 2026-12-25; docs/data/sources/gaia.md, Black holes."
+  },
+  {
+   "says": "Its weight is measured (X), to about 20%.",
+   "rests_on": "source",
+   "evidence": "An example of the sentence. X stands for who weighed it, as listed by van den Bosch (2016), VizieR J/ApJ/831/134. The share is the larger of the two errors given there."
+  },
+  {
+   "says": "Its weight is measured (X), and could be 2.2 times more or less.",
+   "rests_on": "source",
+   "evidence": "An example of the sentence. X stands for who weighed it, as listed by van den Bosch (2016), VizieR J/ApJ/831/134. The factor is the larger of the two errors given there."
+  },
+  {
+   "says": "Measured weights for the black holes of 115 galaxies: collected by van den Bosch (2016), Astrophysical Journal 831, 134.",
+   "rests_on": "source",
+   "evidence": "VizieR J/ApJ/831/134, fetched 2026-12-25. 115 of its 230 match a galaxy on our map and are not upper limits: the length of `galaxies` in web/public/data/space/measured.json."
+  },
+  {
+   "says": "The sleeping black holes near us, and the stars that go round them: Gaia Data Release 4 (ESA/Gaia/DPAC).",
+   "rests_on": "source",
+   "evidence": "Table gaiadr4.bh_two_body_orbit, asked on 2026-12-25; docs/data/sources/gaia.md, Black holes."
+  },
+  {
+   "says": "How hot those stars are is worked out from their colour, after Mucciarelli and others (2021), Astronomy and Astrophysics 653, A90.",
+   "rests_on": "source",
+   "evidence": "The six numbers for dwarf stars were read in the paper's table on 2026-12-25 (arXiv 2106.03882). Good to about 61 K for a star like the Sun; docs/data/sources/gaia.md says where it is worse."
+  },
+  {
+   "says": "Twenty black holes that pull gas from a star: their weights and orbits by Rocha and others (2026), Astrophysical Journal Supplement 287, 20, licence CC BY 4.0, and for Cygnus X-1 by Miller-Jones and others (2021), Science 371, 1046.",
+   "rests_on": "source",
+   "evidence": "The papers' tables, read 2026-12-25 and typed by hand; tests/test_feeding.py works each weight out again by Newton's law; docs/data/sources/feeding.md."
+  },
+  {
+   "says": "Their distances: collected by Nagarajan and El-Badry (2024), arXiv 2411.16847.",
+   "rests_on": "source",
+   "evidence": "Its Table 1, read 2026-12-25; docs/data/sources/feeding.md, How sure, says which are good."
+  },
+  {
+   "says": "Their places on the sky: Avakyan and others (2023), Astronomy and Astrophysics 675, A199, Fortin and others (2023), Astronomy and Astrophysics 671, A149, and Liu and others (2005), Astronomy and Astrophysics 442, 1135.",
+   "rests_on": "source",
+   "evidence": "VizieR, fetched 2026-12-25; docs/data/sources/feeding.md."
+  },
+  {
+   "says": "Its star is 22 times as wide as the Sun, and goes round the hole once in 5.6 days.",
+   "rests_on": "source",
+   "evidence": "An example of the sentence, for Cygnus X-1: Miller-Jones et al. 2021, Science 371, 1046, and Rocha et al. 2026, ApJS 287, 20, as in web/public/data/space/feeding.json."
+  },
+  {
+   "says": "Measured or worked out from measurements: the weight, between 19 and 23 Suns (Miller-Jones and others 2021), the distance (Miller-Jones and others 2021), the orbit and the star.",
+   "rests_on": "source",
+   "evidence": "An example of the sentence, for Cygnus X-1. The names come from the field `from` in web/public/data/space/feeding.json."
+  },
+  {
+   "says": "Its star is 5.4 times as wide as the Sun, and goes round the hole once in 6.5 days.",
+   "rests_on": "source",
+   "evidence": "An example of the sentence, for V404 Cygni: orbit by Rocha et al. 2026, ApJS 287, 20; the width is worked out from it (Eggleton 1983), as in web/public/data/space/feeding.json."
+  },
+  {
+   "says": "Measured or worked out from measurements: the weight, between 8.1 and 8.8 Suns (Rocha and others 2026), the distance (Nagarajan and El-Badry 2024), the orbit and the star.",
+   "rests_on": "source",
+   "evidence": "An example of the sentence, for V404 Cygni. The names come from the field `from` in web/public/data/space/feeding.json."
+  },
+  {
+   "says": "The disc and the falling gas are drawn as in a feast; most such holes rest for years between feasts.",
+   "rests_on": "source",
+   "evidence": "Corral-Santana et al. 2016, A&A 587, A61, read 2026-12-25: they stay quiet for most of their lives, and flare up again after years to centuries. A handful feed all the time."
+  },
+  {
+   "says": "Width, age and weight of star clusters: Hunt and Reffert (2024), Astronomy and Astrophysics 686, A42.",
+   "rests_on": "source",
+   "evidence": "VizieR J/A+A/686/A42, fetched 2026-12-25; docs/data/sources/next-catalogues.md."
+  },
+  {
+   "says": "Width and weight of globular clusters: Baumgardt and Hilker (2018), Monthly Notices of the Royal Astronomical Society 478, 1520.",
+   "rests_on": "source",
+   "evidence": "VizieR J/MNRAS/478/1520, fetched 2026-12-25; docs/data/sources/next-catalogues.md."
+  },
+  {
+   "says": "Clouds of gas lit by hot young stars: their distances by Shen and others (2025), Astronomy and Astrophysics 696, A67, Zucker and others (2020), Astronomy and Astrophysics 633, A51, and Méndez-Delgado and others (2022).",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/nebulae.md, read from VizieR 2026-12-25; tests/test_nebulae.py."
+  },
+  {
+   "says": "Their widths: Sharpless (1959), Rodgers and others (1960), and Anderson and others (2014), Astrophysical Journal Supplement 212, 1.",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/nebulae.md, read from VizieR 2026-12-25; tests/test_nebulae.py."
+  },
+  {
+   "says": "What exploded stars left behind: distances by Ranasinghe and Leahy (2022), Astrophysical Journal 940, 63, and for the Crab Nebula by Lin and others (2023).",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/nebulae.md, read from VizieR 2026-12-25; tests/test_nebulae.py."
+  },
+  {
+   "says": "Widths and types: Green's catalogue of 2025.",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/nebulae.md, read from VizieR 2026-12-25; tests/test_nebulae.py."
+  },
+  {
+   "says": "Shells of dying stars: Chornay and Walton (2021), Astronomy and Astrophysics 656, A110, from Gaia's distances, with widths from the HASH database.",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/nebulae.md, read from VizieR 2026-12-25; tests/test_nebulae.py."
+  },
+  {
+   "says": "For three famous pairs we use measured ones: Algol by Baron and others (2012), Astrophysical Journal 752, 20, and Kolbas and others (2015); Spica by Tkachenko and others (2016), Monthly Notices of the Royal Astronomical Society 458, 1964; Capella by Torres and others (2015), Astrophysical Journal 807, 26.",
+   "rests_on": "source",
+   "evidence": "KNOWN_PAIRS in web/src/lib/space/living.ts names the paper of each number; living.test.ts checks what follows from them."
+  },
+  {
+   "says": "Visit the star nearest to the Sun.",
+   "rests_on": "source",
+   "evidence": "Proxima Centauri, 4.25 light years, Gaia DR3 parallax 768.07 mas; no nearer star is in the 10 parsec census (docs/data/sources/gaia.md)."
+  },
+  {
+   "says": "Voyager 1, which leaves the Solar System at 17 km a second, would need about 75,000.",
+   "rests_on": "source",
+   "evidence": "NASA's page on Voyager 1, linked beside it, gives the speed. 4.246 light years at 17.0 km/s is 74,900 years."
+  },
+  {
+   "says": "Find a star whose light set out before the year 1.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/guide/guide.test.ts: the check compares the distance in light years with today's year."
+  },
+  {
+   "says": "It must be more than about 2,000 light years away.",
+   "rests_on": "design",
+   "evidence": "Follows from the check: farther in light years than the number of today's year."
+  },
+  {
+   "says": "To look far away is always to look back.",
+   "rests_on": "source",
+   "evidence": "Light has a finite speed."
+  },
+  {
+   "says": "You need a red supergiant, 215 times as wide as the Sun or more.",
+   "rests_on": "source",
+   "evidence": "One astronomical unit is 149.6 million km and the Sun's radius 695,700 km (IAU 2015): 215.03."
+  },
+  {
+   "says": "It is what is left of a star like the Sun: about half the Sun's weight in a ball the size of the Earth.",
+   "rests_on": "source",
+   "evidence": "The usual white dwarf weighs 0.6 Suns and is about 0.013 Suns wide, 1.4 Earths (Kepler and others 2007, MNRAS 375, 1315)."
+  },
+  {
+   "says": "TRAPPIST-1 has seven planets, and most of them will do.",
+   "rests_on": "source",
+   "evidence": "NASA Exoplanet Archive, the file on the map: five of the seven are 0.8 to 1.25 Earths wide."
+  },
+  {
+   "says": "Nobody has seen its face, and for most such planets nobody knows whether they have air.",
+   "rests_on": "source",
+   "evidence": "No planet of this size has been pictured as more than a point. For a few very hot ones, such as TRAPPIST-1 b, telescopes found signs that there is little or no air, hence \"most\"."
+  },
+  {
+   "says": "Stand on another star, more than 10 light years away, and look at its sky.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/guide/guide.test.ts: the check asks for more than 10 light years."
+  },
+  {
+   "says": "From 33 light years away, the Sun is a star of magnitude 4.8: you would only just see it, on a dark night.",
+   "rests_on": "source",
+   "evidence": "The Sun's absolute magnitude in V is 4.81 (Willmer 2018, ApJS 236, 47), and absolute magnitude is defined at 10 parsecs, 32.6 light years."
+  },
+  {
+   "says": "From most stars on this map you would need a telescope to find it.",
+   "rests_on": "our count",
+   "evidence": "Beyond 70 light years the Sun is fainter than magnitude 6.5. 81% of the stars with a distance are farther than that, counted on 2026-12-25."
+  },
+  {
+   "says": "Nobody has been there.",
+   "rests_on": "source",
+   "evidence": "No world but the Earth and the Moon has been walked on, and no one has gone deeper than a mine, about 4 km."
+  },
+  {
+   "says": "The deepest hole ever drilled goes 12 km down, and the middle of the Earth is 6,371 km away.",
+   "rests_on": "source",
+   "evidence": "Kola Superdeep Borehole, 12,262 m, on the page linked beside it; the Earth's mean radius from the IAU report (Archinal and others 2018). Some oil wells are longer, but they run sideways."
+  },
+  {
+   "says": "The first picture of such a ring was shown in 2019: the black hole of Messier 87.",
+   "rests_on": "source",
+   "evidence": "ESO press release 1907, 10 April 2019, linked beside it."
+  },
+  {
+   "says": "The Gaia spacecraft watched the star beside it for years and saw that star go round nothing.",
+   "rests_on": "source",
+   "evidence": "Gaia's table of orbits, docs/data/sources/gaia.md."
+  },
+  {
+   "says": "One is on 2 August 2027, at about 10:00 UTC, over Egypt.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/guide/guide.test.ts: the check holds at that hour by the orbits on the map. NASA's eclipse list gives 10:07 as the middle, near Luxor."
+  },
+  {
+   "says": "The Moon is 400 times narrower than the Sun, and about 400 times nearer.",
+   "rests_on": "source",
+   "evidence": "IAU radii 695,700 and 1,737.4 km: 400.4. Mean distances 149.6 million and 384,400 km: 389."
+  },
+  {
+   "says": "Hubble looked at one dark spot, a tenth as wide as the full Moon, for over eleven days in all.",
+   "rests_on": "source",
+   "evidence": "Beckwith and others 2006, linked beside it: 11 square arcminutes, about a million seconds (11.3 days). The full Moon is 31 arcminutes wide."
+  },
+  {
+   "says": "It found about 10,000 galaxies there.",
+   "rests_on": "source",
+   "evidence": "Beckwith and others 2006, linked beside it: at least 10,000 objects."
+  },
+  {
+   "says": "Find the farthest galaxy whose distance is measured.",
+   "rests_on": "source",
+   "evidence": "MoM-z14, redshift 14.44 from its spectrum; the same claim and source as its landmark."
+  },
+  {
+   "says": "Its light set out when the universe was about 280 million years old: 2% of its age now.",
+   "rests_on": "source",
+   "evidence": "Redshift 14.44 in the Planck 2018 cosmology: 280 million of 13,800 million years."
+  },
+  {
+   "says": "Less than about twice as wide as the Earth, and made mostly of rock and metal.",
+   "rests_on": "source",
+   "evidence": "Planets below about 1.6 to 2 Earth widths are dense enough for rock (Rogers 2015, ApJ 801, 41; Fulton and others 2017, AJ 154, 109). The border at two is ours."
+  },
+  {
+   "says": "The first planet found round a star like the Sun, 51 Pegasi b, was one.",
+   "rests_on": "source",
+   "evidence": "Mayor and Queloz 1995, Nature 378, 355; it goes round in 4.2 days."
+  },
+  {
+   "says": "The biggest hold millions.",
+   "rests_on": "source",
+   "evidence": "Baumgardt and Hilker 2018: Omega Centauri weighs 3.6 million Suns, and most of its stars weigh less than the Sun."
+  },
+  {
+   "says": "Next to nothing falls in, so it is dark.",
+   "rests_on": "source",
+   "evidence": "Searches in X-rays and radio found nothing from Gaia BH1 and BH2 (Rodriguez and others 2024, PASP 136, 024203, doi 10.1088/1538-3873/ad228e)."
+  },
+  {
+   "says": "Only the wobble of the star beside it gives it away.",
+   "rests_on": "source",
+   "evidence": "All 26 on the map were found from the orbit of their star, docs/data/sources/gaia.md."
+  },
+  {
+   "says": "It weighs millions or billions of Suns, and sits in the middle of a galaxy.",
+   "rests_on": "source",
+   "evidence": "The weighed ones on our map, docs/data/sources/next-catalogues.md."
+  },
+  {
+   "says": "It is the brightest thing in the night sky after the Moon.",
+   "rests_on": "source",
+   "evidence": "Venus reaches magnitude -4.9; Jupiter, the next, -2.9."
+  },
+  {
+   "says": "The stories in quotation marks are the openings of Wikipedia's articles, word for word, licence CC BY-SA 4.0.",
+   "rests_on": "source",
+   "evidence": "src/starsearch/mapdata/guide.py and docs/data/sources/guide.md: cut at a sentence, empty brackets and note numbers taken out, nothing else changed. The licence stands at the foot of each article."
+  },
+  {
+   "says": "Nicknames, and how bright galaxies and clusters look: OpenNGC, by Mattia Verga, licence CC BY-SA 4.0.",
+   "rests_on": "source",
+   "evidence": "The project's README, read 2026-12-25; docs/data/sources/guide.md."
+  },
+  {
+   "says": "Borders of the constellations: Roman (1987), Publications of the Astronomical Society of the Pacific 99, 695.",
+   "rests_on": "source",
+   "evidence": "VizieR VI/42, fetched 2026-12-25; docs/data/sources/guide.md."
+  },
+  {
+   "says": "Round, small and so faint that most on this map were found after the year 2000.",
+   "rests_on": "our count",
+   "evidence": "Of the 66 dwarfs of this kind on the map, 16 were known before: Leo I and II, Tucana, Carina, Draco, Fornax, Sagittarius, Sculptor, Sextans, Ursa Minor and Andromeda I, II, III, V, VI and VII. The other 50 came from surveys after 2000, the first of them Andromeda IX in 2004. docs/data/sources/neighbours.md."
+  },
+  {
+   "says": "The nearest ones circle our own galaxy.",
+   "rests_on": "source",
+   "evidence": "Drlica-Wagner and others 2020 list them as satellites of the Milky Way; the file on the map puts 35 of them within its reach."
+  },
+  {
+   "says": "People in China saw the light of this one arrive in the year 1054.",
+   "rests_on": "source",
+   "evidence": "Wikipedia, Crab Nebula, read 2026-12-25: \"The earliest recorded documentation of observation of astronomical object SN 1054 was as it was occurring in 1054, by Chinese astronomers and Japanese observers\"."
+  },
+  {
+   "says": "The Veil Nebula, about 21,000 years after another explosion.",
+   "rests_on": "source",
+   "evidence": "Fesen and others 2018, MNRAS 481, 1786: 21,000 years, give or take 4,000; public/data/space/nebulae.json."
+  },
+  {
+   "says": "This one weighs about 31 Suns, and all you can see is the star that goes round it.",
+   "rests_on": "source",
+   "evidence": "Gaia DR4, orbits of black holes and their stars: 31.1 Suns, between 30.5 and 31.7; public/data/space/measured.json."
+  },
+  {
+   "says": "Every 2.87 days a cooler star passes in front of a hotter one, and for some hours Algol fades.",
+   "rests_on": "source",
+   "evidence": "Baron and others 2012, ApJ 752, 20: a period of 2.867328 days. Wikipedia, Algol: \"regularly dips to 3.4 every 2.86 days during the roughly 10-hour-long partial eclipses.\""
+  },
+  {
+   "says": "They take 104 days to go round.",
+   "rests_on": "source",
+   "evidence": "Torres and others 2015, ApJ 807, 26: 104.02128 days."
+  },
+  {
+   "says": "One round takes 14 hours.",
+   "rests_on": "source",
+   "evidence": "Variable Star Index: 0.59 days. Wikipedia, Epsilon Coronae Australis, read 2026-12-25: \"The pair orbit each other with a period of 14.19 h\"."
+  },
+  {
+   "says": "It has nothing to do with planets.",
+   "rests_on": "source",
+   "evidence": "The gas comes from a dying star. Wikipedia, Ring Nebula, read 2026-12-25: such a cloud \"is formed when a star, during the last stages of its evolution before becoming a white dwarf, expels a vast luminous envelope of ionized gas\". The name comes from how they look in a small telescope."
+  },
+  {
+   "says": "People in Europe and most of North America never see it rise.",
+   "rests_on": "our count",
+   "evidence": "It stands 59.9 degrees south of the sky's equator, so it never rises north of latitude 30.1. All of Europe lies north of 34, and in North America only Florida, southern Texas and Mexico reach south of 30."
+  },
+  {
+   "says": "Five points of light, and none of them is a single star.",
+   "rests_on": "source",
+   "evidence": "Wikipedia, read 2026-12-25: Spica is a triple and Capella a quadruple system, Epsilon Coronae Australis a contact binary; Algol: Baron and others 2012; Gaia BH1: Gaia DR4, orbits of black holes and their stars."
+  },
+  {
+   "says": "Five of them, from one that sleeps to one that weighs millions of Suns.",
+   "rests_on": "source",
+   "evidence": "The five stops of the journey: Gaia BH1, A0620-00, V404 Cygni, Cygnus X-1 and the centre of the Milky Way (GRAVITY Collaboration 2022: 4.3 million Suns)."
+  },
+  {
+   "says": "Only the star that goes round it gives it away.",
+   "rests_on": "source",
+   "evidence": "Gaia DR4, orbits of black holes and their stars: it was found by the wobble of its star, and no light of its own has been seen."
+  },
+  {
+   "says": "Here the star is so near that one round takes less than 8 hours.",
+   "rests_on": "source",
+   "evidence": "Rocha and others 2026, ApJS 287, 20: 0.32301 days, which is 7.75 hours."
+  },
+  {
+   "says": "All that time gas piles up round it.",
+   "rests_on": "source",
+   "evidence": "Wikipedia, V404 Cygni, read 2026-12-25: \"the outbursts were probably caused by material piling up in a disk around the black hole until a tipping point was reached.\""
+  },
+  {
+   "says": "Then much of it falls in at once, as it last did in 2015, and it can outshine all else in X-rays.",
+   "rests_on": "source",
+   "evidence": "Wikipedia, V404 Cygni, read 2026-12-25: \"during these flashes V404 Cygni was the brightest object in the X-ray sky\" Outbursts in 1938, 1956, 1989 and 2015."
+  },
+  {
+   "says": "The first thing in the sky that most astronomers agreed is a black hole.",
+   "rests_on": "source",
+   "evidence": "Wikipedia, Cygnus X-1, read 2026-12-25: \"was the first such source widely accepted to be a black hole.\""
+  },
+  {
+   "says": "It has shone in X-rays ever since it was found in 1964.",
+   "rests_on": "source",
+   "evidence": "Wikipedia, Cygnus X-1, read 2026-12-25: \"typically the brightest persistent source of hard X-rays\" It was discovered in 1964 during a rocket flight."
+  },
+  {
+   "says": "The hole here weighs about 4.3 million Suns, and eats very little.",
+   "rests_on": "source",
+   "evidence": "GRAVITY Collaboration 2022, A&A 657, L12. Wikipedia, Sagittarius A*, read 2026-12-25: \"The average rate of accretion onto Sgr A* is unusually small for a black hole of its mass\""
+  },
+  {
+   "says": "The first one that astronomers agreed on is in the Swan.",
+   "rests_on": "source",
+   "evidence": "Wikipedia, Cygnus X-1, read 2026-12-25: \"a galactic X-ray source located in the constellation Cygnus and was the first such source widely accepted to be a black hole.\""
+  },
+  {
+   "says": "Search for \"Cygnus X-1\".",
+   "rests_on": "test",
+   "evidence": "The search finds it by this name (web/e2e/S1/guide.spec.ts)."
+  },
+  {
+   "says": "That is how most of the known black holes in our galaxy were found.",
+   "rests_on": "source",
+   "evidence": "Corral-Santana and others 2016, A&A 587, A61, list 59 candidates found by a burst of X-rays; Gaia's fourth release has 26 found by the wobble of a star. Wikipedia, Stellar black hole, read 2026-12-25: \"Most of these candidates are members of X-ray binary systems in which the compact object draws matter from its partner via an accretion disk.\""
   }
  ]
 }

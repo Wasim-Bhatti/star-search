@@ -23,12 +23,18 @@ const JS_ALARM_MS = 6;
 const median = (a: number[]) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 const pct = (a: number[], p: number) => [...a].sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * p))];
 
+// why the shortest of five: other work on the machine can only make a run longer, never shorter. Timed once,
+// a busy moment during the unslowed run made the slowdown look like 2.47 times on GitHub.
 const busy = (page: Page) =>
   page.evaluate(() => {
-    const t0 = performance.now();
-    let s = 0;
-    for (let i = 0; i < 3e6; i++) s += Math.sqrt(i);
-    return performance.now() - t0 + (s < 0 ? 1 : 0);
+    let best = Infinity;
+    for (let run = 0; run < 5; run++) {
+      const t0 = performance.now();
+      let s = 0;
+      for (let i = 0; i < 3e6; i++) s += Math.sqrt(i);
+      best = Math.min(best, performance.now() - t0 + (s < 0 ? 1 : 0));
+    }
+    return best;
   });
 
 async function metrics(client: CDPSession) {
@@ -36,7 +42,9 @@ async function metrics(client: CDPSession) {
   return Object.fromEntries(m.map((x) => [x.name, x.value])) as Record<string, number>;
 }
 
-test.setTimeout(180_000);
+// why so long: on GitHub, slowed four times and drawing in software, this takes 2.0 to 2.8 minutes, and once
+// it ran out at 3. This is only the time to finish. How fast a frame must be is JS_ALARM_MS, as before.
+test.setTimeout(300_000);
 
 test(`12,000 stars zoom with a few ms of script per frame at 4x CPU slowdown (target ${JS_BUDGET_MS} ms, alarm ${JS_ALARM_MS} ms)`, async ({ page, browser }, info) => {
   const w = await watch(page);

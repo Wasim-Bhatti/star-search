@@ -17,7 +17,7 @@ export const NAMED_LAYERS = ["clusters", "globulars", "galaxies"] as const;
 export type NamedLayer = (typeof NAMED_LAYERS)[number];
 
 export type Landmark = { readonly name: string; readonly what: string; readonly glonDeg: number; readonly ly: number; readonly source: string };
-export type DeepLayer = { readonly id: LayerId; readonly file: string; readonly count: number; readonly bytes: number };
+export type DeepLayer = { readonly id: LayerId; readonly file: string; readonly count: number; readonly bytes: number; /** Rows from here on come from another list. */ readonly added?: { readonly from: number; readonly source: string } };
 export type DeepIndex = {
   readonly logMin: number;
   readonly logMax: number;
@@ -51,7 +51,8 @@ export function parseDeepIndex(json: unknown): DeepIndex {
     if (layers.has(id)) return fail("duplicate", `${id} is listed twice`);
     const count = real(e.count, `${id} count`, 1, MAX_OBJECTS);
     if (!Number.isInteger(count) || e.bytes !== count * 4 || e.file !== `${id}.bin`) return fail("bytes", `${id}: the size or the file name is wrong`);
-    layers.set(id, { id, file: `${id}.bin`, count, bytes: count * 4 });
+    const added = isRecord(e.added) ? { from: real(e.added.from, `${id} added`, 0, count), source: text(e.added.source, `${id} source`, 120) } : undefined;
+    layers.set(id, { id, file: `${id}.bin`, count, bytes: count * 4, added });
   }
   const landmarks = list(json.landmarks, "landmarks", 200).map((m) => {
     if (!isRecord(m)) return fail("type", "a landmark is not an object");

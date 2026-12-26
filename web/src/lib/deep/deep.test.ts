@@ -24,6 +24,14 @@ describe("the index", () => {
     expect([...i.layers.keys()]).toEqual(["clusters", "globulars", "galaxies"]);
     expect(i.landmarks[0].glonDeg).toBe(121.17);
   });
+  it("knows which rows came from another list", () => {
+    const g = good();
+    expect(parseDeepIndex(g).layers.get("galaxies")?.added).toBeUndefined();
+    Object.assign(g.layers[2], { added: { from: 0, source: "a second paper" } });
+    expect(parseDeepIndex(g).layers.get("galaxies")?.added).toEqual({ from: 0, source: "a second paper" });
+    Object.assign(g.layers[2], { added: { from: 2, source: "a second paper" } });
+    expect(() => parseDeepIndex(g)).toThrow(/added/);
+  });
   const spoil: [string, (g: ReturnType<typeof good>) => void][] = [
     ["another format", (g) => (g.format = "x")],
     ["another version", (g) => (g.version = 2)],

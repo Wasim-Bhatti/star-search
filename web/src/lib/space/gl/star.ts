@@ -24,6 +24,7 @@ ${NOISE}
 ${INSIDE}
 uniform sampler2D uField; uniform float uHasField, uUltra;
 uniform vec3 uColour; uniform float uCells, uBoil, uSpots, uDark, uTime, uSeed, uCorona, uLight, uRagged;
+uniform vec4 uSpotAt[14]; uniform float uStain, uWave, uBeat;
 void main() {
   bool hit = meet();
   vec3 c = vec3(0.0);
@@ -60,13 +61,28 @@ void main() {
       // Spots keep away from the poles and the equator, as the Sun's do.
       float belt = smoothstep(0.02, 0.25, abs(n.z)) * smoothstep(0.85, 0.5, abs(n.z));
       float blotch = fbm(n * mix(9.0, 2.6, smoothstep(0.15, 0.7, uSpots)) + uSeed * 3.0 + uTime * 0.01, 4);
-      spot = smoothstep(0.30 - uSpots * 0.34, 0.36 - uSpots * 0.30, blotch) * belt * step(0.001, uSpots);
+      spot = smoothstep(0.40 - uSpots * 0.50, 0.46 - uSpots * 0.46, blotch) * belt * step(0.001, uSpots);
       faculae = smoothstep(0.12, 0.3, blotch) * (1.0 - spot) * pow(1.0 - mu, 1.5) * uSpots * 1.2;
     }
-    float heat = 1.0 + boil * 0.20 - spot * 0.36 + faculae * 0.12;
+    if (uStain > 0.0) {
+      // How dark each side is comes from the star's own light curve; the single patches are drawn.
+      float ragged = 0.30 * fbmFine(n * 7.0 + uSeed * 3.0, 5, wide * 7.0) + 0.10 * fbmFine(n * 40.0, 3, wide * 40.0);
+      float core = 0.0, rim = 0.0, soft = 1.0 - min(1.0, uStain), grown = 0.0;
+      for (int i = 0; i < 14; i++) {
+        float gap = distance(n, uSpotAt[i].xyz) / uSpotAt[i].w + ragged;
+        core = max(core, smoothstep(0.62 + 0.4 * soft, 0.50 - 0.4 * soft, gap));
+        rim = max(rim, smoothstep(1.02 + 0.4 * soft, 0.92 - 0.4 * soft, gap));
+        grown = max(grown, smoothstep(2.2, 1.0, gap));
+      }
+      spot = (0.36 * rim + 0.64 * core) * uStain;
+      faculae = grown * (1.0 - rim) * pow(1.0 - mu, 1.5) * uStain;
+    }
+    // Waves: two warm sides and two cool ones run round the star. How many there really are is not known.
+    float rock = uWave * sin(2.0 * atan(n.y, n.x) - 2.0 * PI * uBeat) * (1.0 - n.z * n.z);
+    float heat = 1.0 + rock + boil * 0.20 - spot * 0.36 + faculae * 0.12;
     float limb = 1.0 - uDark * (1.0 - mu) - uDark * 0.22 * (1.0 - mu) * (1.0 - mu);
     // Cooler gas is dimmer by the fourth power of its temperature, and redder.
-    vec3 tint = pow(uColour, vec3(1.0, 1.35, 1.9) + (1.0 - heat * limb) * vec3(0.2, 1.5, 3.4));
+    vec3 tint = pow(uColour, mix(vec3(1.0, 1.35, 1.9), vec3(1.9, 1.35, 1.0), step(uColour.r, uColour.b)) + (1.0 - heat * limb) * vec3(0.2, 1.5, 3.4));
     // The edge is darker still in blue than in red, so it turns golden.
     c = tint * pow(vec3(max(limb, 0.02)), vec3(0.0, 0.40, 1.05) * clamp(uDark * 2.2 - 0.66, 0.0, 1.0)) * pow(max(heat, 0.05), 4.0) * limb * uLight * edge;
     if (uUltra > 0.5) {

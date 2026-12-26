@@ -1,0 +1,1221 @@
+{
+ "format": "star-search-facts",
+ "version": 1,
+ "credit": "Facts from Wikipedia, whose text is under the licence CC BY-SA 4.0. The words are ours; each quotation is Wikipedia's.",
+ "entries": {
+  "Sirius": {
+   "page": "Sirius",
+   "read": "2026-12-21",
+   "facts": [
+    {
+     "says": "No other star in the night sky comes close: it is almost twice as bright as the runner-up, Canopus.",
+     "quote": "Sirius is almost twice as bright as Canopus, the next brightest star."
+    },
+    {
+     "says": "It has a tiny partner, Sirius B: a burnt-out star that is nearly as small as the Earth.",
+     "quote": "Sirius B has nearly the diameter of the Earth, 12,000 kilometres (7,500 mi)"
+    },
+    {
+     "says": "Its name comes from the Greek word for \"glowing\" or \"scorching\".",
+     "quote": "Its name is derived from the Ancient Greek word Σείριος (Latin script: Seirios; lit. 'glowing' or 'scorching')."
+    },
+    {
+     "says": "Wait until around the year 66,270 and it will be the pole star of the southern sky.",
+     "quote": "Sirius will take its turn as the southern Pole Star, around the year 66,270 AD."
+    }
+   ]
+  },
+  "Betelgeuse": {
+   "page": "Betelgeuse",
+   "read": "2026-12-21",
+   "facts": [
+    {
+     "says": "If your eyes could see near-infrared light, this would be the brightest star of the night.",
+     "quote": "Betelgeuse is the brightest star in the night sky at near-infrared wavelengths."
+    },
+    {
+     "says": "Its name has often been translated, wrongly, as \"armpit of the central one\".",
+     "quote": "Betelgeuse is often mistranslated as \"armpit of the central one\"."
+    },
+    {
+     "says": "In October 2019 it began to fade so much that people could see it with their own eyes.",
+     "quote": "Starting in October 2019, Betelgeuse began to dim noticeably"
+    },
+    {
+     "says": "One day it will explode, and shine in our sky as brightly as the half Moon.",
+     "quote": "When Betelgeuse detonates as a brilliant type II supernova, it will shine as bright as the half-Moon"
+    }
+   ]
+  },
+  "Vega": {
+   "page": "Vega",
+   "read": "2026-11-16",
+   "facts": [
+    {
+     "says": "It was the first star, after the Sun, to have its photograph taken.",
+     "quote": "Vega was the first star other than the Sun to have its image and spectrum photographed."
+    },
+    {
+     "says": "It was the North Star around 12000 BC, and will be again around the year 13724.",
+     "quote": "Vega was the northern pole star around 12000 BCE and will be so again around the year 13724"
+    },
+    {
+     "says": "It spins so fast that it bulges: it is 19% wider at its waist than from pole to pole.",
+     "quote": "the radius of the equator is 19% larger than the polar radius"
+    }
+   ]
+  },
+  "Polaris": {
+   "page": "Polaris",
+   "read": "2026-11-23",
+   "facts": [
+    {
+     "says": "The North Star has a companion that you can see with a modest telescope.",
+     "quote": "Polaris B can be resolved with a modest telescope."
+    },
+    {
+     "says": "Long ago it was not so close to the pole of the sky, and went round it like the other stars.",
+     "quote": "In those times, it was not yet as close to the north celestial pole as it is now, and used to rotate around the pole."
+    },
+    {
+     "says": "It swells and shrinks. It is the closest star of a kind that astronomers use to measure how far away galaxies are.",
+     "quote": "As the closest Cepheid variable, Polaris Aa's distance is a foundational part of the cosmic distance ladder."
+    }
+   ]
+  },
+  "Algol": {
+   "page": "Algol",
+   "read": "2026-11-30",
+   "facts": [
+    {
+     "says": "It is the Demon Star. Its English nickname and its Arabic name mean the same.",
+     "quote": "The English name \"Demon Star\" derives from the same Arabic name."
+    },
+    {
+     "says": "Every 2.86 days it fades for about 10 hours, because another star passes in front of it.",
+     "quote": "regularly dips to 3.4 every 2.86 days during the roughly 10-hour-long partial eclipses."
+    },
+    {
+     "says": "About 7.3 million years ago it passed the Sun at only 9.8 light years.",
+     "quote": "About 7.3 million years ago it passed within 9.8 light-years of the Solar System"
+    }
+   ]
+  },
+  "Proxima Centauri": {
+   "page": "Proxima Centauri",
+   "read": "2026-12-21",
+   "facts": [
+    {
+     "says": "It has been our nearest star for only about 32,000 years. Before that, it was another one.",
+     "quote": "Among the known stars, Proxima Centauri has been the closest star to the Sun for about 32,000 years"
+    },
+    {
+     "says": "It burns so slowly that it will last for about four trillion years.",
+     "quote": "A red dwarf with the mass of Proxima Centauri will remain on the main sequence for about four trillion years."
+    },
+    {
+     "says": "Without warning it can flare up and shine far brighter for a while.",
+     "quote": "Proxima Centauri is a flare star that randomly undergoes dramatic increases in brightness because of magnetic activity."
+    }
+   ]
+  },
+  "Rigil Kentaurus": {
+   "page": "Alpha Centauri",
+   "read": "2026-12-21",
+   "facts": [
+    {
+     "says": "To the naked eye it looks like one star. It is two, and a third belongs to them.",
+     "quote": "Alpha Centauri is a triple star system, with its two main stars, A and B, together comprising a binary component."
+    },
+    {
+     "says": "The two bright stars take nearly eighty years to go once round each other.",
+     "quote": "The A and B components of Alpha Centauri have an orbital period of 79.762 years."
+    },
+    {
+     "says": "It is coming closer. In about the year 26,700 it will be only 2.9 light years away.",
+     "quote": "By about 26,700 CE, in the present-day constellation of Hydra, α Centauri will reach perihelion at 0.90 pc or 2.9 ly away."
+    }
+   ]
+  },
+  "Barnard's Star": {
+   "page": "Barnard's Star",
+   "read": "2026-12-21",
+   "facts": [
+    {
+     "says": "It races across our sky: a quarter of a degree in one human lifetime, which is half the width of the Moon.",
+     "quote": "The 10.3 arcseconds it travels in a year amount to a quarter of a degree in a human lifetime"
+    },
+    {
+     "says": "Even when it comes closest to us, it will be too faint to see without a telescope.",
+     "quote": "At the time of the star's closest pass by the Sun, Barnard's Star will still be too dim to be seen with the naked eye"
+    },
+    {
+     "says": "It is much older than the Sun: between 7 and 12 billion years.",
+     "quote": "At 7–12 billion years of age, Barnard's Star is considerably older than the Sun, which is 4.5 billion years old"
+    },
+    {
+     "says": "Four small planets circle it, all of them lighter than the Earth.",
+     "quote": "Barnard's Star hosts a system of four close-orbiting, sub-Earth-mass planets"
+    }
+   ]
+  },
+  "Antares": {
+   "page": "Antares",
+   "read": "2026-12-21",
+   "facts": [
+    {
+     "says": "Put it in the Sun's place and it would reach into the asteroid belt, out beyond Mars.",
+     "quote": "If placed at the center of the Solar System, it would extend out to somewhere in the asteroid belt."
+    },
+    {
+     "says": "Its name comes from its colour: it is as red as the planet Mars.",
+     "quote": "due to the similarity of its reddish hue to the appearance of the planet Mars."
+    },
+    {
+     "says": "It is not alone. Beside the red giant is a hot star that is much fainter.",
+     "quote": "The brighter of the pair is the red supergiant, while the fainter is a hot main sequence star of magnitude 5.5."
+    }
+   ]
+  },
+  "Arcturus": {
+   "page": "Arcturus",
+   "read": "2026-10-26",
+   "facts": [
+    {
+     "says": "In 1933 its light was used to open the World's Fair in Chicago.",
+     "quote": "Arcturus's light was employed in the mechanism used to open the 1933 Chicago World's Fair."
+    },
+    {
+     "says": "It is rushing past us at 122 kilometres a second, and is almost at its closest right now.",
+     "quote": "Arcturus is moving rapidly (122 km/s or 76 mi/s) relative to the Sun, and is now almost at its closest point to the Sun."
+    },
+    {
+     "says": "Sharp eyes have seen it before the Sun had set.",
+     "quote": "Arcturus has been seen at or just before sunset with the naked eye."
+    }
+   ]
+  },
+  "Mira": {
+   "page": "Mira",
+   "read": "2026-12-07",
+   "facts": [
+    {
+     "says": "Its name means \"wonderful\". Johannes Hevelius gave it that name in 1662.",
+     "quote": "It was named Mira (Latin for 'wonderful' or 'astonishing') by Johannes Hevelius in his Historiola Mirae Stellae (1662)."
+    },
+    {
+     "says": "It brightens and fades again every 332 days.",
+     "quote": "Ismail Bouillaud then estimated its period at 333 days, less than one day off the modern value of 332 days."
+    },
+    {
+     "says": "It trails a tail through space, which shows us how stars like the Sun die.",
+     "quote": "Mira's tail offers a unique opportunity to study how stars like the Sun die and ultimately seed new planetary systems."
+    }
+   ]
+  },
+  "TRAPPIST-1": {
+   "page": "TRAPPIST-1",
+   "read": "2026-12-14",
+   "facts": [
+    {
+     "says": "Seven planets go round it, and the slowest needs only 19 days.",
+     "quote": "The seven planets take between 1.5 and 19 days to orbit the star in circular orbits."
+    },
+    {
+     "says": "It is hardly wider than Jupiter, but is a real star with about 9% of the Sun's weight.",
+     "quote": "Its radius is slightly larger than Jupiter's and it has a mass of about 9% of the Sun."
+    },
+    {
+     "says": "It is older than the Sun and its planets: about 7.6 billion years.",
+     "quote": "It is estimated to be 7.6 billion years old, making it older than the Solar System."
+    }
+   ]
+  },
+  "Helvetios": {
+   "page": "51 Pegasi",
+   "read": "2026-10-12",
+   "facts": [
+    {
+     "says": "The first planet ever found at an ordinary star other than the Sun goes round this one.",
+     "quote": "51 Peg b was the first discovered exoplanet around a main-sequence star."
+    },
+    {
+     "says": "The two people who found that planet were given a Nobel Prize in 2019.",
+     "quote": "On 8 October 2019, Mayor and Queloz shared the Nobel Prize in Physics for their discovery."
+    },
+    {
+     "says": "On a dark night you can just see it without a telescope.",
+     "quote": "The star's apparent magnitude is 5.49, making it visible with the naked eye under suitable viewing conditions."
+    }
+   ]
+  },
+  "Rigel": {
+   "page": "Rigel",
+   "read": "2026-11-23",
+   "facts": [
+    {
+     "says": "It is a baby among stars: only seven to nine million years old, and already out of its first fuel.",
+     "quote": "With an estimated age of seven to nine million years, Rigel has exhausted its core hydrogen fuel"
+    },
+    {
+     "says": "It gives out at least 61,500 times as much light as the Sun, and perhaps 363,000 times.",
+     "quote": "Rigel is calculated to be anywhere from 61,500 to 363,000 times as luminous as the Sun"
+    },
+    {
+     "says": "In Norse stories it is probably the toe of a man called Aurvandil.",
+     "quote": "Rigel is presumably the star known as \"Aurvandil's toe\" in Norse mythology."
+    }
+   ]
+  },
+  "Canopus": {
+   "page": "Canopus",
+   "read": "2026-11-09",
+   "facts": [
+    {
+     "says": "Three times in the past four million years it was the brightest star of the night.",
+     "quote": "Canopus has been the brightest star in the night sky during three epochs over the past four million years."
+    },
+    {
+     "says": "Spacecraft find their way by it, because it is bright and far from the Sun's path.",
+     "quote": "Canopus's brightness and location well off the ecliptic make it useful for space navigation."
+    },
+    {
+     "says": "In ancient India it was named after Agastya, a wise man.",
+     "quote": "In ancient India, it was named Agastya after the revered Vedic sage."
+    }
+   ]
+  },
+  "Fomalhaut": {
+   "page": "Fomalhaut",
+   "read": "2026-11-16",
+   "facts": [
+    {
+     "says": "A magazine called it the \"Great Eye of Sauron\", because of the ring of dust round it.",
+     "quote": "New Scientist magazine termed it the \"Great Eye of Sauron\""
+    },
+    {
+     "says": "What was once thought to be its planet is a growing cloud of rubble, left by a huge crash.",
+     "quote": "Fomalhaut b is not a planet, but rather an expanding region of debris from a massive planetesimal collision"
+    }
+   ]
+  },
+  "Deneb": {
+   "page": "Deneb",
+   "read": "2026-11-09",
+   "facts": [
+    {
+     "says": "Of the 30 brightest stars in our sky, this is the farthest away.",
+     "quote": "Deneb is also the most distant of the 30 brightest stars."
+    },
+    {
+     "says": "Around the year 9800 it will be close to the pole of the sky, and serve as a North Star.",
+     "quote": "Due to the Earth's axial precession, Deneb will be an approximate pole star (7° off of the north celestial pole) at around 9800 AD."
+    }
+   ]
+  },
+  "Altair": {
+   "page": "Altair",
+   "read": "2026-12-07",
+   "facts": [
+    {
+     "says": "It spins so fast that it is over 20% wider at its waist than from pole to pole.",
+     "quote": "its equatorial diameter is over 20 percent greater than its polar diameter."
+    },
+    {
+     "says": "It was the first ordinary star, after the Sun, whose surface anybody has pictured.",
+     "quote": "this was the first time the surface of any main-sequence star, apart from the Sun, had been imaged."
+    }
+   ]
+  },
+  "The Sun": {
+   "page": "Sun",
+   "read": "2026-12-21",
+   "facts": [
+    {
+     "says": "Light made in its middle needs at least 10,000 years to work its way out, and perhaps 170,000.",
+     "quote": "Estimates of the photon travel time range between 10,000 and 170,000 years."
+    },
+    {
+     "says": "When it grows old it will swell up and swallow Mercury and Venus.",
+     "quote": "When the Sun enters its red-giant branch (RGB) phase, it will engulf (and destroy) Mercury and Venus."
+    },
+    {
+     "says": "It carries us once round the Milky Way in 225 to 250 million years.",
+     "quote": "It takes the Solar System about 225–250 million years to complete one orbit through the Milky Way"
+    }
+   ]
+  },
+  "Mercury": {
+   "page": "Mercury (planet)",
+   "read": "2026-12-21",
+   "facts": [
+    {
+     "says": "From one sunrise to the next takes 176 Earth days, which is two of its own years.",
+     "quote": "one solar day (sunrise to sunrise) on Mercury lasts for around 176 Earth days, or twice Mercury's sidereal year."
+    },
+    {
+     "says": "It is the planet nearest the Sun, and yet there is ice in craters at its north pole.",
+     "quote": "The presence of water ice was confirmed using MESSENGER images of craters at the north pole."
+    },
+    {
+     "says": "It has shrunk as it cooled: its radius is 1 to 7 km smaller than it was.",
+     "quote": "Mapping of the features has suggested a total shrinkage of Mercury's radius in the range of ~1–7 km (0.62–4.35 mi)."
+    }
+   ]
+  },
+  "Venus": {
+   "page": "Venus",
+   "read": "2026-12-21",
+   "facts": [
+    {
+     "says": "One turn takes 243 Earth days. That is longer than its year, which takes 224.7.",
+     "quote": "Therefore, Venusian sidereal day, 243 Earth days, lasts longer than a Venusian year, 224.7 Earth days."
+    },
+    {
+     "says": "Its ground is hotter than Mercury's, though Mercury is much nearer to the Sun.",
+     "quote": "This makes the Venusian surface hotter than Mercury's"
+    },
+    {
+     "says": "It turns the other way from most planets, so the Sun rises in the west there.",
+     "quote": "Venus has retrograde rotation, meaning that unlike most planets, including Earth, it rotates clockwise"
+    }
+   ]
+  },
+  "Moon": {
+   "page": "Moon",
+   "read": "2026-12-21",
+   "facts": [
+    {
+     "says": "It moves away from us by 38 mm a year. We know from mirrors that astronauts left there.",
+     "quote": "Measurements from laser reflectors left during the Apollo missions... have found that the Moon's distance increases by 38 mm (1.5 in) per year"
+    },
+    {
+     "says": "The Moon has quakes too. They are weak, but one can go on for an hour.",
+     "quote": "Moonquakes are much less common and weaker than are earthquakes, although moonquakes can last for up to an hour"
+    },
+    {
+     "says": "Most scientists think it was made when something as big as Mars crashed into the young Earth.",
+     "quote": "The prevailing theory is that the Earth–Moon system formed after a giant impact of a Mars-sized body"
+    }
+   ]
+  },
+  "Mars": {
+   "page": "Mars",
+   "read": "2026-12-21",
+   "facts": [
+    {
+     "says": "Its volcano Olympus Mons is the tallest or second-tallest mountain in the whole Solar System.",
+     "quote": "Consequently, Olympus Mons is either the tallest or second-tallest mountain in the Solar System."
+    },
+    {
+     "says": "It has the largest dust storms of all the planets. Their winds pass 160 km an hour.",
+     "quote": "Mars has the largest dust storms in the Solar System, reaching speeds of over 160 km/h (100 mph)."
+    },
+    {
+     "says": "Its low northern plains may once have been the floor of an ocean.",
+     "quote": "Researchers suspect much of the low northern plains of the planet were covered with an ocean hundreds of meters deep"
+    }
+   ]
+  },
+  "Jupiter": {
+   "page": "Jupiter",
+   "read": "2026-12-21",
+   "facts": [
+    {
+     "says": "Its Great Red Spot is a storm larger than the Earth.",
+     "quote": "The Great Red Spot is larger than the Earth."
+    },
+    {
+     "says": "One of its moons, Ganymede, is larger than the planet Mercury.",
+     "quote": "Ganymede, the largest of the four, is larger than the planet Mercury."
+    },
+    {
+     "says": "It does not turn as one piece: the clouds near its poles take five minutes longer.",
+     "quote": "The rotation of Jupiter's polar atmosphere is about five minutes longer than that of the equatorial atmosphere."
+    }
+   ]
+  },
+  "Saturn": {
+   "page": "Saturn",
+   "read": "2026-12-21",
+   "facts": [
+    {
+     "says": "It is the only planet lighter than water of the same size: about 30% lighter.",
+     "quote": "Saturn is the only planet of the Solar System that is less dense than water—about 30% less."
+    },
+    {
+     "says": "A storm at its north pole has six sides, and each side is longer than the Earth is wide.",
+     "quote": "The sides of the hexagon are each about 14,500 km (9,000 mi) long, which is longer than the diameter of Earth."
+    },
+    {
+     "says": "Its huge rings are only about 20 metres thick.",
+     "quote": "average approximately 20 meters (66 ft) in thickness"
+    }
+   ]
+  },
+  "Uranus": {
+   "page": "Uranus",
+   "read": "2026-12-14",
+   "facts": [
+    {
+     "says": "It lies on its side. Each pole has 42 years of sunlight and then 42 years of night.",
+     "quote": "Each pole gets around 42 years of continuous sunlight, followed by 42 years of darkness."
+    },
+    {
+     "says": "The man who found it, William Herschel, wanted to call it George's Star, after his king.",
+     "quote": "Herschel decided to name the object Georgium Sidus (George's Star)"
+    },
+    {
+     "says": "It is the coldest planet, though Neptune is farther from the Sun.",
+     "quote": "making Uranus the coldest planet in the Solar System."
+    }
+   ]
+  },
+  "Neptune": {
+   "page": "Neptune",
+   "read": "2026-12-21",
+   "facts": [
+    {
+     "says": "Mathematicians worked out where it had to be before anybody saw it there.",
+     "quote": "the position of Neptune was mathematically predicted from his observations"
+    },
+    {
+     "says": "It has the strongest steady winds of any planet: up to 2,100 km an hour.",
+     "quote": "the strongest sustained winds of any planet in the Solar System, as high as 2,100 km/h"
+    },
+    {
+     "says": "A single season lasts forty years.",
+     "quote": "The long orbital period of Neptune means that the seasons last for forty Earth years."
+    }
+   ]
+  },
+  "Pluto": {
+   "page": "Pluto",
+   "read": "2026-12-14",
+   "facts": [
+    {
+     "says": "Its name was the idea of Venetia Burney, a schoolgirl of eleven.",
+     "quote": "The first had been from Venetia Burney (1918–2009), an eleven-year-old schoolgirl in Oxford, England"
+    },
+    {
+     "says": "It is smaller than our Moon, with only a third of the room inside.",
+     "quote": "Pluto has roughly one-sixth the mass of the Moon and one-third of its volume."
+    },
+    {
+     "says": "It has a heart: a large bright plain, on the side that faces away from its moon Charon.",
+     "quote": "Tombaugh Regio, or the 'Heart' (a large bright area on the side opposite Charon)"
+    }
+   ]
+  },
+  "Titan": {
+   "page": "Titan (moon)",
+   "read": "2026-12-14",
+   "facts": [
+    {
+     "says": "It has lakes and seas, but they are filled with liquid methane, not water.",
+     "quote": "Ligeia Mare, Titan's second-largest sea, is almost a pure methane sea."
+    },
+    {
+     "says": "It is the farthest world on which a spacecraft has landed.",
+     "quote": "Titan is the most distant body from Earth to have a space probe land on its surface."
+    },
+    {
+     "says": "It is the only moon whose air is thicker than ours.",
+     "quote": "Titan is the only moon in the Solar System with an atmosphere denser than Earth's"
+    }
+   ]
+  },
+  "Europa": {
+   "page": "Europa (moon)",
+   "read": "2026-12-21",
+   "facts": [
+    {
+     "says": "Under its ice there may be two to three times as much water as in all the Earth's oceans.",
+     "quote": "This leads to a volume of Europa's oceans of 3×1018m3, between two or three times the volume of Earth's oceans."
+    },
+    {
+     "says": "It is the smoothest world we know in the Solar System, with no high mountains.",
+     "quote": "Europa is the smoothest known object in the Solar System, lacking large-scale features such as mountains and craters."
+    }
+   ]
+  },
+  "Io": {
+   "page": "Io (moon)",
+   "read": "2026-12-21",
+   "facts": [
+    {
+     "says": "It has over 400 active volcanoes. No other world in the Solar System is as restless.",
+     "quote": "With over 400 active volcanoes, Io is the most geologically active object in the Solar System."
+    },
+    {
+     "says": "Some of its volcanoes throw sulphur 500 km high.",
+     "quote": "Several volcanoes produce plumes of sulfur and sulfur dioxide as high as 500 km (300 mi) above the surface."
+    },
+    {
+     "says": "Watching this moon is how people first measured the speed of light.",
+     "quote": "Io in particular was used for the first measurement of the speed of light."
+    }
+   ]
+  },
+  "Enceladus": {
+   "page": "Enceladus",
+   "read": "2026-12-14",
+   "facts": [
+    {
+     "says": "More than 100 geysers have been found on it.",
+     "quote": "More than 100 geysers have been identified."
+    },
+    {
+     "says": "Its clean ice reflects more sunlight than any other world in the Solar System.",
+     "quote": "The fresh, clean ice that dominates its surface makes Enceladus the most reflective body in the Solar System"
+    }
+   ]
+  },
+  "Triton": {
+   "page": "Triton (moon)",
+   "read": "2026-12-14",
+   "facts": [
+    {
+     "says": "It was not born with Neptune. The planet must have caught it from somewhere else.",
+     "quote": "Triton must have been captured from elsewhere in the Solar System."
+    },
+    {
+     "says": "It is one of the few worlds where we have watched something erupt.",
+     "quote": "Triton is thus one of the few bodies in the Solar System on which active eruptions of some sort have been observed."
+    }
+   ]
+  },
+  "Hyades": {
+   "page": "Hyades (star cluster)",
+   "read": "2026-12-21",
+   "facts": [
+    {
+     "says": "The bright star Aldebaran seems to be part of it, but is much closer to us: 65 light years.",
+     "quote": "Aldebaran is unrelated to the Hyades, as it is located much closer to Earth (65 light-years)"
+    },
+    {
+     "says": "In Greek stories the Hyades are the five daughters of Atlas, and half-sisters of the Pleiades.",
+     "quote": "the Hyades were the five daughters of Atlas and half-sisters to the Pleiades"
+    }
+   ]
+  },
+  "Pleiades": {
+   "page": "Pleiades",
+   "read": "2026-12-07",
+   "facts": [
+    {
+     "says": "You can see six or seven of its stars with your own eyes. It has over 1,000.",
+     "quote": "It contains over 1,000 stars, with the brightest six or seven being easily visible to the naked eye."
+    },
+    {
+     "says": "In Japan it is called Subaru, which means \"to cluster together\".",
+     "quote": "The cluster is now known in Japan as Subaru, from the intransitive verb subaru, meaning \"to cluster together\"."
+    },
+    {
+     "says": "It is shown on a bronze disc from around 1600 BC that was found in Germany.",
+     "quote": "The Pleiades cluster is displayed on the Nebra sky disc that was found in Germany and is dated to around 1600 BC."
+    }
+   ]
+  },
+  "Beehive Cluster": {
+   "page": "Beehive Cluster",
+   "read": "2026-12-14",
+   "facts": [
+    {
+     "says": "In 1609 Galileo turned his telescope on this smudge and counted 40 stars.",
+     "quote": "In 1609, Galileo first telescopically observed the Beehive and was able to resolve it into 40 stars."
+    },
+    {
+     "says": "At least 1000 stars are held together here by their own weight.",
+     "quote": "Altogether, the cluster contains at least 1000 gravitationally bound stars, for a total mass of about 500–600 Solar masses."
+    }
+   ]
+  },
+  "Double Cluster": {
+   "page": "Double Cluster",
+   "read": "2026-09-04",
+   "facts": [
+    {
+     "says": "The Greek astronomer Hipparchus wrote it down as a patch of light in about 130 BC.",
+     "quote": "Greek astronomer Hipparchus cataloged the object (a patch of light in Perseus) as early as 130 BCE."
+    },
+    {
+     "says": "Both of its clusters are only 14 million years old. The dinosaurs never saw them.",
+     "quote": "Based on their individual stars, the clusters are relatively young, both 14 million years old."
+    }
+   ]
+  },
+  "Omega Centauri": {
+   "page": "Omega Centauri",
+   "read": "2026-12-14",
+   "facts": [
+    {
+     "says": "Edmond Halley, of the comet, noticed in 1677 that it is not a single star.",
+     "quote": "first identified as a non-stellar object by Edmond Halley in 1677."
+    },
+    {
+     "says": "It holds about 10 million stars.",
+     "quote": "It is estimated to contain approximately 10 million stars, with a total mass of 4 million solar masses"
+    },
+    {
+     "says": "There may be a black hole in its middle. Astronomers still argue about it.",
+     "quote": "There is evidence of an intermediate-mass black hole in the dense core of this cluster, although this is disputed."
+    }
+   ]
+  },
+  "Hercules Cluster": {
+   "page": "Messier 13",
+   "read": "2026-12-21",
+   "facts": [
+    {
+     "says": "People have sent it a radio message. It will need about 25,000 years to get there.",
+     "quote": "It will take around 25,000 years for the message to reach the cluster"
+    },
+    {
+     "says": "Its stars are so crowded that some crash together and make new ones.",
+     "quote": "They are so close together that they sometimes collide and produce new stars."
+    },
+    {
+     "says": "It holds at least 300,000 stars, and perhaps more than half a million.",
+     "quote": "M13 is composed of several hundred thousand stars, with estimates varying from around 300,000 to over half a million."
+    }
+   ]
+  },
+  "47 Tucanae": {
+   "page": "47 Tucanae",
+   "read": "2026-10-19",
+   "facts": [
+    {
+     "says": "It looks like one faint star to the naked eye, and holds millions.",
+     "quote": "It is one of the most massive globular clusters in the Galaxy, containing millions of stars."
+    },
+    {
+     "says": "Astronomers have looked for planets in it. It seems that they are rare in such balls of stars.",
+     "quote": "This indicates that planets are relatively rare in globular clusters."
+    }
+   ]
+  },
+  "Large Magellanic Cloud": {
+   "page": "Large Magellanic Cloud",
+   "read": "2026-11-30",
+   "facts": [
+    {
+     "says": "The nearest exploding star of recent years, Supernova 1987A, was in this galaxy.",
+     "quote": "Supernova 1987A—the nearest supernova in recent years—was in the Large Magellanic Cloud."
+    },
+    {
+     "says": "It has the busiest birthplace of stars in our corner of space, the Tarantula Nebula.",
+     "quote": "It holds the Tarantula Nebula, the most active star-forming region in the Local Group."
+    },
+    {
+     "says": "It is likely to merge with the Milky Way in about 2.4 billion years.",
+     "quote": "The LMC is predicted to merge with the Milky Way in approximately 2.4 billion years."
+    }
+   ]
+  },
+  "Small Magellanic Cloud": {
+   "page": "Small Magellanic Cloud",
+   "read": "2026-11-30",
+   "facts": [
+    {
+     "says": "It is one of the farthest things you can see with your own eyes.",
+     "quote": "is one of the most distant objects visible to the naked eye."
+    },
+    {
+     "says": "Because its stars are all about equally far away, Henrietta Leavitt could compare them, and gave us a ruler for space.",
+     "quote": "Leavitt realized that since all the stars in the SMC are roughly the same distance from Earth"
+    }
+   ]
+  },
+  "Andromeda Galaxy": {
+   "page": "Andromeda Galaxy",
+   "read": "2026-12-21",
+   "facts": [
+    {
+     "says": "On a moonless night you can see it without a telescope.",
+     "quote": "is visible to the naked eye from Earth on moonless nights"
+    },
+    {
+     "says": "In 1925 Edwin Hubble used stars in it to settle an argument: there are galaxies beyond our own.",
+     "quote": "Edwin Hubble settled the debate in 1925 when he identified extragalactic Cepheid variable stars for the first time"
+    },
+    {
+     "says": "It may crash into the Milky Way in the next 10 billion years. The chance is about 50%.",
+     "quote": "The Milky Way and Andromeda galaxies have about a 50% chance of colliding with each other in the next 10 billion years"
+    }
+   ]
+  },
+  "Triangulum Galaxy": {
+   "page": "Triangulum Galaxy",
+   "read": "2026-12-21",
+   "facts": [
+    {
+     "says": "Some people can see it with their own eyes, if the night is truly dark.",
+     "quote": "the Triangulum Galaxy can be seen by some people with the fully dark-adapted naked eye"
+    },
+    {
+     "says": "Most big galaxies have a giant black hole in the middle. This one seems to have none.",
+     "quote": "the Triangulum Galaxy does not appear to have a supermassive black hole at its center."
+    },
+    {
+     "says": "It may have 40 billion stars. The Milky Way may have 400 billion.",
+     "quote": "Triangulum may be home to 40 billion stars, compared to 400 billion for the Milky Way and 1 trillion for Andromeda."
+    }
+   ]
+  },
+  "Centaurus A": {
+   "page": "Centaurus A",
+   "read": "2026-12-14",
+   "facts": [
+    {
+     "says": "Its odd shape comes from a crash: two smaller galaxies became one.",
+     "quote": "The galaxy's strange morphology is generally recognized as the result of a merger between two smaller galaxies."
+    },
+    {
+     "says": "It shoots out jets that radio telescopes can follow for over a million light years.",
+     "quote": "The X-ray jets of Centaurus A are thousands of light-years long, while the radio jets are over a million light-years long."
+    }
+   ]
+  },
+  "Whirlpool Galaxy": {
+   "page": "Whirlpool Galaxy",
+   "read": "2026-12-14",
+   "facts": [
+    {
+     "says": "It was the first \"nebula\" that was seen to be a spiral.",
+     "quote": "found that the Whirlpool possessed a spiral structure, the first \"nebula\" to be known to have one."
+    },
+    {
+     "says": "There may be a planet in it, a little smaller than Saturn.",
+     "quote": "The planet would be slightly smaller than Saturn and orbit at a distance of some tens of astronomical units."
+    }
+   ]
+  },
+  "Pinwheel Galaxy": {
+   "page": "Pinwheel Galaxy",
+   "read": "2026-11-30",
+   "facts": [
+    {
+     "says": "It is lopsided, because its small neighbours pull at it.",
+     "quote": "M101 is asymmetrical due to the tidal forces from interactions with its companion galaxies."
+    },
+    {
+     "says": "Its pink patches are gas, lit by very hot young stars.",
+     "quote": "H II regions are ionized by large numbers of extremely bright and hot young stars"
+    }
+   ]
+  },
+  "Sombrero Galaxy": {
+   "page": "Sombrero Galaxy",
+   "read": "2026-12-21",
+   "facts": [
+    {
+     "says": "Its lane of dust and its bright middle make it look like a wide Mexican hat.",
+     "quote": "The dark dust lane and the bulge give it the appearance of a sombrero hat."
+    },
+    {
+     "says": "Between 1,200 and 2,000 balls of old stars go round it.",
+     "quote": "population estimates in the range of 1,200 to 2,000"
+    }
+   ]
+  },
+  "Virgo Cluster": {
+   "page": "Messier 87",
+   "read": "2026-12-14",
+   "facts": [
+    {
+     "says": "The galaxy in its heart, Messier 87, may weigh 200 times as much as the Milky Way.",
+     "quote": "The total mass of M87 may be 200 times that of the Milky Way."
+    },
+    {
+     "says": "The black hole in that galaxy was the first that anybody made a picture of.",
+     "quote": "This black hole was the first to be imaged."
+    },
+    {
+     "says": "When its jet was first noticed, it was described as a \"curious straight ray\".",
+     "quote": "curious straight ray ... apparently connected with the nucleus by a thin line of matter."
+    }
+   ]
+  },
+  "Fornax Cluster": {
+   "page": "Fornax Cluster",
+   "read": "2026-11-30",
+   "facts": [
+    {
+     "says": "Within 100 million light years, only the Virgo Cluster has more galaxies.",
+     "quote": "making it the second richest galaxy cluster within 100 million light-years, after the considerably larger Virgo Cluster."
+    },
+    {
+     "says": "Some of its stars belong to no galaxy, and drift between them.",
+     "quote": "and contains a number of intergalactic stars, some of which have produced novae."
+    }
+   ]
+  },
+  "Perseus Cluster": {
+   "page": "Perseus Cluster",
+   "read": "2026-11-09",
+   "facts": [
+    {
+     "says": "Seen in X-rays, it is the brightest galaxy cluster in the sky.",
+     "quote": "The Perseus galaxy cluster is the brightest cluster in the sky when observed in the X-ray band."
+    },
+    {
+     "says": "Waves of sound roll through its gas. The note is 57 octaves below the middle of a piano, far too deep to hear.",
+     "quote": "its time period between oscillations is 9.6 million years, which is 57 octaves below the keys in the middle of a piano."
+    }
+   ]
+  },
+  "Coma Cluster": {
+   "page": "Coma Cluster",
+   "read": "2026-12-21",
+   "facts": [
+    {
+     "says": "Fritz Zwicky saw that its galaxies need far more weight to hold together, and called what is missing \"dark matter\".",
+     "quote": "Zwicky wrote that the galaxies must be held together by \"dunkle Materie\" (dark matter)."
+    },
+    {
+     "says": "About 90% of its weight is thought to be dark matter.",
+     "quote": "About 90% of the mass of the Coma cluster is believed to be in the form of dark matter."
+    }
+   ]
+  },
+  "MoM-z14": {
+   "page": "MoM-z14",
+   "read": "2026-12-21",
+   "facts": [
+    {
+     "says": "We see it as it was about 280 million years after the Big Bang.",
+     "quote": "That image captured the galaxy during its formation about 280 million years after the Big Bang"
+    },
+    {
+     "says": "No telescope before the James Webb had a mirror big enough to find it.",
+     "quote": "Telescopes launched prior to the JWST did not have mirrors large enough to detect light coming from these distant galaxies."
+    }
+   ]
+  },
+  "The black hole in the Milky Way": {
+   "page": "Sagittarius A*",
+   "read": "2026-11-23",
+   "facts": [
+    {
+     "says": "Its first picture was shown to the world on 12 May 2022.",
+     "quote": "On May 12, 2022, the first image of Sagittarius A* was released by the Event Horizon Telescope Collaboration."
+    },
+    {
+     "says": "A star called S2 swings round it at up to 7,650 km a second. That is 2.55% of the speed of light.",
+     "quote": "S2 orbiting Sgr A* had been recorded at 7,650 km/s (17.1 million mph), or 2.55% the speed of light"
+    },
+    {
+     "says": "Reinhard Genzel and Andrea Ghez were given a Nobel Prize in 2020 for showing that it is there.",
+     "quote": "Reinhard Genzel and Andrea Ghez were each awarded a quarter-share in the 2020 Nobel Prize in Physics"
+    }
+   ]
+  },
+  "The black hole in Messier 87": {
+   "page": "Messier 87",
+   "read": "2026-12-14",
+   "facts": [
+    {
+     "says": "This was the first black hole that anybody made a picture of.",
+     "quote": "This black hole was the first to be imaged."
+    },
+    {
+     "says": "It shoots out a jet that wobbles like a spinning top.",
+     "quote": "The jet is precessing, causing the outflow to form a helical pattern out to 1.6 parsecs (5.2 light-years)."
+    }
+   ]
+  },
+  "Toliman": {
+   "page": "Alpha Centauri",
+   "read": "2026-12-21",
+   "facts": [
+    {
+     "says": "To the naked eye it looks like one star. It is two, and a third belongs to them.",
+     "quote": "Alpha Centauri is a triple star system, with its two main stars, A and B, together comprising a binary component."
+    },
+    {
+     "says": "The two bright stars take nearly eighty years to go once round each other.",
+     "quote": "The A and B components of Alpha Centauri have an orbital period of 79.762 years."
+    },
+    {
+     "says": "It is coming closer. In about the year 26,700 it will be only 2.9 light years away.",
+     "quote": "By about 26,700 CE, in the present-day constellation of Hydra, α Centauri will reach perihelion at 0.90 pc or 2.9 ly away."
+    }
+   ]
+  },
+  "Gaia BH1": {
+   "page": "Gaia BH1",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "When it was found in 2022, it was the nearest black hole anybody knew of.",
+     "quote": "At the time of its discovery in 2022, Gaia BH1 was the nearest known system containing a black hole, a record previously held by A0620-00."
+    },
+    {
+     "says": "Its finders could think of nothing else that would make the star move the way it does.",
+     "quote": "The discovery team found no astrophysical scenario that could explain the observed motion of the G-type star, other than a black hole."
+    },
+    {
+     "says": "Two teams found it, each without the other.",
+     "quote": "The black hole was also independently detected by a second team, who found slightly different parameters."
+    }
+   ]
+  },
+  "Gaia BH2": {
+   "page": "Gaia BH2",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "It was the second black hole found in the measurements of the Gaia spacecraft.",
+     "quote": "Gaia BH2 is the second black hole discovered from Gaia DR3 astrometric data."
+    },
+    {
+     "says": "At first nobody could be sure of this one. Measuring the speed of its star settled it.",
+     "quote": "Later radial velocity observations confirmed this black hole system and refined its orbital parameters."
+    },
+    {
+     "says": "What its star is made of hints that gas once passed between it and another star.",
+     "quote": "The star is enriched in alpha elements, and thus is believed to have undergone mass transfer with another star."
+    }
+   ]
+  },
+  "Gaia BH3": {
+   "page": "Gaia BH3",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "Until Gaia BH15 was found in 2026, no heavier black hole made from a star was known in the Milky Way.",
+     "quote": "The black hole's mass is 32.70 M☉, which made it the most massive known stellar black hole in the Milky Way until the discovery of Gaia BH15 in 2026."
+    },
+    {
+     "says": "It belonged to a small family of stars that was pulled apart, and is now a stream of stars.",
+     "quote": "Gaia BH3 was found to be part of a disrupted star cluster of low mass and this star cluster is today a halo stellar stream, called ED-2."
+    },
+    {
+     "says": "It probably formed more than 13 billion years ago, when the universe was very young.",
+     "quote": "This means that Gaia BH3 likely formed more than 13 billion years ago and the black hole might have formed via direct collapse of a massive star."
+    }
+   ]
+  },
+  "Orion Nebula": {
+   "page": "Orion Nebula",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "About 700 stars are being born in it.",
+     "quote": "Observations of the nebula have revealed approximately 700 stars in various stages of formation within the nebula."
+    },
+    {
+     "says": "Planets may be on their way too: most of its young stars have a disc of dust and gas round them.",
+     "quote": "Protoplanetary disks have been observed around most of the newly formed stars in the nebula"
+    },
+    {
+     "says": "It is the nearest place to the Earth where heavy stars are born.",
+     "quote": "is the closest region of massive star formation to Earth."
+    }
+   ]
+  },
+  "Crab Nebula": {
+   "page": "Crab Nebula",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "The dead star in its middle is only 28 to 30 km wide, and spins 30.2 times every second.",
+     "quote": "a neutron star 28–30 kilometres (17–19 mi) across with a spin rate of 30.2 times per second"
+    },
+    {
+     "says": "It is still flying apart, by about 1,500 km every second.",
+     "quote": "The Crab Nebula currently is expanding outward at about 1,500 km/s"
+    },
+    {
+     "says": "Astronomers in China and Japan wrote down its explosion as they saw it, in 1054.",
+     "quote": "The earliest recorded documentation of observation of astronomical object SN 1054 was as it was occurring in 1054, by Chinese astronomers and Japanese observers"
+    }
+   ]
+  },
+  "Ring Nebula": {
+   "page": "Ring Nebula",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "It has been growing for 1,610 years, and is now 1 light year wide.",
+     "quote": "After expanding for 1,610 years, the nebula currently has a diameter of 1 ly."
+    },
+    {
+     "says": "An early observer said that it looks like a planet which is fading. That may be why such clouds are called planetary nebulae.",
+     "quote": "resembles a planet which is fading\", which may have contributed to the use of the persistent \"planetary nebula\" terminology."
+    }
+   ]
+  },
+  "Helix Nebula": {
+   "page": "Helix Nebula",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "Some people call it the Eye of God, and others the Eye of Sauron.",
+     "quote": "The Helix Nebula has sometimes been referred to as the \"Eye of God\" in popular culture, as well as the \"Eye of Sauron\"."
+    },
+    {
+     "says": "There are about 40,000 knots of gas in it, with tails like those of comets.",
+     "quote": "There are about 40,000 cometary knots in the Helix Nebula."
+    },
+    {
+     "says": "Each of the knots of gas in it is about as big as the Solar System.",
+     "quote": "Excluding the tails, each knot is approximately the size of the Solar System"
+    }
+   ]
+  },
+  "Eagle Nebula": {
+   "page": "Eagle Nebula",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "The dark shape near its middle is the Pillars of Creation, which the Hubble telescope made famous.",
+     "quote": "an area made famous as the \"Pillars of Creation\" imaged by the Hubble Space Telescope."
+    },
+    {
+     "says": "One spire of gas in it is about 9.5 light years long.",
+     "quote": "A spire of gas that can be seen coming off the nebula in the northeastern part is approximately 9.5 light-years or about 90 trillion kilometers long."
+    }
+   ]
+  },
+  "Carina Nebula": {
+   "page": "Carina Nebula",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "It is four times as large as the Orion Nebula, and brighter. Fewer people know it, because it stands in the southern sky.",
+     "quote": "Although it is four times as large as and even brighter than the famous Orion Nebula, the Carina Nebula is much less well known due to its location in the southern sky."
+    },
+    {
+     "says": "It holds Eta Carinae, a star that may weigh 100 to 150 times as much as the Sun.",
+     "quote": "Estimates of its mass range from 100 to 150 times the mass of the Sun"
+    }
+   ]
+  },
+  "Veil Nebula": {
+   "page": "Veil Nebula",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "On our sky the whole of it covers about 36 times the area of the full Moon.",
+     "quote": "The remnants have since expanded to cover an area of the sky roughly 3 degrees in diameter (about 6 times the diameter, and 36 times the area, of the full Moon)."
+    },
+    {
+     "says": "When its star exploded, it must have been brighter than Venus, and people could have seen it by day.",
+     "quote": "At the time of the explosion, the supernova would have appeared brighter than Venus in the sky, and visible in the daytime."
+    }
+   ]
+  },
+  "Cassiopeia A": {
+   "page": "Cassiopeia A",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "Its light first reached the Earth near the 1660s, and nobody is known for certain to have written it down.",
+     "quote": "It is estimated that light from the supernova itself first reached Earth near the 1660s (±30 years), although there are no definitively corresponding records from then."
+    },
+    {
+     "says": "On long radio waves, nothing beyond the Sun is brighter in our sky.",
+     "quote": "the brightest extrasolar radio source in the sky at frequencies below 1 GHz."
+    }
+   ]
+  },
+  "Spica": {
+   "page": "Spica",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "Two of its stars are so close together that they are shaped like eggs.",
+     "quote": "a system whose two stars are so close together they are egg-shaped rather than spherical, and can only be separated by their spectra."
+    },
+    {
+     "says": "Its name is Latin for the virgin's ear of grain.",
+     "quote": "The star's name is derived from the Latin spīca virginis \"the virgin's ear of [wheat] grain\"."
+    }
+   ]
+  },
+  "Capella": {
+   "page": "Capella",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "It looks like one star, but it is four: two pairs.",
+     "quote": "Although it appears to be a single star to the naked eye, Capella is actually a quadruple star system consisting of two pairs of binary stars"
+    },
+    {
+     "says": "Its two big stars go round each other every 104 days, nearer together than the Earth and the Sun.",
+     "quote": "They are in a very tight circular orbit about 0.74 AU apart, and orbit each other every 104 days."
+    },
+    {
+     "says": "Its name means little goat. In the old story, that goat gave Zeus milk.",
+     "quote": "Its name meaning \"little goat\" in Latin, Capella depicted the goat Amalthea that suckled Zeus in classical mythology."
+    }
+   ]
+  },
+  "Cygnus X-1": {
+   "page": "Cygnus X-1",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "Stephen Hawking bet in 1975 that it was not a black hole, and hoped to lose. In 1990 he gave in.",
+     "quote": "Cygnus X-1 was the subject of a friendly scientific wager between physicists Stephen Hawking and Kip Thorne in 1975, with Hawking—betting that it was not a black hole—hoping to lose. Hawking conceded the bet in 1990"
+    },
+    {
+     "says": "A rocket found it in 1964. It had to be a rocket, because the air stops X-rays.",
+     "quote": "It was discovered in 1964 during a rocket flight"
+    },
+    {
+     "says": "It was the first thing in the sky that most astronomers agreed is a black hole.",
+     "quote": "was the first such source widely accepted to be a black hole."
+    }
+   ]
+  },
+  "V404 Cygni": {
+   "page": "V404 Cygni",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "When it wakes up, it can outshine everything else in the sky in X-rays. It has been fifty times brighter than the Crab Nebula.",
+     "quote": "during these flashes V404 Cygni was the brightest object in the X-ray sky—up to fifty times brighter than the Crab Nebula."
+    },
+    {
+     "says": "Its jets of gas swing back and forth within minutes. Astronomers think that the hole bends space itself out of shape there.",
+     "quote": "Astronomers believe that the wobble is caused by the Lense-Thirring effect due to warping of space/time by the huge gravitational field in the vicinity of the black hole."
+    },
+    {
+     "says": "A third star goes round the two, once in about 70,000 years.",
+     "quote": "the outer tertiary takes 70000 years to orbit the inner binary system."
+    }
+   ]
+  },
+  "A0620-00": {
+   "page": "A0620-00",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "In June 2018 a radio message in memory of Stephen Hawking was sent to it. It is still on its way.",
+     "quote": "On 15 June 2018, a signal was transmitted from the European Space Agency big radio antenna at Cebreros Station (77 kilometers west of Madrid, Spain), in memory of Stephen Hawking"
+    },
+    {
+     "says": "In 1975 it flared up, and for a while no other point in the sky was as bright in X-rays.",
+     "quote": "The second burst, in 1975, was detected by the Ariel 5 satellite. During that time, A0620-00 was the brightest X-ray point source"
+    }
+   ]
+  },
+  "GRS 1915+105": {
+   "page": "GRS 1915+105",
+   "read": "2026-12-25",
+   "facts": [
+    {
+     "says": "It shoots out gas that seems to move faster than light. It only looks so: the true speed is about 90% of the speed of light.",
+     "quote": "the apparent superluminal motion is due to a relativistic effect known as relativistic aberration, where the intrinsic velocity of ejecta is actually about 90% the speed of light."
+    },
+    {
+     "says": "It turns at least 950 times a second.",
+     "quote": "The black hole rotates at least 950 times per second"
+    }
+   ]
+  }
+ }
+}

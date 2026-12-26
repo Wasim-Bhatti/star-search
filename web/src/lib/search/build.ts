@@ -46,6 +46,7 @@ export async function buildEntries(stars: Catalogue, deep: DeepSky | null, plane
   for (const layer of ["clusters", "globulars", "galaxies"] as const) {
     const pairs = await deep.load(layer);
     names[layer].forEach((name, index) => {
+      if (deep.index.landmarks.some((m) => m.name === name)) return; // it is in the list already
       out.push({ target: { kind: "deep", layer, index }, label: name, note: `${kinds[layer]}, ${about(unpack(deep.index, pairs, index).ly)}`, keys: keysFor(name, name.replace(/^Messier /, "M")), rank: name.startsWith("PGC") ? 60 : 40 });
     });
   }

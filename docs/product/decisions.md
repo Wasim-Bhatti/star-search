@@ -30,12 +30,17 @@ His decisions in force for Star Search, in his words where he gave them. Every d
 
 - 2026-12-24. On the stack: "I really do agree with the stack in the plan above. We can adapt our work from this point to our stack, and meanwhile, also learn those technologies as we go." So: React replaced Preact, Tailwind and shadcn/ui came in for new parts, and Three.js on WebGPU draws the worlds. The page's limit for JavaScript rose from 150 to 200 kB, with 260 kB more for Three.js after the first picture. The whole plan: [`../plans/active/platform.md`](../plans/active/platform.md).
 - 2026-12-24. On steering, after trying it: "it's too loose, the previous one was too strict. I can't even lock in properly and zoom in and out on the same spot". So: one thing is always locked, zooming goes straight at it and back out, and only a click changes it.
+- 2026-12-25. On models: "We need to explore writing an incredibly cool procedural model writing algorithm based on the entity's (star, planet, black hole, galaxy, cluster, etc.) specific details that we know of and have observed." So: three models with a few handles each ([`specs/space.md`](specs/space.md), "Models").
+- 2026-12-25. On facts: "to make our exploration feel more fun and gamified, while telling actual cool facts", "with citations, sources, etc." So: facts that carry their source and the sentence they rest on.
+- 2026-12-25. On data: "We can send in applications for data locked behind stuff, if we need to, but we need all entity data possible. We need to be able to map them out in our engine accurately, this is a must." So: [`../data/sources/next-catalogues.md`](../data/sources/next-catalogues.md), in the order to add them. Only things with a measured distance get a place in 3D.
 
 ## Who writes the code, and his review
 
 - 2026-12-13. Agents write all of the code, including the algorithms. The code he must study is marked.
 - 2026-12-14. On CORE code written before he has reviewed it: "Let it be written ahead - but remember, mark the core things I have to review by myself at a later date"
   So: CORE code may be written ahead on `phase-2`. None is merged to `main` until he has reviewed it. Only he fills the "reviewed by Wasim" column.
+- 2026-12-26. On what was waiting on `phase-2`, after trying the preview: "I love the preview. I want you to merge the PRs and push it to main."
+  So: everything written up to that day goes to `main`, with CORE C1 to C13 in it, before he has reviewed them. They stay in the review queue. He said nothing about later CORE code, so the rule above still holds for that.
 
 ## Pace and hosting
 
@@ -47,5 +52,5 @@ His decisions in force for Star Search, in his words where he gave them. Every d
 
 ## Waiting for him
 
-1. Review the CORE changes, C1 to C11: [`../learning/LEARNING_MAP.md`](../learning/LEARNING_MAP.md).
+1. Review the CORE changes, C1 to C13: [`../learning/LEARNING_MAP.md`](../learning/LEARNING_MAP.md).
 2. Try the preview on his own devices: [`../quality/release-checklist.md`](../quality/release-checklist.md).

@@ -31,8 +31,19 @@ const version: Plugin = {
   },
 };
 
+/** Shaders travel as text, so their comments and indents would too: this leaves them out of the built files. */
+const bareShaders: Plugin = {
+  name: "bare-shaders",
+  apply: "build",
+  transform(code, id) {
+    if (!/\/lib\/space\/gl\/\w+\.ts$/.test(id)) return null;
+    // Only text between backticks that holds shader code; none of ours has a // that is not a comment.
+    return code.replace(/`[^`]*`/g, (s) => (/\bvoid \w+\(|\bvec[234] \w+\(/.test(s) ? s.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "").replace(/\s*\n\s*/g, "\n") : s));
+  },
+};
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), version],
+  plugins: [react(), tailwindcss(), version, bareShaders],
   build: {
     outDir: "dist",
     target: "baseline-widely-available",

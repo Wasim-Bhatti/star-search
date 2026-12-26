@@ -1,13 +1,14 @@
 // Study tier: SUPPORTING
 //
-// Draws the 29,000 named galaxies whose size and tilt have been measured, each as a disc or ball
+// Draws the 56,000 galaxies near us with a measured distance, each as a disc or ball
 // of light standing at its true angle in space and wearing a photograph.
 //
 // Approach and trade-offs:
 //   A flat picture that always faces you would be cheaper and wrong: fly round Andromeda and it
 //   has to turn edge-on. So each galaxy is one square, just big enough to cover it, and for each
 //   pixel we work out where the line of sight crosses the galaxy's own plane, and read the
-//   photograph there. Position, size, tilt and type are measured. The photograph is that of a
+//   photograph there. Position is measured, and size, tilt and type
+//   for the half that has them; the others get usual ones (models/show.ts). The photograph is that of a
 //   real galaxy of the same type, borrowed (galaxyphotos.py), because most of these have never
 //   been pictured well; the page says so.
 //   Eight famous ones wear their own. A photograph is what we see from here, so each point of the
@@ -17,6 +18,8 @@
 //   A galaxy smaller than a pixel is drawn as one pixel with its light spread thinner, or it
 //   would flicker as you move. In the widest views they are drawn a few times too big, and the
 //   page says that too.
+//   One that fills more than a few dozen pixels gives way to a solid model (galaxy.ts), because a
+//   photograph 125 pixels wide has nothing more to show close up.
 import type { Vec3 } from "../frame";
 import { bind, Program, type GL } from "./kit";
 import type { PointView } from "./points";
@@ -29,7 +32,7 @@ export const FAMOUS: readonly (readonly [string, number])[] = [
 
 const VERTEX = `
 in uvec3 aRow; in vec3 aAxis; in vec2 aKind;
-uniform vec3 uEye, uRight, uUp, uAhead, uNorth; uniform vec2 uFocal, uLog, uShift; uniform float uGain, uPixelAngle, uReach, uGrow; uniform int uOwn[8]; uniform float uWidth[8];
+uniform vec3 uEye, uRight, uUp, uAhead, uNorth; uniform vec2 uFocal, uLog, uShift; uniform float uGain, uPixelAngle, uReach, uGrow; uniform int uHero[3]; uniform float uGone[3]; uniform int uOwn[8]; uniform float uWidth[8];
 out vec2 vAt; flat out vec3 vCentre, vAxis, vEast, vTop; flat out vec4 vLook; flat out float vRadius, vPhoto, vTurn; flat out int vOwn;
 void main() {
   gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -49,6 +52,7 @@ void main() {
   float thin = (radius / size) * (radius / size);
   float closeness = min(uReach / far, 4.0);
   float light = uGain * thin * min(closeness * closeness, 1.0);
+  for (int i = 0; i < 3; i++) if (uHero[i] == gl_InstanceID) light *= 1.0 - uGone[i]; // its model takes over (models/show.ts)
   if (light < 0.0012) return;
   vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0 - 1.0;
   // The square faces the eye, so it covers the galaxy at any tilt.
@@ -160,12 +164,13 @@ export class Discs {
   }
 
   /** `pixelAngle` is the size of one screen pixel in radians; `own` the rows of the famous ones, -1 where not known yet. */
-  draw(v: PointView, reach: number, gain: number, pixelAngle: number, grow: number, typical: WebGLTexture | null, famous: WebGLTexture | null, own: readonly number[], north: Vec3): void {
+  draw(v: PointView, reach: number, gain: number, pixelAngle: number, grow: number, typical: WebGLTexture | null, famous: WebGLTexture | null, own: readonly number[], north: Vec3, heroes: readonly { readonly index: number; readonly share: number }[]): void {
     if (this.vao === null || typical === null || gain < 1e-4) return;
     this.program.use({
       uEye: v.look.eye, uRight: v.look.right, uUp: v.look.up, uAhead: v.look.ahead, uFocal: v.focal, uShift: v.shift,
       uLog: this.log, uGain: gain, uPixelAngle: pixelAngle, uReach: reach, uGrow: grow, uNorth: north,
       uTypical: bind(this.gl, 0, typical), uFamous: bind(this.gl, 1, famous ?? typical), uOwn: famous === null ? FAMOUS.map(() => -1) : own, uWidth: FAMOUS.map((f) => (f[1] * Math.PI) / 180),
+      uHero: [0, 1, 2].map((i) => heroes[i]?.index ?? -1), uGone: [0, 1, 2].map((i) => heroes[i]?.share ?? 0),
     });
     this.gl.bindVertexArray(this.vao);
     this.gl.drawArraysInstanced(this.gl.TRIANGLE_STRIP, 0, 4, this.count);
