@@ -102,7 +102,7 @@ test("a far galaxy is found by its number in the PGC catalogue", async ({ page }
 });
 
 test("a number that is not on our map gets an answer, and no endless wait", async ({ page }) => {
-  const errors = await open(page, "#pgc-1");
+  const errors = await open(page, "#pgc-12412"); // NGC 1300, which our files know by its name only
   await expect(page.locator(".space__card")).toContainText("This number is not on our map", { timeout: 60_000 });
   expect(errors).toEqual([]);
 });
