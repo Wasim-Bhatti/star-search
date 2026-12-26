@@ -134,3 +134,13 @@ export const bentShare = (pixels: number): number => {
 };
 /** The radius of a black hole's edge (Schwarzschild), in light years: 2.95 km for each Sun. */
 export const holeRadiusLy = (suns: number): number => (2.95325 * suns) / KM_PER_LY;
+/** From how much on (`fed`) a hole has a thin disc that glows by its heat. */
+export const DISC_FED = 0.3;
+/**
+ * The heat of the hottest ring of a big hole's disc, in kelvins, by the law of a thin disc (Shakura & Sunyaev 1973) round a hole that
+ * does not spin. A heavier hole has a cooler disc: it eats more, but the gas is spread over far more room. How fast each one eats is not
+ * known. We take 5% of the most it could, the usual share for quasars (Kelly and others 2010, ApJ 719, 1315); 10 times more would make it 1.8 times hotter.
+ */
+export const discKelvin = (suns: number): number => 7.27e4 * (1e8 / suns) ** 0.25;
+/** The same for a hole in the middle of a galaxy; null for one without a thin disc. The disc of one beside a star is told of apart. */
+export const discHeat = (h: { readonly suns: number; readonly fed: number; readonly wide?: boolean }): number | null => (h.fed > DISC_FED && h.wide !== true ? discKelvin(h.suns) : null);

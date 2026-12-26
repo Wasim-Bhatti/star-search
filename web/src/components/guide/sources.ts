@@ -19,6 +19,7 @@ import type { GalaxyFacts } from "../../lib/space/galaxies";
 import type { Target } from "../../lib/space/engine";
 import { length } from "../../lib/space/frame";
 import { QUESTIONS, type Face, type Question } from "../../lib/space/models/faces";
+import { discHeat } from "../../lib/space/models/recipe";
 import { bodyNamed } from "../../lib/space/worlds";
 import { paperAt, REFS, refsFor, type Cited, type RefId } from "../../lib/guide/cite";
 import type { Entry } from "../../lib/guide/articles";
@@ -191,6 +192,8 @@ function deepLines(t: Target & { kind: "deep" | "mark" }, w: World, added: DeepL
   const cluster = deepRow(t, w);
   const hole = u.hole(t);
   const holeLine = hole === null ? [] : [line("The black hole in its middle", `${hole.source === null ? "perhaps" : "about"} ${about(hole.suns)} Suns`, hole.source ?? "Our own guess from the size of the galaxy, which could be ten times out", ...heartRefs(w, t, hole.source))];
+  const hot = hole === null ? null : discHeat(hole);
+  if (hot !== null) holeLine.push(line("The hottest ring of its disc", `perhaps ${about(hot - 273.15)} °C`, "Worked out by us from the weight, by the law of a thin disc (Shakura & Sunyaev 1973), for a hole that eats 5% of the most it could, as is usual for quasars (Kelly and others 2010)", "thinDisc", "quasarMeals"));
   if (cluster !== null && cluster.layer !== "galaxies") {
     const ball = cluster.layer === "globulars";
     const n = u.clusterNumbers(cluster.layer, cluster.index);

@@ -153,7 +153,7 @@ nothing else changed.
 | 81 | `web/src/lib/space/models/recipe.ts` and `models.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | One model with a few handles, and which handle comes from a measurement, an average or a guess |
 | 82 | `web/src/lib/space/models/show.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Size on the screen as the only rule; an exposure set by the light in view |
 | 83 | `web/src/lib/space/gl/galaxy.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Walking along a line of sight, adding light and taking away what dust hides; why 12 samples can be as good as 44 ("Few samples, and still the right answer" in STUDY.md) |
-| 84 | `web/src/lib/space/gl/hole.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Following light backwards round a black hole, with one line of Einstein's |
+| 84 | `web/src/lib/space/gl/hole.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Following light backwards round a black hole, with one line of Einstein's; why a heavier hole has a cooler disc |
 | 85 | `web/src/lib/space/gl/patient.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Rough while you move, sharp when you stop: many samples averaged over time |
 | 86 | `web/src/lib/space/stories.ts` and `stories.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Facts that carry the sentence they rest on, and a test that holds each number to it |
 | 87 | `web/src/components/space/Wonders.tsx` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | A small game whose score never leaves the browser |

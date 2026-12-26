@@ -758,6 +758,20 @@ The arrays the buffers were filled from, so they can be uploaded again.
 Because crowded samples stand for short stretches. If all counted the same, the crowded part would be counted too often and the sum would come out too high there.
 </details>
 
+### Why a heavier hole has a cooler disc
+
+**In one line.** A bigger black hole eats more, but its disc has far more room, so each patch of gas gives off less heat and is cooler.
+
+**Picture it.** Two campfires: one with ten times the wood, spread over a hundred times the ground. The big one gives more light in all, and is cooler to stand in. As a formula: what falls in grows with the weight M, the area of the disc with M squared, so the heat per area goes as 1/M. Glowing things give off heat as the fourth power of their temperature, so the temperature goes as M to the power of minus a quarter.
+
+**Here.** `discKelvin` in `web/src/lib/space/models/recipe.ts`, with the law worked out from the start in `models.test.ts`. A hole of 100 million Suns has gas of about 73,000 kelvins at its hottest ring and a blue disc. One of 66 billion has 14,000 and a white one. How fast a hole eats is a guess: we take 5% of the most it could.
+
+**Check yourself.** One hole weighs 10,000 times as much as another, and both eat the same share of what they could. How do the temperatures of their discs compare?
+
+<details><summary>Answer</summary>
+The fourth root of 10,000 is 10, so the disc of the heavy one is 10 times cooler.
+</details>
+
 ### Still to add, as we reach them
 
 - API Gateway: the front door with an address
@@ -794,6 +808,7 @@ Questions that are not answered yet. Move each one into an entry when it is.
 | 2026-12-25 | Entries added with CORE C13: "Forward modelling: guess, work out, compare", "Try, and wait longer after each failure" | Not yet reviewed |
 | 2026-12-26 | Entries added with CORE C14: "A tree of balls", "A little in each picture, the mouse first" | Not yet reviewed |
 | 2026-12-26 | Entry added with the galaxies: "Few samples, and still the right answer" | Not yet reviewed |
+| 2026-12-26 | Entry added with the discs of quasars: "Why a heavier hole has a cooler disc" | Not yet reviewed |
 
 ## Entry template
 

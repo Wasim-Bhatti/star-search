@@ -1062,6 +1062,21 @@
    "evidence": "web/src/lib/space/models/models.test.ts sends light past a hole: it is caught within half the square root of 27 (2.598) radii, as Einstein's law says."
   },
   {
+   "says": "Gas circles it in a disc before it falls in, at perhaps 100,000 °C where it is hottest.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/space/models/models.test.ts works the heat of the disc out from the start, by the law of Shakura and Sunyaev (1973, A&A 24, 337) for a hole that does not spin and eats 5% of the most it could."
+  },
+  {
+   "says": "Gas circles it in a disc before it falls in, at perhaps 9,700 °C where it is hottest.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/space/models/models.test.ts works the heat of the disc out from the start, by the law of Shakura and Sunyaev (1973, A&A 24, 337) for a hole that does not spin and eats 5% of the most it could."
+  },
+  {
+   "says": "Nobody has measured how fast, so we take a usual amount.",
+   "rests_on": "source",
+   "evidence": "Our lists hold no rate for any hole with such a disc. The usual one is where the spread of quasars peaks in Kelly and others (2010, ApJ 719, 1315): about 5% of the most a hole can eat, and uncertain."
+  },
+  {
    "says": "How large the ball of old stars in the middle is: Graham and Worley (2008), Monthly Notices of the Royal Astronomical Society 388, 1708.",
    "rests_on": "source",
    "evidence": "Read on the paper's arXiv page or in its abstract, 2026-12-25. The numbers are the medians of its table 4, in web/src/lib/space/models/recipe.ts."
