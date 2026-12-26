@@ -15,7 +15,8 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type
 import { fetchSource } from "../../lib/data";
 import type { DeepSky } from "../../lib/deep";
 import { formatLy } from "../../lib/render";
-import { buildEntries, keysFor, type Entry } from "../../lib/search";
+import { loadCloudEntries, withNicknames } from "../../lib/guide/nicknames";
+import { buildEntries, hostEntries, keysFor, type Entry } from "../../lib/search";
 import type { Stories } from "../../lib/space/stories";
 import { SCENES3, type Report, type SceneId, type Target } from "../../lib/space/engine";
 import { BODIES } from "../../lib/space/worlds";
@@ -128,18 +129,18 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
     const worlds = BODIES.map((b): Entry => ({ target: { kind: "body", name: b.name }, label: b.name === "Moon" ? "The Moon" : b.name, note: b.name === "Pluto" ? "dwarf planet" : b.orbit === undefined ? "planet of the Sun" : b.name === "Moon" ? "our moon" : `moon of ${b.orbit.of}`, keys: keysFor(b.name), rank: -40 }));
     const sun: Entry = { target: { kind: "body", name: "Sun" }, label: "The Sun", note: "our own star", keys: keysFor("Sun"), rank: -40 };
     const wholes = (Object.keys(SCENES3) as SceneId[]).map((id): Entry => ({ target: { kind: "scene", id }, label: SCENES3[id].name, note: "a wide view", keys: keysFor(SCENES3[id].name, SCENES3[id].name.replace(/^(The|Our) /, ""), id === "deep" ? "Hubble Ultra Deep Field" : ""), rank: 0 }));
-    const entries = [sun, ...worlds, ...await buildEntries(ready.stars, deep, ready.planets), ...holes, ...wholes];
+    const entries = [sun, ...worlds, ...await buildEntries(ready.stars, deep, ready.planets), ...holes, ...wholes, ...hostEntries(ready.universe.hosts)];
     if (guide === null) return entries;
-    const clouds = await guide.loadCloudEntries(fetchSource(SPACE_BASE)).catch(() => []); // the rest can be found without them
+    const clouds = await loadCloudEntries(fetchSource(SPACE_BASE)).catch(() => []); // the rest can be found without them
     const all = [...entries, ...clouds];
-    return guide.knownThings(guide.guideSource).then((known) => guide.withNicknames(all, known, { stars: ready.stars, deepNames }), () => all);
+    return guide.knownThings(guide.guideSource).then((known) => withNicknames(all, known, { stars: ready.stars, deepNames }), () => all);
   }, [ready, deep, deepNames, guide]);
   const choose = (entry: Entry) => {
     const t = entry.target;
     if (t.kind === "landmark") hop({ kind: "mark", index: t.index });
     else if (t.kind === "deep") hop({ kind: "deep", layer: t.layer, index: t.index });
     else if (t.kind === "body" && t.name === "Sun") hop({ kind: "sun" });
-    else if (t.kind === "nebula" || t.kind === "body" || t.kind === "scene") hop(t);
+    else if (t.kind === "nebula" || t.kind === "host" || t.kind === "world" || t.kind === "body" || t.kind === "scene") hop(t);
     else if (ready !== null && ready.stars.derived.distLy[t.row] > 0) hop({ kind: "star", row: t.row });
     else onProblem("Nobody knows how far away that star is, so it has no place in this view. You can find it on the flat map.");
   };
@@ -163,7 +164,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
     universe.farAbout(shown).then(() => { if (live) setTold((n) => n + 1); }, (e: unknown) => console.warn("no name for this star", e));
     return () => { live = false; };
   }, [universe, farCode, shown?.kind === "far" && universe?.farNumbers(shown) !== null]); // asked again when its cube has come
-  const loaded = (report?.loaded ?? 0) + 100 * named;
+  const loaded = (report?.loaded ?? 0) + 100 * named + 1e6 * (universe?.hosts.length ?? 0); // what is told is told again when more has come
   const card = useMemo(() => {
     if (ready === null || shown === null) return null;
     const one = cardFor(shown, ready, names, deepNames, near);

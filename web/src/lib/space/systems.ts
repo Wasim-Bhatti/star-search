@@ -17,7 +17,12 @@ import { allLight, massGuess, type StarNumbers } from "./starlook";
 import { basisFor, unit } from "./camera";
 import { chance, EARTH_RADIUS_LY, orbitLy } from "./worlds";
 
-export type World = Planet & { /** Distance from the star in astronomical units, where the list has it. */ readonly au: number | null };
+export type World = Planet & {
+  /** Distance from the star in astronomical units, where the list has it. */
+  readonly au: number | null;
+  /** The papers and lists its numbers come from; first the one of its size. */
+  readonly from: readonly string[];
+};
 export type Host = {
   readonly name: string; readonly at: Vec3; readonly ly: number;
   /** Absolute magnitude, and heat in kelvin or null. */
@@ -26,6 +31,10 @@ export type Host = {
   readonly tile: { readonly key: string; readonly row: number } | null;
   /** Weight and width in Suns, where somebody measured them. */
   readonly mass: number | null; readonly radius: number | null;
+  /** Gaia's number for it (DR3), which outlives other names. */
+  readonly gaia: string | null;
+  /** The papers and lists its numbers come from; first the one of its size. */
+  readonly from: readonly string[];
   readonly planets: readonly World[];
 };
 /** A star and its planets, wherever they came from. `id` is the same on every visit. */
@@ -42,19 +51,21 @@ const maybe = (x: unknown, what: string, most: number): number | null => (x === 
 
 export function parseHosts(json: unknown): readonly Host[] {
   if (!isRecord(json) || json.format !== "star-search-systems" || json.version !== 1 || !Array.isArray(json.hosts) || json.hosts.length > 20_000) return bad("not a version 1 list of stars with planets");
+  const sources = Array.isArray(json.sources) ? json.sources.map((s) => text(s, "a source", 400)) : [];
+  const cited = (x: unknown): string[] => (Array.isArray(x) ? x.map((i) => sources[figure(i, "a source's number", 0, sources.length - 1)]) : []);
   return (json.hosts as unknown[]).map((h): Host => {
     if (!isRecord(h) || !Array.isArray(h.planets) || h.planets.length < 1 || h.planets.length > 30) return bad("a star needs a list of planets");
     const ly = figure(h.ly, "ly", 1, 1e5);
     const inTiles = typeof h.key === "string" && /^r[0-7]{0,12}$/.test(h.key);
     return {
       name: text(h.name, "a star's name"), ly, at: place(figure(h.l, "l", 0, 360), figure(h.b, "b", -90, 90), ly),
-      mag: figure(h.M, "M", -12, 30), heat: maybe(h.heat, "heat", 3e5), mass: maybe(h.mass, "mass", 300), radius: maybe(h.radius, "radius", 3000),
+      mag: figure(h.M, "M", -12, 30), heat: maybe(h.heat, "heat", 3e5), mass: maybe(h.mass, "mass", 300), radius: maybe(h.radius, "radius", 3000), gaia: h.gaia == null ? null : text(h.gaia, "Gaia's number"), from: cited(h.from),
       tile: inTiles ? { key: h.key as string, row: figure(h.row, "row", 0, 8191) } : null,
       planets: (h.planets as unknown[]).map((p): World => {
         if (!isRecord(p)) return bad("a planet is not a record");
         return {
           name: text(p.name, "a planet's name"), method: text(p.method, "a method"), year: maybe(p.year, "year", 3000), periodD: maybe(p.periodD, "periodD", 1e9),
-          radiusEarth: maybe(p.radiusEarth, "radiusEarth", 1e4), massEarth: maybe(p.massEarth, "massEarth", 1e6), kelvin: maybe(p.warmK, "warmK", 1e5), au: maybe(p.au, "au", 1e5),
+          radiusEarth: maybe(p.radiusEarth, "radiusEarth", 1e4), massEarth: maybe(p.massEarth, "massEarth", 1e6), kelvin: maybe(p.warmK, "warmK", 1e5), au: maybe(p.au, "au", 1e5), from: cited(p.from),
         };
       }),
     };

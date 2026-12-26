@@ -512,9 +512,14 @@
    "evidence": "The farthest spacecraft, Voyager 1, is 0.003 light years away; the disc is about 100,000 across."
   },
   {
-   "says": "The galaxies nearest to ours.",
+   "says": "From this far, our own galaxy and its neighbours are drawn 4 times wider than they are, and those far behind up to 24 times.",
    "rests_on": "design",
-   "evidence": "The view is centred on us and shows the galaxies of Cosmicflows-4 and of neighbours.py inside a few million light years."
+   "evidence": "The factors in web/src/lib/space/engine.ts by which galaxies are drawn wider when seen from far away."
+  },
+  {
+   "says": "Come closer than a million light years, and each has its true width.",
+   "rests_on": "design",
+   "evidence": "The same factors fall to one within a million light years of the eye."
   },
   {
    "says": "Half a million galaxies, in walls and threads.",

@@ -53,7 +53,7 @@ import { pathAt, starBeside, starsIn, type Sleeper } from "./models/measured";
 import { fillGaps, Show, type Cluster, type GalaxyModel, type Hole } from "./models/show";
 import { Sharpness } from "./sharpness";
 import type { Space, SpaceLayer } from "./universe";
-import { axesNow, axesOf, BODIES, bodyNamed, bodyPlace, chance, ECLIPTIC_POLE, fromSky, impression, KM_PER_LY, SUN_RADIUS_LY, widestKm, type Body } from "./worlds";
+import { EARTH_RADIUS_LY, axesNow, axesOf, BODIES, bodyNamed, bodyPlace, chance, ECLIPTIC_POLE, fromSky, impression, KM_PER_LY, SUN_RADIUS_LY, widestKm, type Body } from "./worlds";
 
 export type NamedLayer3 = "clusters" | "globulars" | "galaxies";
 export type Target =
@@ -716,7 +716,10 @@ export class Universe {
     if (t.kind === "star") return this.lifeOf(t)?.radiusLy ?? this.starNumbers(t.row).radiusSuns * SUN_RADIUS_LY;
     if (t.kind === "far") return (this.farNumbers(t)?.radiusSuns ?? 1) * SUN_RADIUS_LY;
     if (t.kind === "host") return (this.systemOf(t)?.numbers.radiusSuns ?? 1) * SUN_RADIUS_LY;
-    if (this.isPlanet(t)) return orbitOf(this.systemOf(t)!, t.index).radiusLy;
+    if (this.isPlanet(t)) {
+      const system = this.systemOf(t);
+      return system === null ? EARTH_RADIUS_LY : orbitOf(system, t.index).radiusLy; // a link can come before the list
+    }
     if (t.kind === "field" && this.field !== null) return fieldPlace(this.field.data, t.index, STRETCH).radius * 0.7;
     return 0;
   }
@@ -760,10 +763,11 @@ export class Universe {
       }
       return { focus, dist: s.dist, yaw: t.id === "galaxy" ? Math.PI : 2.6, pitch: s.pitch, basis: solar ? basisFor(ECLIPTIC_POLE) : GALAXY_UP };
     }
-    const basis = solar ? basisFor(ECLIPTIC_POLE) : this.isPlanet(t) ? basisFor(orbitOf(this.systemOf(t)!, t.index).up) : GALAXY_UP;
+    const system = this.isPlanet(t) ? this.systemOf(t) : null;
+    const basis = solar ? basisFor(ECLIPTIC_POLE) : system !== null && this.isPlanet(t) ? basisFor(orbitOf(system, t.index).up) : GALAXY_UP;
     if (t.kind === "body" || this.isPlanet(t)) {
       // From the day side, a little to one side, so that some of the night shows.
-      const star = t.kind === "body" ? ([0, 0, 0] as const) : this.systemOf(t)!.at;
+      const star = t.kind === "body" ? ([0, 0, 0] as const) : (this.systemOf(t)?.at ?? [0, 0, 0]);
       const { yaw } = anglesFor(minus(star, focus), basis);
       const wide = t.kind === "body" && t.name === "Saturn" ? 7.2 : 4.1;
       return { focus, dist: this.radiusOf(t) * wide, yaw: yaw + 0.75, pitch: 0.3, basis };

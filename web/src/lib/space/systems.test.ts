@@ -16,6 +16,8 @@ describe("the list of far stars with planets", () => {
   it("is refused when a value is not one that can be", () => {
     expect(parseHosts(file())).toHaveLength(1);
     for (const h of [{ ly: -4 }, { l: 400 }, { M: "bright" }, { heat: NaN }, { row: 9000 }, { planets: [] }, { name: "" }, { name: "x".repeat(200) }]) expect(() => parseHosts(file(h)), JSON.stringify(h)).toThrow();
+    for (const h of [{ from: [2] }, { from: [-1] }, { gaia: 12 }]) expect(() => parseHosts({ ...file(h), sources: ["one", "two"] }), JSON.stringify(h)).toThrow();
+    expect(parseHosts({ ...file({ from: [1] }, { from: [1, 0] }), sources: ["one", "two"] })[0]).toMatchObject({ from: ["two"], planets: [{ from: ["two", "one"] }] });
     for (const p of [{ name: 3 }, { periodD: -1 }, { radiusEarth: 1e9 }, { method: null }]) expect(() => parseHosts(file({}, p)), JSON.stringify(p)).toThrow();
     for (const all of [null, [], {}, { format: "star-search-systems", version: 2, hosts: [] }]) expect(() => parseHosts(all)).toThrow();
   });

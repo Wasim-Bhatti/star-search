@@ -113,6 +113,12 @@ export function inSky(t: Target, w: World): InSky | null {
     const own = w.universe.farNumbers(t)?.mag ?? null; // as from 32.6 light years away, so the distance has to be added
     return { at, moves: false, mag: own === null ? null : own + 5 * Math.log10(length(w.universe.placeOf(t)) / 32.6156), wide: false, aid: null };
   }
+  if (t.kind === "host" || t.kind === "world") {
+    const host = w.universe.hosts[t.kind === "host" ? t.index : t.host];
+    if (host === undefined) return null; // the list is on its way
+    const mag = host.mag + 5 * Math.log10(host.ly / 32.6156);
+    return { at, moves: false, mag: t.kind === "host" ? mag : null, wide: false, aid: t.kind === "host" ? null : starAid(mag) };
+  }
   if (t.kind === "planet") return { at, moves: false, mag: null, wide: false, aid: starAid(w.stars.column("mag")[t.row]) };
   // why no words for a small shell: its brightness is its own, and the guide has it.
   if (cloud !== null) return { at, moves: false, mag: null, wide: true, aid: CLOUD_AID[cloud.name] ?? (cloud.kind === "planetary" ? null : CLOUD_FAINT) };
@@ -140,6 +146,13 @@ export function numbersOf(t: Target, w: World): Numbers {
     // why only planets seen to cross their star: the archive works out the width of the others from their weight.
     const p = w.universe.planetsOf(t.row)[t.index];
     return { ...none, ly: w.stars.derived.distLy[t.row], radiusEarths: (p.method === "Transit" ? p.radiusEarth : null) ?? NaN };
+  }
+  if (t.kind === "host" || t.kind === "world") {
+    const host = w.universe.hosts[t.kind === "host" ? t.index : t.host];
+    if (host === undefined) return none;
+    if (t.kind === "host") return { ly: host.ly, radiusSuns: host.radius ?? NaN, radiusEarths: (host.radius ?? NaN) * 109.1, kelvin: host.heat ?? NaN };
+    const p = host.planets[t.index];
+    return { ...none, ly: host.ly, radiusEarths: (p.method === "Transit" ? p.radiusEarth : null) ?? NaN };
   }
   if (t.kind === "far") {
     const n = w.universe.farNumbers(t); // its width is a guess, so it has none here

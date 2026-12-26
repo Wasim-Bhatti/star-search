@@ -105,7 +105,23 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
       ...(n.measured ? [line("Surface", `about ${about(n.kelvin, 2)} K`, "worked out by us from its colour in Gaia DR3", "gaia3")] : []),
     ];
   }
-  if (t.kind === "scene" || t.kind === "own" || t.kind === "host" || t.kind === "world") return [];
+  if (t.kind === "host" || t.kind === "world") {
+    const host = u.hosts[t.kind === "host" ? t.index : t.host];
+    if (host === undefined) return [];
+    // why all the papers on each line: the list says which papers a planet comes from, and first the one of its size, but not which gave its year.
+    const cite = (all: readonly string[], ...rows: readonly (readonly [string, number | null, string, boolean?])[]): Cited[] =>
+      all.length === 0 ? [] : rows.flatMap(([what, value, unit, size]) => {
+        const from = size === true ? all[0] : all.join("; ");
+        return value === null ? [] : [line(what, `${about(value, 3)} ${unit}`, from, ...refsFor(from))];
+      });
+    if (t.kind === "host") return [
+      line("How far away", lightYears(host.ly), host.gaia === null ? "Gaia DR3, from its parallax" : `Gaia DR3 ${host.gaia}, from its parallax`, "gaia3"),
+      ...cite(host.from, ["Width", host.radius, "times the Sun's", true], ["Weight", host.mass, "times the Sun's"], ["Surface", host.heat, "K"]),
+    ];
+    const p = host.planets[t.index];
+    return cite(p.from, ["Width", p.radiusEarth, "times the Earth's", true], ["Weight", p.massEarth, "times the Earth's"], ["Its year", p.periodD, "days"], ["From its star", p.au, "times the Earth's distance from the Sun"]);
+  }
+  if (t.kind === "scene" || t.kind === "own") return [];
   return deepLines(t, w, await newcomers());
 }
 /** Galaxies from this row on come from another list, and that list measured their width in another way. */

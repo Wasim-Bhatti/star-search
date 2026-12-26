@@ -42,7 +42,7 @@ export function Card({ ready, report, shown, card, layers, list, stories, counte
   const near = report.heart === "near" && picked === null;
   const starRow = shown.kind === "star" || shown.kind === "planet" ? shown.row : -1;
   const ownRow = shown.kind === "own" && own?.placed ? { row: own.placed.row[shown.index], table: own.table } : null;
-  const standable = picked === null && !report.inside && (target.kind === "sun" || target.kind === "star" || target.kind === "planet" || target.kind === "body");
+  const standable = picked === null && !report.inside && (target.kind === "sun" || target.kind === "star" || target.kind === "planet" || target.kind === "body" || target.kind === "far" || target.kind === "host" || target.kind === "world");
   const opens = picked === null && !report.standing && u.interior(target) !== null;
   const settled = picked === null && layers === null;
   const travelling = report.flying && picked === null;
@@ -81,7 +81,7 @@ export function Card({ ready, report, shown, card, layers, list, stories, counte
           ) : ownRow !== null ? (
             <dl className="space__cells">{ownRow.table.columns.slice(0, 40).map((c, i) => <div key={i}><dt>{c.name}{c.unit !== "" ? ` (${c.unit})` : ""}</dt><dd>{c.text?.[ownRow.row] ?? c.numbers?.[ownRow.row]?.toString() ?? ""}</dd></div>)}</dl>
           ) : report.standing && picked === null ? null : <Readings list={list} />}
-          {settled && starRow >= 0 ? <PlanetButtons ready={ready} row={starRow} current={target} go={go} /> : null}
+          {settled ? <PlanetButtons ready={ready} current={target} go={go} /> : null}
           {settled && target.kind === "star" && !report.standing ? <Suspense fallback={null}><LightStrip universe={u} stars={ready.stars} source={ready.source} row={target.row} /></Suspense> : null}
           {layers === null && !report.standing ? <Wonders key={card.title} name={card.title} stories={stories} counted={counted} nth={nth} /> : null}
           {report.standing && picked === null ? <p className="space__honest">Each star is where you would see it from here, and as bright. The band of light behind them is made stronger than your eyes could see it.</p> : null}
@@ -106,14 +106,18 @@ export function Card({ ready, report, shown, card, layers, list, stories, counte
   );
 }
 
-function PlanetButtons({ ready, row, current, go }: { ready: Ready; row: number; current: Target; go: (t: Target) => void }) {
-  const planets = ready.universe.planetsOf(row);
+function PlanetButtons({ ready, current, go }: { ready: Ready; current: Target; go: (t: Target) => void }) {
+  if (current.kind !== "star" && current.kind !== "planet" && current.kind !== "host" && current.kind !== "world") return null;
+  const planets = ready.universe.systemOf(current)?.planets ?? [];
   if (planets.length === 0) return null;
+  const ours = current.kind === "star" || current.kind === "planet";
+  const star: Target = ours ? { kind: "star", row: current.row } : { kind: "host", index: current.kind === "host" ? current.index : current.host };
+  const world = (index: number): Target => (star.kind === "star" ? { kind: "planet", row: star.row, index } : { kind: "world", host: (star as { index: number }).index, index });
   return (
     <div className="space__worlds" role="group" aria-label="Its planets">
-      <button type="button" aria-pressed={current.kind === "star"} onClick={() => go({ kind: "star", row })}>Star</button>
+      <button type="button" aria-pressed={sameTarget(current, star)} onClick={() => go(star)}>Star</button>
       {planets.map((p, index) => (
-        <button key={p.name} type="button" aria-pressed={current.kind === "planet" && current.index === index} onClick={() => go({ kind: "planet", row, index })}>{p.name.split(" ").at(-1)}</button>
+        <button key={p.name} type="button" aria-pressed={sameTarget(current, world(index))} onClick={() => go(world(index))}>{p.name.split(" ").at(-1)}</button>
       ))}
     </div>
   );
