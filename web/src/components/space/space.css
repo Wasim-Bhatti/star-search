@@ -58,7 +58,7 @@ body:has(.space) {
   left: var(--gutter);
   margin: 0;
   line-height: var(--bar-h);
-  text-shadow: 0 0 6px #000;
+  text-shadow: 0 0 3px #000, 0 0 8px #000, 0 0 16px #000, 0 0 24px #000;
 }
 .space__top {
   position: absolute;
@@ -530,7 +530,7 @@ body:has(.space) {
 .rail::before {
   position: absolute;
   inset: -2.5rem calc(-1 * var(--gutter)) -2.5rem -3rem;
-  background: radial-gradient(100% 50% at 100% 50%, rgb(0 0 0 / 72%), rgb(0 0 0 / 50%) 55%, transparent);
+  background: radial-gradient(100% 50% at 100% 50%, rgb(0 0 0 / 82%), rgb(0 0 0 / 68%) 60%, transparent);
   content: "";
   pointer-events: none;
 }
@@ -647,7 +647,7 @@ body:has(.space) {
   text-align: center;
   padding: 0.125rem 0.75rem;
   border-radius: 0.75rem;
-  background: rgb(0 0 0 / 50%);
+  background: var(--veil);
 }
 .space__where:empty {
   display: none;
