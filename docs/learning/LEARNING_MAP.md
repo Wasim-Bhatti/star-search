@@ -220,6 +220,8 @@ nothing else changed.
 | 148 | `src/starsearch/data/farstars.py`, `src/starsearch/mapdata/farnames.py` | PLUMBING | 2026-12-26 | Their headers | | Cutting a question so that a busy archive answers it |
 | 149 | `web/src/lib/space/finedust.ts` and `finedust.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [dust-near.md](../data/sources/dust-near.md) | | Laying a finer map over a wide one so that no edge shows; why a plain block can beat a table of bricks |
 | 150 | `web/src/lib/space/farstars.ts`, `farnames.ts` and `farstars.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [far-stars.md](../data/sources/far-stars.md) | | Why the eye is taken from the middle of the far galaxy before anything goes to the graphics card (32-bit numbers and 2.4 million light years); how a link can outlive a rebuild of the files |
+| 151 | `src/starsearch/mapdata/famousquasars.py`, `tests/test_famousquasars.py` and `web/src/lib/space/famousquasars.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [famous-quasars.md](../data/sources/famous-quasars.md) | | Why a name is matched by place and distance; why the file keeps a number and a way, not a row |
+| 152 | `src/starsearch/mapdata/quasarnames.py` | PLUMBING | 2026-12-26 | Its header | | The difference between a measured and an estimated weight |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -298,6 +300,8 @@ above.
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-26** `famousquasars.py` and its two tests, new: SUPPORTING (they decide which point of the map gets
+  a famous name). `quasarnames.py`, new: PLUMBING. Proposed by Claude; Wasim to confirm or raise.
 - **2026-12-26** `galaxystars.py` and its test, new: SUPPORTING (they decide where a star of another
   galaxy is drawn). `farstars.py` and `farnames.py`, new: PLUMBING. Proposed by Claude; Wasim to confirm or raise.
 - **2026-12-26** `src/starsearch/data/surveys.py` is gone, with the files `cosmos.bin`, `quasars.bin` and
