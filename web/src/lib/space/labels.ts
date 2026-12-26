@@ -100,6 +100,23 @@ export function drawLabels(p: Paper, fades: Fades, wanted: readonly Label[], sec
 }
 
 /** A ring round a thing, with its name and how far it is. `size` is its radius on the screen. */
+/** The outline of a ball that is only in a list, as a dashed line. Nothing when the eye is inside it. */
+export function drawEdge(p: Paper, at: Vec3, radius: number, share: number): void {
+  const { ink } = p;
+  const s = onPaper(p, at);
+  const from = Math.hypot(at[0] - p.look.eye[0], at[1] - p.look.eye[1], at[2] - p.look.eye[2]);
+  if (!(s.depth > 0) || from <= radius * 1.02 || share <= 0) return;
+  ink.save();
+  ink.globalAlpha = 0.8 * share * Math.min(1, (from / radius - 1.02) * 4);
+  ink.strokeStyle = "#8fb4ff";
+  ink.lineWidth = 1.25;
+  ink.setLineDash([3, 7]);
+  ink.beginPath();
+  ink.arc(s.x, s.y, (radius / Math.sqrt(from * from - radius * radius)) * p.focal * (p.height / 2), 0, 2 * Math.PI);
+  ink.stroke();
+  ink.restore();
+}
+
 export function drawRing(p: Paper, at: Vec3, size: number, name: string, far: string, picked: boolean, turn: number): void {
   const { ink } = p;
   const s = onPaper(p, at);

@@ -28,6 +28,8 @@ const [OLD, YOUNG, FAINT]: readonly Rgb[] = [[244, 208, 156], [184, 206, 252], [
 const GALAXIES: readonly Rgb[] = [FAINT, OLD, OLD, YOUNG, YOUNG, YOUNG, FAINT];
 /** The disc of gas round a hole, as we draw it, and the grey of one that gives no light. */
 const [FED, ASLEEP]: readonly Rgb[] = [[255, 184, 128], [184, 181, 203]];
+/** The blue that empty places have in the cosmic web. */
+const HOLLOW: Rgb = [140, 170, 250];
 const SCENES: Readonly<Record<SceneId, Rgb>> = {
   solar: [255, 232, 204], neighbours: [227, 197, 138], sky: [204, 219, 255], galaxy: [236, 214, 174], group: YOUNG, web: [188, 184, 236], deep: [240, 184, 158], all: [244, 176, 132],
 };
@@ -75,6 +77,7 @@ export function auraOf(t: Target, u: Universe, near: boolean): Rgb {
       const galaxy = u.galaxyRow(t.index);
       return galaxy === null ? OLD : GALAXIES[u.galaxyType(galaxy)] ?? FAINT;
     }
+    case "void": return HOLLOW;
     case "field": return SCENES.deep;
     case "own": return SCENES.neighbours;
     case "scene": return SCENES[t.id];

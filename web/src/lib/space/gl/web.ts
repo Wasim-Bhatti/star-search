@@ -15,6 +15,7 @@
 //   Lengths here are in millions of light years.
 import { BLOCK, CROWD, VOID, type Crowding } from "../crowding";
 import { bind, NOISE, Program, SCREEN_VERTEX, type GL, type Target } from "./kit";
+import type { Vec3 } from "../frame";
 import { DOT, packed, type Dressed, type PointView } from "./points";
 import { Steady } from "./steady";
 
@@ -36,7 +37,7 @@ const WEB = `
 in vec2 vUv; out vec4 o;
 ${NOISE}
 ${CROWDING}
-uniform vec3 uEye, uRight, uUp, uAhead; uniform vec2 uFocal, uShift, uNudge; uniform float uShake, uReach, uVoids; uniform int uSteps;
+uniform vec3 uEye, uRight, uUp, uAhead; uniform vec2 uFocal, uShift, uNudge; uniform float uShake, uReach, uVoids; uniform vec4 uBall; uniform int uSteps;
 void main() {
   vec2 q = (vUv * 2.0 - 1.0 + uNudge - uShift) / uFocal;
   vec3 d = normalize(uAhead + q.x * uRight + q.y * uUp);
@@ -57,11 +58,15 @@ void main() {
     float rough = 0.7 + 0.6 * noise4(p * (9.0 / uReach) + 3.0).x;
     float crowd = smoothstep(1.2, ${(CROWD * 2.4).toFixed(2)}, c.x) * c.y * rough;
     float hollow = smoothstep(${VOID.toFixed(3)}, ${(VOID * 0.35).toFixed(3)}, c.x) * c.y;
+    // The void that is looked at: blue where it is empty, clear where galaxies stand in it after all.
+    float within = uBall.w <= 0.0 ? 0.0 : smoothstep(1.0, 0.45, length(p - uBall.xyz) / uBall.w) * (1.0 - smoothstep(0.5, 1.3, c.x) * c.y);
+    hollow = max(hollow, within);
+    float fill = max(uVoids, within);
     vec3 glow = mix(vec3(0.46, 0.30, 0.95), vec3(1.0, 0.62, 0.30), smoothstep(0.25, 0.9, crowd)) * crowd * 0.55;
-    glow += vec3(0.06, 0.22, 0.62) * hollow * uVoids * 0.5;
+    glow += vec3(0.06, 0.22, 0.62) * hollow * mix(fill, uVoids, step(uVoids, within) * 0.45) * 0.5;
     light += through * near * glow * dt;
     blind += through * near * (1.0 - c.y) * dt;
-    through *= exp(-dt * (0.55 * crowd + uVoids * 0.9 * hollow));
+    through *= exp(-dt * (0.55 * crowd + fill * 0.9 * hollow));
   }
   // The veil: slanted lines fixed to the sky, so that it reads as a mark on the map and not as a thing out there.
   float turn = dot(d, normalize(vec3(0.62, 0.41, 0.67))) * 34.0, line = smoothstep(0.34, 0.10, abs(fract(turn) - 0.5));
@@ -72,14 +77,20 @@ void main() {
 /** Each galaxy in the colour of its surroundings: blue where it is alone, gold in a crowd, grey where nobody can say. */
 const DRESS = `
 ${CROWDING}
-uniform float uVoids, uDeep;
+uniform float uVoids, uDeep; uniform vec4 uBall;
 void dress(vec3 at, inout vec3 colour, inout float power) {
   vec2 c = crowding(at * 1e-6);
   float x = log(c.x) * 0.4343; // powers of ten: -0.5 is a void, 0 is usual, 1 a cluster
   vec3 tone = x < 0.15 ? mix(vec3(0.42, 0.60, 1.0), vec3(0.80, 0.66, 1.0), smoothstep(-0.7, 0.15, x)) : mix(vec3(0.80, 0.66, 1.0), vec3(1.0, 0.80, 0.52), smoothstep(0.15, 0.75, x));
   colour = mix(vec3(0.72), mix(tone, vec3(0.92), 0.2), c.y) * (0.85 + 0.2 * power);
   power *= mix(0.5, mix(0.22, 3.4, smoothstep(-0.55, 0.85, x)), c.y) * (1.0 - 0.5 * uVoids) * exp(-pow(length(at) * 1e-6 / uDeep, 2.0));
+  // Round a void only its walls are shown, or the galaxies far behind it would seem to stand in it.
+  if (uBall.w > 0.0) power *= exp(-pow(max(length(at * 1e-6 - uBall.xyz) / uBall.w - 1.0, 0.0) / 1.5, 2.0));
 }`;
+
+/** A void that is looked at. */
+type Ball = { readonly at: Vec3; readonly radiusLy: number };
+const inMillions = (b: Ball | null): number[] => (b === null ? [0, 0, 0, 0] : [...b.at, b.radiusLy].map((x) => x / 1e6));
 
 export class Web {
   private readonly gl: GL;
@@ -112,16 +123,16 @@ export class Web {
     this.steady.rest();
   }
 
-  /** `reach` in light years is how far off the thing looked at is; `voids`, 0 to 1, fills the hollows with colour. */
-  draw(v: PointView, into: Target, reach: number, share: number, voids: number, small: boolean): void {
+  /** `reach` in light years is how far off the thing looked at is; `voids`, 0 to 1, fills the hollows with colour; `ball` is a void to fill whatever the rest does. */
+  draw(v: PointView, into: Target, reach: number, share: number, voids: number, small: boolean, ball: Ball | null): void {
     const { gl } = this;
     const e = v.look.eye;
     const R = Math.max(reach / 1e6, 1);
-    this.steady.draw(into, v, String(voids), Math.min(1, (small ? 560 : 900) / Math.max(into.width, into.height)), 0.45, reach * 0.4, share, (nudge, shake) => {
+    this.steady.draw(into, v, `${voids} ${ball?.at.join() ?? ""}`, Math.min(1, (small ? 560 : 900) / Math.max(into.width, into.height)), 0.45, reach * 0.4, share, (nudge, shake) => {
       this.program.use({
         uNoise: bind(gl, 0, this.noise, gl.TEXTURE_3D), ...this.maps(),
         uEye: [e[0] / 1e6, e[1] / 1e6, e[2] / 1e6], uRight: v.look.right, uUp: v.look.up, uAhead: v.look.ahead, uFocal: v.focal, uShift: v.shift, uNudge: nudge, uShake: shake,
-        uReach: R, uVoids: voids, uSteps: small ? 36 : 52,
+        uReach: R, uVoids: voids, uBall: inMillions(ball), uSteps: small ? 36 : 52,
       });
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     });
@@ -130,7 +141,7 @@ export class Web {
     return { uFine: bind(this.gl, 1, this.blocks[0], this.gl.TEXTURE_3D), uWide: bind(this.gl, 2, this.blocks[1], this.gl.TEXTURE_3D) };
   }
   /** For the points of the galaxies: each in the colour of its surroundings. Those farther than about `deep` light years are left out: only near us did a survey see the whole sky. */
-  dressed(voids: number, deep = 1e12): Dressed {
-    return { program: this.dots, values: { ...this.maps(), uVoids: voids, uDeep: deep / 1e6 } };
+  dressed(voids: number, deep = 1e12, ball: Ball | null = null): Dressed {
+    return { program: this.dots, values: { ...this.maps(), uVoids: voids, uDeep: deep / 1e6, uBall: inMillions(ball) } };
   }
 }

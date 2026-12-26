@@ -97,6 +97,20 @@ export const JOURNEYS: readonly Journey[] = [
     end: "You cannot see any of them. Each was found by what it does to the things around it.",
   },
   {
+    id: "empty",
+    name: "Full and empty",
+    line: "A crowd of galaxies, two great voids, and the pattern they make.",
+    aura: [160, 184, 250],
+    shape: [[8, 10], [36, 32], [64, 14], [92, 30]],
+    stops: [
+      { to: { mark: "Virgo Cluster" }, say: "The Virgo Cluster. More than a thousand galaxies live close together here. It is the nearest great crowd to us." },
+      { to: { kind: "void", index: 0 }, say: "The Local Void. It begins right beside our own group of galaxies and is almost 200 million light years wide. In it are about a quarter as many galaxies as in the space around it. The blue is ours: a real void is black." },
+      { to: { kind: "void", index: 1 }, say: "The Boötes Void. Light needs about 300 million years to cross it. The light that comes out today went in before there were dinosaurs." },
+      { to: { kind: "scene", id: "web" }, say: "Now all of it at once. The galaxies stand in walls and threads, and between them lies one void after another. Most of space is like that." },
+    ],
+    end: "Most of space is empty. You live in one of the places where something is.",
+  },
+  {
     id: "elsewhere",
     name: "Other people's skies",
     line: "Stand somewhere else and look back.",

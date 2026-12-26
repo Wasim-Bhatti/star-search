@@ -122,6 +122,7 @@ export function inSky(t: Target, w: World): InSky | null {
   if (t.kind === "planet") return { at, moves: false, mag: null, wide: false, aid: starAid(w.stars.column("mag")[t.row]) };
   // why no words for a small shell: its brightness is its own, and the guide has it.
   if (cloud !== null) return { at, moves: false, mag: null, wide: true, aid: CLOUD_AID[cloud.name] ?? (cloud.kind === "planetary" ? null : CLOUD_FAINT) };
+  if (t.kind === "void") return w.universe.voids[t.index] === undefined ? null : { at, moves: false, mag: null, wide: true, aid: "There is nothing to see there, and that is how it was found." };
   if (t.kind === "field") return { at, moves: false, mag: null, wide: true, aid: "Only the largest telescopes show it, after many hours of looking." };
   if (t.kind === "mark") {
     const { name } = w.space.index.landmarks[t.index];
@@ -161,6 +162,7 @@ export function numbersOf(t: Target, w: World): Numbers {
   if (t.kind === "body") return { ...none, ly: 0, radiusEarths: bodyNamed(t.name)!.radiusKm / KM_PER_LY / EARTH_RADIUS_LY };
   if (t.kind === "mark") return { ...none, ly: w.space.index.landmarks[t.index].ly };
   if (t.kind === "nebula") return { ...none, ly: w.universe.cloud(t.index)?.ly ?? NaN };
+  if (t.kind === "void") return { ...none, ly: w.universe.voids[t.index]?.ly ?? NaN };
   if (t.kind === "deep") return { ...none, ly: length(w.universe.placeOf(t)) };
   return none;
 }

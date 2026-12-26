@@ -121,6 +121,14 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
     const p = host.planets[t.index];
     return cite(p.from, ["Width", p.radiusEarth, "times the Earth's", true], ["Weight", p.massEarth, "times the Earth's"], ["Its year", p.periodD, "days"], ["From its star", p.au, "times the Earth's distance from the Sun"]);
   }
+  if (t.kind === "void") {
+    const v = u.voids[t.index];
+    return v === undefined ? [] : [
+      line("How far away", `${lightYears(v.ly)}, to its middle`, v.source, ...refsFor(v.source)),
+      line("Width", lightYears(2 * v.radiusLy), v.source, ...refsFor(v.source)),
+      ...(v.crowd === null ? [] : [line("Galaxies in it", `${Math.round(v.crowd * 100)}% of the usual number for its size`, "Our own count on this map, inside it and in a shell round it")]),
+    ];
+  }
   if (t.kind === "scene" || t.kind === "own") return [];
   return deepLines(t, w, await newcomers());
 }

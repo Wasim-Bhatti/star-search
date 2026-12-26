@@ -78,6 +78,15 @@ export const REFS = {
   hudf: { authors: "Beckwith, S. V. W., et al.", year: 2006, title: "The Hubble Ultra Deep Field", where: "The Astronomical Journal 132, 1729", doi: "10.1086/507302" },
   ngc: { authors: "Verga, M.", year: 2026, title: "OpenNGC: a licence-friendly NGC/IC objects database (CC BY-SA 4.0)", where: "github.com/mattiaverga/OpenNGC", url: "https://github.com/mattiaverga/OpenNGC" },
   borders: { authors: "Roman, N. G.", year: 1987, title: "Identification of a constellation from a position", where: "Publications of the Astronomical Society of the Pacific 99, 695", doi: "10.1086/132034" },
+  localVoid: { authors: "Tully, R. B., et al.", year: 2019, title: "Cosmicflows-3: Cosmography of the Local Void", where: "The Astrophysical Journal 880, 24", doi: "10.3847/1538-4357/ab2597" },
+  bootes: { authors: "Kirshner, R. P., et al.", year: 1987, title: "A survey of the Bootes void", where: "The Astrophysical Journal 314, 493", doi: "10.1086/165080" },
+  giantVoid: { authors: "Kopylov, A. I., & Kopylova, F. G.", year: 2002, title: "Search for streaming motion of galaxy clusters around the Giant Void", where: "Astronomy & Astrophysics 382, 389", doi: "10.1051/0004-6361:20011500" },
+  nearVoids: { authors: "Pustilnik, S. A., et al.", year: 2019, title: "Void galaxies in the nearby Universe – I. Sample description", where: "Monthly Notices of the Royal Astronomical Society 482, 4329", doi: "10.1093/mnras/sty2947" },
+  farVoids: { authors: "Douglass, K. A., et al.", year: 2023, title: "Updated Void Catalogs of the SDSS DR7 Main Sample", where: "The Astrophysical Journal Supplement Series 265, 7", doi: "10.3847/1538-4365/acabcf" },
+  keplerSizes: { authors: "Berger, T. A., et al.", year: 2020, title: "The Gaia–Kepler Stellar Properties Catalog. II. Planet Radius Demographics as a Function of Stellar Mass and Age", where: "The Astronomical Journal 160, 108", doi: "10.3847/1538-3881/aba18a" },
+  giants: { authors: "Bonomo, A. S., et al.", year: 2017, title: "The GAPS Programme with HARPS-N at TNG. XIV. Investigating giant planet migration history via improved eccentricity and mass determination for 231 transiting planets", where: "Astronomy & Astrophysics 602, A107", doi: "10.1051/0004-6361/201629882" },
+  keplerMany: { authors: "Rowe, J. F., et al.", year: 2014, title: "Validation of Kepler's Multiple Planet Candidates. III. Light Curve Analysis and Announcement of Hundreds of New Multi-planet Systems", where: "The Astrophysical Journal 784, 45", doi: "10.1088/0004-637X/784/1/45" },
+  keplerSure: { authors: "Morton, T. D., et al.", year: 2016, title: "False Positive Probabilities for all Kepler Objects of Interest: 1284 Newly Validated Planets and 428 Likely False Positives", where: "The Astrophysical Journal 822, 86", doi: "10.3847/0004-637X/822/2/86" },
 } as const satisfies Record<string, Ref>;
 export type RefId = keyof typeof REFS;
 
@@ -94,6 +103,11 @@ const NAMED: readonly (readonly [RegExp, readonly RefId[]])[] = [
   [/\(JSDC\b/, ["jsdc"]],
   [/^TIC\b/, ["tic"]],
   [/Ballesteros/, ["blackbody"]],
+  [/^Tully and others 2019/, ["localVoid"]], // the voids, as voids.json names its sources
+  [/^Kirshner/, ["bootes"]],
+  [/^Kopylov/, ["giantVoid"]],
+  [/^Pustilnik/, ["nearVoids"]],
+  [/^Douglass/, ["farVoids"]],
   [/^Shen et al/, ["hiiDistances"]], // the nebulae, as nebulae.json names its sources
   [/^Its hottest star in Shen/, ["hiiDistances", "hotStars", "dwarfs"]],
   [/^Anderson et al. 2014/, ["hiiSizes"]],

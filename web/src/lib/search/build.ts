@@ -6,6 +6,7 @@ import type { Catalogue, Planets } from "../data";
 import { unpack, type DeepSky } from "../deep";
 import { formatLy } from "../render";
 import type { Host } from "../space/systems";
+import type { Void } from "../space/voids";
 import { keysFor, type Entry } from "./search";
 
 const about = (ly: number): string => `${formatLy(Number(ly.toPrecision(2)))} light years`;
@@ -63,4 +64,10 @@ export function hostEntries(hosts: readonly Host[]): Entry[] {
       ...h.planets.map((p, index): Entry => ({ target: { kind: "world", host, index }, label: p.name, note: `planet of ${h.name}, ${ly}`, keys: keysFor(p.name), rank: 50 })),
     ];
   });
+}
+
+/** The voids that people have a name for. The 786 that are only a number in a survey's list are found by flying. */
+export function voidEntries(voids: readonly Void[]): Entry[] {
+  return voids.flatMap((v, index): Entry[] =>
+    v.kind === "survey" ? [] : [{ target: { kind: "void", index }, label: v.name, note: `an empty room between galaxies, ${about(2 * v.radiusLy)} wide`, keys: keysFor(v.name), rank: v.kind === "famous" ? -10 : 30 }]);
 }

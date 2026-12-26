@@ -16,7 +16,8 @@ import { fetchSource } from "../../lib/data";
 import type { DeepSky } from "../../lib/deep";
 import { formatLy } from "../../lib/render";
 import { loadCloudEntries, withNicknames } from "../../lib/guide/nicknames";
-import { buildEntries, hostEntries, keysFor, type Entry } from "../../lib/search";
+import { PAIR_COLUMNS, pairCard } from "../../lib/guide/pairs";
+import { buildEntries, hostEntries, voidEntries, keysFor, type Entry } from "../../lib/search";
 import type { Stories } from "../../lib/space/stories";
 import { SCENES3, type Report, type SceneId, type Target } from "../../lib/space/engine";
 import { BODIES } from "../../lib/space/worlds";
@@ -129,7 +130,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
     const worlds = BODIES.map((b): Entry => ({ target: { kind: "body", name: b.name }, label: b.name === "Moon" ? "The Moon" : b.name, note: b.name === "Pluto" ? "dwarf planet" : b.orbit === undefined ? "planet of the Sun" : b.name === "Moon" ? "our moon" : `moon of ${b.orbit.of}`, keys: keysFor(b.name), rank: -40 }));
     const sun: Entry = { target: { kind: "body", name: "Sun" }, label: "The Sun", note: "our own star", keys: keysFor("Sun"), rank: -40 };
     const wholes = (Object.keys(SCENES3) as SceneId[]).map((id): Entry => ({ target: { kind: "scene", id }, label: SCENES3[id].name, note: "a wide view", keys: keysFor(SCENES3[id].name, SCENES3[id].name.replace(/^(The|Our) /, ""), id === "deep" ? "Hubble Ultra Deep Field" : ""), rank: 0 }));
-    const entries = [sun, ...worlds, ...await buildEntries(ready.stars, deep, ready.planets), ...holes, ...wholes, ...hostEntries(ready.universe.hosts)];
+    const entries = [sun, ...worlds, ...await buildEntries(ready.stars, deep, ready.planets), ...holes, ...wholes, ...hostEntries(ready.universe.hosts), ...voidEntries(ready.universe.voids)];
     if (guide === null) return entries;
     const clouds = await loadCloudEntries(fetchSource(SPACE_BASE)).catch(() => []); // the rest can be found without them
     const all = [...entries, ...clouds];
@@ -140,7 +141,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
     if (t.kind === "landmark") hop({ kind: "mark", index: t.index });
     else if (t.kind === "deep") hop({ kind: "deep", layer: t.layer, index: t.index });
     else if (t.kind === "body" && t.name === "Sun") hop({ kind: "sun" });
-    else if (t.kind === "nebula" || t.kind === "host" || t.kind === "world" || t.kind === "body" || t.kind === "scene") hop(t);
+    else if (t.kind === "nebula" || t.kind === "void" || t.kind === "host" || t.kind === "world" || t.kind === "body" || t.kind === "scene") hop(t);
     else if (ready !== null && ready.stars.derived.distLy[t.row] > 0) hop({ kind: "star", row: t.row });
     else onProblem("Nobody knows how far away that star is, so it has no place in this view. You can find it on the flat map.");
   };
@@ -152,7 +153,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
   useEffect(() => {
     if (ready === null || guide === null) return;
     let live = true;
-    ready.stars.loadColumns(guide.PAIR_COLUMNS).then(() => { if (live) setPairs(true); }, (e: unknown) => console.warn("double stars keep the card of one", e));
+    ready.stars.loadColumns(PAIR_COLUMNS).then(() => { if (live) setPairs(true); }, (e: unknown) => console.warn("double stars keep the card of one", e));
     return () => { live = false; };
   }, [ready, guide]);
   // What Gaia calls a far star comes with its cube's list of numbers, a moment later than the star.
@@ -168,7 +169,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
   const card = useMemo(() => {
     if (ready === null || shown === null) return null;
     const one = cardFor(shown, ready, names, deepNames, near);
-    return shown.kind === "star" && !near && pairs && guide !== null && ready.universe.sleeper(shown) === null ? guide.pairCard(one, ready.stars, shown.row) : one;
+    return shown.kind === "star" && !near && pairs && guide !== null && ready.universe.sleeper(shown) === null ? pairCard(one, ready.stars, shown.row) : one;
   }, [ready, shown, names, deepNames, near, loaded, pairs, guide]);
   const counted = useMemo(() => (ready === null || shown === null || near ? null : countedFor(shown, ready)), [ready, shown, near, loaded]);
   const list = useMemo(() => (ready === null || shown === null ? [] : readings(shown, ready.universe, ready.stars, ready.universe.days, near)), [ready, shown, near, loaded]);
@@ -245,7 +246,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
     return () => watch.disconnect();
   }, []);
   // Said where you have flown to a thing: a wide view looks from far outside, and a star cluster is a crowd that the smooth law leaves out.
-  const crowded = report !== null && target !== null && !report.flying && report.stage === "off" && !report.standing && !(report.lock.on && (target.kind === "scene" || isCluster(target, universe!)));
+  const crowded = report !== null && target !== null && !report.flying && report.stage === "off" && !report.standing && !(report.lock.on && (target.kind === "scene" || target.kind === "void" || isCluster(target, universe!)));
   // The wheel turns the view also where a word or a button happens to lie over it. What scrolls by itself keeps its wheel.
   const wheel = (e: React.WheelEvent) => {
     if ((e.target as Element).closest(".space__card, .star-panel, [popover]") === null) canvas.current?.dispatchEvent(new WheelEvent("wheel", e.nativeEvent));

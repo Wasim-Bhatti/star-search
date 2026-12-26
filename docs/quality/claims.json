@@ -1575,6 +1575,36 @@
    "says": "It reaches 9,800 light years from us; beyond that the dust you see is our guess.",
    "rests_on": "source",
    "evidence": "Their map is 6,000 parsecs across with the Sun in the middle: 3,000 parsecs, 9,785 light years, each way."
+  },
+  {
+   "says": "More than a thousand galaxies live close together here.",
+   "rests_on": "source",
+   "evidence": "The Virgo Cluster has over a thousand known members."
+  },
+  {
+   "says": "It begins right beside our own group of galaxies and is almost 200 million light years wide.",
+   "rests_on": "source",
+   "evidence": "Tully and others 2019, ApJ 880, 24; docs/data/sources/voids.md: 194 million light years."
+  },
+  {
+   "says": "Light needs about 300 million years to cross it.",
+   "rests_on": "source",
+   "evidence": "Kirshner and others 1987, ApJ 314, 493, on today's scale: 298 million light years wide. The first dinosaurs lived about 230 million years ago."
+  },
+  {
+   "says": "Now all of it at once.",
+   "rests_on": "design",
+   "evidence": "The view of the cosmic web shows every galaxy we have."
+  },
+  {
+   "says": "Most of space is like that.",
+   "rests_on": "source",
+   "evidence": "Cautun and others 2014, MNRAS 441, 2923, introduction: \"the cosmic web volume is dominated by vast and near empty regions known as voids\"."
+  },
+  {
+   "says": "Most of space is empty.",
+   "rests_on": "source",
+   "evidence": "Cautun and others 2014, MNRAS 441, 2923, introduction: \"the cosmic web volume is dominated by vast and near empty regions known as voids\"."
   }
  ]
 }

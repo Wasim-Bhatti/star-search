@@ -10,7 +10,7 @@ import { hostNumbers, orbitOf, parseHosts, systemOfHost, warmthOf } from "./syst
 
 const planet = { name: "Made-up b", periodD: 365.25, radiusEarth: 1, massEarth: 1, au: null, warmK: null, method: "Transit", year: 2020 };
 const host = { name: "Made-up", l: 40, b: 10, ly: 900, M: 4.83, heat: 5772, key: "r07", row: 12, mass: 1, radius: null, planets: [planet] };
-const file = (h: object = {}, p: object = {}): unknown => ({ format: "star-search-systems", version: 1, credits: [], hosts: [{ ...host, planets: [{ ...planet, ...p }], ...h }] });
+const file = (h: object = {}, p: object = {}) => ({ format: "star-search-systems", version: 1, credits: [], hosts: [{ ...host, planets: [{ ...planet, ...p }], ...h }] });
 
 describe("the list of far stars with planets", () => {
   it("is refused when a value is not one that can be", () => {
