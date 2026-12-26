@@ -1310,7 +1310,9 @@ export class Universe {
     }, Math.max(150, 5 * this.cost));
   }
   private soon = false;
-  /** How long the last picture held up the page, in milliseconds. */
+  /** A finer picture of the same view is on its way. */
+  private finer = false;
+  /** How long the last picture took until the page could go on, in milliseconds. */
   private cost = 0;
   stop(): void {
     cancelAnimationFrame(this.frame);
@@ -1339,11 +1341,24 @@ export class Universe {
       this.moving = false;
       const from = performance.now();
       this.draw(now, before, gone);
-      this.cost = performance.now() - from;
+      // why not when `draw` returns: it only hands the work over. A slow card holds the page up after that, and the next frame comes when it is done.
+      requestAnimationFrame(() => (this.cost = performance.now() - from));
       if (alive) this.pace(now - this.lastDrawn, now);
       this.lastDrawn = now;
     }
-    if ((alive || fading || this.moving || this.show.busy || this.clouds?.busy || this.galactic?.busy || this.web?.busy || (close && !this.calm)) && this.frame === 0 && !document.hidden) this.frame = requestAnimationFrame(this.tick);
+    if (this.frame !== 0 || document.hidden) return;
+    if (alive || fading || this.moving || (close && !this.calm)) this.frame = requestAnimationFrame(this.tick);
+    else if (this.show.busy || this.clouds?.busy || this.galactic?.busy || this.web?.busy) {
+      // A still picture that only gets finer can wait. Where each takes long, the page gets as much time in between for buttons and words.
+      if (this.cost < 100) this.frame = requestAnimationFrame(this.tick);
+      else if (!this.finer) {
+        this.finer = true;
+        setTimeout(() => {
+          this.finer = false;
+          if (this.frame === 0 && !this.lost) this.frame = requestAnimationFrame(this.tick);
+        }, this.cost);
+      }
+    }
   };
 
   /** A zoom that has come close to the thing under the pointer locks on to it. */
