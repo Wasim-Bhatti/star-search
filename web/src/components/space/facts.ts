@@ -141,7 +141,7 @@ export function galaxyCard(name: string, code: number, radiusLy: number | null, 
             ? "Its place, size and type are measured. It is drawn much brighter than your eyes would see it."
           : face.kindBy === "program"
             ? "Its place, size and tilt are measured. A computer program judged its type from a photograph. What you see is a model built from all that."
-          : "Its place, size, type and tilt are measured. What you see is a model built from those numbers."} Its single stars are not in our data, so every star and cloud you meet inside it is drawn, not observed. In wide views galaxies are drawn up to 24 times too big, so that you can see them.`,
+          : "Its place, size, type and tilt are measured. What you see is a model built from those numbers."}${code === 1 || code === 6 || radiusLy === null || face.nearSide ? "" : " Which edge is nearer to us is not known, so we picked one."} Its single stars are not in our data, so every star and cloud you meet inside it is drawn, not observed. In wide views galaxies are drawn up to 24 times too big, so that you can see them.`,
   };
 }
 
