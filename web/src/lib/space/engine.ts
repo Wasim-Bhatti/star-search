@@ -1149,12 +1149,7 @@ export class Universe {
     const layer: NamedLayer3 | null = m.source === "Cosmicflows-4" ? "galaxies" : m.source === "Hunt & Reffert 2023" ? "clusters" : m.source === "Baumgardt & Vasiliev 2021" ? "globulars" : null;
     const rows = layer === null ? undefined : this.layers.get(layer);
     if (layer !== null && rows === undefined) return null; // not loaded yet: ask again later
-    let found = -1;
-    let gap = m.ly * 2e-3; // both places come from the same row of the same list, so they agree but for rounding
-    if (rows !== undefined) for (let i = 0; i < rows.length / 3; i++) {
-      const d = length(minus(this.space.placeOf(rows, i), m.at));
-      if (d < gap) [gap, found] = [d, i];
-    }
+    const found = rows === undefined ? -1 : this.space.rowAt(rows, m.at); // both places come from the same row of the same list, so they agree but for rounding
     const row = layer === null || found < 0 ? null : { layer, index: found };
     this.markRows.set(mark, row);
     return row;

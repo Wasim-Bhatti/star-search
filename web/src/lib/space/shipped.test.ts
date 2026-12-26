@@ -64,6 +64,20 @@ describe("the shipped 3D files", () => {
     expect(m31.ly / 1e6).toBeLessThan(2.65);
     expect((await space.shapes()).length).toBe((galaxies.length / 3) * 5);
   });
+  it("give the row of every landmark, as a slow look at all rows does", async () => {
+    const space = await loadSpace({ base: "/data/space/", json: async (p) => json(`space/${p}`), bytes: async (p) => bytes(`space/${p}`) });
+    for (const [id, source] of [["galaxies", "Cosmicflows-4"], ["clusters", "Hunt & Reffert 2023"], ["globulars", "Baumgardt & Vasiliev 2021"]] as const) {
+      const rows = await space.layer(id);
+      const places = Array.from({ length: rows.length / 3 }, (_, i) => space.placeOf(rows, i));
+      const marks = space.index.landmarks.filter((m) => m.source === source);
+      expect(marks.length).toBeGreaterThan(2);
+      for (const m of marks) {
+        const off = places.map((p) => length(minus(p, m.at)));
+        const slow = off.reduce((best, d, i) => (d < off[best] ? i : best), 0);
+        expect(space.rowAt(rows, m.at), m.name).toBe(off[slow] < m.ly * 2e-3 ? slow : -1);
+      }
+    }
+  });
   it("hold one and a half million galaxies", () => {
     expect(SCENE_WORDS.web.what).toContain("One and a half million");
     const cubes = parseGalaxies(json("space/galaxies/galaxies.json")).nodes.filter((n) => n.key.startsWith("r"));

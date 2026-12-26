@@ -4,7 +4,7 @@
 // by `python -m starsearch.mapdata.space`, whose docstring says what each layer is. As with
 // every other file, all of it is checked at the door and a wrong one is refused by name.
 import { DataError, type Source } from "../data";
-import { place, type Vec3 } from "./frame";
+import { length, minus, place, type Vec3 } from "./frame";
 import { FACE_BYTES } from "./models/faces";
 import { FEEDING_FILE, MEASURED_FILE, NOTHING_MEASURED, parseFeeding, parseMeasured, type Measured } from "./models/measured";
 
@@ -84,6 +84,8 @@ export type Space = {
   faces(): Promise<Uint8Array>;
   /** One object's place in light years. */
   placeOf(rows: Uint16Array, i: number): Vec3;
+  /** The object that stands within 0.2% of the distance of `at` from that place, the nearest one; -1 when there is none. */
+  rowAt(rows: Uint16Array, at: Vec3): number;
 };
 
 export async function loadSpace(source: Source): Promise<Space> {
@@ -107,13 +109,27 @@ export async function loadSpace(source: Source): Promise<Space> {
     return p;
   };
   const count = (id: SpaceLayer): number => index.counts.get(id) ?? fail("layer", `${id} is not in the file`);
+  const placeOf = (rows: Uint16Array, i: number): Vec3 =>
+    place(((rows[3 * i] + 0.5) / 65536) * 360, (rows[3 * i + 1] / 65535) * 180 - 90, 10 ** (index.logMin + (rows[3 * i + 2] / 65535) * (index.logMax - index.logMin)));
   return {
     index,
     measured,
     layer: (id) => bytes(`${id}.bin`, count(id) * BYTES_EACH).then((b) => new Uint16Array(b)),
     shapes: () => bytes("shapes.bin", count("galaxies") * SHAPE_BYTES).then((b) => new Int8Array(b)),
     faces: () => bytes("faces.bin", count("galaxies") * FACE_BYTES).then((b) => new Uint8Array(b)),
-    placeOf: (rows, i) =>
-      place(((rows[3 * i] + 0.5) / 65536) * 360, (rows[3 * i + 1] / 65535) * 180 - 90, 10 ** (index.logMin + (rows[3 * i + 2] / 65535) * (index.logMax - index.logMin))),
+    placeOf,
+    rowAt: (rows, at) => {
+      const ly = length(at);
+      // What is that near also is about as far from us, and the distance stands in the file as one number. So only a few of 56,000 need their place worked out.
+      const steps = 65535 / (index.logMax - index.logMin);
+      const middle = (Math.log10(ly) - index.logMin) * steps;
+      let [gap, found] = [ly * 2e-3, -1];
+      for (let i = 0; 3 * i < rows.length; i++) {
+        if (Math.abs(rows[3 * i + 2] - middle) > 1e-3 * steps) continue;
+        const d = length(minus(placeOf(rows, i), at));
+        if (d < gap) [gap, found] = [d, i];
+      }
+      return found;
+    },
   };
 }
