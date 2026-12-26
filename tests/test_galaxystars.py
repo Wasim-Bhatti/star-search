@@ -216,7 +216,8 @@ def test_every_star_with_a_story_is_where_its_source_says():
         off = np.linalg.norm(to / np.linalg.norm(to) - space.direction(sky.l.deg, sky.b.deg))
         assert np.degrees(off) * 3600 < 1, s["name"]
         assert np.linalg.norm(to) == pytest.approx(s["ly"], abs=2)
-        assert s["source"].startswith("https://") and s["story"].endswith(".")
+        assert s["source"] and all(link.startswith("https://") for link in s["source"])
+        assert s["story"].endswith(".")
 
 
 def test_a_star_with_a_story_is_not_there_twice():
@@ -237,5 +238,6 @@ def test_famous_stars_are_as_bright_as_they_should_be():
     by_name = {s["name"]: s for s in STORIES}
     assert -10 < by_name["S Doradus"]["true"] < -9
     assert -5.8 < by_name["Hubble's star V1"]["true"] < -4.5
-    assert by_name["Sanduleak -69 202"]["gone"] == 1987
+    assert {n: s["gone"] for n, s in by_name.items() if s["gone"]} == {"Sanduleak -69 202": 1987}
+    assert {n: s["hidden"] for n, s in by_name.items() if s["hidden"]} == {"M31-2014-DS1": 2022}
     assert by_name["Sanduleak -69 202"]["true"] is None

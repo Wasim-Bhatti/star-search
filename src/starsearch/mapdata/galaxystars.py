@@ -291,8 +291,9 @@ def with_a_story(
             str(star.gaia), "at": [round(float(x), 1) for x in at], "ly": round(float(ly)),
             "g": g_mag and round(g_mag, 2), "true": true and round(true, 2),
             "kelvin": kelvin and round(kelvin), "kelvin_from_spectrum": star.kelvin is not None,
-            "flags": flags, "cube": cube_row, "gone": star.gone, "what": star.what,
-            "story": star.story, "source": star.source,
+            "flags": flags, "cube": cube_row, "gone": star.gone, "hidden": star.hidden,
+            "what": star.what, "story": star.story,
+            "source": [star.source] if isinstance(star.source, str) else list(star.source),
         })  # fmt: skip
     return out
 
