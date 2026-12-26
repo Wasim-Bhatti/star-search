@@ -20,8 +20,8 @@ import { DIM, TAPS } from "../dust";
 import type { Finder, Points } from "../pointing";
 import { gapTo, heatOf, TILES, type Packing, type Shelf, type Tile } from "../startiles";
 import { nearestIn } from "../tree";
-import { bind, bytesTexture, Program, type GL } from "./kit";
-import { block, DUSTY } from "./milky";
+import { bind, block, bytesTexture, Program, type GL } from "./kit";
+import { DUSTY } from "./milky";
 import { DOT, LAW, common, type Dressed, type Exposure, type PointView } from "./points";
 
 /**

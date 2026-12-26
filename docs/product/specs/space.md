@@ -63,7 +63,7 @@ Since 2026-12-26. The picture is the page; what lies over it keeps to the edges.
 | Planets of other stars, those of 4,222 far ones included | size, distance from their star | the face, the tilt of the orbit, where on it they are today |
 | Gaia's stars, in pieces | place, brightness; heat from the colour | nothing, but for stars whose colour nobody measured, which are white. Dust makes far ones look a little cooler than they are |
 | Sky glow near the Sun | Gaia's colour map | its strength |
-| Milky Way, from inside and outside | the arms on our side, the bar's size and angle, the disc's thickness; the dust within 9,800 light years of us ([`../../data/sources/dust.md`](../../data/sources/dust.md)) | the far side, the dust there, every clump |
+| Milky Way, from inside and outside | the arms on our side, the bar's size and angle, the disc's thickness; the dust within 9,800 light years of us ([`../../data/sources/dust.md`](../../data/sources/dust.md), and within 4,000 in finer steps, [`../../data/sources/dust-near.md`](../../data/sources/dust-near.md)) | the far side, the dust there, every clump |
 | Voids and crowds | how many galaxies there are beside the usual number, and where no survey has looked ([`../../data/sources/density.md`](../../data/sources/density.md)) | the glow, which stands for a number of galaxies and not for light; the colours |
 | Eight famous galaxies | place, size, tilt, their own photographs | which edge is nearer, but for Andromeda, Triangulum and the Large Magellanic Cloud |
 | Other named galaxies (29,000) | place, size, tilt, type | the face: from far off a photograph of another galaxy of the same type, from near a model |

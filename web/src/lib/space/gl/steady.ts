@@ -93,6 +93,10 @@ export class Steady {
   rest(): void {
     this.was = null;
   }
+  /** Gathers anew without forgetting: what changed comes in softly, as each sample is laid over those before. */
+  again(): void {
+    this.stood = 0;
+  }
 
   /**
    * `fine` is the memory's share of the picture's width, `rough` that of each new sample. `near` is how far off the

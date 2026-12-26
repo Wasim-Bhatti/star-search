@@ -11,6 +11,7 @@
 import type { Source } from "../data";
 import { ARMS, armRadius, KLY_PER_KPC } from "./arms";
 import { dimming, dustAt, loadDust, TAPS } from "./dust";
+import { bringFine } from "./finedust";
 import { length, type Vec3 } from "./frame";
 import { MILKY_WAY } from "./gl/backdrop";
 import { Crowd, Dusty, Follower, inSight, limitFor } from "./gl/crowd";
@@ -95,6 +96,8 @@ export class Galactic {
   private readonly onStars: () => void;
   private stars: Follower | null = null;
   private readonly dusty: Dusty;
+  private readonly fine: () => Promise<void>;
+  private askedFine = false;
   get shelf(): Shelf | null {
     return this.stars?.shelf ?? null;
   }
@@ -108,6 +111,11 @@ export class Galactic {
     this.small = small;
     this.onReady = onReady;
     this.onStars = onStars;
+    this.fine = async () => {
+      this.milky.fine = await bringFine(gl, source);
+      this.steady.again();
+      onReady();
+    };
     void this.bring(gl, source, helper);
   }
   private async bring(gl: GL, source: Source, helper: Helper): Promise<void> {
@@ -157,6 +165,11 @@ export class Galactic {
     // What is near enough to shift: the gas round the eye when in the disc, or the whole galaxy from outside.
     const { eye } = v.look;
     const near = Math.max(150, Math.min(reach, 2500), Math.abs(eye[2]) * 0.6, 0.35 * (Math.hypot(eye[0] - MILKY_WAY.sunToCentre, eye[1]) - 50_000));
+    // The finer dust is 9 MB, so it is for those who are among it, and not on a phone.
+    if (!this.small && !this.askedFine && length(eye) < 9000) {
+      this.askedFine = true;
+      this.fine().catch((e: unknown) => console.warn("the finer dust is not here", e));
+    }
     this.milky.prepare();
     this.steady.draw(into, v, "", fine, 0.34, near, share, (nudge, shake) => this.milky.paint(v, nudge, shake, pixelAngle / fine, this.small ? 48 : 72));
   }

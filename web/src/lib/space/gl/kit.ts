@@ -198,3 +198,14 @@ float ridges(vec3 p, int octaves) {
   for (int i = 0; i < octaves; i++) { sum += size * (1.0 - abs(noise4(p).y * 2.0 - 1.0)); p = p * 2.03 + 11.7; size *= 0.5; }
   return sum;
 }`;
+
+/** A block of single bytes, smooth in between; all zero when none are given. */
+export function block(gl: GL, wide: number, high: number, bytes: Uint8Array | null): WebGLTexture {
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_3D, texture);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, wide, wide, high, 0, gl.RED, gl.UNSIGNED_BYTE, bytes);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+  for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE]] as const) gl.texParameteri(gl.TEXTURE_3D, name, value);
+  return texture;
+}

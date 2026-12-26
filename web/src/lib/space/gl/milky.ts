@@ -8,9 +8,11 @@
 //   adds the light of the stars it passes and takes away what the dust before them hides. So the dark
 //   rift in Cygnus is dark because there is dust there, and it moves when you fly past it.
 //   Within 9,800 light years of the Sun the dust is measured: Vergely and others (2022) worked out where
-//   it is from the reddening of 40 million stars (dust.ts). What is finer than their map, 65 light years,
-//   is added as threads that change no average, and what is coarser is left as measured, but for a quarter at most. Farther out nobody has such a map: there the dust and the
-//   young stars follow the arms that radio telescopes traced (arms.ts), and the clumps are invented.
+//   it is from the reddening of 40 million stars (dust.ts), and within 4,000 light years Edenhofer and
+//   others (2024) did so four times finer (finedust.ts). What is finer than the map at hand is added as
+//   threads that change no average, and what is coarser is left as measured, but for a quarter at most.
+//   Farther out nobody has such a map: there the dust and the young stars follow the arms that radio
+//   telescopes traced (arms.ts), and the clumps are invented.
 //   The stars' light is a smooth law, with measured sizes: a thin disc and a thick one (Juric and others
 //   2008), and the bar. It stands for the stars too faint to be drawn one by one.
 //   Dust also shines: it scatters the light that falls on it. That is why the space between bright places
@@ -20,9 +22,10 @@
 //   Lengths are in thousands of light years, with the Sun in the middle and x towards the galaxy's.
 import { ARM_MAP, armMap } from "../arms";
 import { DUST } from "../dust";
+import { FINE } from "../finedust";
 import { MILKY_WAY } from "./backdrop";
 import { bake, DISC_HALF, GRAIN, type Baked } from "./baked";
-import { bind, bytesTexture, Program, SCREEN_VERTEX, type GL } from "./kit";
+import { bind, block, bytesTexture, Program, SCREEN_VERTEX, type GL } from "./kit";
 import type { PointView } from "./points";
 
 const CENTRE = (MILKY_WAY.sunToCentre / 1000).toFixed(3);
@@ -47,9 +50,22 @@ vec2 measured(vec3 p) {
   return vec2(v * v * ${DEEP} * exp(-max(abs(p.z) - half_.z, 0.0) / 0.3), inside);
 }`;
 
+/** The same dust in finer steps near the Sun (finedust.ts): x as in \`measured\`, y how much of it counts, for a look this many thousand light years wide. */
+const FINER = `
+uniform highp sampler3D uFine; uniform float uFiner;
+vec2 sharper(vec3 p, float wide) {
+  vec3 q = p / vec3(${FINE.half.map((x) => (x / 1000).toFixed(5)).join(", ")});
+  // Both maps agree at the rim, but the threads we add do not, so the change is spread over the last tenth.
+  float share = uFiner * (1.0 - smoothstep(0.9, 1.0, max(max(abs(q.x), abs(q.y)), abs(q.z)))) * (1.0 - smoothstep(0.02, 0.06, wide));
+  if (share <= 0.0) return vec2(0.0);
+  float v = textureLod(uFine, q * vec3(${[FINE.wide, FINE.wide, FINE.high].map((n) => ((n - 1) / n / 2).toFixed(6)).join(", ")}) + 0.5, 0.0).r;
+  return vec2(v * v * ${(FINE.mostMagPerLy * 1000 * 0.921).toFixed(4)}, share);
+}`;
+
 const MILKY = `
 in vec2 vUv; out vec4 o;
 ${DUSTY}
+${FINER}
 uniform vec3 uEye, uRight, uUp, uAhead; uniform vec2 uFocal, uShift, uNudge; uniform float uShake, uPixelAngle, uStars, uRound; uniform sampler2D uDisc; uniform highp sampler3D uGrain; uniform float uStep; uniform int uSteps;
 void main() {
   vec3 d;
@@ -112,7 +128,10 @@ void main() {
       // What the map could have shown, 60 light years and up, we change by a quarter at most. Below that the threads are free,
       // and are divided by their mean, so that the dust of any one cloud stays as much as was measured.
       float close = 1.0 - smoothstep(0.02, 0.12, wide);
-      known.x *= exp(dot(large, vec2(0.2, 0.2)) + close * dot(small, vec2(2.6, 3.2)) - close * close * ${THREADS_MEAN});
+      // Where the finer map is, threads of that size are measured, and only the smallest are left to us.
+      vec2 sharp = sharper(p, wide);
+      close *= 1.0 - 0.7 * sharp.y;
+      known.x = mix(known.x, sharp.x, sharp.y) * exp((1.0 - sharp.y) * dot(large, vec2(0.2, 0.2)) + close * dot(small, vec2(2.6, 3.2)) - close * close * ${THREADS_MEAN});
       dust = mix(guess, known.x, known.y);
       // What it scatters: the light that comes to it from all round, a little bluer than it was.
       glow += dust * uStars * 0.42 * (0.7 * exp(-(r - 27.0) / 9.0) * vec3(0.72, 0.82, 1.0)) * rim;
@@ -135,6 +154,8 @@ export class Milky {
   private readonly arms: WebGLTexture;
   private readonly none: WebGLTexture;
   private dust: WebGLTexture | null = null;
+  /** The finer map near the Sun, once it is here. */
+  fine: WebGLTexture | null = null;
   private baked: Baked | null = null;
   private readonly across: number;
 
@@ -164,21 +185,10 @@ export class Milky {
     if (baked === null) return;
     const e = v.look.eye;
     this.program.use({
-      uGrain: bind(gl, 0, baked.grain, gl.TEXTURE_3D), uDust: bind(gl, 1, this.dust ?? this.none, gl.TEXTURE_3D), uDisc: bind(gl, 2, baked.disc), uStep: baked.step, uKnown: this.dust === null ? 0 : 1,
+      uGrain: bind(gl, 0, baked.grain, gl.TEXTURE_3D), uDust: bind(gl, 1, this.dust ?? this.none, gl.TEXTURE_3D), uDisc: bind(gl, 2, baked.disc), uFine: bind(gl, 3, this.fine ?? this.none, gl.TEXTURE_3D), uFiner: this.fine === null ? 0 : 1, uStep: baked.step, uKnown: this.dust === null ? 0 : 1,
       uEye: [e[0] / 1000, e[1] / 1000, e[2] / 1000], uRight: v.look.right, uUp: v.look.up, uAhead: v.look.ahead, uFocal: v.focal, uShift: v.shift,
       uNudge: nudge, uShake: shake, uPixelAngle: pixelAngle, uStars: 1, uSteps: steps, uRound: round ? 1 : 0,
     });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-}
-
-/** A block of single bytes, smooth in between. */
-export function block(gl: GL, wide: number, high: number, bytes: Uint8Array): WebGLTexture {
-  const texture = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_3D, texture);
-  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-  gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, wide, wide, high, 0, gl.RED, gl.UNSIGNED_BYTE, bytes);
-  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
-  for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE]] as const) gl.texParameteri(gl.TEXTURE_3D, name, value);
-  return texture;
 }

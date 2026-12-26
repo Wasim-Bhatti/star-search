@@ -216,6 +216,7 @@ nothing else changed.
 | 144 | `web/src/lib/space/gl/crowd.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; STUDY: "A little in each picture, the mouse first" | | Drawing only the front of a sorted list, and doing the rest of the sorting a slice at a time |
 | 145 | `web/src/lib/space/galaxies.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Fetching how a thing looks only when it would be more than a point; one number for each of a million things without a list |
 | 146 | `src/starsearch/mapdata/dustnear.py` and `tests/test_dustnear.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [dust-near.md](../data/sources/dust-near.md) | | Cutting a block into bricks, so that empty space costs nothing, and joining two maps without a seam |
+| 147 | `web/src/lib/space/finedust.ts` and `finedust.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [dust-near.md](../data/sources/dust-near.md) | | Laying a finer map over a wide one so that no edge shows; why a plain block can beat a table of bricks |
 
 Planned modules get a row when the package that writes them starts.
 
