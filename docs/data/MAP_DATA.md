@@ -474,6 +474,7 @@ Built by `python -m starsearch.mapdata.space --out ... --stars web/public/data/m
 
 - `space.json`: the layers and their counts, landmarks with all three coordinates, constellation figures as runs of our star numbers, credits.
 - `hot`, `clusters`, `globulars`, `galaxies` (`.bin`): 6 bytes an object, three little-endian 16-bit numbers. Longitude = (n + 0.5) / 65536 x 360. Latitude = n / 65535 x 180 - 90. Distance = 10^(1 + n / 65535 x 10) light years. `clusters`, `globulars` and `galaxies` are in the same order as the flat map's files, so `data/deep/names.json` names them too.
+- `far-stars/`: real stars of four other galaxies, each in a box of its own ([sources/far-stars.md](sources/far-stars.md)).
 - `shapes.bin`: 5 signed bytes per row of `galaxies`. The disc's axis (x, y, z, 127 = 1), 20 x log10(radius / 100 light years) or 0 where no size is listed, and 10 x type + stage. 11 is a faint round dwarf.
 - After both `deep` and `space`, run `python -m starsearch.mapdata.neighbours --data web/public/data --cache ...`: it adds the small galaxies near us at the end of `galaxies` and gives names to others ([sources/neighbours.md](sources/neighbours.md)).
 - `field.bin`, `field.json`: the pieces of the Hubble Ultra Deep Field, 9 little-endian 16-bit numbers each. `field.json` names the columns, their ranges and the credits.

@@ -216,6 +216,8 @@ nothing else changed.
 | 144 | `web/src/lib/space/gl/crowd.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; STUDY: "A little in each picture, the mouse first" | | Drawing only the front of a sorted list, and doing the rest of the sorting a slice at a time |
 | 145 | `web/src/lib/space/galaxies.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Fetching how a thing looks only when it would be more than a point; one number for each of a million things without a list |
 | 146 | `src/starsearch/mapdata/dustnear.py` and `tests/test_dustnear.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [dust-near.md](../data/sources/dust-near.md) | | Cutting a block into bricks, so that empty space costs nothing, and joining two maps without a seam |
+| 147 | `src/starsearch/mapdata/galaxystars.py` and `tests/test_galaxystars.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [far-stars.md](../data/sources/far-stars.md) | | Where a line of sight meets a leaning disc; how a beating star tells its distance; when a survey's edge would pass for the shape of a galaxy |
+| 148 | `src/starsearch/data/farstars.py`, `src/starsearch/mapdata/farnames.py` | PLUMBING | 2026-12-26 | Their headers | | Cutting a question so that a busy archive answers it |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -294,6 +296,8 @@ above.
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-26** `galaxystars.py` and its test, new: SUPPORTING (they decide where a star of another
+  galaxy is drawn). `farstars.py` and `farnames.py`, new: PLUMBING. Proposed by Claude; Wasim to confirm or raise.
 - **2026-12-26** `src/starsearch/data/surveys.py` is gone, with the files `cosmos.bin`, `quasars.bin` and
   three beside them: the galaxies in cubes (`galaxytiles.py`) took their place, and `galaxylists.py`
   asks the surveys now. The checks on those files moved to `test_galaxytiles.py`.

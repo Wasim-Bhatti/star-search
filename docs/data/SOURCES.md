@@ -53,6 +53,7 @@ checks. What the sky map needs from the data is in [MAP_DATA.md](MAP_DATA.md).
 | [dust-near.md](sources/dust-near.md) | The dust within 4,000 light years in finer steps (Edenhofer and others 2024) | Built 2026-12-26, for the page to read next |
 | [density.md](sources/density.md) | How crowded with galaxies each place is, and where nobody has looked: our own count of four surveys | In use since 2026-12-26 |
 | [star-tiles.md](sources/star-tiles.md) | Two million of Gaia's stars, cut into cubes of space | In use since 2026-12-26 |
+| [far-stars.md](sources/far-stars.md) | 484,000 real stars of Andromeda, Triangulum and both Magellanic Clouds (Gaia DR4), and 20 with a story | Built 2026-12-26, for the page to read next |
 | [far-planets.md](sources/far-planets.md) | 5,567 confirmed planets of 4,222 stars beyond our own list, from NASA's archive and five large papers | In use since 2026-12-26 |
 | [voids.md](sources/voids.md) | 809 voids between the galaxies | In use since 2026-12-26 |
 | [galaxy-shapes.md](sources/galaxy-shapes.md) | Measured size and tilt for 142,000 galaxies, and arms, bars and mergers (HyperLEDA, Siena Galaxy Atlas, Zoobot) | In use since 2026-12-26 |
