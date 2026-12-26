@@ -429,10 +429,15 @@ body:has(.space) {
   color: var(--aura);
   font-size: 0.8125rem;
 }
+.space__worldshead {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: var(--size-small);
+}
 .space__worlds {
   display: flex;
   flex-wrap: wrap;
-  margin: 0.75rem 0 0;
+  margin: 0;
 }
 .space__worlds button {
   flex: none;

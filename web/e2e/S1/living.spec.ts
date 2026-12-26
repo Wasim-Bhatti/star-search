@@ -32,6 +32,23 @@ test("Algol is two stars, and its light can be turned by hand", async ({ page })
   await expect(strip).toContainText("Baron et al. 2012");
 });
 
+test("a double star stays a double star, in flight and with the card shut", async ({ browser }) => {
+  // Until 2026-12-26 waking the pair began a flight, the flight hid the card, and the card put the pair to sleep: it blinked for ever.
+  // Every other test here asks for calm, where nothing flies, so none of them saw it.
+  test.setTimeout(240_000);
+  const page = await (await browser.newContext({ reducedMotion: "no-preference", viewport: { width: 900, height: 600 } })).newPage();
+  await open(page, "#star-234034", "Algol");
+  const strip = page.getByRole("region", { name: /light/i });
+  await expect(strip).toContainText("Two stars", { timeout: 60_000 });
+  // The strip shows on arrival. Arriving again and again would take it away and bring it back.
+  const gone = await strip.evaluate((el) => new Promise<boolean>((end) => {
+    const see = new MutationObserver(() => { if (!el.isConnected) end(true); });
+    see.observe(document.body, { childList: true, subtree: true });
+    setTimeout(() => end(false), 12_000);
+  }));
+  expect(gone).toBe(false);
+});
+
 test("a star with no known change has no strip", async ({ page }) => {
   await open(page, "#star-586693", "Sirius");
   await expect(page.getByText("What is measured here?")).toHaveCount(0);

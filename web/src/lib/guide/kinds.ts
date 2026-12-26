@@ -59,6 +59,7 @@ export function kindHere(r: Pick<Report, "target" | "heart">, w: World): string 
   if (t.kind === "sun") return "Sun-like star";
   if (t.kind === "star") return measured(w, t.row) ? kindOf(w.universe.starNumbers(t.row)) : null;
   if (t.kind === "planet") return planetKind(w.universe.planetsOf(t.row)[t.index]);
+  if (t.kind === "world") return planetKind(w.universe.hosts[t.host].planets[t.index]);
   if (t.kind === "body") return t.name === "Jupiter" || t.name === "Saturn" ? "giant planet" : t.name === "Uranus" || t.name === "Neptune" ? "between" : ["Mercury", "Venus", "Earth", "Mars"].includes(t.name) ? "rocky" : null;
   if (t.kind === "nebula") {
     const cloud = w.universe.cloud(t.index);
@@ -94,6 +95,9 @@ export function findOne(kind: string, w: World, not: Target | null, chance: numb
         if (planetKind(p) === kind) found.push({ kind: "planet", row, index });
       });
     }
+    u.hosts.forEach((h, host) => h.planets.forEach((p, index) => {
+      if (planetKind(p) === kind) found.push({ kind: "world", host, index });
+    }));
     return at(pick(found));
   }
   if (group === "Nebulae") {

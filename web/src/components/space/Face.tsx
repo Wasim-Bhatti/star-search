@@ -30,6 +30,7 @@ import { auraOf, css } from "./aura";
 import { Card } from "./Card";
 import { Crowd } from "./Crowd";
 import type { Journey } from "./journeys";
+import { useLife } from "./life";
 import { cardFor, countedFor, insideOf, isCluster, resolve, where, type DeepNames, type Names, type Ready } from "./look";
 import { OwnTable, type Opened } from "./OwnTable";
 import { isNew, markFar, markFound, markStop, useProgress } from "./progress";
@@ -107,6 +108,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
 
   const target = report?.target ?? null;
   const picked = report?.picked ?? null;
+  const alive = useLife(ready, target?.kind === "star" && report?.standing === false ? target.row : -1);
   useEffect(() => { if (picked !== null) { setTrip(null); setShut(false); setFresh(false); } }, [picked]);
   useEffect(() => {
     // A file may be dropped anywhere on the page.
@@ -128,10 +130,10 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
     const { landmarks } = ready.space.index;
     const { near } = ready.space.measured;
     const holes = near.map((s, i): Entry => ({ target: { kind: "landmark", index: landmarks.length - near.length + i }, label: s.name, note: `${s.feeds === null ? "sleeping " : ""}black hole, about ${formatLy(Number(s.ly.toPrecision(2)))} light years`, keys: keysFor(s.name, s.name.replace("Gaia ", ""), s.feeds?.also ?? "", "black hole"), rank: 10 }));
-    const worlds = BODIES.map((b): Entry => ({ target: { kind: "body", name: b.name }, label: b.name === "Moon" ? "The Moon" : b.name, note: b.name === "Pluto" ? "dwarf planet" : b.orbit === undefined ? "planet of the Sun" : b.name === "Moon" ? "our moon" : `moon of ${b.orbit.of}`, keys: keysFor(b.name), rank: -40 }));
+    const worlds = BODIES.map((b): Entry => ({ target: { kind: "body", name: b.name }, label: b.name === "Moon" ? "The Moon" : b.name, note: b.name === "Pluto" ? "dwarf planet" : b.orbit === undefined ? "planet of the Sun" : b.name === "Moon" ? "our moon" : `moon of ${b.orbit.of}`, keys: keysFor(b.name, b.orbit === undefined && b.name !== "Pluto" ? "planet" : ""), rank: -40 }));
     const sun: Entry = { target: { kind: "body", name: "Sun" }, label: "The Sun", note: "our own star", keys: keysFor("Sun"), rank: -40 };
     const wholes = (Object.keys(SCENES3) as SceneId[]).map((id): Entry => ({ target: { kind: "scene", id }, label: SCENES3[id].name, note: "a wide view", keys: keysFor(SCENES3[id].name, SCENES3[id].name.replace(/^(The|Our) /, ""), id === "deep" ? "Hubble Ultra Deep Field" : ""), rank: 0 }));
-    const entries = [sun, ...worlds, ...await buildEntries(ready.stars, deep, ready.planets), ...holes, ...wholes, ...hostEntries(ready.universe.hosts), ...voidEntries(ready.universe.voids)];
+    const entries = [sun, ...worlds, ...await buildEntries(ready.stars, deep, ready.planets, true), ...holes, ...wholes, ...hostEntries(ready.universe.hosts), ...voidEntries(ready.universe.voids)];
     if (guide === null) return entries;
     const space = fetchSource(SPACE_BASE);
     const more = await Promise.all([loadCloudEntries(space), loadAbroad(space, landmarks)].map((list) => list.catch(() => []))); // the rest can be found without them
@@ -151,7 +153,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
     if (t.kind === "landmark") hop({ kind: "mark", index: t.index });
     else if (t.kind === "deep") hop({ kind: "deep", layer: t.layer, index: t.index });
     else if (t.kind === "body" && t.name === "Sun") hop({ kind: "sun" });
-    else if (t.kind === "nebula" || t.kind === "void" || t.kind === "listed" || t.kind === "host" || t.kind === "world" || t.kind === "body" || t.kind === "scene") hop(t);
+    else if (t.kind === "nebula" || t.kind === "void" || t.kind === "listed" || t.kind === "planet" || t.kind === "host" || t.kind === "world" || t.kind === "body" || t.kind === "scene") hop(t);
     else if (ready !== null && ready.stars.derived.distLy[t.row] > 0) hop({ kind: "star", row: t.row });
     else onProblem("Nobody knows how far away that star is, so it has no place in this view. You can find it on the flat map.");
   };
@@ -309,7 +311,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
           </div>
         </section>
       ) : showPanel || shut || card === null || ready === null || report === null || shown === null ? null : (
-        <Card key={near ? "near" : "far"} ready={ready} report={report} shown={shown} card={card} layers={layers} list={list} stories={stories} counted={counted} own={own} science={science} more={more} onMore={setMore}
+        <Card key={near ? "near" : "far"} ready={ready} report={report} shown={shown} card={card} layers={layers} alive={alive} list={list} stories={stories} counted={counted} own={own} science={science} more={more} onMore={setMore}
           onScience={() => setScience(true)} go={go} onClose={() => { setShut(true); universe?.pick(null); }}>{more ? tabs(false) : null}</Card>
       )}
 

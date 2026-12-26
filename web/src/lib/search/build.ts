@@ -11,8 +11,11 @@ import { keysFor, type Entry } from "./search";
 
 const about = (ly: number): string => `${formatLy(Number(ly.toPrecision(2)))} light years`;
 
-/** `planets` may be null (not loaded, or not there): stars are then found by their own names only. */
-export async function buildEntries(stars: Catalogue, deep: DeepSky | null, planets: Planets | null = null): Promise<Entry[]> {
+/** Whoever knows no planet by name can still ask for one. */
+const ANY_PLANET = ["exoplanet", "planet of another star"];
+
+/** `planets` may be null (not loaded, or not there): stars are then found by their own names only. `apart` gives each planet its own line, for a view that can go to one. */
+export async function buildEntries(stars: Catalogue, deep: DeepSky | null, planets: Planets | null = null, apart = false): Promise<Entry[]> {
   await stars.loadColumns(["hip", "hd", "tic_id"]);
   const text = await stars.text();
   const hip = stars.column("hip");
@@ -33,10 +36,11 @@ export async function buildEntries(stars: Catalogue, deep: DeepSky | null, plane
       keys: keysFor(
         label, text.name[row], hip[row] > 0 ? `HIP ${hip[row]}` : "", hd[row] > 0 ? `HD ${hd[row]}` : "",
         tic[row] === tic[row] ? `TIC ${tic[row]}` : "", text.gaia_dr3[row] === "" ? "" : `Gaia DR3 ${text.gaia_dr3[row]}`,
-        ...around.map((p) => p.name), // "TRAPPIST-1 e" finds its star, and so does the part before the letter
+        ...(apart ? [] : around.map((p) => p.name)), // "TRAPPIST-1 e" finds its star, and so does the part before the letter
       ),
       rank: (text.proper[row] === "" ? 20 : 0) + mag[row],
     });
+    if (apart) around.forEach((p, index) => out.push({ target: { kind: "planet", row, index }, label: p.name, note: `planet of ${label}, ${about(ly)}`, keys: keysFor(p.name, ...ANY_PLANET), rank: 40 + Math.min(9, ly / 100) }));
   }
   if (deep === null) return out;
   deep.index.landmarks.forEach((m, index) => {
@@ -61,7 +65,7 @@ export function hostEntries(hosts: readonly Host[]): Entry[] {
     const [many, ly] = [h.planets.length, about(h.ly)];
     return [
       { target: { kind: "host", index: host }, label: h.name, note: `star with ${many === 1 ? "a planet" : `${many} planets`}, ${ly}`, keys: keysFor(h.name), rank: 45 - Math.min(many, 8) },
-      ...h.planets.map((p, index): Entry => ({ target: { kind: "world", host, index }, label: p.name, note: `planet of ${h.name}, ${ly}`, keys: keysFor(p.name), rank: 50 })),
+      ...h.planets.map((p, index): Entry => ({ target: { kind: "world", host, index }, label: p.name, note: `planet of ${h.name}, ${ly}`, keys: keysFor(p.name, ...ANY_PLANET), rank: 50 })),
     ];
   });
 }

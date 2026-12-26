@@ -16,6 +16,7 @@ import { findOne, kindHere, KINDS } from "./kinds";
 import { EMPTY, readLogbook, writeLogbook } from "./logbook";
 import { doneNow, MISSIONS, sunToMoon } from "./missions";
 import { apartWords, around, nearest } from "./near";
+import { wonderAt } from "./wonders";
 import { withNicknames } from "./nicknames";
 import { find, keysFor } from "../search";
 import { apart, nextQuestion, TOPICS } from "./quiz";
@@ -168,6 +169,12 @@ describe("kinds", () => {
       expect(one, k.name).not.toBeNull();
       if (k.id !== "galaxy heart") expect(kindHere(report(one!.target), w), `${k.name}: ${JSON.stringify(one)}`).toBe(k.id);
     }
+  });
+  it("know the planets of far stars as well as those of near ones", () => {
+    const host = w.universe.hosts.findIndex((h) => h.name === "HD 209458");
+    expect(kindHere(report({ kind: "world", host, index: 0 }), w)).toBe("hot giant");
+    expect(wonderAt("HD 209458 b", w)).toEqual({ kind: "world", host, index: 0 });
+    expect(wonderAt("TRAPPIST-1 e", w)).toMatchObject({ kind: "planet" });
   });
   it("are told from measurements only", () => {
     expect(kindHere(report(star("Betelgeuse")), w)).toBe("supergiant");

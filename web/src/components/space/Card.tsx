@@ -18,6 +18,7 @@ import type { Stories } from "../../lib/space/stories";
 import { ours } from "../../lib/guide/progress";
 import { Icon, PillButton, RoundButton } from "../frame";
 import type { Card as Words, insideCard } from "./facts";
+import type { Alive } from "./life";
 import type { Ready } from "./look";
 import type { Opened } from "./OwnTable";
 import { useProgress } from "./progress";
@@ -29,12 +30,12 @@ const LightStrip = lazy(() => import("./LightStrip"));
 
 type Props = {
   readonly ready: Ready; readonly report: Report; /** What the card is about: what is picked, or else what we look at. */ readonly shown: Target; readonly card: Words;
-  readonly layers: ReturnType<typeof insideCard> | null; readonly list: readonly Reading[]; readonly stories: Stories; readonly counted: string | null; readonly own: Opened | null;
+  readonly layers: ReturnType<typeof insideCard> | null; readonly alive: Alive | null; readonly list: readonly Reading[]; readonly stories: Stories; readonly counted: string | null; readonly own: Opened | null;
   readonly science: boolean; readonly onScience: () => void; readonly go: (t: Target) => void; readonly onClose: () => void;
   readonly more: boolean; readonly onMore: (more: boolean) => void; /** The tabs of the guide, once it has come. */ readonly children: React.ReactNode;
 };
 
-export function Card({ ready, report, shown, card, layers, list, stories, counted, own, science, onScience, go, onClose, more, onMore, children }: Props) {
+export function Card({ ready, report, shown, card, layers, alive, list, stories, counted, own, science, onScience, go, onClose, more, onMore, children }: Props) {
   const u = ready.universe;
   const { target, picked } = report;
   const [cloudy, setCloudy] = useState(u.cloudy);
@@ -83,7 +84,7 @@ export function Card({ ready, report, shown, card, layers, list, stories, counte
             <dl className="space__cells">{ownRow.table.columns.slice(0, 40).map((c, i) => <div key={i}><dt>{c.name}{c.unit !== "" ? ` (${c.unit})` : ""}</dt><dd>{c.text?.[ownRow.row] ?? c.numbers?.[ownRow.row]?.toString() ?? ""}</dd></div>)}</dl>
           ) : report.standing && picked === null ? null : <Readings list={list} />}
           {settled ? <PlanetButtons ready={ready} current={target} go={go} /> : null}
-          {settled && target.kind === "star" && !report.standing ? <Suspense fallback={null}><LightStrip universe={u} stars={ready.stars} source={ready.source} row={target.row} /></Suspense> : null}
+          {settled && alive !== null ? <Suspense fallback={null}><LightStrip universe={u} alive={alive} /></Suspense> : null}
           {layers === null && !report.standing ? <Wonders key={card.title} name={card.title} stories={stories} counted={counted} nth={nth} /> : null}
           {report.standing && picked === null ? <p className="space__honest">Each star is where you would see it from here, and as bright. The band of light behind them is made stronger than your eyes could see it.</p> : null}
           {settled && target.kind === "scene" && target.id === "web" ? <WebKey universe={u} /> : null}
@@ -115,11 +116,14 @@ function PlanetButtons({ ready, current, go }: { ready: Ready; current: Target; 
   const star: Target = ours ? { kind: "star", row: current.row } : { kind: "host", index: current.kind === "host" ? current.index : current.host };
   const world = (index: number): Target => (star.kind === "star" ? { kind: "planet", row: star.row, index } : { kind: "world", host: (star as { index: number }).index, index });
   return (
-    <div className="space__worlds" role="group" aria-label="Its planets">
-      <button type="button" aria-pressed={sameTarget(current, star)} onClick={() => go(star)}>Star</button>
-      {planets.map((p, index) => (
-        <button key={p.name} type="button" aria-pressed={sameTarget(current, world(index))} onClick={() => go(world(index))}>{p.name.split(" ").at(-1)}</button>
-      ))}
-    </div>
+    <>
+      <p className="space__worldshead">{planets.length === 1 ? "One known planet goes round this star" : `${planets.length} known planets go round this star`}</p>
+      <div className="space__worlds" role="group" aria-label="Its planets">
+        <button type="button" aria-pressed={sameTarget(current, star)} onClick={() => go(star)}>Star</button>
+        {planets.map((p, index) => (
+          <button key={p.name} type="button" aria-pressed={sameTarget(current, world(index))} onClick={() => go(world(index))}>{p.name.split(" ").at(-1)}</button>
+        ))}
+      </div>
+    </>
   );
 }

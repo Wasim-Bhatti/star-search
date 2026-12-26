@@ -63,6 +63,7 @@ export function SpaceApp() {
         return;
       }
       const u = universe;
+      if (import.meta.env.MODE === "look") Object.assign(window, { universe: u }); // for scripts/glitches.mjs; no other build has this line
       u.onReport = setReport;
       u.source = fetchSource(SPACE_BASE);
       u.bringField = () => loadField(fetchSource(SPACE_BASE));

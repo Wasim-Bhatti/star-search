@@ -37,6 +37,14 @@ describe("finding", () => {
     expect(names(list, "77")).toEqual(["HIP 77"]);
   });
   it("finds a star by one of its planets", () => expect(names(list, "trappist-1 e")).toEqual(["TRAPPIST-1"]));
+  it("offers planets to somebody who knows none by name, and a planet by its own name", () => {
+    const worlds: Entry[] = [
+      { target: { kind: "planet", row: 1, index: 3 }, label: "TRAPPIST-1 e", note: "", keys: keysFor("TRAPPIST-1 e", "exoplanet"), rank: 40 },
+      { target: { kind: "world", host: 1, index: 0 }, label: "Kepler-16 b", note: "", keys: keysFor("Kepler-16 b", "exoplanet"), rank: 50 },
+    ];
+    expect(names(worlds, "exoplanet")).toEqual(["TRAPPIST-1 e", "Kepler-16 b"]);
+    expect(names(worlds, "kepler 16b")).toEqual(["Kepler-16 b"]);
+  });
   it("offers nothing for nothing, and nothing for a name we do not hold", () => {
     expect(names(list, "  ")).toEqual([]);
     expect(names(list, "'")).toEqual([]);

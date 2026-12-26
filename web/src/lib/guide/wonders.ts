@@ -16,10 +16,11 @@ import type { Stories } from "../space/stories";
 import { bodyNamed } from "../space/worlds";
 import type { World } from "./subject";
 
-export type Chapter = { readonly id: "worlds" | "stars" | "families" | "clouds" | "holes" | "galaxies"; readonly name: string; readonly line: string };
+export type Chapter = { readonly id: "worlds" | "stars" | "planets" | "families" | "clouds" | "holes" | "galaxies"; readonly name: string; readonly line: string };
 export const CHAPTERS: readonly Chapter[] = [
   { id: "worlds", name: "Round our own Sun", line: "The Sun, its planets and their moons." },
   { id: "stars", name: "Other suns", line: "Stars with a name and a story." },
+  { id: "planets", name: "Worlds of other suns", line: "Planets that go round other stars." },
   { id: "families", name: "Families of stars", line: "Stars that were born together and stay together." },
   { id: "clouds", name: "Clouds that shine", line: "Where stars begin, and what they leave behind." },
   { id: "holes", name: "What gives no light", line: "Black holes, found by what they do to their neighbours." },
@@ -49,11 +50,26 @@ export function wonderAt(name: string, w: World): Target | null {
   // Some wonders have only the name of a survey, such as TRAPPIST-1: those stand in the second list.
   const own = w.names?.proper.indexOf(name) ?? -1;
   const row = own >= 0 ? own : w.names?.name.indexOf(name) ?? -1;
-  return row >= 0 && w.stars.derived.distLy[row] > 0 ? { kind: "star", row } : null;
+  return row >= 0 && w.stars.derived.distLy[row] > 0 ? { kind: "star", row } : planetNamed(name, w);
+}
+
+/** A planet of another star by its name, such as "51 Pegasi b": the near ones stand with our own stars, the rest in the long list. */
+function planetNamed(name: string, w: World): Target | null {
+  for (const [id, planets] of w.planets ?? []) {
+    const index = planets.findIndex((p) => p.name === name);
+    if (index < 0) continue;
+    const row = w.stars.column("star_id").indexOf(id);
+    return row < 0 ? null : { kind: "planet", row, index };
+  }
+  for (const [host, h] of w.universe.hosts.entries()) {
+    const index = h.planets.findIndex((p) => p.name === name);
+    if (index >= 0) return { kind: "world", host, index };
+  }
+  return null;
 }
 
 const chapterOf = (t: Target, name: string, w: World): Chapter["id"] =>
-  Object.hasOwn(HEARTS, name) || w.universe.sleeper(t) !== null ? "holes" : t.kind === "sun" || t.kind === "body" ? "worlds" : t.kind === "star" ? "stars" : t.kind === "nebula" ? "clouds"
+  Object.hasOwn(HEARTS, name) || w.universe.sleeper(t) !== null ? "holes" : t.kind === "sun" || t.kind === "body" ? "worlds" : t.kind === "star" ? "stars" : t.kind === "planet" || t.kind === "world" ? "planets" : t.kind === "nebula" ? "clouds"
     : t.kind === "mark" && w.universe.clusterRow(t.index) !== null ? "families" : "galaxies";
 /** A fact that does not give the name away: none of the name's own words stand in it. */
 function riddleOf(name: string, facts: readonly { readonly says: string }[]): string {

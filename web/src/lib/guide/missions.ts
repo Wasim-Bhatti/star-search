@@ -62,7 +62,7 @@ export const MISSIONS: readonly Mission[] = [
   {
     id: "another-earth", name: "A planet like ours in size", ask: "Find a planet of another star that is about as wide as the Earth.", hint: "TRAPPIST-1 has seven planets, and most of them will do.",
     learnt: "Its width is known because it passes in front of its star and dims it a little each time. Nobody has seen its face, and for most such planets nobody knows whether they have air.",
-    refs: ["exoplanets"], done: ({ report: r, world: w }) => { const n = numbersOf(r.target, w).radiusEarths; return there(r) && r.target.kind === "planet" && n > 0.8 && n < 1.25; },
+    refs: ["exoplanets"], done: ({ report: r, world: w }) => { const n = numbersOf(r.target, w).radiusEarths; return there(r) && (r.target.kind === "planet" || r.target.kind === "world") && n > 0.8 && n < 1.25; },
   },
   {
     id: "look-home", name: "Look back at the Sun", ask: "Stand on another star, more than 10 light years away, and look at its sky.", hint: "Fly to a star and press \"See the sky from here\".",
