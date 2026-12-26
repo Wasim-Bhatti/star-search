@@ -1,0 +1,264 @@
+// Study tier: SUPPORTING
+//
+// What lies over the picture: the search and the menu at the top, the card, the depth rail, the dock with
+// the way on, and a journey while one is under way.
+//
+// Approach and trade-offs:
+//   The picture is the page, so each thing here has to earn its place on it. One button is lit at a
+//   time, and it always leads on: to the next wonder, or to the next stop. What used to be a row of
+//   buttons (journeys, tonight, the logbook) is one Atlas; what only makes sense in some
+//   places (the clock, the constellations) is there only in those places; what is for experts
+//   (the science view, the flat map, a table of one's own) is in the menu, in full. On a journey all
+//   of it steps back. Both ways of reading, simple and scientific, look at the same numbers, so a
+//   figure cannot say one thing here and another there.
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type RefObject } from "react";
+import { fetchSource } from "../../lib/data";
+import type { DeepSky } from "../../lib/deep";
+import { formatLy } from "../../lib/render";
+import { buildEntries, keysFor, type Entry } from "../../lib/search";
+import type { Stories } from "../../lib/space/stories";
+import { SCENES3, type Report, type SceneId, type Target } from "../../lib/space/engine";
+import { BODIES } from "../../lib/space/worlds";
+import { SPACE_BASE } from "../../lib/space/universe";
+import { nextWonder, wondersOf } from "../../lib/guide/wonders";
+import { Icon, PillButton, RoundButton } from "../frame";
+import { SearchBox } from "../search/SearchBox";
+import { auraOf, css } from "./aura";
+import { Card } from "./Card";
+import type { Journey } from "./journeys";
+import { cardFor, countedFor, insideOf, resolve, where, type DeepNames, type Names, type Ready } from "./look";
+import { OwnTable, type Opened } from "./OwnTable";
+import { isNew, markFar, markFound, markStop, useProgress } from "./progress";
+import { Rail } from "./Rail";
+import { readings } from "./readings";
+import type { Guide } from "./SpaceApp";
+import { dateOf, Timeline } from "./Timeline";
+import { Voyage } from "./Voyage";
+
+const StarPanel = lazy(() => import("../panel").then((p) => ({ default: p.StarPanel })));
+const popover = { popover: "auto" } as Record<string, string>;
+const opens = (id: string) => ({ popoverTarget: id }) as Record<string, string>;
+const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+/** Is anything that the clock moves in view? */
+const inSolarSystem = (r: Report): boolean => r.stage === "off" && !r.flying && r.fromSunLy < 0.02 && (r.standing || r.reachLy < 0.02);
+/** The figures on the sky mean something among the near stars, and from the ground of any world or star. */
+const hasFigures = (r: Report): boolean => r.standing || r.target.kind === "star" || (r.target.kind === "scene" && (r.target.id === "neighbours" || r.target.id === "sky"));
+
+type Props = {
+  readonly ready: Ready | null; readonly report: Report | null; readonly names: Names | null; readonly deep: DeepSky | null; readonly deepNames: DeepNames | null;
+  readonly stories: Stories; readonly guide: Guide | null; readonly canvas: RefObject<HTMLCanvasElement | null>;
+  /** True when the address asked for a place. */ readonly sent: boolean; readonly onProblem: (words: string) => void;
+};
+
+export default function Face({ ready, report, names, deep, deepNames, stories, guide, canvas, sent, onProblem }: Props) {
+  const [science, setScience] = useState(false);
+  const [figures, setFigures] = useState(false);
+  const [trip, setTrip] = useState<{ journey: Journey; at: number } | null>(null);
+  const [shut, setShut] = useState(false);
+  const [more, setMore] = useState(false);
+  const [clock, setClock] = useState(false);
+  const [own, setOwn] = useState<Opened | null>(null);
+  const [dropped, setDropped] = useState<File | null>(null);
+  const [atlas, setAtlas] = useState(false);
+  const [tab, setTab] = useState("wonders");
+  const [fresh, setFresh] = useState(isNew); // decided once: finding something must not take the greeting away
+  const { found } = useProgress();
+  const universe = ready?.universe ?? null;
+
+  const go = useCallback((t: Target, stand = false) => {
+    if (universe === null) return;
+    setShut(false);
+    setFresh(false);
+    universe.go(t);
+    if (stand) universe.stand(true);
+  }, [universe]);
+  const showFigures = useCallback((on: boolean) => {
+    setFigures(on);
+    universe?.setFigures(on);
+  }, [universe]);
+  /** Leaves whatever is open, and goes. */
+  const hop = useCallback((t: Target) => {
+    setTrip(null);
+    document.querySelector<HTMLElement>(".space [popover]:popover-open")?.hidePopover();
+    go(t);
+  }, [go]);
+  const visit = (journey: Journey, at: number) => {
+    if (ready === null) return;
+    document.querySelector<HTMLElement>(".space [popover]:popover-open")?.hidePopover();
+    setTrip({ journey, at });
+    setFresh(false);
+    if (at >= 0) markStop(journey.id, at + 1);
+    const stop = journey.stops[at];
+    if (stop === undefined) return; // the title and the end stay where they are
+    showFigures(stop.stand === true);
+    const t = resolve(stop, ready);
+    if (t !== null) go(t, stop.stand);
+  };
+  const openAtlas = (at: string) => {
+    setTab(at);
+    document.getElementById("atlas")?.showPopover();
+  };
+
+  const target = report?.target ?? null;
+  const picked = report?.picked ?? null;
+  useEffect(() => { if (picked !== null) { setTrip(null); setShut(false); setFresh(false); } }, [picked]);
+  useEffect(() => {
+    // A file may be dropped anywhere on the page.
+    const over = (e: DragEvent) => e.preventDefault();
+    const drop = (e: DragEvent) => {
+      e.preventDefault();
+      const file = e.dataTransfer?.files[0];
+      if (file === undefined) return;
+      setDropped(file);
+      document.getElementById("own-table")?.showPopover();
+    };
+    window.addEventListener("dragover", over);
+    window.addEventListener("drop", drop);
+    return () => { window.removeEventListener("dragover", over); window.removeEventListener("drop", drop); };
+  }, []);
+
+  const load = useCallback(async () => {
+    if (ready === null) return new Promise<never>(() => undefined); // still loading: a new `load` follows when it is ready
+    const { landmarks } = ready.space.index;
+    const { near } = ready.space.measured;
+    const holes = near.map((s, i): Entry => ({ target: { kind: "landmark", index: landmarks.length - near.length + i }, label: s.name, note: `${s.feeds === null ? "sleeping " : ""}black hole, about ${formatLy(Number(s.ly.toPrecision(2)))} light years`, keys: keysFor(s.name, s.name.replace("Gaia ", ""), s.feeds?.also ?? "", "black hole"), rank: 10 }));
+    const worlds = BODIES.map((b): Entry => ({ target: { kind: "body", name: b.name }, label: b.name === "Moon" ? "The Moon" : b.name, note: b.name === "Pluto" ? "dwarf planet" : b.orbit === undefined ? "planet of the Sun" : b.name === "Moon" ? "our moon" : `moon of ${b.orbit.of}`, keys: keysFor(b.name), rank: -40 }));
+    const sun: Entry = { target: { kind: "body", name: "Sun" }, label: "The Sun", note: "our own star", keys: keysFor("Sun"), rank: -40 };
+    const wholes = (Object.keys(SCENES3) as SceneId[]).map((id): Entry => ({ target: { kind: "scene", id }, label: SCENES3[id].name, note: "a wide view", keys: keysFor(SCENES3[id].name, SCENES3[id].name.replace(/^(The|Our) /, ""), id === "deep" ? "Hubble Ultra Deep Field" : ""), rank: 0 }));
+    const entries = [sun, ...worlds, ...await buildEntries(ready.stars, deep, ready.planets), ...holes, ...wholes];
+    if (guide === null) return entries;
+    const clouds = await guide.loadCloudEntries(fetchSource(SPACE_BASE)).catch(() => []); // the rest can be found without them
+    const all = [...entries, ...clouds];
+    return guide.knownThings(guide.guideSource).then((known) => guide.withNicknames(all, known, { stars: ready.stars, deepNames }), () => all);
+  }, [ready, deep, deepNames, guide]);
+  const choose = (entry: Entry) => {
+    const t = entry.target;
+    if (t.kind === "landmark") hop({ kind: "mark", index: t.index });
+    else if (t.kind === "deep") hop({ kind: "deep", layer: t.layer, index: t.index });
+    else if (t.kind === "body" && t.name === "Sun") hop({ kind: "sun" });
+    else if (t.kind === "nebula" || t.kind === "body" || t.kind === "scene") hop(t);
+    else if (ready !== null && ready.stars.derived.distLy[t.row] > 0) hop({ kind: "star", row: t.row });
+    else onProblem("Nobody knows how far away that star is, so it has no place in this view. You can find it on the flat map.");
+  };
+
+  /** The card is about what you have picked, or else about what you look at. */
+  const shown = picked ?? target;
+  const near = report?.heart === "near" && picked === null;
+  const [pairs, setPairs] = useState(false);
+  useEffect(() => {
+    if (ready === null || guide === null) return;
+    let live = true;
+    ready.stars.loadColumns(guide.PAIR_COLUMNS).then(() => { if (live) setPairs(true); }, (e: unknown) => console.warn("double stars keep the card of one", e));
+    return () => { live = false; };
+  }, [ready, guide]);
+  const loaded = report?.loaded;
+  const card = useMemo(() => {
+    if (ready === null || shown === null) return null;
+    const one = cardFor(shown, ready, names, deepNames, near);
+    return shown.kind === "star" && !near && pairs && guide !== null && ready.universe.sleeper(shown) === null ? guide.pairCard(one, ready.stars, shown.row) : one;
+  }, [ready, shown, names, deepNames, near, loaded, pairs, guide]);
+  const counted = useMemo(() => (ready === null || shown === null || near ? null : countedFor(shown, ready)), [ready, shown, near, loaded]);
+  const list = useMemo(() => (ready === null || shown === null ? [] : readings(shown, ready.universe, ready.stars, ready.universe.days, near)), [ready, shown, near, loaded]);
+  const aura = useMemo(() => (universe === null || shown === null ? null : css(auraOf(shown, universe, near))), [universe, shown, near, loaded]);
+  const world = useMemo(() => (ready === null ? null : { ...ready, names, deepNames }), [ready, names, deepNames]);
+  const wonders = useMemo(() => (world === null || names === null || stories.size === 0 ? [] : wondersOf(stories, world)), [world, names, stories, loaded]);
+
+  const there = report !== null && !report.flying && picked === null;
+  const title = card?.title ?? null;
+  useEffect(() => {
+    if (!there || report === null) return;
+    markFar(report.fromSunLy);
+    if (title !== null && stories.has(title)) markFound(title);
+  }, [there, title, stories, report?.fromSunLy]);
+
+  const greeting = fresh && !sent && trip === null && report !== null;
+  const next = wonders.length === 0 || report === null ? null : nextWonder(wonders, new Set(found), report.fromSunLy, title);
+  const starRow = shown !== null && (shown.kind === "star" || shown.kind === "planet") ? shown.row : -1;
+  const layers = ready !== null && report?.inside === true && picked === null ? insideOf(ready, target!, title ?? "") : null;
+  const showPanel = science && starRow >= 0 && !shut && trip === null;
+  useEffect(() => {
+    const panel = showPanel ? document.querySelector(".space .star-panel") : null;
+    universe?.covered(panel === null ? 0 : panel.getBoundingClientRect().width);
+  });
+  const solar = report !== null && inSolarSystem(report);
+  const timing = solar && (clock || report?.clock.live === false);
+  const tabs = (plain: boolean) => (guide !== null && world !== null && report !== null && shown !== null && layers === null && !near && !report.standing
+    ? <guide.CardTabs plain={plain} world={world} target={shown} title={title ?? ""} go={hop} report={report} /> : null);
+
+  return (
+    <div className="face" data-panel={showPanel ? "open" : "closed"} data-voyage={trip !== null || undefined} style={aura === null ? undefined : { "--aura": aura } as React.CSSProperties}>
+      <header className="space__top">
+        <div className="search" role="search">
+          <RoundButton className="search__open" label="Find something" {...opens("search-field")}><Icon name="search" /></RoundButton>
+          <div id="search-field" className="search__field" {...popover}
+            onToggle={(e) => { if (e.newState === "open") e.currentTarget.querySelector("input")?.focus(); }}>
+            <SearchBox load={load} onChoose={choose} />
+          </div>
+        </div>
+        <nav aria-label="More about Star Search">
+          <RoundButton label="Menu" {...opens("space-links")}><Icon name="menu" /></RoundButton>
+          <div id="space-links" className="space__links" {...popover}>
+            <button type="button" aria-pressed={science} onClick={() => { setScience(!science); setShut(false); }}>Science view <span>{science ? "on" : "off"}</span></button>
+            <a href={starRow >= 0 && ready !== null ? `/map#star=${ready.stars.column("star_id")[starRow]}` : "/map"}>See it in 2D, on the flat map</a>
+            <button type="button" {...opens("own-table")}>Open your own table</button>
+            <a href="/how-it-works">How it works</a>
+            <a href="/about-the-data">About the data</a>
+            <a href="/how-accurate">How accurate is it?</a>
+          </div>
+        </nav>
+        <div id="own-table" className="space__own" {...popover}><OwnTable universe={universe} dropped={dropped} onOpened={setOwn} /></div>
+      </header>
+
+      {trip !== null ? (
+        <Voyage journey={trip.journey} at={trip.at} flying={report?.flying === true} onStep={(at) => visit(trip.journey, at)} onLeave={() => setTrip(null)} onOthers={() => { setTrip(null); openAtlas("journeys"); }} />
+      ) : greeting ? (
+        <section className="greet" aria-label="Welcome">
+          <h2>This is home.</h2>
+          <p>Everything else is farther away. Each star, planet and galaxy here stands where astronomers have measured it.</p>
+          <div className="space__acts">
+            <PillButton className="pill--go" onClick={() => { void import("./journeys").then(({ JOURNEYS }) => visit(JOURNEYS[0], -1)); }}>Take me to the edge <Icon name="go" /></PillButton>
+            <PillButton onClick={() => setFresh(false)}>Look around by myself</PillButton>
+          </div>
+        </section>
+      ) : showPanel || shut || card === null || ready === null || report === null || shown === null ? null : (
+        <Card key={near ? "near" : "far"} ready={ready} report={report} shown={shown} card={card} layers={layers} list={list} stories={stories} counted={counted} own={own} science={science} more={more} onMore={setMore}
+          onScience={() => setScience(true)} go={go} onClose={() => { setShut(true); universe?.pick(null); }}>{more ? tabs(false) : null}</Card>
+      )}
+
+      {showPanel && ready !== null ? (
+        <Suspense fallback={null}>
+          <StarPanel stars={ready.stars} source={ready.source} row={starRow} onClose={() => setShut(true)} returnFocus={canvas}
+            alike={null} onAlike={(a) => a !== null && a.rows.length > 0 && go({ kind: "star", row: a.rows[0] })} onChoose={(row) => go({ kind: "star", row })} onCompare={() => undefined}>{tabs(true)}</StarPanel>
+        </Suspense>
+      ) : null}
+
+      {report === null || trip !== null ? null : <Rail fromSunLy={report.fromSunLy} go={hop} />}
+      <footer className="space__foot">
+        {trip !== null ? null : (
+          <aside aria-label="Lock and time" className="space__aids">
+            {ready !== null && report !== null && !report.lock.on && report.lock.target.kind !== "scene" && !report.standing && !report.flying && report.stage === "off"
+              ? <PillButton onClick={() => ready.universe.lockOn()} aria-keyshortcuts="F"><Icon name="lock" /> Lock on {ready.universe.nameOf(report.lock.target) || "it"} again</PillButton> : null}
+            {timing && universe !== null && report !== null ? <Timeline universe={universe} clock={report.clock} /> : null}
+          </aside>
+        )}
+        {trip !== null || greeting ? null : (
+          <div className="dock">
+            {next !== null ? <PillButton className="pill--go" onClick={() => hop(next.target)}>Next wonder <Icon name="go" /></PillButton> : null}
+            <PillButton {...opens("atlas")}><Icon name="atlas" /> Atlas</PillButton>
+            {shut && title !== null && target !== null ? <RoundButton label={`About ${title}`} onClick={() => setShut(false)}><Icon name="card" /></RoundButton> : null}
+            {report !== null && hasFigures(report) ? <RoundButton label="Constellations" aria-pressed={figures} onClick={() => showFigures(!figures)}><Icon name="figures" /></RoundButton> : null}
+            {solar && report !== null ? <PillButton className="dock__time" aria-expanded={timing} aria-label={`Time: ${DATE.format(dateOf(report.clock.days))}`} onClick={() => { if (timing) universe?.setNow(); setClock(!timing); }}><Icon name="time" /><span>{DATE.format(dateOf(report.clock.days))}</span></PillButton> : null}
+          </div>
+        )}
+        <p className="space__where">{report === null ? "" : where(report)}</p>
+      </footer>
+      <div id="atlas" className="atlas" role="dialog" aria-label="Atlas" {...popover} onToggle={(e) => setAtlas(e.newState === "open")}>
+        <RoundButton className="space__shut" label="Close the Atlas" onClick={() => document.getElementById("atlas")?.hidePopover()}><Icon name="close" /></RoundButton>
+        {!atlas ? null : guide === null || world === null ? <p>One moment…</p> : (
+          <guide.Atlas world={world} wonders={wonders} go={hop} target={target} tab={tab} onTab={setTab} onJourney={visit} setTime={(days) => { hop({ kind: "body", name: "Earth" }); universe?.setTime(days, 1 / 24); }} />
+        )}
+      </div>
+      {guide !== null && world !== null && report !== null ? <guide.Watcher world={world} report={report} quiet={trip !== null} /> : null}
+    </div>
+  );
+}

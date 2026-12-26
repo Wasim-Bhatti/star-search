@@ -18,6 +18,7 @@ import { nextQuestion, type Question } from "../../lib/guide/quiz";
 import type { World } from "../../lib/guide/subject";
 import { Icon, PillButton } from "../frame";
 import { PANEL_COLUMNS } from "../panel";
+import { forgetProgress } from "../space/progress";
 import { change, now, useGuide } from "./state";
 
 type Props = { readonly world: World; readonly go: (t: Target) => void; readonly target: Target | null };
@@ -26,7 +27,6 @@ export function Logbook(p: Props) {
   const [sure, setSure] = useState(false);
   return (
     <>
-      <h2>Logbook</h2>
       <Tabs.Root defaultValue="missions">
         <Tabs.List className="guide__tabs" aria-label="Logbook">
           <Tabs.Trigger value="missions">Missions</Tabs.Trigger>
@@ -40,8 +40,8 @@ export function Logbook(p: Props) {
         <Tabs.Content value="kinds"><Kinds {...p} /></Tabs.Content>
         <Tabs.Content value="quiz"><WhichOne {...p} /></Tabs.Content>
       </Tabs.Root>
-      <p className="guide__small">Kept in this browser only. {sure ? (
-        <>Empty it for good? <button type="button" className="guide__plain" onClick={() => { change({ logbook: { missions: new Set(), kinds: new Set(), best: 0 } }); setSure(false); }}>Empty it</button> <button type="button" className="guide__plain" autoFocus onClick={() => setSure(false)}>Keep it</button></>
+      <p className="guide__small">Your finds, journeys and missions are kept in this browser only. {sure ? (
+        <>Empty it for good? <button type="button" className="guide__plain" onClick={() => { change({ logbook: { missions: new Set(), kinds: new Set(), best: 0 } }); forgetProgress(); setSure(false); }}>Empty it</button> <button type="button" className="guide__plain" autoFocus onClick={() => setSure(false)}>Keep it</button></>
       ) : <button type="button" className="guide__plain" onClick={() => setSure(true)}>Start again</button>}</p>
     </>
   );

@@ -12,7 +12,6 @@
 import { useEffect, useMemo, useState } from "react";
 import * as Tabs from "@radix-ui/react-tabs";
 import type { Report, Target } from "../../lib/space/engine";
-import type { Stories } from "../../lib/space/stories";
 import { foundWords, guidePage, itemOf, knownThings, versionOf, type GuidePage } from "../../lib/guide/articles";
 import { asText, bibtex, linkOf, listOf, REFS, type Cited, type Ref } from "../../lib/guide/cite";
 import { apartWords, around, type Around } from "../../lib/guide/near";
@@ -20,7 +19,6 @@ import { aid, constellation, eveningMonth, nightAt, parseBorders, reach, showing
 import { inSky, keyOf, type World } from "../../lib/guide/subject";
 import { nowInDays, whereWords } from "../../lib/guide/tonight";
 import { Icon, PillButton } from "../frame";
-import { Wonders } from "../space/Wonders";
 import { PlacePicker } from "./PlacePicker";
 import { citedFor } from "./sources";
 import { askPlace, change, guideSource, useGuide } from "./state";
@@ -30,7 +28,6 @@ const TABS = [["story", "Story"], ["sky", "In your sky"], ["near", "Nearby"], ["
 
 type Props = {
   readonly world: World; readonly target: Target; readonly title: string; readonly go: (t: Target) => void; readonly report: Report;
-  readonly stories: Stories; readonly counted: string | null; /** True when you are there, and not only pointing at it. */ readonly here: boolean; readonly onNext: (found: ReadonlySet<string>) => void;
   /** The science panel has its own story of a star, so there only the other three are shown. */ readonly plain?: boolean;
 };
 
@@ -66,7 +63,7 @@ export function CardTabs(p: Props) {
   );
 }
 
-function Story({ world: w, target, title, stories, counted, here, onNext, page }: Props & { page: GuidePage | null }) {
+function Story({ world: w, target, title, page }: Props & { page: GuidePage | null }) {
   const entry = page?.entry ?? null;
   const article = entry?.article ?? null;
   const known = useLater(async () => (await knownThings(guideSource)).find((k) => k.key === keyOf(target, w)) ?? null, [keyOf(target, w)]);
@@ -74,7 +71,6 @@ function Story({ world: w, target, title, stories, counted, here, onNext, page }
   const found = entry === null ? null : foundWords(entry);
   return (
     <>
-      <Wonders key={title} name={title} stories={stories} counted={counted} here={here} onNext={onNext} />
       {also.length > 0 ? <p className="guide__line">Also called {also.slice(0, 4).join(", ")}.</p> : null}
       {found !== null ? <p className="guide__line">{found}</p> : null}
       {article !== null ? (
@@ -83,7 +79,7 @@ function Story({ world: w, target, title, stories, counted, here, onNext, page }
           <figcaption><a href={versionOf(article)} target="_blank" rel="noopener noreferrer">Wikipedia, {article.title}</a>, as it was on {DAY.format(new Date(page!.read))}. Licence CC BY-SA 4.0.{/light[- ]year|\bMly\b|parsec/.test(article.says) ? " It may go by other measurements than our map does." : ""}</figcaption>
         </figure>
       ) : null}
-      {page !== null && article === null && !stories.has(title) ? <p className="guide__small">We found no encyclopedia article about it. Most things on this map have none.</p> : null}
+      {page !== null && article === null ? <p className="guide__small">We found no encyclopedia article about it. Most things on this map have none.</p> : null}
     </>
   );
 }

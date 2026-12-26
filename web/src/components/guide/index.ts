@@ -4,9 +4,8 @@
 // needed to see the universe, so nobody waits for it.
 import "./guide.css";
 
+export { Atlas } from "./Atlas";
 export { CardTabs } from "./CardTabs";
-export { Logbook } from "./Logbook";
-export { Tonight } from "./Tonight";
 export { Watcher } from "./Watcher";
 export { knownThings } from "../../lib/guide/articles";
 export { loadCloudEntries, withNicknames } from "../../lib/guide/nicknames";
