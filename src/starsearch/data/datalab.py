@@ -20,16 +20,19 @@ TAP = "https://datalab.noirlab.edu/tap/sync"
 ROW_LIMIT = 600_000
 
 
-def _get(url: str) -> bytes:
-    return fetch(url, timeout=300, retries=2, max_bytes=200_000_000)[1]
+def _post(url: str, form: bytes) -> bytes:
+    # why POST: a question with many places in it is longer than an address may be.
+    return fetch(url, form, "POST", timeout=300, retries=2, max_bytes=200_000_000)[1]
 
 
-def query(adql: str, get: Callable[[str], bytes] = _get, pause_s: float = 10) -> list[dict]:
+def query(
+    adql: str, post: Callable[[str, bytes], bytes] = _post, pause_s: float = 10
+) -> list[dict]:
     form = {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "MAXREC": ROW_LIMIT}
-    url = TAP + "?" + urllib.parse.urlencode(form | {"QUERY": adql})
+    body = urllib.parse.urlencode(form | {"QUERY": adql}).encode()
     text = ""
     for attempt in range(5):
-        text = get(url).decode("utf-8")
+        text = post(TAP, body).decode("utf-8")
         if not text.lstrip().startswith("<"):
             rows = list(csv.DictReader(io.StringIO(text)))
             if len(rows) >= ROW_LIMIT:

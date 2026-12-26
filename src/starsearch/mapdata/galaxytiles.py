@@ -9,7 +9,8 @@ Approach and trade-offs:
     they have a tree of their own. Its cubes begin with ``q`` where the others begin with ``r``.
 
     Three files a cube, so that nothing is fetched before it is needed: 8 bytes a galaxy to
-    draw a point, 8 more to draw a disc, and 12 for a card or an address.
+    draw a point, 8 more to draw a disc, and 12 for a card or an address. A fourth set of files
+    leads from a galaxy's PGC number to its cube, so a link costs one fetch and no search.
 
     Most galaxies here were never photographed well enough to say what they look like. For them
     we borrow: size and kind come from one of the 32 galaxies with a known look that are most
@@ -46,6 +47,7 @@ LOOK = np.dtype(
      ("bulge_merging", "u1")]
 )  # fmt: skip
 WHO = np.dtype([("id", "<u8"), ("lists", "u1"), ("err", "u1"), ("row", "<u2")])
+WAY = np.dtype([("pgc", "<u4"), ("node", "<u2"), ("row", "<u2")])
 NO_ROW = 65_535
 FLAGS = {
     "size_typical": 1, "tilt_typical": 2, "kind_typical": 4, "quasar": 8, "near_side_known": 16,
@@ -69,6 +71,8 @@ CREDITS = [
     "2018, MNRAS 474, 3875).",
     "Quasars: Quaia (Storey-Fisher et al. 2024, ApJ 964, 69), CC BY 4.0, made from Gaia and "
     "unWISE.",
+    "Bright quasars and blazars: Million Quasars (Milliquas) v8 (Flesch 2023, OJAp 6, 49), from "
+    "NASA's HEASARC.",
     "Sizes, tilts and types: Paturel et al. 2003, HyperLEDA (VizieR VII/237), and the Siena "
     "Galaxy Atlas 2020 (Moustakas et al. 2023, ApJS 269, 3).",
     "Redshift to distance: Planck 2018 cosmology, through Astropy.",
@@ -178,12 +182,24 @@ def who(g: Galaxies) -> np.ndarray:
     return rows
 
 
+def by_number(nodes: list[tuple[Galaxies, np.ndarray]]) -> np.ndarray:
+    """The way from a PGC number to a galaxy: which cube, which row in it. Sorted by number."""
+    parts = []
+    for place, (g, which) in enumerate(nodes):
+        ours = np.flatnonzero(g.list[which] == CODE["pgc"])
+        part = np.zeros(len(ours), WAY)
+        part["pgc"], part["node"], part["row"] = g.id[which[ours]], place, ours
+        parts.append(part)
+    out = np.concatenate(parts)
+    return out[np.argsort(out["pgc"])]
+
+
 def write(sets: dict[str, tuple], out: Path) -> dict:
     """``sets``: for ``r`` and ``q`` the galaxies, their looks, true brightness and colour."""
     out.mkdir(parents=True, exist_ok=True)
     for old in out.glob("[rq]*.bin"):
         old.unlink()
-    nodes = []
+    nodes, held = [], []
     for root, (g, look, red, colour) in sets.items():
         drawn, known = points(g, red, colour), who(g)
         places = space.direction(g.l, g.b) * g.ly[:, None]
@@ -191,11 +207,19 @@ def write(sets: dict[str, tuple], out: Path) -> dict:
             key = root + name[1:]
             for rows, ending in ((drawn, ""), (look, ".look"), (known, ".who")):
                 (out / f"{key}{ending}.bin").write_bytes(rows[which].tobytes())
+            held.append((g, which))
             widest = 100 * 10 ** (int(look["radius"][which].max()) / 20)
             nodes.append(
                 [key, len(which), round(float(red[which[0]]), 2), round(float(red[which[-1]]), 2),
                  round(widest)]
             )  # fmt: skip
+    (out / "pgc").mkdir(exist_ok=True)
+    for old in (out / "pgc").glob("*.bin"):
+        old.unlink()
+    ways = by_number(held)
+    starts = range(0, len(ways), startiles.ROOM)
+    for part, at in enumerate(starts):
+        (out / "pgc" / f"{part}.bin").write_bytes(ways[at : at + startiles.ROOM].tobytes())
     index = {
         "format": "star-search-galaxies", "version": 1, "half_ly": HALF, "room": startiles.ROOM,
         "log10_ly": [LOG_NEAR, LOG_FAR], "magnitude": [MAG_LOW, MAG_SPAN],
@@ -210,7 +234,7 @@ def write(sets: dict[str, tuple], out: Path) -> dict:
                                     zip(galaxylist.QUASARS_AT, galaxylist.QUASARS_TO, strict=True)],
         },
         "count": {root: len(s[0]) for root, s in sets.items()},
-        "credits": CREDITS, "nodes": nodes,
+        "credits": CREDITS, "pgc": [int(ways["pgc"][at]) for at in starts], "nodes": nodes,
     }  # fmt: skip
     (out / "galaxies.json").write_text(json.dumps(index, separators=(",", ":")) + "\n")
     return index
@@ -295,12 +319,6 @@ def main(argv: list[str] | None = None) -> int:
     for why, count in lost.items():
         print(f"  {count:,} left out: {why}")
 
-    exact = {
-        "desi": galaxylist.placed(galaxylists.desi(a.cache, "QSO"), "desi", quasars=True),
-        "sdss": galaxylist.placed(galaxylists.sdss("QSO", keep), "sdss", quasars=True),
-    }
-    q = galaxylist.quasars(galaxylists.quaia(keep), exact)
-
     ask = {"-source": "VII/237/pgc", "-out": galaxyshapes.COLUMNS, "-out.max": "unlimited",
            "logD25": ">-9"}  # fmt: skip
     leda = keep("leda_all", lambda: galaxyshapes.ask_leda(ask), ask)
@@ -309,6 +327,24 @@ def main(argv: list[str] | None = None) -> int:
         keep("siena_zoobot", lambda: datalab.query("select * from sga2020.zoobot")),
     )
     shapes, faces = shaped(g, a.space, leda, atlas)
+
+    quaia = galaxylists.quaia(keep)
+    known, blazar = galaxylists.milliquas(keep)
+    lone = galaxylist.lacking(known, quaia)
+    rows = galaxylists.in_gaia(known[lone], keep)
+    seen = rows["id"] > 0
+    more = galaxylist.placed(rows[seen], "milliquas", quasars=True)
+    more.list[:] = CODE["quaia"]  # Gaia's number, as for all quasars
+    out, stay = galaxylist.settled(g, more, blazar[lone][seen])
+    g, shapes, faces = g.pick(~out), shapes[~out], faces[~out]
+    exact = {
+        "desi": galaxylist.placed(galaxylists.desi(a.cache, "QSO"), "desi", quasars=True),
+        "sdss": galaxylist.placed(galaxylists.sdss("QSO", keep), "sdss", quasars=True),
+        "milliquas": galaxylist.placed(known, "milliquas", quasars=True),
+    }
+    q = galaxylist.quasars(quaia, exact, more.pick(stay))
+    print(f"  {stay.sum():,} bright quasars that Quaia lacks, {out.sum():,} of them were galaxies")
+
     donors = Donors(g.red, g.colour, shapes[:, 3].astype(int), shapes[:, 4].astype(int), g.ly)
     bare = np.zeros((len(q), 5), np.int8), np.zeros(len(q), FACE)
     sets = {

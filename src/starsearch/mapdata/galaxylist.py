@@ -23,7 +23,9 @@ Approach and trade-offs:
 
     Quasars come from Quaia, which covers the whole sky evenly, down to a brightness in our sky
     that slides with distance as well. Its redshifts are rough. Where DESI or SDSS has the same
-    quasar, theirs replace them.
+    quasar, theirs replace them, and for the bright ones so do those of Milliquas, the list of
+    all known quasars. Bright ones that Quaia lacks are added from there. Where such a quasar
+    sits in a galaxy that we have, only the brighter of the two is sent (``settled``).
 """
 
 from __future__ import annotations
@@ -37,7 +39,8 @@ from starsearch.data.galaxylists import BANDS, SPEED_OF_LIGHT, TO_AB
 from starsearch.mapdata import deep, space
 
 #: The lists by the number that a file has for them. 0: no number of its own, see its row.
-LISTS = ("", "pgc", "desi", "sdss", "2mrs", "gama", "6df", "2df", "quaia", "measured", "hizoa")
+LISTS = ("", "pgc", "desi", "sdss", "2mrs", "gama", "6df", "2df", "quaia", "measured", "hizoa",
+         "milliquas")  # fmt: skip
 CODE = {name: i for i, name in enumerate(LISTS)}
 LY_PER_PC = deep.LY_PER_PC
 RED, GREEN = 617.0, 469.0
@@ -60,6 +63,8 @@ BRIGHTEST = -25.5
 LIMIT_AT = (0.0, 0.3, 0.6, 1.5, 3.0, 4.5, 6.0, 9.0, 16.0)
 LIMIT = (-5.0, -17.5, -19.6, -21.25, -22.4, -23.1, -23.55, -24.2, -24.6)
 #: The same for quasars, as the faintest they may be in our sky (Gaia's G). Near ones are few.
+#: A quasar outshines its galaxy. By custom one that is truly fainter is only a bright nucleus.
+QUASAR = -23.0
 QUASARS_AT, QUASARS_TO = (0.0, 4.5, 9.0, 40.0), (20.0, 20.0, 18.8, 18.8)
 
 
@@ -288,8 +293,30 @@ def build(
     return together([seen, radio.pick(~known)]), lost
 
 
-def quasars(rows: np.ndarray, exact: dict[str, Galaxies]) -> Galaxies:
-    """Quaia's quasars, with the exact distances of others where the same one is there."""
+def lacking(rows: np.ndarray, listed: np.ndarray) -> np.ndarray:
+    """Which of ``rows`` are not among ``listed``, by their place on the sky."""
+    at = [space.direction(r["ra"], r["dec"]) for r in (rows, listed)]
+    return cKDTree(at[1]).query(at[0])[0] > chord(ON_TOP)
+
+
+def settled(g: Galaxies, q: Galaxies, blazar: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """(galaxies to take out, quasars to keep) where both lists have the same thing. A quasar
+    that takes a galaxy's place takes its number too, so that addresses go on working."""
+    apart, which = cKDTree(space.direction(g.l, g.b)).query(space.direction(q.l, q.b))
+    z = redshift(q.ly)
+    alike = np.abs(z - redshift(g.ly[which])) < SAME_Z * (1 + z)
+    same = (apart < chord(ON_TOP)) | ((apart < chord(NEAR)) & alike)
+    wins = same & ~blazar & (q.red < QUASAR) & (g.row[which] < 0)
+    out = np.zeros(len(g), bool)
+    out[which[wins]] = True
+    ours = wins & (g.list[which] == CODE["pgc"])
+    q.id[ours], q.list[ours] = g.id[which[ours]], CODE["pgc"]
+    return out, wins | ~same
+
+
+def quasars(rows: np.ndarray, exact: dict[str, Galaxies], more: Galaxies | None = None) -> Galaxies:
+    """Quaia's quasars, with the exact distances of others where the same one is there, and
+    ``more`` that it lacks."""
     quaia = placed(rows, "quaia", quasars=True)
     g = dict(zip(rows["id"].tolist(), rows["mag"][:, 1] - TO_AB["quaia"][1], strict=True))
     seen = np.array([g[i] for i in quaia.id.tolist()])
@@ -305,4 +332,5 @@ def quasars(rows: np.ndarray, exact: dict[str, Galaxies]) -> Galaxies:
         quaia.by[use] = CODE[name]
         sure |= use
     # Two spots of light within a second or so are one quasar, or one seen twice through a lens.
-    return quaia.pick(~again(quaia))
+    all_of_them = together([quaia, more]) if more is not None else quaia
+    return all_of_them.pick(~again(all_of_them))
