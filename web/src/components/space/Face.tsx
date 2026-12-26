@@ -216,6 +216,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
   useEffect(() => { if (voice !== null) player.current?.play(voice); }, [voice?.root, voice?.bright, voice?.bells, voice?.echo]);
   const world = useMemo(() => (ready === null ? null : { ...ready, names, deepNames }), [ready, names, deepNames]);
   const wonders = useMemo(() => (world === null || names === null || stories.size === 0 ? [] : wondersOf(stories, world)), [world, names, stories, loaded]);
+  if (import.meta.env.MODE === "look") Object.assign(window, { wonders }); // for scripts/glitches.mjs; no other build has this line
 
   const there = report !== null && !report.flying && picked === null;
   const title = card?.title ?? null;
