@@ -288,7 +288,7 @@ export class Universe {
       return { scale: "stars", name: this.galactic?.where(eye) ?? null, ratio: this.galactic === null ? null : round(this.galactic.crowded(eye)), nearestLy: round(star), known: true };
     }
     const ratio = this.crowdedAt(eye);
-    return { scale: "galaxies", name: null, ratio: ratio === null ? null : round(ratio), nearestLy: round(Math.min(far, least(this.seats))), known: ratio !== null };
+    return { scale: "galaxies", name: null, ratio: ratio === null ? null : round(ratio), nearestLy: round(Math.min(far, least(this.seats))), known: ratio !== null || this.web === null };
   }
   /** Fills the empty regions with colour, and makes the rest plainer. */
   showAround(on: boolean): void {
