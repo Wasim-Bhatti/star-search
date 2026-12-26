@@ -83,11 +83,13 @@ export function SpaceApp() {
       const box = canvas.current.getBoundingClientRect();
       u.resize(box.width, box.height);
       const asked = fromCode(location.hash.slice(1), stars, space.index.landmarks.length, planets, (layer) => space.index.counts.get(layer) ?? 0);
-      setSent(asked !== null);
+      const measuring = location.hash === "#measure"; // read before the address is written anew
+      setSent(asked !== null || measuring);
       setReady({ universe: u, stars, space, planets, source });
       u.go(asked ?? { kind: "body", name: "Earth" });
       shown = true;
       askWorlds();
+      if (measuring) import("../../lib/space/measure").then((m) => live && m.offerMeasuring(u, canvas.current!), (e: unknown) => console.warn("The measuring page did not load", e));
       import("../guide").then(async (g) => { await g.ready(); if (live) setGuide(() => g); }, (e: unknown) => console.warn("The guide did not load", e)); // the cards work without it
       loadStories(fetchSource(SPACE_BASE)).then((s) => { if (live) setStories(s); }, () => undefined); // the cards work without them
       stars.text().then((t) => { if (live) { u.setText(t); setNames(t); } }, () => undefined);

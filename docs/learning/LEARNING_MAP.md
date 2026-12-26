@@ -18,11 +18,11 @@ Created 2026-12-13.
   I have to review by myself at a later date") CORE code may be written ahead of review
   on `phase-2`, with no limit on the queue, but **none of it merges to `main` until he
   has reviewed it**. (C1 to C13 went to `main` on 2026-12-26 at his request, before his
-  review. They stay in the queue.) The count below is kept current by every change that adds CORE code.
+  review. They stay in the queue. C14 is newer and is not on `main`.) The count below is kept current by every change that adds CORE code.
 
 ## Waiting for Wasim's review on 2026-12-26
 
-**CORE: 13 changes, 487 lines of CORE code** (C4, C5 and C6 added 2026-12-23, C7 to C13 on 24 and 25 December; lines of code in the
+**CORE: 14 changes, 560 lines of CORE code** (C4, C5 and C6 added 2026-12-23, C7 to C13 on 24 and 25 December, C14 on 26 December; lines of code in the
 function bodies, not counting signatures, docstrings, comments or blank lines; 142 lines
 in `rolling_median.py`, 170 in `detrend.py`, 160 in `period.py` and 115 in
 `fingerprint.py` with their docstrings). They are on
@@ -43,6 +43,7 @@ in `rolling_median.py`, 170 in `detrend.py`, 160 in `period.py` and 115 in
 | C11 | `readFits` (with `readHeader`, `whole`) (TypeScript) | 74 | [Reading FITS](walkthroughs/2026-12-24-fits.md) |
 | C12 | `family` (with `series`, `plummerRadius`, `newbornMass`, `hydrogenYears`, `turnOff`, `lifeOf`) (TypeScript) | 51 | [A family of stars](walkthroughs/2026-12-25-population.md) |
 | C13 | `fitPair` (with `sharedArea`, `pairPlace`, `lobe`, `pairLight`, `foldOf`, `pairFrom`) (TypeScript) | 98 | [Two stars from one dot](walkthroughs/2026-12-25-pair.md) |
+| C14 | `grow`, `walk`, `nearestIn` (with `halve`) (TypeScript) | 73 | [What is under the pointer?](walkthroughs/2026-12-26-tree.md) |
 
 Study them in that order. The public map will be built on them only after this table is
 empty, or `docs/product/roadmap.md` says which unreviewed CORE code a public page uses.
@@ -196,6 +197,8 @@ nothing else changed.
 | 125 | `web/src/lib/space/voids.ts` and `voids.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [voids.md](../data/sources/voids.md) | | Which empty room a place is in, and why two of the balls in the list are wrong about us |
 | 126 | `web/src/lib/space/outer.ts` and `outer.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Two lists that work as one, and a link that outlives the file it points into |
 | 127 | `web/src/lib/space/models/faces.ts` and `faces.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [galaxy-shapes.md](../data/sources/galaxy-shapes.md) | | Answers that carry how sure they are, and a model that guesses only the rest |
+| 128 | `web/src/lib/space/tree.ts`: C14, `grow` and `walk`, and `tree.test.ts` (PLUMBING) | CORE | 2026-12-26 | [Walkthrough C14](walkthroughs/2026-12-26-tree.md); STUDY: "A tree of balls" | | Ruling out a crowd with one question, so that a million things answer within one picture |
+| 129 | `web/src/lib/space/pointing.ts` and `pointing.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; STUDY: "A tree of balls" | | What can be seen can be meant: keeping the best dozen without making an object for each of a million |
 | 130 | `src/starsearch/mapdata/startiles.py` and `tests/test_startiles.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [star-tiles.md](../data/sources/star-tiles.md) | | An octree: cutting space into cubes that each keep their brightest, so that two million stars load only where they can be seen; matching two lists by moving stars to the same date |
 | 131 | `src/starsearch/mapdata/voids.py` and `tests/test_voids.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [voids.md](../data/sources/voids.md) | | Checking a published list against data of our own, and leaving out what fails; putting old distances on today's scale |
 | 132 | `src/starsearch/data/gaiajobs.py`, `src/starsearch/data/gaiastars.py` | PLUMBING | 2026-12-26 | Their headers | | Asking a busy archive for millions of rows, in slices that are cut in two when they take too long |
@@ -205,6 +208,9 @@ nothing else changed.
 | 136 | `src/starsearch/mapdata/nasaplanets.py` and `tests/test_nasaplanets.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [far-planets.md](../data/sources/far-planets.md) | | Joining two lists that disagree, and deciding which one wins for which number; telling a measurement from a rule of thumb; the usual light of a star from its weight |
 | 137 | `src/starsearch/mapdata/galaxyfaces.py` and `tests/test_galaxyfaces.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [galaxy-shapes.md](../data/sources/galaxy-shapes.md) | | When to believe what a trained program says: checking it against known answers, and keeping its doubt beside each answer; a step that can be run twice |
 | 138 | `src/starsearch/data/datalab.py` | PLUMBING | 2026-12-26 | Its header | | An error that comes with "200 OK" |
+| 139 | `web/src/lib/space/models/gaps.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Filling in the size and tilt that nobody measured, always the same way, and marking it as a guess |
+| 140 | `web/src/lib/space/measure.ts` and `measure.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; STUDY: "A little in each picture, the mouse first" | | Timing a card that works later than the page; why the slowest in twenty says more than the average |
+| 141 | `web/src/lib/space/gl/crowd.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; STUDY: "A little in each picture, the mouse first" | | Drawing only the front of a sorted list, and doing the rest of the sorting a slice at a time |
 
 Planned modules get a row when the package that writes them starts.
 

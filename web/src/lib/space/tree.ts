@@ -23,7 +23,7 @@
 //     and draws everything twice.
 //
 // Cost, for n things in leaves of 32: `grow` takes n log n steps, once. A walk along a thin line of sight takes about log n
-// steps for each leaf it meets, and at worst, when all is wanted, one for each ball: n / 16.
+// steps for each leaf it meets, and at worst, when all is wanted, one for each ball: between n / 16 and n / 8.
 //
 // Check yourself:
 //   1. Why may a ball be passed over although it is only the ball, and not its things, that we looked at?
