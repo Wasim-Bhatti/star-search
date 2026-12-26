@@ -5,6 +5,7 @@
 // every other file, all of it is checked at the door and a wrong one is refused by name.
 import { DataError, type Source } from "../data";
 import { place, type Vec3 } from "./frame";
+import { FACE_BYTES } from "./models/faces";
 import { FEEDING_FILE, MEASURED_FILE, NOTHING_MEASURED, parseFeeding, parseMeasured, type Measured } from "./models/measured";
 
 export const SPACE_BASE = "/data/space/";
@@ -79,6 +80,8 @@ export type Space = {
   layer(id: SpaceLayer): Promise<Uint16Array>;
   /** Per named galaxy: which way its axis points, its size and its type (see `shapes` in space.py). */
   shapes(): Promise<Int8Array>;
+  /** Per named galaxy: what its photograph shows (models/faces.ts). */
+  faces(): Promise<Uint8Array>;
   /** One object's place in light years. */
   placeOf(rows: Uint16Array, i: number): Vec3;
 };
@@ -109,6 +112,7 @@ export async function loadSpace(source: Source): Promise<Space> {
     measured,
     layer: (id) => bytes(`${id}.bin`, count(id) * BYTES_EACH).then((b) => new Uint16Array(b)),
     shapes: () => bytes("shapes.bin", count("galaxies") * SHAPE_BYTES).then((b) => new Int8Array(b)),
+    faces: () => bytes("faces.bin", count("galaxies") * FACE_BYTES).then((b) => new Uint8Array(b)),
     placeOf: (rows, i) =>
       place(((rows[3 * i] + 0.5) / 65536) * 360, (rows[3 * i + 1] / 65535) * 180 - 90, 10 ** (index.logMin + (rows[3 * i + 2] / 65535) * (index.logMax - index.logMin))),
   };

@@ -5,6 +5,7 @@
 // tried as well, because a row that points at the wrong galaxy would look right on the screen.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { checkFaces } from "./models/faces";
 import { joined, parseOuter } from "./outer";
 
 const who = (...pairs: number[]) => new Uint32Array(pairs).buffer;
@@ -35,5 +36,7 @@ it("reads the files the site ships", () => {
   const file = (name: string): ArrayBuffer => new Uint8Array(readFileSync(`public/data/space/${name}`)).buffer;
   const o = parseOuter(file("cosmos-who.bin"), file("cosmos-shapes.bin"), file("cosmos.bin").byteLength / 6);
   expect(o.rows.length).toBeGreaterThan(50_000);
-  expect(new Set(o.pgc).size).toBe(o.pgc.length);
+  const numbered = o.pgc.filter((n) => n > 0);
+  expect(new Set(numbered).size).toBe(numbered.length);
+  expect(checkFaces(file("cosmos-faces.bin"), o.rows.length, "cosmos-faces.bin").length).toBeGreaterThan(0);
 });

@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { length } from "./frame";
 import { LY_PER_AU } from "./planets";
+import { widthOf } from "./worlds";
 import { hostNumbers, orbitOf, parseHosts, systemOfHost, warmthOf } from "./systems";
 
 const planet = { name: "Made-up b", periodD: 365.25, radiusEarth: 1, massEarth: 1, au: null, warmK: null, method: "Transit", year: 2020 };
@@ -49,6 +50,16 @@ describe("what is worked out", () => {
   });
 });
 
+it("gives a planet that was only weighed the usual width for its weight", () => {
+  const wide = (massEarth: number | null, radiusEarth: number | null = null) => widthOf({ massEarth, radiusEarth });
+  expect(wide(1)).toBeCloseTo(1, 1);
+  expect(wide(17.1)).toBeGreaterThan(3); // Neptune: 3.9
+  expect(wide(318) / 11).toBeGreaterThan(0.9); // Jupiter: 11
+  expect(wide(3000)).toBeLessThan(15); // the heaviest are no wider
+  expect(wide(null)).toBe(2);
+  expect(wide(318, 5)).toBe(5);
+});
+
 describe("the list the site ships", async () => {
   const { readFileSync } = await import("node:fs");
   const hosts = parseHosts(JSON.parse(readFileSync("public/data/space/systems.json", "utf8")));
@@ -60,9 +71,8 @@ describe("the list the site ships", async () => {
         const w = orbitOf(s, i);
         expect(w.orbit / (s.numbers.radiusSuns * 7.35e-8), p.name).toBeGreaterThan(1);
         expect(w.orbit, p.name).toBeLessThan(1);
-        // why: planets seen by their own glow can be so far out that their star does nothing for them (5 K for one at 84 times our distance from a dim star). No card gives this number for those.
-        expect(warmthOf(s, i), p.name).toBeGreaterThan(p.method === "Imaging" ? 2.7 : 20);
-        expect(warmthOf(s, i), p.name).toBeLessThan(p.doubt ? 8000 : 6000); // KIC 10001893 b, five hours round a star of 27,500 K, would have 7,300 K. It is in doubt
+        expect(warmthOf(s, i), p.name).toBeGreaterThan(0); // some go round so far out that hardly any light reaches them
+        expect(warmthOf(s, i), p.name).toBeLessThan(10_000); // the hottest go round the bare, burning heart of a star
       });
     }
   });

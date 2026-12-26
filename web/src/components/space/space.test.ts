@@ -3,10 +3,10 @@
 // The words on the cards, and the address codes: right for real stars, and safe with nonsense.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { decodeCatalogue, parsePlanets } from "../../lib/data";
+import { decodeCatalogue, parsePlanets, type Planet } from "../../lib/data";
 import { impression } from "../../lib/space/worlds";
 import { fromCode, toCode } from "./address";
-import { galaxyCard, lightLeft, lightWords, planetCard, starCard, widthWords } from "./facts";
+import { faceWords, galaxyCard, lightLeft, lightWords, planetCard, starCard, widthWords } from "./facts";
 
 const at = (p: string) => `public/data/map/${p}`;
 const names = ["glon_deg", "glat_deg", "dist_pc", "dist_class", "mag", "teff_k", "star_id"] as const;
@@ -69,6 +69,13 @@ describe("the words", () => {
     expect(said({ doubt: true })).toContain("Not every astronomer is sure");
     expect(said({ method: "Imaging" })).not.toContain("Without any air");
     expect(said({ method: "Imaging", warmSeen: true })).toContain("Its own glow shows that it is about -43 °C");
+  });
+  it("say who judged a galaxy's arms, and only what the program was sure of", () => {
+    const sure = 83;
+    expect(faceWords({ arms: { answer: 2, sure }, bar: { answer: 3, sure } })).toBe("Two arms and a strong bar. A computer program judged that from its photograph.");
+    expect(faceWords({ merging: { answer: 4, sure } })).toMatch(/^It is merging with another galaxy\. A computer program/);
+    expect([faceWords({}), faceWords({ bar: { answer: 1, sure } }), faceWords({ bulge: { answer: 2, sure }, merging: { answer: 1, sure } })]).toEqual([null, null, null]);
+    expect(galaxyCard("M", 3, 7e4, 2.5e6, { kindBy: "program" }).honest).toContain("program judged its type");
   });
   it("give every real planet a look and a description", () => {
     for (const list of planets.values()) for (const p of list) {

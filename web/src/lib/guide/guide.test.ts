@@ -11,7 +11,7 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Report, Target } from "../space/engine";
 import { foundWords, guidePage, knownThings, parseKnown, parseShard, shardOf, versionOf } from "./articles";
-import { asText, bibtex, linkOf, listOf, REFS, refsFor, written, type RefId } from "./cite";
+import { asText, bibtex, linkOf, listOf, loadRefs, REFS, refsFor, written, type RefId } from "./cite";
 import { findOne, kindHere, KINDS } from "./kinds";
 import { EMPTY, readLogbook, writeLogbook } from "./logbook";
 import { doneNow, MISSIONS, sunToMoon } from "./missions";
@@ -29,6 +29,7 @@ import { pairCard } from "./pairs";
 import { readJson, shippedWorld, sourceOf } from "./world.testing";
 
 const w = await shippedWorld();
+await loadRefs(sourceOf("guide"));
 const star = (name: string): Target & { kind: "star" } => ({ kind: "star", row: w.names!.proper.indexOf(name) });
 const mark = (name: string): Target => ({ kind: "mark", index: w.space.index.landmarks.findIndex((m) => m.name === name) });
 const cloud = (name: string): Target => { let index = 0; while (w.universe.cloud(index)?.name !== name) index++; return { kind: "nebula", index }; };

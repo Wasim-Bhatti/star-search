@@ -17,7 +17,7 @@ import { lightTook } from "../../lib/space/field";
 import { length, minus } from "../../lib/space/frame";
 import { holeRadiusLy } from "../../lib/space/models/recipe";
 import { LY_PER_AU } from "../../lib/space/planets";
-import { bodyNamed, bodyPlace, EARTH_RADIUS_LY, KM_PER_LY } from "../../lib/space/worlds";
+import { bodyNamed, bodyPlace, EARTH_RADIUS_LY, KM_PER_LY, widthOf } from "../../lib/space/worlds";
 import { warmthOf } from "../../lib/space/systems";
 
 export type Sure = "measured" | "worked out" | "measured roughly" | "guessed";
@@ -105,14 +105,14 @@ export function readings(t: Target, u: Universe, stars: Catalogue, days: number,
       const [host] = [u.hosts[t.index]];
       return [
         wide(n.radiusSuns, 1, "Sun", host.radius === null ? "guessed" : "measured", against(n.radiusSuns, "Sun", "Suns")), light(host.ly, host.lyOff === null ? "measured" : "measured roughly"),
-        ...(host.heat === null ? [] : [heat("Surface", n.kelvin, host.unseen ? "guessed" : "worked out")]),
+        ...(host.heat === null || host.unseen ? [] : [heat("Surface", n.kelvin, "worked out")]),
       ];
     }
     case "planet": case "world": {
       const system = u.systemOf(t);
       if (system === null) return [];
       const p = system.planets[t.index];
-      const size = p.radiusEarth ?? 2;
+      const size = widthOf(p);
       return [
         wide(size, 1, "Earth", p.radiusEarth === null ? "guessed" : widthSeen(p) ? "measured" : "worked out", against(size, "Earth", "Earths")),
         ...(p.periodD === null ? [] : [{ name: "Its year", value: spell(p.periodD / 365.25), sure: "measured", draw: { kind: "line", at: clamp(Math.log10(p.periodD / 0.2) / 6), heat: false } } as const]),

@@ -40,7 +40,7 @@ export const KINDS: readonly Kind[] = [
 ];
 
 const CLOUDS = { hii: "glowing cloud", remnant: "supernova remnant", planetary: "planetary nebula" } as const;
-const GALAXIES = [null, "round galaxy", "lens galaxy", "spiral galaxy", "barred galaxy", "shapeless galaxy", "dwarf galaxy"] as const;
+export const GALAXIES = [null, "round galaxy", "lens galaxy", "spiral galaxy", "barred galaxy", "shapeless galaxy", "dwarf galaxy"] as const;
 /** A width of six Earths, or a weight of fifty: past either a planet is mostly gas. "Hot" is over 1,000 kelvin, about where rock begins to glow, and a year under 20 days. */
 export function planetKind(p: Planet): string | null {
   const wide = widthSeen(p) ? p.radiusEarth : null;

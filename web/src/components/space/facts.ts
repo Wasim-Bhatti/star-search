@@ -15,10 +15,11 @@ import { formatLy } from "../../lib/render";
 import { FAMOUS } from "../../lib/space/gl/discs";
 import { lightTook, type FieldInfo } from "../../lib/space/field";
 import type { Interior } from "../../lib/space/interiors";
+import { NO_FACE, type Face } from "../../lib/space/models/faces";
 import { holeRadiusLy } from "../../lib/space/models/recipe";
 import type { Feeds, Sleeper } from "../../lib/space/models/measured";
 import { LY_PER_AU } from "../../lib/space/planets";
-import { impression, KM_PER_LY, type Body } from "../../lib/space/worlds";
+import { impression, KM_PER_LY, type Body, widthOf } from "../../lib/space/worlds";
 import { kindOf, KIND_WORDS, type StarNumbers } from "../../lib/space/starlook";
 
 export type Card = { readonly title: string; readonly what: string; readonly lines: readonly string[]; readonly honest: string };
@@ -40,6 +41,7 @@ export function lightLeft(ly: number, year: number): string {
 }
 
 export function widthWords(radiusSuns: number): string {
+  if (radiusSuns < 1e-3) return `It is only about ${about(radiusSuns * 1_391_400)} kilometres wide.`;
   if (radiusSuns < 0.05) return `It is about ${about(radiusSuns * 109.1)} times as wide as the Earth, and as heavy as a star.`;
   if (radiusSuns < 0.8) return `It is about ${Math.round(radiusSuns * 100)}% as wide as the Sun.`;
   if (radiusSuns < 1.25) return "It is about as wide as the Sun.";
@@ -74,7 +76,7 @@ export function starCard(name: string, n: StarNumbers, ly: number, planets: numb
 }
 
 export function planetCard(p: Planet, warmth: number, orbitAu: number, starName: string): Card {
-  const size = p.radiusEarth ?? 2;
+  const size = widthOf(p);
   const { words } = impression(p.name, size, warmth);
   const year = p.periodD === null ? null : p.periodD < 2 ? `${about(p.periodD * 24)} hours` : p.periodD < 700 ? `${about(p.periodD)} days` : `${about(p.periodD / 365.25)} of our years`;
   return {
@@ -82,7 +84,7 @@ export function planetCard(p: Planet, warmth: number, orbitAu: number, starName:
     what: `A planet of ${starName}: ${words}.`,
     lines: [
       ...(p.doubt ? ["Not every astronomer is sure that this planet is there."] : []),
-      p.radiusEarth === null ? "Nobody has measured its width." : `It is about ${about(p.radiusEarth)} times as wide as the Earth.${widthSeen(p) ? "" : p.widthByRule ? " Nobody has measured that. It is the usual width for its weight." : " That is worked out from its glow."}`,
+      p.radiusEarth === null ? `Nobody has measured its width.${p.massEarth === null ? "" : ` A planet of its weight is usually about ${about(size)} times as wide as the Earth.`}` : `It is about ${about(p.radiusEarth)} times as wide as the Earth.${widthSeen(p) ? "" : p.widthByRule ? " Nobody has measured that. It is the usual width for its weight." : " That is worked out from its glow."}`,
       ...(p.massEarth === null || p.weightByRule ? [] : [`It weighs ${p.atLeast ? "at least" : "about"} ${about(p.massEarth)} times as much as the Earth.`]),
       ...(year !== null ? [`Its year lasts about ${year}. It is about ${about(orbitAu)} times as far from its star as we are from the Sun.`] : []),
       // why: a planet seen by its own glow is young and still hot from its birth, so what its star's light alone would do says nothing.
@@ -94,7 +96,17 @@ export function planetCard(p: Planet, warmth: number, orbitAu: number, starName:
 }
 
 const GALAXY_KINDS = ["a galaxy", "a round (elliptical) galaxy", "a lens-shaped galaxy", "a spiral galaxy", "a barred spiral galaxy", "a galaxy with no clear shape", "a dwarf galaxy: round, very faint and with few stars"] as const;
-export function galaxyCard(name: string, code: number, radiusLy: number | null, ly: number): Card {
+const ARMS = ["One arm", "Two arms", "Three arms", "Four arms", "More than four arms"] as const;
+/** What a galaxy's photograph shows, as the program judged it, in one sentence; null where it was sure of nothing worth saying. */
+export function faceWords(f: Face): string | null {
+  const bar = f.bar === undefined ? "" : (["no bar", "a weak bar", "a strong bar"] as const)[f.bar.answer - 1];
+  const parts = [...(f.arms === undefined ? [] : [ARMS[f.arms.answer - 1]]), ...(bar === "" || (f.arms === undefined && f.bar!.answer === 1) ? [] : [bar])].join(" and ");
+  const pulled = f.merging === undefined || f.merging.answer < 3 ? "" : f.merging.answer === 4 ? "it is merging with another galaxy" : "something has pulled it out of shape";
+  const said = [parts, pulled].filter((x) => x !== "").join(", and ");
+  return said === "" ? null : `${said[0].toUpperCase()}${said.slice(1)}. A computer program judged that from its photograph.`;
+}
+export function galaxyCard(name: string, code: number, radiusLy: number | null, ly: number, face: Face = NO_FACE): Card {
+  const seen = faceWords(face);
   const kind = GALAXY_KINDS[code] ?? GALAXY_KINDS[0];
   return {
     title: name,
@@ -102,6 +114,7 @@ export function galaxyCard(name: string, code: number, radiusLy: number | null, 
     lines: [
       `It is about ${lightYears(ly)} away, so we see it as it was ${ly > 1e8 ? "about that long" : `about ${about(ly)} years`} ago.`,
       radiusLy === null ? "Nobody has measured its size well." : `It is about ${lightYears(radiusLy * 2)} across. The Milky Way's bright disc is about 100,000.`,
+      ...(seen === null ? [] : [seen]),
     ],
     honest: `${FAMOUS.some(([n]) => n === name)
       ? "Its place, size and tilt are measured. Its large shapes come from its own photograph, laid on its true plane, and the finer detail is invented."
@@ -111,6 +124,8 @@ export function galaxyCard(name: string, code: number, radiusLy: number | null, 
           ? "Its place, size and tilt are measured. Its type is a guess."
           : code === 6
             ? "Its place, size and type are measured. It is drawn much brighter than your eyes would see it."
+          : face.kindBy === "program"
+            ? "Its place, size and tilt are measured. A computer program judged its type from a photograph. What you see is a model built from all that."
           : "Its place, size, type and tilt are measured. What you see is a model built from those numbers."} Its single stars are not in our data, so every star and cloud you meet inside it is drawn, not observed. In wide views galaxies are drawn up to 24 times too big, so that you can see them.`,
   };
 }

@@ -88,7 +88,7 @@ export function SpaceApp() {
       u.go(asked ?? { kind: "body", name: "Earth" });
       shown = true;
       askWorlds();
-      import("../guide").then((g) => { if (live) setGuide(() => g); }, (e: unknown) => console.warn("The guide did not load", e)); // the cards work without it
+      import("../guide").then(async (g) => { await g.ready(); if (live) setGuide(() => g); }, (e: unknown) => console.warn("The guide did not load", e)); // the cards work without it
       loadStories(fetchSource(SPACE_BASE)).then((s) => { if (live) setStories(s); }, () => undefined); // the cards work without them
       stars.text().then((t) => { if (live) { u.setText(t); setNames(t); } }, () => undefined);
       loadDeepSky(fetchSource(DEEP_BASE)).then(async (d) => { const n = await d.names(); if (live) { u.deepNames = n; setDeep(d); setDeepNames(n); } }, () => undefined);

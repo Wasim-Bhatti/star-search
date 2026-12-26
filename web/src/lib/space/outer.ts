@@ -9,16 +9,18 @@
 //   Their places are read from the web's own file, so that a disc stands exactly on its point. Hence a file that says
 //   which row of that file each one is.
 //   A link names a galaxy by its number in the PGC catalogue. Our rows move when the list is made anew, and that does not.
-//   The two files are 1 MB, so they are fetched only by those who go among the galaxies.
+//   The three files are 2 MB, so they are fetched only by those who go among the galaxies.
 import { DataError, type Source } from "../data";
+import { checkFaces, FACE_BYTES } from "./models/faces";
 
 const WHO = "cosmos-who.bin";
 const SHAPES = "cosmos-shapes.bin";
+const FACES = "cosmos-faces.bin";
 const [WHO_BYTES, SHAPE_BYTES, MOST] = [8, 5, 1_000_000];
 
 export type Outer = {
   /** Each one's row in the cosmic web. */ readonly rows: Uint32Array;
-  readonly pgc: Uint32Array;
+  /** 0 where it is in no such list. */ readonly pgc: Uint32Array;
   /** As `Space.shapes` has them. */ readonly shapes: Int8Array;
 };
 
@@ -44,6 +46,8 @@ export const loadOuter = async (source: Source, webCount: number): Promise<Outer
   const [who, shapes] = await Promise.all([source.bytes(WHO, MOST * WHO_BYTES), source.bytes(SHAPES, MOST * SHAPE_BYTES)]);
   return parseOuter(who, shapes, webCount);
 };
+/** What their photographs show, as in models/faces.ts. */
+export const loadOuterFaces = async (source: Source, count: number): Promise<Uint8Array> => checkFaces(await source.bytes(FACES, MOST * FACE_BYTES), count, FACES);
 
 /** The named galaxies with these behind them: places as in the files, three numbers each, and shapes, five each. */
 export function joined(named: Uint16Array, namedShapes: Int8Array, web: Uint16Array, outer: Outer): { readonly rows: Uint16Array; readonly shapes: Int8Array } {

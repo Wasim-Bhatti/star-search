@@ -20,6 +20,7 @@ import { fence } from "../gl/fence";
 import { plainTexture, type GL, type Target } from "../gl/kit";
 import type { PointLayers, PointView } from "../gl/points";
 import { chance } from "../worlds";
+import type { Face } from "./faces";
 import { family } from "./population";
 import { bentShare, dazzle, galaxyRecipe, guessType, HOLE_REACH, holeRadiusLy, type GalaxyRecipe } from "./recipe";
 import type { Solid } from "./solid";
@@ -122,7 +123,7 @@ export class Show {
     return this.solid !== null && (this.solid.slow.busy || this.solid.slowHole.busy);
   }
 
-  model(index: number, at: Vec3, shapes: Int8Array, name: string | null, own: number): GalaxyModel {
+  model(index: number, at: Vec3, shapes: Int8Array, name: string | null, own: number, face: Face): GalaxyModel {
     let m = this.models.get(index);
     if (m === undefined) {
       const s = index * SHAPE_BYTES;
@@ -130,7 +131,7 @@ export class Show {
       const code = shapes[s + 4];
       m = {
         index, at, radiusLy, axis: unit([shapes[s], shapes[s + 1], shapes[s + 2]]), own, seed: chance(`g${index}`, 20),
-        recipe: galaxyRecipe(Math.floor(code / 10), code % 10, radiusLy, name, (n) => chance(`g${index}`, n)),
+        recipe: galaxyRecipe(Math.floor(code / 10), code % 10, radiusLy, name, (n) => chance(`g${index}`, n), face),
       };
       this.models.set(index, m);
     }

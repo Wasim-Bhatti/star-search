@@ -15,7 +15,7 @@ import { place, type Vec3 } from "./frame";
 import { LY_PER_AU } from "./planets";
 import { allLight, massGuess, type StarNumbers } from "./starlook";
 import { basisFor, unit } from "./camera";
-import { chance, EARTH_RADIUS_LY, orbitLy } from "./worlds";
+import { chance, EARTH_RADIUS_LY, orbitLy, widthOf } from "./worlds";
 
 export type World = Planet & {
   /** Distance from the star in astronomical units, where the list has it. */
@@ -48,6 +48,8 @@ const FILE = "systems.json";
 const bad = (why: string): never => {
   throw new DataError(FILE, "format", why);
 };
+/** A star of 12 kilometres' radius, as pulsars are (Riley and others 2021, ApJL 918, L27). Nobody has seen these shine, so how hot they are is a guess. */
+const PULSAR = { heat: 1e5, radius: 1.72e-5, mag: 20.8 };
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
 const text = (x: unknown, what: string, most = 80): string => (typeof x === "string" && x.length > 0 && x.length <= most ? x : bad(`${what} is not a short text`));
 const figure = (x: unknown, what: string, least: number, most: number): number => (typeof x === "number" && x >= least && x <= most ? x : bad(`${what} is not a number from ${least} to ${most}`));
@@ -60,10 +62,12 @@ export function parseHosts(json: unknown): readonly Host[] {
   return (json.hosts as unknown[]).map((h): Host => {
     if (!isRecord(h) || !Array.isArray(h.planets) || h.planets.length < 1 || h.planets.length > 30) return bad("a star needs a list of planets");
     const ly = figure(h.ly, "ly", 1, 1e5);
+    // The list gives such a star the light of an ordinary one of its weight, which would put a second Sun where a dead one is.
+    const dead = h.planets.some((p: unknown) => isRecord(p) && p.method === "Pulsar Timing");
     const inTiles = typeof h.key === "string" && /^r[0-7]{0,12}$/.test(h.key);
     return {
       name: text(h.name, "a star's name"), ly, at: place(figure(h.l, "l", 0, 360), figure(h.b, "b", -90, 90), ly),
-      mag: figure(h.M, "M", -12, 30), heat: maybe(h.heat, "heat", 3e5), mass: maybe(h.mass, "mass", 300), radius: maybe(h.radius, "radius", 3000), gaia: h.gaia == null ? null : text(h.gaia, "Gaia's number"), from: cited(h.from),
+      mag: dead ? PULSAR.mag : figure(h.M, "M", -12, 30), heat: dead ? PULSAR.heat : maybe(h.heat, "heat", 3e5), mass: maybe(h.mass, "mass", 300), radius: dead ? PULSAR.radius : maybe(h.radius, "radius", 3000), gaia: h.gaia == null ? null : text(h.gaia, "Gaia's number"), from: cited(h.from),
       lyOff: maybe(h.lyOff, "lyOff", 100), unseen: Array.isArray(h.guess),
       tile: inTiles ? { key: h.key as string, row: figure(h.row, "row", 0, 8191) } : null,
       planets: (h.planets as unknown[]).map((p): World => {
@@ -100,7 +104,7 @@ export function orbitOf(s: System, index: number): Orbit {
   const angle = chance(p.name, 9) * 2 * Math.PI;
   return {
     from: [0, 1, 2].map((i) => orbit * (Math.cos(angle) * a[i] + Math.sin(angle) * b[i])) as unknown as Vec3,
-    radiusLy: (p.radiusEarth ?? 2) * EARTH_RADIUS_LY, orbit, up,
+    radiusLy: widthOf(p) * EARTH_RADIUS_LY, orbit, up,
   };
 }
 /** A planet's warmth in kelvin: from the list, or from its star's light and its distance. */

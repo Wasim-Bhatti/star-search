@@ -467,6 +467,20 @@ A step shifts near things a lot and far things hardly at all. So old pictures ar
 They hold only fainter stars, and none of them is nearer than the box around them.
 </details>
 
+### Leave out what nobody would see
+
+**In one line.** The graphics card works as hard on a star behind your back as on one in front of you, so do not send it.
+
+**Picture it.** A theatre sells tickets only for seats with a view. For each thing: how far is it ahead (`deep`), and how far to the side? If the side is more than `deep × width of the view + its own size`, it is outside. That is a few sums, while drawing it takes hundreds.
+
+**Here.** Stars in the cubes (`Tile.sift` in `startiles.ts`) and galaxies (`sift` in `gl/discs.ts`). With 134,000 galaxies loaded, about 8,000 are drawn, and the picking takes two milliseconds.
+
+**Check yourself.** Why must the size of the thing be in the sum, and not only its middle?
+
+<details><summary>Answer</summary>
+A wide galaxy can have its middle outside the picture and its arm inside. Without its size it would vanish at the edge while you still see part of it.
+</details>
+
 ### Empty, or not looked at
 
 **In one line.** "None found" means something only beside "how many should I have found?".
@@ -734,7 +748,7 @@ Questions that are not answered yet. Move each one into an entry when it is.
 | 2026-12-16 | Entries added with CORE C3: "Removing drift: divide by a rolling median", "The window decides what is drift", "Never across a gap" | Not yet reviewed |
 | 2026-12-25 | Entries added with CORE C12: "Random numbers that follow a law", "Adding light along a line of sight", "Why a black hole shows its far side" | Not yet reviewed |
 | 2026-12-25 | Entries added with the guide: "Why the stars rise four minutes earlier each day", "Magnitudes, and why a big galaxy is hard to see" | Not yet reviewed |
-| 2026-12-26 | Entries added with the renderer: "Keeping the last picture", "Loading only the stars you could see", "Empty, or not looked at" | Not yet reviewed |
+| 2026-12-26 | Entries added with the renderer: "Keeping the last picture", "Loading only the stars you could see", "Leave out what nobody would see", "Empty, or not looked at" | Not yet reviewed |
 | 2026-12-25 | Entries added with CORE C13: "Forward modelling: guess, work out, compare", "Try, and wait longer after each failure" | Not yet reviewed |
 
 ## Entry template

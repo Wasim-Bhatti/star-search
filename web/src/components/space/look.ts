@@ -11,7 +11,7 @@ import { formatLy } from "../../lib/render";
 import { standsOut } from "../../lib/space/stories";
 import { SCENES3, type Report, type Target, type Universe } from "../../lib/space/engine";
 import { length } from "../../lib/space/frame";
-import { massGuess } from "../../lib/space/starlook";
+import { kindOf, massGuess } from "../../lib/space/starlook";
 import type { Space } from "../../lib/space/universe";
 import { bodyNamed, bodyPlace, EARTH_RADIUS_LY, KM_PER_LY, orbitLy } from "../../lib/space/worlds";
 import { orbitOf, warmthOf } from "../../lib/space/systems";
@@ -87,20 +87,20 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
     const row = u.clusterRow(t.index);
     if (row !== null) return clusterCard(m.name, row.layer === "globulars", m.ly, u.clusterNumbers(row.layer, row.index));
     const galaxy = /Cluster$/.test(m.name) ? null : u.galaxyRow(t.index);
-    if (galaxy !== null) return { ...galaxyCard(m.name, u.galaxyType(galaxy), u.galaxyRadius(galaxy), m.ly), what: `${m.what[0].toUpperCase()}${m.what.slice(1)}.` };
+    if (galaxy !== null) return { ...galaxyCard(m.name, u.galaxyType(galaxy), u.galaxyRadius(galaxy), m.ly, u.faceOf(t)), what: `${m.what[0].toUpperCase()}${m.what.slice(1)}.` };
     return { title: m.name, what: `${m.what[0].toUpperCase()}${m.what.slice(1)}.`, lines: [`About ${formatLy(Number(m.ly.toPrecision(2)))} light years away.`], honest: `Distance from ${m.source}.` };
   }
   if (t.kind === "deep") {
     const name = u.nameOf(t) || deepNames?.[t.layer]?.[t.index] || "A galaxy";
     if (!u.has(t.layer)) return { title: name, what: "Looking up where it is…", lines: [], honest: "" };
     const ly = length(u.placeOf(t));
-    if (t.layer === "galaxies") return galaxyCard(name, u.galaxyType(t.index), u.galaxyRadius(t.index), ly);
+    if (t.layer === "galaxies") return galaxyCard(name, u.galaxyType(t.index), u.galaxyRadius(t.index), ly, u.faceOf(t));
     return clusterCard(name, t.layer === "globulars", ly, u.clusterNumbers(t.layer, t.index));
   }
   if (t.kind === "pgc") {
     const g = u.outerFacts(t.pgc);
     if (g === null) return { title: `PGC ${t.pgc}`, what: "Looking up where it is…", lines: [], honest: "" };
-    return galaxyCard(`PGC ${t.pgc}`, g.kind, g.radiusLy, g.ly);
+    return galaxyCard(`PGC ${t.pgc}`, g.kind, g.radiusLy, g.ly, u.faceOf(t));
   }
   if (t.kind === "far") {
     const n = u.farNumbers(t);
@@ -121,7 +121,9 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
     if (t.kind === "world") return planetCard(system.planets[t.index], warmthOf(system, t.index), orbitOf(system, t.index).orbit / LY_PER_AU, system.id);
     const { lyOff, unseen } = u.hosts[t.index];
     const card = starCard(system.id, system.numbers, length(system.at), system.planets.length, lyOff !== null, year);
-    return unseen ? { ...card, honest: "Nobody has seen this star, only weighed it. Its light, colour and size are the usual ones for its weight." } : card;
+    if (!unseen) return card;
+    // Nobody knows how hot these are, so the card does not say.
+    return { ...card, lines: card.lines.filter((l) => !l.startsWith("Its surface")), honest: kindOf(system.numbers) === "pulsar" ? "Its pulses and its weight were measured. Its width is the usual one for a pulsar, and its colour is a guess." : "Nobody has seen this star, only weighed it. Its light, colour and size are the usual ones for its weight." };
   }
   if (t.kind === "void") {
     const v = u.voids[t.index];
