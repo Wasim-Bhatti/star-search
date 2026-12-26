@@ -9,7 +9,9 @@ sees must lie within a second of arc of it.
 
 ``kelvin`` is written down only where a study of the star's spectrum gives it and its colour does
 not tell: the hottest stars all have nearly the same colour, and dust reddens them. ``gone`` is
-the year by which a star had stopped shining: a page must not draw it as if it were there.
+the year by which a star had surely stopped shining, and ``hidden`` the year by which its visible
+light had faded while astronomers still argue about what is left. A page must draw neither as a
+shining star.
 All stories were read in their sources on 26 December 2026.
 """
 
@@ -25,7 +27,7 @@ class Named:
     place: str  # right ascension and declination, J2000
     what: str
     story: str
-    source: str
+    source: str | tuple[str, ...]  # more than one where they disagree, or each gives a part
     #: Its number in Gaia's fourth release, or None where Gaia does not see it as one star.
     gaia: int | None
     also: str = ""
@@ -33,6 +35,7 @@ class Named:
     #: V, only where Gaia gives no brightness of this star alone.
     visual: float | None = None
     gone: int | None = None
+    hidden: int | None = None
 
 
 NAMED = [
@@ -55,10 +58,12 @@ NAMED = [
         "https://arxiv.org/abs/1908.01893", 369256308582621312, "AF And",
     ),
     Named(
-        "M31-2014-DS1", "m31", "00 45 13.47 +41 32 33.1", "A star that went out",
-        "It faded to less than a ten thousandth of its visible light by 2022, with no "
-        "explosion. Astronomers think that it fell in on itself and became a black hole.",
-        "https://arxiv.org/abs/2410.14778", 369287369785313152, gone=2022,
+        "M31-2014-DS1", "m31", "00 45 13.47 +41 32 33.1", "A star that vanished from sight",
+        "By 2022 its visible light had faded to less than a ten thousandth, and nobody saw an "
+        "explosion. It may have fallen in on itself and become a black hole. Or two stars merged, "
+        "and dust hides what is left.",
+        ("https://arxiv.org/abs/2601.05317", "https://arxiv.org/abs/2410.14778"),
+        369287369785313152, hidden=2022,
     ),
     Named(
         "M31N 2008-12a", "m31", "00 45 28.89 +41 54 10.2", "A dead star that flares up each year",
@@ -80,9 +85,9 @@ NAMED = [
     ),
     Named(
         "M33 X-7", "m33", "01 33 34.13 +30 32 11.3", "A giant star with a black hole",
-        "The star has 70 times the mass of the Sun. A black hole of almost 16 goes round it in "
-        "three and a half days, and passes behind it each time.",
-        "https://arxiv.org/abs/0710.3165", 303377286991610752,
+        "The star has about 38 times the mass of the Sun. A black hole of about 11 goes round it "
+        "in three and a half days, and passes behind it each time.",
+        "https://arxiv.org/abs/2208.07773", 303377286991610752,
     ),
     Named(
         "S Doradus", "lmc", "05 18 14.357 -69 15 01.15", "A giant blue star that flares up",
@@ -105,10 +110,11 @@ NAMED = [
         "Supernova 1987A", gone=1987,
     ),
     Named(
-        "WOH G64", "lmc", "04 55 10.525 -68 20 30.0", "A red giant about to die",
+        "WOH G64", "lmc", "04 55 10.525 -68 20 30.0", "A red giant near its end",
         "The first star outside our galaxy of which there is a close-up picture, taken in 2024. "
         "It is some 2,000 times as wide as the Sun and wrapped in an egg of dust.",
-        "https://www.eso.org/public/news/eso2417/", 4661527262798576768,
+        ("https://www.eso.org/public/news/eso2417/", "https://arxiv.org/abs/2601.02057"),
+        4661527262798576768,
     ),
     Named(
         "VFTS 102", "lmc", "05 37 39.248 -69 09 51.04", "A star that spins very fast",
