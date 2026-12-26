@@ -15,6 +15,8 @@
 //   near ones, which is the wrong way round for a sky.
 import { DataError, type Source } from "../data";
 import { place, type Vec3 } from "./frame";
+import { sunsOf } from "./starlook";
+import { grow, type Tree } from "./tree";
 
 export const TILES = {
   /** Side of the biggest cube in light years, the Sun in its middle. */
@@ -76,6 +78,7 @@ export class Tile {
   readonly bytes: Uint8Array;
   /** Three numbers for each star, for pointing at them; made when first needed. */
   private at: Float32Array | null = null;
+  private grown: Tree | null = null;
 
   constructor(node: Node, file: ArrayBuffer) {
     if (file.byteLength !== node.count * TILES.bytes) throw new DataError(`tiles/${node.key}.bin`, "truncated", `${file.byteLength} bytes, expected ${node.count * TILES.bytes}`);
@@ -99,6 +102,10 @@ export class Tile {
       for (let i = 0; i < this.node.count; i++) this.at.set(this.place(i), 3 * i);
     }
     return this.at;
+  }
+  /** The same stars in a tree by their light, for pointing and for finding the nearest; made when first needed. */
+  get tree(): Tree {
+    return (this.grown ??= grow(this.places, (i) => sunsOf(this.mag(i))));
   }
   /** How many of its stars, from the front, are at least this bright (absolute magnitude). Cost: the logarithm of their number. */
   upTo(M: number): number {

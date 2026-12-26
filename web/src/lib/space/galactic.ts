@@ -10,16 +10,18 @@
 //   tiles means the stars of the first list alone.
 import type { Source } from "../data";
 import { ARMS, armRadius, KLY_PER_KPC } from "./arms";
-import { dustAt, loadDust } from "./dust";
+import { dimming, dustAt, loadDust } from "./dust";
 import { length, type Vec3 } from "./frame";
 import { MILKY_WAY } from "./gl/backdrop";
-import { Crowd, inSight } from "./gl/crowd";
+import { Crowd, inSight, TAPS } from "./gl/crowd";
 import type { GL, Target } from "./gl/kit";
 import { Milky } from "./gl/milky";
 import { USUAL, type Exposure, type PointView } from "./gl/points";
 import { Steady } from "./gl/steady";
+import type { Finder } from "./pointing";
 import { sunsOf } from "./starlook";
 import { faintest, gapTo, Shelf, type About, type Tile } from "./startiles";
+import { nearestIn } from "./tree";
 
 /** A star of the tiles: which cube, and which one in it. */
 export type FarRow = { readonly key: string; readonly row: number };
@@ -191,19 +193,17 @@ export class Galactic {
     return this.crowd?.drawn ?? 0;
   }
 
-  /** Every star of the tiles that a pointer could mean: where it is and how much light it sends here, for the brightest of each cube. */
-  offer(v: { readonly eye: Vec3 }, reach: number, tell: (at: Vec3, light: number, star: FarRow) => void): void {
-    if (this.shelf === null) return;
-    const { eye } = v;
-    for (const [key, tile] of this.shelf.held) {
-      // Only stars about as bright as those that get a name: pointing at faint specks would be a lottery.
-      const n = tile.upTo(4.83 - 2.5 * Math.log10((0.02 * Math.max(gapTo(tile.node, eye), 1) ** 2) / reach ** 2));
-      const { places } = tile;
-      for (let i = 0; i < n; i++) {
-        const [x, y, z] = [places[3 * i], places[3 * i + 1], places[3 * i + 2]];
-        const light = (sunsOf(tile.mag(i)) * reach * reach) / ((x - eye[0]) ** 2 + (y - eye[1]) ** 2 + (z - eye[2]) ** 2);
-        if (light > 0.02) tell([x, y, z], light, { key, row: i });
-      }
+  /** Offers the stars of the tiles that the pointer could mean (pointing.ts), as this exposure shows them. Dust that hides one from the eye hides it from the pointer. */
+  offer<T>(finder: Finder<T>, eye: Vec3, exposure: Exposure, make: (star: FarRow) => T): void {
+    const { dust } = this;
+    const away = Math.max(0, Math.min(1, (length(eye) - 2) / 8)); // as in crowd.ts
+    const left = (_: number, at: Vec3): number => (dust === null || away === 0 ? 1 : 10 ** (-0.4 * away * (dimming(dust, eye, at, TAPS) - dimming(dust, [0, 0, 0], at, TAPS))));
+    for (const [key, tile] of this.shelf?.held ?? []) {
+      const { middle, half, top } = tile.node;
+      const [x, y, z] = [middle[0] - eye[0], middle[1] - eye[1], middle[2] - eye[2]];
+      // Most cubes are not under the pointer, and their stars need no tree.
+      if (!finder.meets(x, y, z, half * Math.sqrt(3), 0) || !finder.shows(exposure, sunsOf(top), Math.max(0, Math.hypot(x, y, z) - half * Math.sqrt(3)))) continue;
+      finder.points({ tree: tile.tree, at: tile.places, light: (i) => sunsOf(tile.mag(i)), exposure, left }, (row) => make({ key, row }));
     }
   }
   tile(key: string): Tile | null {
@@ -216,16 +216,7 @@ export class Galactic {
   /** The nearest star of the tiles, in light years; Infinity when none is held. */
   nearest(eye: Vec3): number {
     let best = Infinity;
-    for (const tile of this.shelf?.held.values() ?? []) {
-      if (gapTo(tile.node, eye) >= best) continue;
-      const { places } = tile;
-      let least = best * best;
-      for (let i = 0; i < places.length; i += 3) {
-        const d = (places[i] - eye[0]) ** 2 + (places[i + 1] - eye[1]) ** 2 + (places[i + 2] - eye[2]) ** 2;
-        if (d < least) least = d;
-      }
-      best = Math.sqrt(least);
-    }
+    for (const tile of this.shelf?.held.values() ?? []) if (gapTo(tile.node, eye) < best) best = nearestIn(tile.tree, tile.places, eye, best);
     return best;
   }
   /** How many stars there are here beside the Sun's surroundings, by the smooth law. */
