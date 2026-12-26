@@ -183,6 +183,8 @@ nothing else changed.
 | 131 | `src/starsearch/mapdata/voids.py` and `tests/test_voids.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [voids.md](../data/sources/voids.md) | | Checking a published list against data of our own, and leaving out what fails; putting old distances on today's scale |
 | 132 | `src/starsearch/data/gaiajobs.py`, `src/starsearch/data/gaiastars.py` | PLUMBING | 2026-12-26 | Their headers | | Asking a busy archive for millions of rows, in slices that are cut in two when they take too long |
 | 133 | `src/starsearch/mapdata/galaxyshapes.py` and `tests/test_galaxyshapes.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [galaxy-shapes.md](../data/sources/galaxy-shapes.md) | | Joining two lists by place on the sky, and working out how often a match is chance; from an ellipse on a photograph to a disc in space |
+| 134 | `src/starsearch/mapdata/systems.py` and `tests/test_systems.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [far-planets.md](../data/sources/far-planets.md) | | Reading several papers into one kind of row; how warm a dark ball gets at a distance from its star; checking data from two sources with Kepler's third law |
+| 135 | `src/starsearch/data/gaiafind.py` | PLUMBING | 2026-12-26 | Its header | | Asking for many places at once, and picking the star that is meant |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -261,6 +263,8 @@ above.
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-26** `systems.py` and its test, new: SUPPORTING (they decide which far planets exist on the
+  map, and round which star). `gaiafind.py`, new: PLUMBING. Proposed; Wasim to confirm or raise.
 - **2026-12-26** `galaxyshapes.py` and its test, new: SUPPORTING (they decide how wide a galaxy is drawn
   and how it leans). Proposed; Wasim to confirm or raise.
 - **2026-12-26** `startiles.py`, `voids.py` and their tests, new: SUPPORTING (they decide which stars

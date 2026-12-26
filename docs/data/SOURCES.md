@@ -50,6 +50,7 @@ checks. What the sky map needs from the data is in [MAP_DATA.md](MAP_DATA.md).
 | [neighbours.md](sources/neighbours.md) | The small galaxies near us, and names for 7,600 others | In use since 2026-12-25 |
 | [feeding.md](sources/feeding.md) | Black holes that pull gas from a star, such as Cygnus X-1 | On the map since 2026-12-25 |
 | [star-tiles.md](sources/star-tiles.md) | Two million of Gaia's stars, cut into cubes of space | Files ready since 2026-12-26 |
+| [far-planets.md](sources/far-planets.md) | 2,169 confirmed planets of 1,579 stars beyond our own list, from five papers | File ready since 2026-12-26 |
 | [voids.md](sources/voids.md) | 809 voids between the galaxies | File ready since 2026-12-26 |
 | [galaxy-shapes.md](sources/galaxy-shapes.md) | Measured size and tilt for 91,667 galaxies of the deep map (HyperLEDA) | Files ready since 2026-12-26 |
 | [next-catalogues.md](sources/next-catalogues.md) | Fifteen open catalogues and four that are locked or worth asking about | Survey of 2026-12-25, in the order to add them. Numbers 2 to 5 are in use |

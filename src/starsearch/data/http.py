@@ -10,6 +10,7 @@ provider we use asks for exactly this kind of behaviour.
 
 from __future__ import annotations
 
+import http.client
 import time
 import urllib.error
 import urllib.request
@@ -56,7 +57,7 @@ def fetch(
                 time.sleep(min(int(asked), 120))
                 attempt += 1
                 continue
-        except (urllib.error.URLError, TimeoutError, ConnectionError):
+        except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead):
             if attempt >= retries:
                 raise
         attempt += 1
