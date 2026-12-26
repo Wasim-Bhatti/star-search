@@ -183,6 +183,8 @@ export function wanted(index: TileIndex, eye: Vec3, limit: number): Want[] {
   return out.sort((a, b) => b.spare - a.spare);
 }
 
+/** So many cubes make a first picture, the most rewarding ones: some 65 kB each. */
+const FIRST = 12;
 /** Fetches cubes a few at a time, keeps the most useful ones and forgets the rest. */
 export class Shelf {
   readonly index: TileIndex;
@@ -194,6 +196,8 @@ export class Shelf {
   private readonly room: number;
   private readonly onTile: (t: Tile | null, gone: string | null) => void;
   private list: Want[] = [];
+  /** How many cubes may come for now. */
+  private most = Infinity;
 
   /** `room` is how many cubes fit. `prepare` works out the rest of each, and may take its time. `onTile` hears of each that came, and of each that had to go. */
   constructor(index: TileIndex, source: Source, room: number, prepare: (file: ArrayBuffer, key: string) => Promise<Prepared>, onTile: (t: Tile | null, gone: string | null) => void) {
@@ -208,6 +212,14 @@ export class Shelf {
   }
   get busy(): boolean {
     return this.coming.size > 0;
+  }
+  /** Lets only as many cubes come as a first picture needs, until somebody stays (stay.ts). */
+  hold(stays: Promise<void>): void {
+    this.most = FIRST;
+    void stays.then(() => {
+      this.most = Infinity;
+      this.more();
+    });
   }
 
   /** Says from where we look, and how faint a star may be; `next` is where the eye is on its way to. */
@@ -229,7 +241,7 @@ export class Shelf {
   }
   private more(): void {
     for (const { node } of this.list) {
-      if (this.coming.size >= 6) return;
+      if (this.coming.size >= 6 || this.held.size + this.coming.size >= this.most) return;
       if (this.held.has(node.key) || this.coming.has(node.key) || (this.failed.get(node.key) ?? 0) > 2) continue;
       void this.fetch(node).then(() => this.more());
     }

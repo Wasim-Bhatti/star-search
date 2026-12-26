@@ -13,7 +13,7 @@ import { Pilot } from "../pilot";
 import type { Vec3 } from "../frame";
 import { KM_PER_LY } from "../worlds";
 import { BEND } from "../gl/hole";
-import { galaxyRecipe, guessType, holeRadiusLy } from "./recipe";
+import { discKelvin, galaxyRecipe, guessType, holeRadiusLy } from "./recipe";
 import { fillGaps } from "./gaps";
 import { heartOf, nextHeroes, outshines, squint, type GalaxyModel, type Hero } from "./show";
 import { drawnWidth } from "../gl/discs";
@@ -104,6 +104,15 @@ describe("light near a black hole", () => {
   });
   it("far out, turns by twice the radius over the distance, which Eddington measured beside the Sun", () => {
     expect(pass(200)! * 200).toBeCloseTo(2, 1);
+  });
+  it("has a disc as hot as the law of a thin disc says, worked out here from the start in grams and centimetres", () => {
+    const [G, c, sigma, sun] = [6.674e-8, 2.998e10, 5.67e-5, 1.989e33];
+    for (const suns of [5e6, 1e8, 1e9, 6.6e10]) {
+      const edge = (6 * G * suns * sun) / c ** 2; // three radii of the hole: nearer in, no circle is stable
+      const eaten = (0.05 * 1.26e38 * suns) / (0.0572 * c ** 2); // a twentieth of the most, with 5.7% of it turned into light
+      const slow = 0.488 * ((3 * G * suns * sun * eaten) / (8 * Math.PI * edge ** 3 * sigma)) ** 0.25;
+      expect(discKelvin(suns) / slow, String(suns)).toBeCloseTo(1, 1);
+    }
   });
   it("has an edge 2.95 km from the middle for each Sun", () => {
     expect(holeRadiusLy(1) * KM_PER_LY).toBeCloseTo(2.953, 2);

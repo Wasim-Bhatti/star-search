@@ -14,6 +14,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { DATA_BASE, fetchSource, loadCatalogue, loadPlanets, plainMessage } from "../../lib/data";
 import { DEEP_BASE, loadDeepSky, type DeepSky } from "../../lib/deep";
+import { somebodyStays } from "../../lib/space/stay";
 import { loadStories, type Stories } from "../../lib/space/stories";
 import { Universe, type Report } from "../../lib/space/engine";
 import { loadField } from "../../lib/space/field";
@@ -86,6 +87,8 @@ export function SpaceApp() {
       const measuring = location.hash === "#measure"; // read before the address is written anew
       setSent(asked !== null || measuring);
       setReady({ universe: u, stars, space, planets, source });
+      // Whoever follows a link to one thing wants that thing; whoever only opens the map on a phone may be gone in a moment.
+      if (u.small && (asked === null || /^(body|sun|scene)$/.test(asked.kind))) u.stays = somebodyStays(10_000);
       u.go(asked ?? { kind: "body", name: "Earth" });
       shown = true;
       askWorlds();
@@ -93,7 +96,7 @@ export function SpaceApp() {
       import("../guide").then(async (g) => { await g.ready(); if (live) setGuide(() => g); }, (e: unknown) => console.warn("The guide did not load", e)); // the cards work without it
       loadStories(fetchSource(SPACE_BASE)).then((s) => { if (live) setStories(s); }, () => undefined); // the cards work without them
       stars.text().then((t) => { if (live) { u.setText(t); setNames(t); } }, () => undefined);
-      loadDeepSky(fetchSource(DEEP_BASE)).then(async (d) => { const n = await d.names(); if (live) { u.deepNames = n; setDeep(d); setDeepNames(n); } }, () => undefined);
+      u.stays.then(() => loadDeepSky(fetchSource(DEEP_BASE))).then(async (d) => { const n = await d.names(); if (live) { u.deepNames = n; setDeep(d); setDeepNames(n); } }, () => undefined);
     };
     start().catch((e: unknown) => live && setProblem(plainMessage(e)));
     return () => {

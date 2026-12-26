@@ -11,6 +11,7 @@ import { formatLy } from "../../lib/render";
 import { standsOut } from "../../lib/space/stories";
 import { SCENES3, type Report, type Target, type Universe } from "../../lib/space/engine";
 import { length } from "../../lib/space/frame";
+import { discHeat } from "../../lib/space/models/recipe";
 import { kindOf, massGuess } from "../../lib/space/starlook";
 import type { Space } from "../../lib/space/universe";
 import { bodyNamed, bodyPlace, EARTH_RADIUS_LY, KM_PER_LY, orbitLy } from "../../lib/space/worlds";
@@ -73,7 +74,7 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
   const sleeper = u.sleeper(t);
   if (sleeper !== null) return sleeperCard(sleeper, near);
   const hole = near ? u.hole(t) : null;
-  if (hole !== null) return holeCard(hole.where, hole.suns, hole.source, hole.off);
+  if (hole !== null) return holeCard(hole.where, hole.suns, hole.source, hole.off, discHeat(hole));
   const year = new Date().getFullYear();
   if (t.kind === "scene") return { title: SCENES3[t.id].name, what: SCENE_WORDS[t.id].what, lines: [], honest: SCENE_WORDS[t.id].honest };
   if (t.kind === "sun")

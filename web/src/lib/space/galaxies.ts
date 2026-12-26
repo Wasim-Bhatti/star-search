@@ -66,7 +66,7 @@ export class Galaxies {
   private wish: readonly GalaxyNode[] = [];
 
   /** `named` are the places of those with a name, packed by `log`; `room` is for how many cubes there are discs. `onChange` hears of all that came. */
-  constructor(gl: GL, source: Source, helper: Helper, index: GalaxyIndex, discs: Discs, named: Uint16Array, log: readonly [number, number], room: number, small: boolean, onChange: () => void) {
+  constructor(gl: GL, source: Source, helper: Helper, index: GalaxyIndex, discs: Discs, named: Uint16Array, log: readonly [number, number], room: number, small: boolean, stays: Promise<void>, onChange: () => void) {
     [this.source, this.helper, this.index, this.discs, this.named, this.room, this.onChange] = [source, helper, index, discs, named.length / 3, room, onChange];
     this.sameAs = namesakes(named, log);
     this.nodes = new Map(index.nodes.map((n) => [n.key, n]));
@@ -75,14 +75,16 @@ export class Galaxies {
       const half = halfOf(index, ROOTS[kind]);
       const places = Math.min(half.nodes.length, small ? 140 : 600);
       const crowd = new Crowd(gl, places, false);
-      return new Follower(new Shelf(half, source, places, (file) => helper.ask("cube", { file, stars: false }), (tile, gone) => {
+      const shelf = new Shelf(half, source, places, (file) => helper.ask("cube", { file, stars: false }), (tile, gone) => {
         if (gone !== null) {
           crowd.drop(gone);
           this.undress(gone);
         }
         if (tile !== null) crowd.add(tile);
         onChange();
-      }), crowd);
+      });
+      shelf.hold(stays);
+      return new Follower(shelf, crowd);
     };
     this.sides = { galaxies: side("galaxies"), quasars: side("quasars") };
   }

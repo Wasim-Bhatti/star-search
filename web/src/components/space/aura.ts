@@ -12,6 +12,7 @@
 //   with white until words in it can be read on our panels, which keeps the hue and gives up depth.
 import { writeStarColour } from "../../lib/data/derive";
 import type { SceneId, Target, Universe } from "../../lib/space/engine";
+import { discHeat } from "../../lib/space/models/recipe";
 import { impression, widthOf } from "../../lib/space/worlds";
 import { warmthOf } from "../../lib/space/systems";
 
@@ -57,7 +58,11 @@ const starRgb = (kelvin: number): Rgb => {
 export function auraOf(t: Target, u: Universe, near: boolean): Rgb {
   const beside = u.sleeper(t);
   if (beside !== null) return beside.feeds === null ? ASLEEP : FED;
-  if (near) return FED;
+  if (near || (t.kind === "galaxy" && t.key.startsWith("q"))) { // of a quasar we see little else
+    const hole = u.hole(t);
+    const hot = hole === null ? null : discHeat(hole);
+    return hot === null ? FED : legible(starRgb(hot));
+  }
   switch (t.kind) {
     case "sun": return starRgb(5772);
     case "body": return WORLDS[t.name] ?? FAINT;
@@ -78,7 +83,7 @@ export function auraOf(t: Target, u: Universe, near: boolean): Rgb {
     case "deep": return t.layer === "globulars" ? OLD : t.layer === "clusters" ? YOUNG : GALAXIES[u.galaxyType(t.index)] ?? FAINT;
     case "galaxy": {
       const g = u.galaxyFacts(t);
-      return t.key.startsWith("q") ? FED : g === null || g.guessed.kind ? FAINT : GALAXIES[g.kind] ?? FAINT;
+      return g === null || g.guessed.kind ? FAINT : GALAXIES[g.kind] ?? FAINT;
     }
     case "listed": return FAINT;
     case "mark": {
