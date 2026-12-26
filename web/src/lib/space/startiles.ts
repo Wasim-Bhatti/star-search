@@ -68,8 +68,6 @@ export function parseTiles(json: unknown): TileIndex {
 
 const magOf = (byte: number): number => TILES.brightest + (byte / 255) * TILES.span;
 export const heatOf = (byte: number): number | null => (byte === 0 ? null : TILES.coolest * (TILES.hottest / TILES.coolest) ** (byte / 255));
-/** True brightness in Suns, in the yellow-green light that magnitudes here are measured in. */
-export const sunsOf = (M: number): number => 10 ** (-0.4 * (M - 4.83));
 
 /** One cube's stars, as they came. */
 export class Tile {

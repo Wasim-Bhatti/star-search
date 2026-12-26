@@ -48,3 +48,21 @@ describe("what is worked out", () => {
     expect(orbitOf(s, 0)).toEqual(orbitOf(systemOfHost(parseHosts(file({}, { au: 5.2 }))[0]), 0));
   });
 });
+
+describe("the list the site ships", async () => {
+  const { readFileSync } = await import("node:fs");
+  const hosts = parseHosts(JSON.parse(readFileSync("public/data/space/systems.json", "utf8")));
+  it("is read, and every planet is drawn outside its star and inside a light year", () => {
+    expect(hosts.length).toBeGreaterThan(1500);
+    for (const h of hosts) {
+      const s = systemOfHost(h);
+      s.planets.forEach((p, i) => {
+        const w = orbitOf(s, i);
+        expect(w.orbit / (s.numbers.radiusSuns * 7.35e-8), p.name).toBeGreaterThan(1);
+        expect(w.orbit, p.name).toBeLessThan(1);
+        expect(warmthOf(s, i), p.name).toBeGreaterThan(20);
+        expect(warmthOf(s, i), p.name).toBeLessThan(6000);
+      });
+    }
+  });
+});

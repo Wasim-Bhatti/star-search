@@ -59,7 +59,7 @@ Since 2026-12-26. The picture is the page; what lies over it keeps to the edges.
 | Worlds of the Solar System | place today, size, tilt, spin, flattening, side in daylight, surface (photographs), hills (Moon, Mars, Mercury) | parts nobody has photographed (plain colour); the haze of Venus, Titan, Uranus and Neptune |
 | The Earth | ground, clouds of 20 March 2026, city lights; the blue of the air from how air scatters light | city lights are much brighter than they would look |
 | Insides | the borders of the layers ([`../../data/INTERIORS.md`](../../data/INTERIORS.md)) | their colours; thin layers are drawn thicker, and the card says by how much |
-| Planets of other stars | size, distance from their star | the face, the tilt of the orbit, where on it they are today |
+| Planets of other stars, 1,579 far ones included | size, distance from their star | the face, the tilt of the orbit, where on it they are today |
 | Gaia's stars, in pieces | place, brightness; heat from the colour | nothing, but for stars whose colour nobody measured, which are white. Dust makes far ones look a little cooler than they are |
 | Sky glow near the Sun | Gaia's colour map | its strength |
 | Milky Way, from inside and outside | the arms on our side, the bar's size and angle, the disc's thickness; the dust within 9,800 light years of us ([`../../data/sources/dust.md`](../../data/sources/dust.md)) | the far side, the dust there, every clump |
