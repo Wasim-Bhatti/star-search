@@ -87,17 +87,20 @@
    "galaxy": "m31",
    "gaia": "369287369785313152",
    "at": [
-    -44053.4,
-    33175.1,
-    -8180.9
+    -43907.9,
+    32939.3,
+    -8072.8
    ],
-   "ly": 2486217,
+   "ly": 2485919,
    "g": 18.94,
    "true": -3.9,
    "kelvin": 3281,
    "kelvin_from_spectrum": false,
    "flags": 8,
-   "cube": null,
+   "cube": [
+    "r2",
+    535
+   ],
    "gone": null,
    "hidden": 2022,
    "what": "A star that vanished from sight",
@@ -150,7 +153,7 @@
    "flags": 8,
    "cube": [
     "r",
-    3
+    10
    ],
    "gone": null,
    "hidden": null,
@@ -178,7 +181,7 @@
    "flags": 8,
    "cube": [
     "r",
-    1007
+    1103
    ],
    "gone": null,
    "hidden": null,
@@ -206,7 +209,7 @@
    "flags": 8,
    "cube": [
     "r",
-    2620
+    2767
    ],
    "gone": null,
    "hidden": null,
@@ -234,7 +237,7 @@
    "flags": 8,
    "cube": [
     "r",
-    1
+    2
    ],
    "gone": null,
    "hidden": null,
@@ -312,7 +315,7 @@
    "flags": 12,
    "cube": [
     "r25551",
-    1015
+    2289
    ],
    "gone": null,
    "hidden": null,
@@ -341,7 +344,7 @@
    "flags": 8,
    "cube": [
     "r4",
-    3959
+    4768
    ],
    "gone": null,
    "hidden": null,
@@ -368,8 +371,8 @@
    "kelvin_from_spectrum": true,
    "flags": 8,
    "cube": [
-    "r",
-    7538
+    "r4",
+    50
    ],
    "gone": null,
    "hidden": null,
@@ -397,7 +400,7 @@
    "flags": 12,
    "cube": [
     "r",
-    1170
+    1354
    ],
    "gone": null,
    "hidden": null,
@@ -413,17 +416,20 @@
    "galaxy": "lmc",
    "gaia": "4654621505126284288",
    "at": [
-    5668.9,
-    60.4,
-    -5350.9
+    5642.7,
+    175.3,
+    -5270.7
    ],
-   "ly": 164838,
+   "ly": 164696,
    "g": 8.86,
    "true": -9.54,
    "kelvin": 6005,
    "kelvin_from_spectrum": false,
    "flags": 8,
-   "cube": null,
+   "cube": [
+    "r",
+    0
+   ],
    "gone": null,
    "hidden": null,
    "what": "A giant star in outburst",
@@ -450,7 +456,7 @@
    "flags": 8,
    "cube": [
     "r4",
-    281
+    489
    ],
    "gone": null,
    "hidden": null,
@@ -478,7 +484,7 @@
    "flags": 32,
    "cube": [
     "r",
-    11
+    21
    ],
    "gone": null,
    "hidden": null,
@@ -503,8 +509,11 @@
    "true": -2.91,
    "kelvin": 2954,
    "kelvin_from_spectrum": false,
-   "flags": 32,
-   "cube": null,
+   "flags": 36,
+   "cube": [
+    "r6",
+    2653
+   ],
    "gone": null,
    "hidden": null,
    "what": "A red giant that puzzled astronomers",
@@ -531,7 +540,7 @@
    "flags": 16,
    "cube": [
     "r",
-    27
+    43
    ],
    "gone": null,
    "hidden": null,

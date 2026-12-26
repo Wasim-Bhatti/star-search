@@ -1,6 +1,6 @@
 // Study tier: SUPPORTING
 //
-// Real stars in four other galaxies: Andromeda, Triangulum and the two Magellanic Clouds, 484,000 that Gaia saw one by one.
+// Real stars in four other galaxies: Andromeda, Triangulum and the two Magellanic Clouds, 565,000 that Gaia saw one by one.
 // docs/data/sources/far-stars.md says how they were chosen and what about them is measured.
 //
 // Approach and trade-offs:
@@ -81,7 +81,7 @@ export function parseFar(json: unknown, galaxy: FarGalaxy) {
 
 /** Half the width of what the lists hold, in light years, and how far apart their stars stand in the disc, on the average: those we invent are nearer to each other than that, and fainter. */
 const GALAXIES: Readonly<Record<FarGalaxy, { readonly radius: number; readonly apart: number }>> = {
-  m31: { radius: 60_000, apart: 512 }, m33: { radius: 28_000, apart: 256 }, lmc: { radius: 15_000, apart: 128 }, smc: { radius: 10_000, apart: 128 },
+  m31: { radius: 60_000, apart: 512 }, m33: { radius: 28_000, apart: 256 }, lmc: { radius: 17_000, apart: 128 }, smc: { radius: 10_000, apart: 128 },
 };
 /** Between so many pixels of a galaxy's radius its stars come up. */
 const [FAINT, FULL] = [30, 110];
@@ -146,7 +146,7 @@ export class FarStars {
         const own = all.named.filter((n) => n.in === galaxy && n.cube === null).sort((a, b) => Number(a.dark) - Number(b.dark) || (a.mag ?? 0) - (b.mag ?? 0));
         const lit = cubeOfOwn(own.filter((n) => !n.dark), list.pack);
         const index = { ...list, nodes: [{ ...lit.node, more: [] }, ...list.nodes] }; // first in the list, so that it never has to make room
-        const room = Math.min(index.nodes.length, small ? 24 : 100);
+        const room = Math.min(index.nodes.length, small ? 24 : 160);
         const crowd = new Crowd(gl, room, false);
         const boxes = new Map(index.nodes.map((n) => [n.key, n]));
         const shelf = new Shelf(index, source, room, (file, key) => helper.ask("cube", { file, stars: true, box: { ...boxes.get(key)!, pack: index.pack } }), (tile, gone) => {

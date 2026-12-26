@@ -223,8 +223,29 @@ def test_every_quotation_can_be_checked_and_fits_a_card():
         assert not re.search(r"<[a-z/]|\[\d+\]|\(\s*[;,)]|\\displaystyle", e["says"]), e["says"]
 
 
+def test_a_year_that_cannot_be_is_left_out():
+    """Wikidata had 1964 for Andromeda, and nothing in the old lists was found after 1908."""
+    answers = {
+        "hip": [], "planet": [],
+        "ngc": [row("1300", "NGC 1300", 40, by="John Herschel", y="1935")],
+        "pgc": [row("2557", "Andromeda Galaxy", 120, y="1964")],
+    }  # fmt: skip
+    found = guide.match(answers, guide.openngc(OPENNGC), OURS)
+    assert "year" not in found["galaxies:NGC 1300"]
+    assert found["galaxies:NGC 1300"]["by"] == "John Herschel"
+    late = {**OURS, "galaxies": ["Messier 31"]}
+    andromeda = guide.match(answers, guide.openngc(OPENNGC), late)["galaxies:Messier 31"]
+    assert (andromeda["by"], andromeda["year"]) == ("Abd al-Rahman al-Sufi", 964)
+    assert andromeda["found_source"].startswith("https://")
+    assert ENTRIES["galaxies:Messier 31"]["year"] == 964
+
+
 def test_dates_and_brightness_are_possible():
-    assert all(1000 <= e["year"] <= 2026 for e in ENTRIES.values() if "year" in e)
+    assert all(1600 <= e["year"] <= 2026 for e in ENTRIES.values() if e.get("year", 964) != 964)
+    assert [k for k, e in ENTRIES.items() if e.get("year") == 964] == ["galaxies:Messier 31"]
+    for key, e in ENTRIES.items():
+        if guide.LISTED.match(key.split(":")[1]) or guide.LISTED.match(e.get("title", "")):
+            assert e.get("year", 0) <= guide.LISTS_END, key
     assert all(-2 < e["mag"] < 25 for e in ENTRIES.values() if "mag" in e)
 
 
