@@ -81,9 +81,8 @@ export function planetCard(p: Planet, warmth: number, orbitAu: number, starName:
   const year = p.periodD === null ? null : p.periodD < 2 ? `${about(p.periodD * 24)} hours` : p.periodD < 700 ? `${about(p.periodD)} days` : `${about(p.periodD / 365.25)} of our years`;
   return {
     title: p.name,
-    what: `A planet of ${starName}: ${words}.`,
+    what: `A planet of ${starName}: ${words}.${p.doubt ? " Not every astronomer is sure that it is there." : ""}`,
     lines: [
-      ...(p.doubt ? ["Not every astronomer is sure that this planet is there."] : []),
       p.radiusEarth === null ? `Nobody has measured its width.${p.massEarth === null ? "" : ` A planet of its weight is usually about ${about(size)} times as wide as the Earth.`}` : `It is about ${about(p.radiusEarth)} times as wide as the Earth.${widthSeen(p) ? "" : p.widthByRule ? " Nobody has measured that. It is the usual width for its weight." : " That is worked out from its glow."}`,
       ...(p.massEarth === null || p.weightByRule ? [] : [`It weighs ${p.atLeast ? "at least" : "about"} ${about(p.massEarth)} times as much as the Earth.`]),
       ...(year !== null ? [`Its year lasts about ${year}. It is about ${about(orbitAu)} times as far from its star as we are from the Sun.`] : []),

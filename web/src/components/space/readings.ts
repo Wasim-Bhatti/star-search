@@ -18,6 +18,7 @@ import { length, minus } from "../../lib/space/frame";
 import { holeRadiusLy } from "../../lib/space/models/recipe";
 import { LY_PER_AU } from "../../lib/space/planets";
 import { bodyNamed, bodyPlace, EARTH_RADIUS_LY, KM_PER_LY, widthOf } from "../../lib/space/worlds";
+import { kindOf } from "../../lib/space/starlook";
 import { warmthOf } from "../../lib/space/systems";
 
 export type Sure = "measured" | "worked out" | "measured roughly" | "guessed";
@@ -104,7 +105,7 @@ export function readings(t: Target, u: Universe, stars: Catalogue, days: number,
       const { numbers: n } = system;
       const [host] = [u.hosts[t.index]];
       return [
-        wide(n.radiusSuns, 1, "Sun", host.radius === null ? "guessed" : "measured", against(n.radiusSuns, "Sun", "Suns")), light(host.ly, host.lyOff === null ? "measured" : "measured roughly"),
+        wide(n.radiusSuns, 1, "Sun", host.radius === null || host.unseen ? "guessed" : "measured", kindOf(n) === "pulsar" ? "24 km" : against(n.radiusSuns, "Sun", "Suns")), light(host.ly, host.lyOff === null ? "measured" : "measured roughly"),
         ...(host.heat === null || host.unseen ? [] : [heat("Surface", n.kelvin, "worked out")]),
       ];
     }

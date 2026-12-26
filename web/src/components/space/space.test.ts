@@ -63,7 +63,7 @@ describe("the words", () => {
   });
   it("say what nobody measured, and which planet is in doubt", () => {
     const p = { ...planets.get(70890)![0], radiusEarth: 1.02, massEarth: 1.07, widthByRule: undefined, atLeast: undefined } as Planet;
-    const said = (more: Partial<typeof p>): string => planetCard({ ...p, ...more }, 230, 0.05, "A").lines.join(" ");
+    const said = (more: Partial<typeof p>): string => { const c = planetCard({ ...p, ...more }, 230, 0.05, "A"); return `${c.what} ${c.lines.join(" ")}`; };
     expect(said({ widthByRule: true, atLeast: true })).toMatch(/Nobody has measured that.*at least 1\.1 times as much/);
     expect(said({ method: "Transit" })).not.toMatch(/Nobody|at least|sure/);
     expect(said({ doubt: true })).toContain("Not every astronomer is sure");
