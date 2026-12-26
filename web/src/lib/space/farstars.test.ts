@@ -10,7 +10,7 @@ import type { Source } from "../data";
 import { fromCode, toCode } from "../../components/space/address";
 import { dot, GALAXY_UP, lookOf, project, unit } from "./camera";
 import { FAR_GALAXIES, type Target } from "./engine";
-import { FarStars, parseFar, parseNamed, type FarStar } from "./farstars";
+import { coverOf, FarStars, parseFar, parseNamed, spreadOf, type FarStar } from "./farstars";
 import { length, minus } from "./frame";
 import type { GL } from "./gl/kit";
 import type { PointView } from "./gl/points";
@@ -142,6 +142,23 @@ describe("a place", () => {
     const slow = Math.min(...[star.key, "named"].flatMap((key) => Array.from({ length: all.tile({ ...star, key, row: 0 })!.node.count }, (_, row) => length(minus(all.place({ in: "lmc", key, row })!, eye)))));
     expect(all.around(eye)!.nearestLy).toBeLessThanOrEqual(slow + 1); // other cubes may be here by now, and hold a nearer one
     expect(all.around([0, 0, 0])).toBeNull();
+  });
+  it("beside a star far out in the long Small Cloud is still in that Cloud", async () => {
+    const star = await called("HV 821");
+    await all.bring(star);
+    const at = all.place(star)!;
+    expect(all.around(at)).toEqual({ galaxy: "smc", nearestLy: expect.closeTo(0, 1) });
+    expect(all.around([at[0] * 0.7, at[1] * 0.7, at[2] * 0.7])).toBeNull();
+  });
+});
+
+describe("the part of the screen that stars cover", () => {
+  it("is a circle for a disc from above and a narrow strip from its edge", () => {
+    // An even disc of radius 100: the mean of xx is a quarter of the radius squared, so twice the spread is the whole disc.
+    const places = Array.from({ length: 4000 }, (_, i) => [100 * Math.sqrt((i + 0.5) / 4000) * Math.cos(i * 2.399963), 100 * Math.sqrt((i + 0.5) / 4000) * Math.sin(i * 2.399963), i % 2 ? 1 : -1]).flat();
+    const spread = spreadOf(places);
+    expect(coverOf(spread, [1, 0, 0], [0, 1, 0]) / (Math.PI * 100 ** 2)).toBeCloseTo(1, 2);
+    expect(coverOf(spread, [1, 0, 0], [0, 0, 1]) / (Math.PI * 100 ** 2)).toBeCloseTo(0.02, 2);
   });
 });
 

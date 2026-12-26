@@ -122,8 +122,26 @@ const GALAXIES: Readonly<Record<FarGalaxy, { readonly radius: number; readonly a
 };
 /** Between so many pixels of a galaxy's radius its stars come up. */
 const [FAINT, FULL] = [30, 110];
-/** Of the galaxy's own square on the screen, the most that its stars may light. */
-const FILLED = 0.2;
+/** Of the part of the screen that the galaxy covers, the most that its stars may light. */
+const FILLED = 0.3;
+/** How stars are spread about their middle: the means of xx, yy, zz, xy, xz and yz, in square light years. */
+type Spread = readonly number[];
+const PAIRS = [[0, 0], [1, 1], [2, 2], [0, 1], [0, 2], [1, 2]] as const;
+export function spreadOf(places: ArrayLike<number>): Spread {
+  const n = places.length / 3;
+  const mean = [0, 0, 0];
+  for (let i = 0; i < places.length; i++) mean[i % 3] += places[i] / n;
+  return PAIRS.map(([a, b]) => {
+    let sum = 0;
+    for (let i = 0; i < places.length; i += 3) sum += (places[i + a] - mean[a]) * (places[i + b] - mean[b]);
+    return sum / n;
+  });
+}
+/** The area, in square light years, that stars spread like that cover on a screen with these sides. A disc seen from its edge covers little. It is an ellipse of twice the spread, which holds 86 of 100 stars of a bell curve. */
+export function coverOf([xx, yy, zz, xy, xz, yz]: Spread, right: Vec3, up: Vec3): number {
+  const of = (a: Vec3, b: Vec3): number => a[0] * b[0] * xx + a[1] * b[1] * yy + a[2] * b[2] * zz + (a[0] * b[1] + a[1] * b[0]) * xy + (a[0] * b[2] + a[2] * b[0]) * xz + (a[1] * b[2] + a[2] * b[1]) * yz;
+  return 4 * Math.PI * Math.sqrt(Math.max(0, of(right, right) * of(up, up) - of(right, up) ** 2));
+}
 /** How the stars are lit from `R` light years off: as our own are up to 10,000, and from there on by less and less, since here they are the picture and not its background. */
 const EDGE = 10_000;
 const gainAt = (R: number, own: (R: number) => number): number => own(Math.min(R, EDGE)) * Math.min(1, EDGE / R) ** 1.2;
@@ -134,6 +152,8 @@ type Side = {
   readonly stars: Follower;
   /** The famous stars that no cube holds, those with light first: their rows in the cube of their own. */
   readonly own: readonly Named[];
+  /** How its brightest stars lie, once they are here. */
+  spread: Spread | null;
   now: Adapted | null;
   /** How they were last lit, and from where in their own axes; null when they are not in the picture. */
   shown: { readonly eye: Vec3; readonly exposure: Exposure } | null;
@@ -173,7 +193,7 @@ export class FarStars {
         });
         shelf.held.set(OWN, lit);
         crowd.add(lit);
-        all.sets.set(galaxy, { galaxy, origin: index.origin, stars: new Follower(shelf, crowd), own, now: null, shown: null });
+        all.sets.set(galaxy, { galaxy, origin: index.origin, stars: new Follower(shelf, crowd), own, spread: null, now: null, shown: null });
       } catch (e) {
         console.warn(`the stars of ${galaxy} are not here`, e);
       }
@@ -203,7 +223,10 @@ export class FarStars {
       const bare: Exposure = { reach: R, gain: gainAt(R, own) * share, most: 9 };
       const near: PointView = { ...v, look: { ...v.look, eye } };
       const tall = 2 / v.focal[1] / pixelAngle; // pixels from the top of the picture to its bottom
-      const want = adaptIn(s.stars.shelf, near, bare, FILLED * Math.min(tall * tall, 3 * pixels * pixels));
+      const brightest = s.stars.shelf.held.get("r");
+      if (s.spread === null && brightest !== undefined) s.spread = spreadOf(brightest.places);
+      const cover = s.spread === null ? pixels * pixels : coverOf(s.spread, near.look.right, near.look.up) / (Math.max(length(eye), 1) * pixelAngle) ** 2;
+      const want = adaptIn(s.stars.shelf, near, bare, FILLED * Math.min(tall * tall, cover));
       const was = s.now;
       const ease = was === null || gone === 0 ? 1 : 1 - Math.exp(-gone / 0.25);
       s.now = was === null ? want : { power: was.power + (want.power - was.power) * ease, dim: was.dim + (want.dim - was.dim) * ease };
@@ -229,7 +252,11 @@ export class FarStars {
   around(at: Vec3): { readonly galaxy: FarGalaxy; readonly nearestLy: number } | null {
     for (const s of this.sets.values()) {
       const here = minus(at, s.origin);
-      if (length(here) < GALAXIES[s.galaxy].radius) return { galaxy: s.galaxy, nearestLy: s.stars.nearest(here) };
+      const off = length(here);
+      if (off > 4 * GALAXIES[s.galaxy].radius) continue;
+      const nearestLy = s.stars.nearest(here);
+      // The Small Cloud is a long one and points at us, so some of its stars stand far outside the ball. Beside one of them we are still in it.
+      if (off < GALAXIES[s.galaxy].radius || nearestLy < 1000) return { galaxy: s.galaxy, nearestLy };
     }
     return null;
   }

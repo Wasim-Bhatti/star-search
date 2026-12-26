@@ -61,7 +61,8 @@ TYPICAL = [
 FAMOUS = [
     ("Andromeda Galaxy", 10.6847, 41.2688, 1.55, "CDS/P/DSS2/color"),
     ("Triangulum Galaxy", 23.4621, 30.6602, 0.52, "CDS/P/DSS2/color"),
-    ("Large Magellanic Cloud", 80.0, -68.9, 4.2, "CDS/P/DSS2/color"),
+    # The middle is the place on our map: the photograph is laid round it, and its stars too.
+    ("Large Magellanic Cloud", 80.89, -69.76, 4.2, "CDS/P/DSS2/color"),
     ("Small Magellanic Cloud", 13.2, -72.8, 2.4, "CDS/P/DSS2/color"),
     ("Whirlpool Galaxy", 202.4696, 47.1953, 0.115, "CDS/P/SDSS9/color"),
     ("Pinwheel Galaxy", 210.8024, 54.3488, 0.22, "CDS/P/SDSS9/color"),
