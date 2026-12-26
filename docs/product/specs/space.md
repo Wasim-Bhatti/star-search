@@ -64,7 +64,7 @@ Since 2026-12-26. The picture is the page; what lies over it keeps to the edges.
 | Sky glow near the Sun | Gaia's colour map | its strength |
 | Milky Way, from inside and outside | the arms on our side, the bar's size and angle, the disc's thickness; the dust within 9,800 light years of us ([`../../data/sources/dust.md`](../../data/sources/dust.md)) | the far side, the dust there, every clump |
 | Voids and crowds | how many galaxies there are beside the usual number, and where no survey has looked ([`../../data/sources/density.md`](../../data/sources/density.md)) | the glow, which stands for a number of galaxies and not for light; the colours |
-| Eight famous galaxies | place, size, tilt, their own photographs | which edge is nearer |
+| Eight famous galaxies | place, size, tilt, their own photographs | which edge is nearer, but for Andromeda, Triangulum and the Large Magellanic Cloud |
 | Other named galaxies (29,000) | place, size, tilt, type | the face: from far off a photograph of another galaxy of the same type, from near a model |
 | 56 dwarf galaxies near us, and some thirty more we had | place, size, type | which stars; they are drawn much brighter than an eye would see them |
 | Any galaxy from near | place, size, tilt, type | arms, dust, clouds and every star: see "Models" |
@@ -127,7 +127,7 @@ The spaces between galaxies are some 20 times their size, so from a few million 
 
 A galaxy near us without a listed size is drawn as a dwarf. The lists hold nearly all galaxies that look wider than 2 minutes of arc, so a giant that nobody noticed is not a fair guess. Until 2026-12-26 five such rows stood beside the Andromeda Galaxy as big spirals.
 
-96,375 galaxies of the cosmic web have a measured width and tilt as well ([`../../data/sources/galaxy-shapes.md`](../../data/sources/galaxy-shapes.md)). As you fly up to one, its point becomes a disc and then a model, and you can stop there. Its address holds its number in the PGC catalogue (`#pgc-41618`), which stays when our files are made anew. The files are fetched once you are a million light years from home. All other galaxies of the web stay points, however near you come, because nobody has told us what they look like.
+96,375 galaxies of the cosmic web have a measured width and tilt as well ([`../../data/sources/galaxy-shapes.md`](../../data/sources/galaxy-shapes.md)). As you fly up to one, its point becomes a disc and then a model, and you can stop there. Its address holds its number in the PGC catalogue (`#pgc-14993`), which stays when our files are made anew. The files are fetched once you are a million light years from home. All other galaxies of the web stay points, however near you come, because nobody has told us what they look like.
 
 The model of a galaxy shows what its own photograph shows, where that was judged: how many arms and how tightly wound, a bar or none, how big the middle, and whether a neighbour has pulled it out of shape (`models/faces.ts`). The judge is a program, Zoobot, that learned from the volunteers of Galaxy Zoo. Only what is missing is guessed from the type. Where exactly an arm starts and each cloud in it stay invented.
 
