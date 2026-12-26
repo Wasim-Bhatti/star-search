@@ -23,6 +23,8 @@ const [MOST, WORTH] = [12, 8];
 const ENOUGH = 60_000;
 /** A thing wider than this many pixels hides what is behind it. */
 const COVERS = 4;
+/** A thing whose radius is more than this share of the picture's height is the scene itself, and then a thing in it is meant from so many pixels away. */
+const [SCENE, AROUND] = [0.35, 12];
 
 export type Near<T> = { readonly target: T; readonly at: Vec3; readonly score: number };
 /** The picture that is pointed at: its size, and where its middle is, in CSS pixels. */
@@ -46,6 +48,7 @@ export class Finder<T> {
   private readonly px: number;
   private readonly py: number;
   private readonly reach: number;
+  private readonly height: number;
   private readonly way: Vec3;
   /** The cone's width for each light year of its length. */
   private readonly wide: number;
@@ -58,7 +61,7 @@ export class Finder<T> {
     this.look = look;
     this.perAngle = focal * (height / 2);
     this.middle = [(width / 2) * (1 + shift[0]), (height / 2) * (1 - shift[1])];
-    [this.px, this.py, this.reach, this.same] = [px, py, reach, same];
+    [this.px, this.py, this.reach, this.height, this.same] = [px, py, reach, height, same];
     const [x, y] = [(px - this.middle[0]) / this.perAngle, (this.middle[1] - py) / this.perAngle];
     const long = Math.hypot(1, x, y);
     this.way = [0, 1, 2].map((i) => (look.ahead[i] + x * look.right[i] + y * look.up[i]) / long) as unknown as Vec3;
@@ -79,9 +82,10 @@ export class Finder<T> {
     return { off: Math.hypot(this.middle[0] + dot(v, right) * k - this.px, this.middle[1] - dot(v, up) * k - this.py), size: radius * k };
   }
 
-  /** How far from the pointer something is drawn, in pixels: less than 0 inside a wide thing. */
+  /** How far from the pointer something is drawn, in pixels: less than 0 inside a wide thing, but more inside one that is the whole scene, such as the galaxy we are in: there what lies in it is meant first. */
   private scoreOf(at: Vec3, radius: number): number {
     const s = this.place(at[0], at[1], at[2], radius);
+    if (s !== null && s.off < s.size && s.size > SCENE * this.height) return AROUND + s.off / s.size;
     return s === null ? Infinity : s.off < s.size ? (s.off / s.size - 1) * Math.min(s.size, 12) : s.off - s.size;
   }
   /** Is this near enough to be among the best? */
