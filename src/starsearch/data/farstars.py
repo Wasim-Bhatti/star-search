@@ -41,7 +41,9 @@ LISTS = {
     "smc": ("lmc_smc_members", "probability_smc", 17.0,
             quarters((512, 515), (520, 520), (521, 523), (544, 544), (705, 709))),
 }  # fmt: skip
-LEAST_PROBABLE = 0.5
+#: The makers' own cut. why not a half: the program that gave the chances goes by place and motion
+#: too, so a half cuts whole sides off a galaxy that turns. They warn of it in their section 2.2.
+LEAST_PROBABLE = 0.01
 
 
 def adql(galaxy: str, first: int, last: int) -> str:

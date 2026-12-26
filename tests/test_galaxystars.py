@@ -50,7 +50,7 @@ def kpc(key: str) -> np.ndarray:
 
 def test_the_question_leaves_out_missing_probabilities():
     q = farstars.adql("smc", 2080, 2083)
-    assert "m.probability_smc > 0.5 AND m.probability_smc <= 1" in q  # missing counts as large
+    assert "m.probability_smc > 0.01 AND m.probability_smc <= 1" in q  # missing counts as large
     assert f"BETWEEN {2080 * 2**51} AND {2084 * 2**51 - 1}" in q
 
 
@@ -156,7 +156,7 @@ def test_all_of_it_is_as_small_as_was_agreed():
     assert sum(f.stat().st_size for f in FOLDER.rglob("*") if f.is_file()) < 12_000_000
 
 
-@pytest.mark.parametrize(("key", "about"), [("m31", 41_200), ("m33", 27_400), ("lmc", 337_000)])
+@pytest.mark.parametrize(("key", "about"), [("m31", 44_800), ("m33", 28_000), ("lmc", 409_800)])
 def test_stars_lie_in_the_disc_and_say_whose_distance_it_is(key, about):
     at, _, who = ALL[key]
     assert len(at) == pytest.approx(about, rel=0.01)
@@ -187,7 +187,7 @@ def test_andromedas_middle_is_round_and_not_a_bar():
     assert 0.4 < np.median(np.abs(depth[middle])) / across < 0.8
 
 
-@pytest.mark.parametrize(("key", "last"), [("lmc", 5.0), ("smc", 4.0)])
+@pytest.mark.parametrize(("key", "last"), [("lmc", 7.0), ("smc", 4.5)])
 def test_the_clouds_fade_out_before_the_lists_end(key, last):
     to = ALL[key][0] + INDEX[key]["origin"]
     off = gs.apart(to / np.linalg.norm(to, axis=1)[:, None], gs.true_middle(gs.GALAXIES[key]))
@@ -195,6 +195,21 @@ def test_the_clouds_fade_out_before_the_lists_end(key, last):
     assert off[by_lot].max() < last + 0.01
     crowd = np.histogram(off[by_lot], np.arange(last - 2, last + 0.1, 0.25))[0]
     assert (np.diff(crowd) < 0).all() and crowd[-1] < 0.02 * crowd[0]
+
+
+def test_the_large_cloud_has_all_its_sides():
+    """Cut at a chance of a half, the list lost the east beyond 3 degrees: there were 330 stars to
+    a square degree at 3.5 to 4 degrees, and 4,400 in the north."""
+    to = ALL["lmc"][0] + INDEX["lmc"]["origin"]
+    to /= np.linalg.norm(to, axis=1)[:, None]
+    middle = gs.true_middle(gs.GALAXIES["lmc"])
+    pole = space.direction(*space.in_our_axes(np.array([[0, 90, 0]]))[0, :2])
+    north = pole - (pole @ middle) * middle
+    north /= np.linalg.norm(north)
+    way = np.degrees(np.arctan2(to @ np.cross(middle, north), to @ north)) % 360
+    ring = np.abs(gs.apart(to, middle) - 3.75) < 0.25
+    crowd = np.histogram(way[ring], 8, (0, 360))[0] / (np.pi * (4**2 - 3.5**2) / 8)
+    assert crowd.min() > 1000 and crowd.max() < 5 * crowd.min()
 
 
 def test_the_small_cloud_is_long_and_points_at_us():

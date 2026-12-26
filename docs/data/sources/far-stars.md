@@ -1,13 +1,13 @@
 # Stars of four other galaxies
 
-Fetched 2026-12-26 from ESA's archive (Gaia DR4). Built by `python -m starsearch.mapdata.galaxystars --cache DIR` into `web/public/data/space/far-stars/` (9.7 MB, 20 seconds once everything is downloaded). For the page to read next.
+Fetched 2026-12-26 from ESA's archive (Gaia DR4). Built by `python -m starsearch.mapdata.galaxystars --cache DIR` into `web/public/data/space/far-stars/` (11.3 MB, 20 seconds once everything is downloaded). For the page to read next.
 
 | Galaxy | Folder | Stars | Faintest | Whose distance |
 |---|---|---|---|---|
-| Andromeda | `m31` | 41,189 | what Gaia sees, G about 21 | the galaxy's |
-| Triangulum | `m33` | 27,425 | the same | the galaxy's |
-| Large Magellanic Cloud | `lmc` | 337,006 | G = 17 | the galaxy's |
-| Small Magellanic Cloud | `smc` | 78,238 | G = 17, Cepheids fainter | 4,109 Cepheids have their own; the others by lot, see below |
+| Andromeda | `m31` | 44,770 | what Gaia sees, G about 21 | the galaxy's |
+| Triangulum | `m33` | 27,973 | the same | the galaxy's |
+| Large Magellanic Cloud | `lmc` | 409,833 | G = 17 | the galaxy's |
+| Small Magellanic Cloud | `smc` | 82,615 | G = 17, Cepheids fainter | 4,109 Cepheids have their own; the others by lot, see below |
 
 **These are the brightest stars of each galaxy.** In all four, a star like the Sun would be far too faint for Gaia. Each galaxy has billions more.
 
@@ -16,7 +16,7 @@ Fetched 2026-12-26 from ESA's archive (Gaia DR4). Built by `python -m starsearch
 | | |
 |---|---|
 | Direction, brightness (G), colour | Measured by Gaia for each star. No step of ours changes the direction |
-| That it belongs to the galaxy | Very likely, not sure: we take those that Gaia's makers give more than half a chance. By their paper about 2% in the Clouds do not belong there, and up to 15% in Andromeda and 18% in Triangulum. They are stars of our own galaxy in front |
+| That it belongs to the galaxy | Very likely, not sure: we take those that the makers of the lists take, with a chance above 0.01. By their paper about 2% in the Clouds do not belong there, and up to 15% in Andromeda and 18% in Triangulum. They are stars of our own galaxy in front |
 | Distance | **Not measured, except for the Cepheids of the Small Cloud.** The star stands where its line of sight meets the galaxy's disc |
 | True brightness | From the light we see and that distance. **The dust in front is not taken out**, as in the Milky Way's tiles. So whoever draws them must not dim them again |
 | Heat | From the colour, as in the Milky Way's tiles. Dust makes a star look cooler, and the hottest all look alike |
@@ -42,10 +42,14 @@ For a card: "Gaia measured its direction, light and colour. Its distance is the 
 - **The middle of the Small Cloud** comes out 65.0 kiloparsecs away by that law. We draw it at 63.9, and move its Cepheids there. The most careful measurement is 62.4 (Graczyk and others 2020). The differences come from its stars having fewer metals.
 - **The Large Cloud's Cepheids** only check the disc. Averaged over patches of sky they agree with it to about 1,200 light years. One by one they are less sure than the disc is.
 
+## Which middle
+
+The Large Cloud has several. Ours is that of its bar and its light, within 0.14 degrees of the usual one (van der Marel 2001). The stars turn about a point 0.46 degrees north of ours, by the paper of the lists (section 4.2). **More stars to the north are real:** at 3 to 4 degrees there are three times as many as in the south.
+
 ## What was left out
 
-- **3,000 stars with a parallax** over five times its error: they are ours, in front.
-- **The outskirts of both Clouds.** Gaia's list of the Large Cloud ends early to the east and west. Between 4 and 5 degrees out on those sides it has a tenth of the Cepheids we know there. Drawn as it is, the Cloud would have straight edges that are not real. So we thin it out by lot, the same in every direction: from 3 to 5 degrees (62,000 stars), and from 2.5 to 4 in the Small Cloud.
+- **7,500 stars with a parallax** over five times its error: they are ours, in front.
+- **The outskirts of both Clouds.** The list of the Large Cloud is full out to 5 degrees: it has 99.7% of the Cepheids we know there. Then it ends within a degree to the east and west, but goes on to the north and south. Drawn as it is, the Cloud would have two straight sides that are not real. So we thin it out by lot, the same in every direction: from 4 to 7 degrees (35,000 stars), and from 2.5 to 4.5 in the Small Cloud (3,400 stars).
 - **Stars of M32 and M110,** two small galaxies beside Andromeda, and what lies over 98,000 light years from Andromeda's middle.
 
 ## Stars with a story
@@ -54,6 +58,7 @@ Picked by hand in `src/starsearch/mapdata/farnames.py`, each with its source. Ga
 
 ## Traps
 
+- **A chance of a half is the wrong cut.** The program that gave the chances goes by place and motion too. Cut at 0.5, the Large Cloud lost its east and west beyond 3 degrees, and we took that for the end of the list at first. The makers cut at 0.01 and warn of just this (section 2.2). At their cut our counts are theirs: 14,013,185 and 2,356,728 stars in the Clouds, of every brightness, and 28,236 in Triangulum.
 - **Missing probabilities count as large.** `probability_smc > 0.5` alone gives 22 million rows. Add `<= 1`.
 - **A minute, then nothing.** A question about a whole Cloud is stopped. Gaia's numbers begin with the patch of sky, so ask patch by patch: about 20 seconds each.
 - **Numbers of 19 digits.** Joined with signed ones in numpy they turn into floats and lose their last digits. A test caught that.
