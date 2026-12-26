@@ -13,7 +13,8 @@ One eye that you steer freely: round a planet, a star or a galaxy, or out until 
 3. **Every card ends with what is measured and what is drawn.** A test holds this.
 4. **Fixed sentences are listed as claims** (`docs/quality/claims.json`). Sentences that can be counted are tested as numbers (`shipped.test.ts`).
 5. **An impression looks like one.** Planets of other stars say "Artist's impression" on their card. A galaxy that wears another galaxy's photograph says "borrowed".
-6. **One thing is always locked.** The view circles it, and zooming goes straight at it and back out along the same line, wherever the pointer is. The pointer lights up what is under it. A tap locks that instead: the view turns to it and the eye stays where it is. "Fly there", or a second tap, takes you to it. Close to a world or star a tap only picks, so a slip never costs you what you were looking at. Sliding the view or flying by hand lets go, and a button (or F) takes hold again. With a whole scene in view and nothing locked, a zoom holds still whatever is under the pointer. Where several things lie under one finger, a short list asks which.
+6. **One thing is always locked.** The view circles it, and zooming goes straight at it and back out along the same line, wherever the pointer is. The pointer lights up what is under it. A tap locks that instead: the view turns to it and the eye stays where it is. "Fly there", or a second tap, takes you to it. Close to a world or star a tap only picks, so a slip never costs you what you were looking at. Sliding the view or flying by hand lets go, and a button (or F) takes hold again. With a whole scene in view and nothing locked, a zoom holds still whatever is under the pointer. Where several things with a name lie under one finger, a short list asks which.
+   **If you can see it, you can tap it.** That holds for every point of light, also for the galaxies and quasars of which our lists know only the place. Their card says so on its front, and a common galaxy stands there when you come. They have no address of their own, because their rows move when the list is made anew. Zooming at an empty place goes as deep as the nearest thing beside the pointer. A tap on nothing is answered in words.
 7. **3D first.** The flat map is one press away (2D) and keeps the star you were looking at. Old links to stars on the flat map still work.
 
 8. **Empty is told apart from unknown.** Black space has two reasons: nothing is there, or nobody has looked. The view never lets one pass for the other. See "Voids".
@@ -64,7 +65,7 @@ Since 2026-12-26. The picture is the page; what lies over it keeps to the edges.
 | Sky glow near the Sun | Gaia's colour map | its strength |
 | Milky Way, from inside and outside | the arms on our side, the bar's size and angle, the disc's thickness; the dust within 9,800 light years of us ([`../../data/sources/dust.md`](../../data/sources/dust.md)) | the far side, the dust there, every clump |
 | Voids and crowds | how many galaxies there are beside the usual number, and where no survey has looked ([`../../data/sources/density.md`](../../data/sources/density.md)) | the glow, which stands for a number of galaxies and not for light; the colours |
-| Eight famous galaxies | place, size, tilt, their own photographs | which edge is nearer |
+| Eight famous galaxies | place, size, tilt, their own photographs | which edge is nearer, but for Andromeda, Triangulum and the Large Magellanic Cloud |
 | Other named galaxies (29,000) | place, size, tilt, type | the face: from far off a photograph of another galaxy of the same type, from near a model |
 | 56 dwarf galaxies near us, and some thirty more we had | place, size, type | which stars; they are drawn much brighter than an eye would see them |
 | Any galaxy from near | place, size, tilt, type | arms, dust, clouds and every star: see "Models" |
@@ -123,11 +124,11 @@ One can fly to a void (`#void-1`). The list gives it as a ball, although real on
 
 ## How wide galaxies are drawn
 
-The spaces between galaxies are some 20 times their size, so from a few million light years true ones are specks. From 3.5 million light years on, the galaxies are drawn 4 times wider than they are, our own included. Those far behind them grow with their distance, up to 24 times. The nearer you come, the less, and within a million light years each is as wide as it is measured (`swell` in `gl/discs.ts`). Their places are never moved.
+The spaces between galaxies are some 20 times their size, so from a few million light years true ones are specks. So each galaxy, our own included, is as wide as it is measured up to a million light years from you, and beyond that it is drawn wider the farther it is: about 2 times at 3 million, 5 times at 10 million, and never more than 24 times. One rule holds for the light, the model and the photograph, and on the way to a galaxy it never shrinks in the picture. Beside a galaxy (nearer than 250,000 light years) all others keep their true width (`drawnWidth` in `gl/discs.ts`). Their places are never moved.
 
 A galaxy near us without a listed size is drawn as a dwarf. The lists hold nearly all galaxies that look wider than 2 minutes of arc, so a giant that nobody noticed is not a fair guess. Until 2026-12-26 five such rows stood beside the Andromeda Galaxy as big spirals.
 
-96,375 galaxies of the cosmic web have a measured width and tilt as well ([`../../data/sources/galaxy-shapes.md`](../../data/sources/galaxy-shapes.md)). As you fly up to one, its point becomes a disc and then a model, and you can stop there. Its address holds its number in the PGC catalogue (`#pgc-41618`), which stays when our files are made anew. The files are fetched once you are a million light years from home. All other galaxies of the web stay points, however near you come, because nobody has told us what they look like.
+96,375 galaxies of the cosmic web have a measured width and tilt as well ([`../../data/sources/galaxy-shapes.md`](../../data/sources/galaxy-shapes.md)). As you fly up to one, its point becomes a disc and then a model, and you can stop there. Its address holds its number in the PGC catalogue (`#pgc-14993`), which stays when our files are made anew. The files are fetched once you are a million light years from home. All other galaxies of the web stay points, however near you come, because nobody has told us what they look like. Search finds these by their PGC number. The 55,933 named galaxies are found by name; their PGC numbers are not in our files yet.
 
 The model of a galaxy shows what its own photograph shows, where that was judged: how many arms and how tightly wound, a bar or none, how big the middle, and whether a neighbour has pulled it out of shape (`models/faces.ts`). The judge is a program, Zoobot, that learned from the volunteers of Galaxy Zoo. Only what is missing is guessed from the type. Where exactly an arm starts and each cloud in it stay invented.
 
@@ -172,6 +173,10 @@ Nebulae have all four parts too, and the search finds them by every name they go
 ## Steering
 
 Drag or arrow keys turn; wheel, pinch, plus and minus zoom on what is locked; a tap locks; a double tap goes. Turning slows down near a surface, in step with your height above it, so the ground moves with your finger. Any touch stops a flight. "Reduce motion" on the device turns flights into cuts and stops the stars boiling. What you look at is in the address after `#`.
+
+Whatever can be seen can be pointed at: the search under the pointer uses the exposure of the picture on the screen (`pointing.ts`, and `tree.ts`, CORE C14). The mouse is looked at once for each picture, before any other work, and pointing draws only names and rings again.
+
+`#measure` in the address opens a page that visits eleven places, turns, moves the mouse, and says as text how long the pictures took. It starts when you press, takes about a minute and a half, and sends nothing (`measure.ts`).
 
 A long trip is a jump: turn, one straight dash with the stars drawn out into lines, and a stop. How fast it may go at each moment is worked out from what is near (`jump.ts`, CORE C10), so it takes a few seconds whether you go to the Moon or to a quasar.
 

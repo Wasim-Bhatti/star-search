@@ -14,9 +14,11 @@ type Props = {
   /** Makes the list to look through. Called once, when the visitor first comes to the box. */
   load: () => Promise<readonly Entry[]>;
   onChoose: (entry: Entry) => void;
+  /** Answers what is too long a list to load for every search, such as catalogue numbers. "wait" while it is on its way. */
+  beyond?: (text: string) => Entry | "wait" | null;
 };
 
-export function SearchBox({ load, onChoose }: Props) {
+export function SearchBox({ load, onChoose, beyond }: Props) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [entries, setEntries] = useState<readonly Entry[] | null>(null);
@@ -55,7 +57,10 @@ export function SearchBox({ load, onChoose }: Props) {
     if (wanted.current) begin();
   }, [load]);
 
-  const results = open && entries !== null ? find(entries, text) : [];
+  const known = open && entries !== null ? find(entries, text) : [];
+  // why first: "PGC 14993" is a whole number, and must not lead to PGC 149937, whose name begins with it.
+  const more = open ? (beyond?.(text) ?? null) : null;
+  const results = more === null ? known : more === "wait" ? [] : [more, ...known.filter((e) => e.label !== more.label)].slice(0, 8);
   const take = (e: Entry | undefined) => {
     if (e === undefined) return;
     setText("");
@@ -79,7 +84,7 @@ export function SearchBox({ load, onChoose }: Props) {
   };
 
   const typed = open && text.trim() !== "";
-  const message = !typed ? "" : entries === null && failed ? "The names could not be loaded." : entries === null ? "Loading the names" : results.length === 0 ? "Nothing here has that name." : "";
+  const message = !typed ? "" : entries === null && failed ? "The names could not be loaded." : entries === null || more === "wait" ? "Loading the names" : results.length === 0 ? "Nothing here has that name." : "";
   // React's types ask for a `list` attribute with this role, which the pattern does not use.
   const combobox = {
     role: "combobox", "aria-expanded": results.length > 0, "aria-controls": `${id}-list`, "aria-autocomplete": "list",

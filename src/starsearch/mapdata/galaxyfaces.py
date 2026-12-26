@@ -18,6 +18,9 @@ Approach and trade-offs:
     Tilt and direction come from the atlas where it has the galaxy. Its widths go farther out
     than HyperLEDA's, by a factor of 1.6 in the middle. They only fill gaps, divided by that.
 
+    Three near discs are known better than any photograph can tell: ``KNOWN_DISCS`` has their
+    tilt and their nearer side. All others may be mirror images of the truth, front to back.
+
     This step changes files that ``galaxyshapes.py`` wrote. Flags say what came from here, and a
     second run takes that back first, so running it again gives the same files.
 """
@@ -48,7 +51,17 @@ QUESTIONS = {
     ],
 }
 FACE = np.dtype([("flags", "u1")] + [(q + s, "u1") for q in QUESTIONS for s in ("", "_sure")])
-JUDGED, KIND_LISTED, KIND_JUDGED, WIDTH_HERE, TILT_HERE = 1, 2, 4, 8, 16
+JUDGED, KIND_LISTED, KIND_JUDGED, WIDTH_HERE, TILT_HERE, SIDE_KNOWN = 1, 2, 4, 8, 16, 32
+#: Place (ra, dec), tilt from flat on the sky, and which side is nearer (degrees from north
+#: towards east). Tilts and long sides: Gaia Collaboration, Jimenez-Arranz and others 2026.
+#: Nearer sides: the Large Cloud's from that paper. For the other two, from which half moves away
+#: (planetary nebulae: Merrett 2006, Ciardullo 2004) and which way round Gaia DR4 sees them turn.
+#: why not the paper's plane for Triangulum: it has the south-east nearer, against both of these.
+KNOWN_DISCS = {
+    "Andromeda": (10.685, 41.269, 80.0, 307.0),
+    "Triangulum": (23.462, 30.660, 56.7, 301.0),
+    "Large Magellanic Cloud": (80.894, -69.756, 28.5, 48.0),
+}
 CREDITS = [
     "Sizes, tilts and kinds of galaxies: Siena Galaxy Atlas 2020, Moustakas and others 2023, ApJS "
     "269, 3, through NOIRLab's Astro Data Lab. The Siena Galaxy Atlas was made possible by funding "
@@ -56,6 +69,8 @@ CREDITS = [
     "under Award Number DE-SC0020086 and from the National Science Foundation under grant "
     "AST-1616414.",
     "Its pictures: DESI Legacy Imaging Surveys, https://www.legacysurvey.org/acknowledgment/",
+    "Tilts of Andromeda, Triangulum and the Large Magellanic Cloud: Gaia Data Release 4 (Gaia "
+    "Collaboration, Jimenez-Arranz and others 2026, arXiv 2612.04025).",
     "Arms, bars, bulges and mergers: judged from those pictures by the program Zoobot, trained on "
     "the answers of Galaxy Zoo's volunteers (Walmsley and others 2023, MNRAS 526, 4768).",
 ]
@@ -159,6 +174,18 @@ def improved(rows: np.ndarray, shapes: np.ndarray, atlas: Atlas) -> tuple[np.nda
     return out, faces
 
 
+def set_known(rows: np.ndarray, shapes: np.ndarray, faces: np.ndarray) -> None:
+    """Turn the discs of ``KNOWN_DISCS`` as they were measured, and say so in the flags."""
+    sky = cKDTree(space.direction(*space.decode(rows)[:2]))
+    for name, (ra, dec, tilt, near) in KNOWN_DISCS.items():
+        axis = space.disc_axis(ra, dec, near + 90, np.cos(np.radians(tilt)))
+        apart, row = sky.query(space.direction(*space.in_our_axes(np.array([[ra, dec, 0]]))[0, :2]))
+        if np.degrees(apart) > 0.05 or shapes[row, 3] == 0:
+            raise ValueError(f"no galaxy with a width where {name} should be")
+        shapes[row, :3] = np.round(axis * 127)
+        faces["flags"][row] = faces["flags"][row] & ~np.uint8(TILT_HERE) | SIDE_KNOWN
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--space", type=Path, default=Path("web/public/data/space"))
@@ -186,6 +213,7 @@ def main(argv: list[str] | None = None) -> int:
         who, points = who[points[:, 3] > 0], points[points[:, 3] > 0]
 
     shapes, faces = improved(named, shapes, atlas)
+    set_known(named, shapes, faces)
     # Points that the atlas has and HyperLEDA's old list had not. One point to a galaxy.
     which = atlas.at(cosmos)
     which[who["row"]] = -1
@@ -220,12 +248,13 @@ def main(argv: list[str] | None = None) -> int:
         "flags": {
             "judged": JUDGED, "kind_from_atlas": KIND_LISTED, "kind_judged": KIND_JUDGED,
             "width_from_atlas": WIDTH_HERE, "tilt_from_atlas": TILT_HERE,
+            "near_side_known": SIDE_KNOWN,
         },
     }  # fmt: skip
     (a.space / "faces.json").write_text(json.dumps(legend, indent=1) + "\n", encoding="utf-8")
     for name, s, f in (("named", shapes, faces), ("points", points, point_faces)):
         said = {q: int((f[q] > 0).sum()) for q in QUESTIONS}
-        flags = [int((f["flags"] & b > 0).sum()) for b in (1, 2, 4, 8, 16)]
+        flags = [int((f["flags"] & b > 0).sum()) for b in (1, 2, 4, 8, 16, 32)]
         print(f"{name}: {(s[:, 3] > 0).sum():,} of {len(s):,} with a shape, "
               f"{(s[:, 4] > 0).sum():,} with a kind; flags {flags}; {said}")  # fmt: skip
     return 0

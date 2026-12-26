@@ -238,6 +238,21 @@ describe("travelling", () => {
     run(p, now + 16, 6);
     expect(p.pose).toEqual(earth.pose);
   });
+  it("never widens or narrows the view by a leap, however it is stopped, and looks through 50 degrees again within a second", () => {
+    for (let stop = 10; stop < 130; stop += 7) {
+      const p = new Pilot(earth);
+      const seen = [p.fov];
+      const each = (): void => void seen.push(p.fov);
+      p.fly(star, 0);
+      const now = run(p, 0, stop / 60, each);
+      if (stop % 2 === 0) p.zoom(1.02);
+      else p.fly(earth, now);
+      run(p, now, 1, each);
+      if (stop % 2 === 0) expect(p.fov).toBe(50);
+      seen.forEach((fov, i) => expect(Math.abs(fov - (seen[i - 1] ?? fov)), `stopped at ${stop}, picture ${i}`).toBeLessThanOrEqual(2));
+      expect(Math.max(...seen)).toBeGreaterThan(stop > 80 ? 60 : 0);
+    }
+  });
   it("arrives at once when motion is not wanted", () => {
     const p = new Pilot(earth);
     p.calm = true;

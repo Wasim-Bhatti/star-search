@@ -551,6 +551,34 @@ No. Another guess may match as well. Ask what else would give the same curve, an
 A slow device would stutter again at every try, for ever. With doubling, ten minutes hold only a few tries.
 </details>
 
+### A tree of balls
+
+**In one line.** Put a ball round things that stand together, and balls round balls. One question to a ball can rule out all that is in it.
+
+**Picture it.** You look for a friend in a city. You do not ring at every door. You ask which district, then which street, then which house.
+
+**Here.** Finding the star or galaxy under the pointer (`web/src/lib/space/tree.ts`, C14). It took up to 344 ms and takes 7 at most.
+
+**Check yourself.** Each ball also keeps the brightness of its brightest star. What is that good for?
+
+<details><summary>Answer</summary>
+If even the brightest is too faint to be seen from here, none of the others can be seen. The whole ball is passed over, also when you point right at it.
+</details>
+
+### A little in each picture, the mouse first
+
+**In one line.** Cut long work into slices of a few milliseconds, one slice for each picture, and let the person's hand go before all of them.
+
+**Picture it.** A shopkeeper fills the shelves between customers, a box at a time. When someone comes to the till, the box waits.
+
+**Here.** Picking out the visible stars takes 2 ms of each picture at most (`web/src/lib/space/gl/crowd.ts`), and long sorting happens on a second thread (`growing.worker.ts`). Until a cube of stars has had its turn, it is drawn as it was last picked out.
+
+**Check yourself.** The work takes just as long in all, or a little longer. What has been won?
+
+<details><summary>Answer</summary>
+No single picture is late. A person does not feel the sum. They feel the longest wait between moving the mouse and seeing something happen.
+</details>
+
 ## AWS
 
 Each entry ends with where it sits in the exam. The exam covers four areas: preparing
@@ -750,6 +778,7 @@ Questions that are not answered yet. Move each one into an entry when it is.
 | 2026-12-25 | Entries added with the guide: "Why the stars rise four minutes earlier each day", "Magnitudes, and why a big galaxy is hard to see" | Not yet reviewed |
 | 2026-12-26 | Entries added with the renderer: "Keeping the last picture", "Loading only the stars you could see", "Leave out what nobody would see", "Empty, or not looked at" | Not yet reviewed |
 | 2026-12-25 | Entries added with CORE C13: "Forward modelling: guess, work out, compare", "Try, and wait longer after each failure" | Not yet reviewed |
+| 2026-12-26 | Entries added with CORE C14: "A tree of balls", "A little in each picture, the mouse first" | Not yet reviewed |
 
 ## Entry template
 

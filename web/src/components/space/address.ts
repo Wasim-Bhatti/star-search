@@ -23,6 +23,7 @@ export function toCode(t: Target, stars: Catalogue): string {
     case "nebula": return `nebula-${t.index}`;
     case "void": return `void-${t.index}`;
     case "field": return "scene-deep";
+    case "point": return "scene-web"; // its row moves when the list is made anew, and the link would then show another galaxy
     case "own": return "scene-neighbours"; // somebody's own table is not in the address
     case "scene": return `scene-${t.id}`;
   }

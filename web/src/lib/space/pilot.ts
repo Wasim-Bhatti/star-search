@@ -69,6 +69,9 @@ export function between(a: Vec3, b: Vec3, share: number): Vec3 {
   return unit(plus(scaled(a, Math.sin((1 - share) * w)), scaled(b, Math.sin(share * w))));
 }
 
+/** From `now` towards `aim`, by `most` at most. */
+const towards = (now: number, aim: number, most: number): number => now + Math.max(-most, Math.min(most, aim - now));
+
 export class Pilot {
   pose: Pose;
   fov = FOV;
@@ -170,7 +173,6 @@ export class Pilot {
     const span = length(minus(there.eye, here.eye));
     const near: [number, number] = [close ?? Math.max(this.pose.dist, 1e-13), close ?? Math.max(goal.pose.dist, 1e-13)];
     this.standing = false;
-    this.warp = 0;
     // Worth a jump when both ends are close-ups compared with the way between them.
     if (span > (close === undefined ? 40 : 0) * Math.max(near[0], near[1])) {
       const path = planJump(span, near[0], near[1]);
@@ -193,7 +195,6 @@ export class Pilot {
     if (this.trip.kind === "jump") this.pose = this.poseFromLook(look, this.jumpReach, goal.pose);
     this.trip = null;
     this.jumpLook = null;
-    this.warp = 0;
     this.speed = 0;
     // Close enough to where we were going counts as there.
     const off = length(minus(this.pose.focus, goal.pose.focus));
@@ -338,7 +339,12 @@ export class Pilot {
     return alive;
   }
 
-  private travel(now: number, _seconds: number): boolean {
+  /** Moves the angle of view and the rush of speed towards what they should be, never so fast that a picture leaps: a stop or a new start can come at full speed. */
+  private widen(fov: number, warp: number, seconds: number): void {
+    this.fov = this.calm ? fov : towards(this.fov, fov, 110 * seconds);
+    this.warp = this.calm ? warp : towards(this.warp, warp, 4.5 * seconds);
+  }
+  private travel(now: number, seconds: number): boolean {
     const trip = this.trip!;
     const t = this.progress(now);
     if (t >= 1) {
@@ -352,8 +358,7 @@ export class Pilot {
     }
     if (trip.kind === "zoom") {
       this.pose = trip.path.at(s);
-      this.warp = 0.55 * smooth(trip.path.length, 7, 16) * smooth(t, 0.05, 0.3) * (1 - smooth(t, 0.6, 0.92));
-      this.fov += (FOV - this.fov) * Math.min(1, 4 * t);
+      this.widen(FOV, 0.55 * smooth(trip.path.length, 7, 16) * smooth(t, 0.05, 0.3) * (1 - smooth(t, 0.6, 0.92)), seconds);
       return true;
     }
     const way = unit(minus(trip.to.eye, trip.from.eye));
@@ -365,8 +370,8 @@ export class Pilot {
     const right = unit(cross(facing, Math.abs(dot(facing, up)) > 0.9995 ? trip.from.right : up));
     this.jumpLook = { eye, ahead: facing, right, up: cross(right, facing) };
     this.jumpReach = Math.min(at.gone + trip.near[0], at.left + trip.near[1]);
-    this.warp = smooth(t, 0.1, 0.3) * (1 - smooth(t, 0.7, 0.9));
-    this.fov = (trip.goal.fov ?? FOV) + 26 * this.warp;
+    const warp = smooth(t, 0.1, 0.3) * (1 - smooth(t, 0.7, 0.9));
+    this.widen((trip.goal.fov ?? FOV) + 26 * warp, warp, seconds);
     return true;
   }
 
@@ -403,6 +408,10 @@ export class Pilot {
         alive = true;
       }
       return alive;
+    }
+    if (this.fov !== FOV || this.warp !== 0) {
+      this.widen(FOV, 0, seconds);
+      alive = true;
     }
     const height = this.height();
     if (height > 0 && Math.abs(Math.log(w.height / height)) > 1e-4) {

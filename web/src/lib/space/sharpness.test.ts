@@ -43,6 +43,21 @@ describe("how many pixels we draw", () => {
     const later = play(rule, 24, 300, first.now);
     expect(later.changes).toBeLessThan(8);
   });
+  it("gives the slowest machines fewer pixels too, and within seconds", () => {
+    const rule = new Sharpness();
+    let now = 0;
+    while (now < 12_000) {
+      const ms = 400 * rule.share ** 2;
+      now += ms;
+      rule.after(ms, now, ms - 5);
+    }
+    expect(rule.share).toBe(0.5);
+  });
+  it("takes no notice of a file that took its time, however often", () => {
+    const rule = new Sharpness();
+    for (let i = 1; i < 50; i++) expect(rule.after(400, 400 * i, 20)).toBe(false);
+    expect(rule.share).toBe(1);
+  });
   it("takes no notice of one long pause", () => {
     const rule = new Sharpness();
     expect(rule.after(5000, 5000)).toBe(false);

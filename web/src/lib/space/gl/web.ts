@@ -15,8 +15,8 @@
 //   Lengths here are in millions of light years.
 import { BLOCK, CROWD, VOID, type Crowding } from "../crowding";
 import { bind, NOISE, Program, SCREEN_VERTEX, type GL, type Target } from "./kit";
-import type { Vec3 } from "../frame";
-import { DOT, packed, type Dressed, type PointView } from "./points";
+import { length, minus, type Vec3 } from "../frame";
+import { DOT, MOST_DRESSED, packed, type Dressed, type PointView } from "./points";
 import { Steady } from "./steady";
 
 const CROWDING = `
@@ -83,7 +83,7 @@ void dress(vec3 at, inout vec3 colour, inout float power) {
   float x = log(c.x) * 0.4343; // powers of ten: -0.5 is a void, 0 is usual, 1 a cluster
   vec3 tone = x < 0.15 ? mix(vec3(0.42, 0.60, 1.0), vec3(0.80, 0.66, 1.0), smoothstep(-0.7, 0.15, x)) : mix(vec3(0.80, 0.66, 1.0), vec3(1.0, 0.80, 0.52), smoothstep(0.15, 0.75, x));
   colour = mix(vec3(0.72), mix(tone, vec3(0.92), 0.2), c.y) * (0.85 + 0.2 * power);
-  power *= mix(0.5, mix(0.22, 3.4, smoothstep(-0.55, 0.85, x)), c.y) * (1.0 - 0.5 * uVoids) * exp(-pow(length(at) * 1e-6 / uDeep, 2.0));
+  power *= mix(0.5, mix(0.22, ${MOST_DRESSED}, smoothstep(-0.55, 0.85, x)), c.y) * (1.0 - 0.5 * uVoids) * exp(-pow(length(at) * 1e-6 / uDeep, 2.0));
   // Round a void only its walls are shown, or the galaxies far behind it would seem to stand in it.
   if (uBall.w > 0.0) power *= exp(-pow(max(length(at * 1e-6 - uBall.xyz) / uBall.w - 1.0, 0.0) / 1.5, 2.0));
 }`;
@@ -139,6 +139,12 @@ export class Web {
   }
   private maps() {
     return { uFine: bind(this.gl, 1, this.blocks[0], this.gl.TEXTURE_3D), uWide: bind(this.gl, 2, this.blocks[1], this.gl.TEXTURE_3D) };
+  }
+  /** How much of its light a point keeps when dressed: the same sums as in DRESS, but for the soft edge of what is known. */
+  left(at: Vec3, crowding: number | null, voids: number, deep = 1e12, ball: Ball | null = null): number {
+    const x = Math.max(0, Math.min(1, (Math.log10(crowding ?? 1) + 0.55) / 1.4));
+    const round = ball === null ? 0 : Math.max(length(minus(at, ball.at)) / ball.radiusLy - 1, 0) / 1.5;
+    return (crowding === null ? 0.5 : 0.22 + (MOST_DRESSED - 0.22) * x * x * (3 - 2 * x)) * (1 - 0.5 * voids) * Math.exp(-((length(at) / deep) ** 2) - round * round);
   }
   /** For the points of the galaxies: each in the colour of its surroundings. Those farther than about `deep` light years are left out: only near us did a survey see the whole sky. */
   dressed(voids: number, deep = 1e12, ball: Ball | null = null): Dressed {

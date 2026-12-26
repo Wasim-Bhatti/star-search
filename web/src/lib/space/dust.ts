@@ -65,3 +65,12 @@ export function dimming(map: Uint8Array, from: Vec3, to: Vec3, steps = 48): numb
   }
   return (sum / steps) * Math.hypot(d[0], d[1], d[2]);
 }
+
+/** Steps through the dust between the Sun and a star; the card takes the same number between the star and the eye (gl/crowd.ts). */
+export const TAPS = 10;
+/** One step of a byte of dimming, in magnitudes. */
+export const DIM = 0.03;
+/** How much of each star's light is lost on its way to the Sun, a byte each; `at` holds three numbers for each. */
+export function dimsOf(map: Uint8Array, at: Float32Array): Uint8Array {
+  return Uint8Array.from({ length: at.length / 3 }, (_, i) => Math.min(255, Math.round(dimming(map, [0, 0, 0], [at[3 * i], at[3 * i + 1], at[3 * i + 2]], TAPS) / DIM)));
+}
