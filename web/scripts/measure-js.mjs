@@ -62,9 +62,10 @@ export function measure(distDir, page = "index.html") {
   // Each group brings its own imports along. What an earlier group or the page itself has loaded already is not counted twice.
   const counted = new Set(seen);
   const groups = later.map(() => []);
-  const open = later.flatMap((files, i) => files.map((file) => [i, file]));
-  while (open.length) {
-    const [i, file] = open.shift();
+  const open = later.map((files) => [...files]);
+  // The groups load in this order, so a file that two of them need counts for the first.
+  for (let i = open.findIndex((q) => q.length > 0); i >= 0; i = open.findIndex((q) => q.length > 0)) {
+    const file = open[i].shift();
     if (counted.has(file)) continue;
     counted.add(file);
     groups[i].push(file);
@@ -72,7 +73,7 @@ export function measure(distDir, page = "index.html") {
     for (const key of [...(entry?.imports ?? []), ...(entry?.dynamicImports ?? [])]) {
       const next = byKey.get(key);
       const own = LATER.findIndex((g) => g.files.test(key));
-      if (next) open.push([own < 0 ? i : own, next.file]);
+      if (next) open[own < 0 ? i : own].push(next.file);
     }
   }
 

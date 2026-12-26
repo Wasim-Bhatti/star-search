@@ -11,7 +11,7 @@
 //   (the science view, the flat map, a table of one's own) is in the menu, in full. On a journey all
 //   of it steps back. Both ways of reading, simple and scientific, look at the same numbers, so a
 //   figure cannot say one thing here and another there.
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type RefObject } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { fetchSource } from "../../lib/data";
 import type { DeepSky } from "../../lib/deep";
 import { formatLy } from "../../lib/render";
@@ -33,6 +33,7 @@ import { Rail } from "./Rail";
 import { readings } from "./readings";
 import type { Guide } from "./SpaceApp";
 import { dateOf, Timeline } from "./Timeline";
+import { voiceOf, type Voice } from "./voice";
 import { Voyage } from "./Voyage";
 
 const StarPanel = lazy(() => import("../panel").then((p) => ({ default: p.StarPanel })));
@@ -160,7 +161,25 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
   }, [ready, shown, names, deepNames, near, loaded, pairs, guide]);
   const counted = useMemo(() => (ready === null || shown === null || near ? null : countedFor(shown, ready)), [ready, shown, near, loaded]);
   const list = useMemo(() => (ready === null || shown === null ? [] : readings(shown, ready.universe, ready.stars, ready.universe.days, near)), [ready, shown, near, loaded]);
-  const aura = useMemo(() => (universe === null || shown === null ? null : css(auraOf(shown, universe, near))), [universe, shown, near, loaded]);
+  const colour = useMemo(() => (universe === null || shown === null ? null : auraOf(shown, universe, near)), [universe, shown, near, loaded]);
+  const aura = colour === null ? null : css(colour);
+  // The sound, off until somebody wants it. One player lives from "on" to "off".
+  const [sound, setSound] = useState(false);
+  const player = useRef<{ play: (v: Voice) => void; stop: () => void } | null>(null);
+  const voice = report === null || colour === null ? null : voiceOf(report.fromSunLy, colour, null);
+  const latest = useRef(voice);
+  latest.current = voice;
+  useEffect(() => {
+    if (!sound) return;
+    let live = true;
+    import("./sound").then(({ Sound }) => {
+      if (!live) return;
+      player.current = new Sound();
+      if (latest.current !== null) player.current.play(latest.current);
+    }, () => setSound(false));
+    return () => { live = false; player.current?.stop(); player.current = null; };
+  }, [sound]);
+  useEffect(() => { if (voice !== null) player.current?.play(voice); }, [voice?.root, voice?.bright, voice?.bells, voice?.echo]);
   const world = useMemo(() => (ready === null ? null : { ...ready, names, deepNames }), [ready, names, deepNames]);
   const wonders = useMemo(() => (world === null || names === null || stories.size === 0 ? [] : wondersOf(stories, world)), [world, names, stories, loaded]);
 
@@ -204,6 +223,8 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
           <RoundButton label="Menu" {...opens("space-links")}><Icon name="menu" /></RoundButton>
           <div id="space-links" className="space__links" {...popover}>
             <button type="button" aria-pressed={science} onClick={() => { setScience(!science); setShut(false); }}>Science view <span>{science ? "on" : "off"}</span></button>
+            <button type="button" aria-pressed={sound} onClick={() => setSound(!sound)}>Sound <span>{sound ? "on" : "off"}</span></button>
+            {sound ? <p>Space is silent. This is made from numbers: farther from home is lower, blue is brighter than red, and each bell is a neighbour.</p> : null}
             <a href={starRow >= 0 && ready !== null ? `/map#star=${ready.stars.column("star_id")[starRow]}` : "/map"}>See it in 2D, on the flat map</a>
             <button type="button" {...opens("own-table")}>Open your own table</button>
             <a href="/how-it-works">How it works</a>
@@ -215,7 +236,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
       </div>
 
       {trip !== null ? (
-        <Voyage journey={trip.journey} at={trip.at} flying={report?.flying === true} onStep={(at) => visit(trip.journey, at)} onLeave={() => setTrip(null)} onOthers={() => { setTrip(null); openAtlas("journeys"); }} />
+        <Voyage journey={trip.journey} at={trip.at} flying={report?.flying === true} onStep={(at) => visit(trip.journey, at)} sound={sound} onSound={() => setSound(!sound)} onLeave={() => setTrip(null)} onOthers={() => { setTrip(null); openAtlas("journeys"); }} />
       ) : greeting ? (
         <section className="greet" aria-label="Welcome">
           <h2>This is home.</h2>

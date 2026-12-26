@@ -27,8 +27,8 @@ export function Chart({ journey, done, at }: { journey: Journey; done: number; a
 }
 
 /** `at`: -1 for the title, then the stops from 0, and one past the last for the end. */
-type Props = { readonly journey: Journey; readonly at: number; readonly flying: boolean; readonly onStep: (at: number) => void; readonly onLeave: () => void; readonly onOthers: () => void };
-export function Voyage({ journey, at, flying, onStep, onLeave, onOthers }: Props) {
+type Props = { readonly journey: Journey; readonly at: number; readonly flying: boolean; readonly onStep: (at: number) => void; readonly sound: boolean; readonly onSound: () => void; readonly onLeave: () => void; readonly onOthers: () => void };
+export function Voyage({ journey, at, flying, sound, onSound, onStep, onLeave, onOthers }: Props) {
   const { stops } = journey;
   const next = useRef<HTMLButtonElement>(null);
   const over = at >= stops.length;
@@ -37,7 +37,10 @@ export function Voyage({ journey, at, flying, onStep, onLeave, onOthers }: Props
   const words = (at < 0 ? journey.line : over ? journey.end : stops[at].say).split(/(?<=[.?!]) /);
   return (
     <section className="voyage" aria-label={journey.name} data-part={at < 0 ? "title" : over ? "end" : "stop"} style={{ "--aura": css(journey.aura) } as React.CSSProperties}>
-      <RoundButton className="voyage__leave" label="Leave this journey" onClick={onLeave}><Icon name="close" /></RoundButton>
+      <div className="voyage__top">
+        <RoundButton label="Sound" aria-pressed={sound} onClick={onSound}><Icon name={sound ? "sound" : "mute"} /></RoundButton>
+        <RoundButton label="Leave this journey" onClick={onLeave}><Icon name="close" /></RoundButton>
+      </div>
       <Chart journey={journey} done={at < 0 ? 0 : Math.min(at + 1, stops.length)} at={at} />
       {at < 0 || over ? <h2>{journey.name}</h2> : null}
       <div aria-live="polite"><p className="voyage__say" key={at}>{words.map((w, i) => <span key={i} style={{ "--i": i } as React.CSSProperties}>{w} </span>)}</p></div>

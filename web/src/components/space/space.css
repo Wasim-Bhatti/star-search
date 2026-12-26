@@ -119,6 +119,14 @@ body:has(.space) {
   background: var(--ground);
   color: var(--text);
 }
+.space__links p {
+  max-width: 16rem;
+  margin: 0;
+  padding: 0 1.25rem 0.5rem;
+  color: var(--muted);
+  font-size: var(--size-small);
+  line-height: 1.45;
+}
 .space__links span {
   margin-left: auto;
   padding-left: 1.5rem;
@@ -742,10 +750,14 @@ body:has(.space) {
   font-size: var(--size-small);
   font-variant-numeric: tabular-nums;
 }
-.space .voyage__leave {
+.voyage__top {
   position: fixed;
   top: 0.875rem;
   right: var(--gutter);
+  display: flex;
+  gap: 0.5rem;
+}
+.voyage__top .round {
   background: var(--veil);
 }
 .face[data-voyage] .space__top,
