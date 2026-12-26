@@ -101,7 +101,7 @@ async function until(ok, most) {
 async function film({ name, target }) {
   const shots = { rest: [], way: [], turn: [] };
   // The flight, as a visitor makes it. Only the arrival is filmed.
-  await page.evaluate((t) => { window.flights = 0; const u = window.universe; const go = u.pilot.fly.bind(u.pilot); u.pilot.fly = (...a) => { window.flights++; return go(...a); }; u.go(t); u.pilot.fly = Object.getPrototypeOf(u.pilot).fly; }, target);
+  await page.evaluate((t) => window.universe.go(t), target);
   await until(() => !window.universe.flying, 150);
   await page.waitForLoadState("networkidle");
   let again = 0;
@@ -109,6 +109,17 @@ async function film({ name, target }) {
     await step(250);
     await new Promise((r) => setTimeout(r, 40));
   }
+  await until(() => !window.universe.flying, 100);
+  // A longer look at half a second a step, for what comes and goes slowly. Our double stars once took off, shut their own card by it, landed, and took off again for ever.
+  let flew = 0;
+  for (let i = 0, was = false; i < 24; i++) {
+    await step(500);
+    await new Promise((r) => setTimeout(r, 60)); // what a card fetches comes in real time
+    const flies = await page.evaluate(() => window.universe.flying);
+    if (flies && !was) flew++;
+    was = flies;
+  }
+  if (flew > 1) again += flew;
   await until(() => !window.universe.flying, 100);
   for (let i = 0; i < 12; i++) {
     await step();

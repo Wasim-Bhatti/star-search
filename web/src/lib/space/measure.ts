@@ -180,11 +180,41 @@ async function run(u: Universe, canvas: HTMLCanvasElement, say: (text: string) =
         ...(watch.hasClock ? [`  card by part (middle/slowest in 20): ${card || "no answer"}`] : []),
         `  for each picture: ${Math.round(calls)} calls, ${Math.round(bytes / 1024)} kB sent, sharpness ${Math.round(100 * u.sharp)}%`);
     }
+    say("Last: what the wait between pictures is made of.");
+    lines.push(...await sheets(u, canvas, () => key("ArrowLeft")));
   } finally {
     u.onStage = null;
     seen.stop();
   }
   return lines.join("\n");
+}
+
+/** The page lays up to three sheets over each other: the picture, the worlds drawn by WebGPU, and the names. A browser has to
+ *  put them together for every refresh, also when none has changed. So we take sheets away and look what the wait does. */
+async function sheets(u: Universe, canvas: HTMLCanvasElement, turn: () => void): Promise<string[]> {
+  const all = [...(canvas.parentElement?.querySelectorAll("canvas") ?? [])];
+  const [worlds, names] = [all.filter((c) => c.className.includes("over")), all.filter((c) => c.className.includes("names"))];
+  const without = async (gone: readonly HTMLCanvasElement[], each: () => void): Promise<string> => {
+    for (const c of gone) c.style.display = "none";
+    await during(300, each);
+    const gaps = await during(1000, each);
+    for (const c of gone) c.style.removeProperty("display");
+    return spread(gaps);
+  };
+  const nothing = (): void => undefined;
+  u.go({ kind: "body", name: "Saturn" });
+  await during(FLIGHT_MS, nothing, () => !u.flying);
+  await during(1500, nothing);
+  return [
+    "", "Where the time between pictures goes, at Saturn",
+    `  nothing moves: ${await without([], nothing)}`,
+    `  nothing moves, no sheet at all: ${await without(all, nothing)}`,
+    `  turning: ${await without([], turn)}`,
+    `  turning, without the sheet of worlds: ${await without(worlds, turn)}`,
+    `  turning, without the sheet of names: ${await without(names, turn)}`,
+    `  turning, the picture alone: ${await without([...worlds, ...names], turn)}`,
+    `  turning, drawn but not shown: ${await without(all, turn)}`,
+  ];
 }
 
 /** Puts the panel on the page. */

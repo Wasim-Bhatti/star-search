@@ -158,6 +158,14 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
     else onProblem("Nobody knows how far away that star is, so it has no place in this view. You can find it on the flat map.");
   };
 
+  // Names in the picture make room for the words on the rail. On a phone the rail lies at the foot, and the engine leaves it alone.
+  const railed = report !== null && trip === null;
+  useEffect(() => {
+    if (universe === null) return;
+    universe.free = railed ? [136, 368] : null;
+    universe.wake();
+  }, [universe, railed]);
+
   /** The card is about what you have picked, or else about what you look at. */
   const shown = picked ?? target;
   // A tap on nothing gets an answer too, for as long as it takes to read.

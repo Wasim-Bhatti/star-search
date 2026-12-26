@@ -640,13 +640,6 @@ body:has(.space) {
   pointer-events: none;
 }
 
-/* Names in the picture make room for the names on the rail. */
-@media (min-width: 700px) {
-  .space:has(.rail) .space__names {
-    mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) right center / 8.5rem 23rem no-repeat;
-    mask-composite: exclude;
-  }
-}
 
 /* The foot: the clock, the way on, and where you are. */
 .space__foot {

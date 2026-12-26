@@ -1609,7 +1609,7 @@ export class Universe {
       // why not when `draw` returns: it only hands the work over. A slow card holds the page up after that, and the next frame comes when it is done.
       requestAnimationFrame(() => (this.cost = performance.now() - from));
       this.lastDrawn = now;
-    } else if (!this.inked || this.inkAlive) this.write(this.pilot.look(), this.focal(), now, gone, false);
+    } else if (!this.inked || this.inkAlive) this.writeOver(this.pilot.look(), this.focal(), now, gone, false);
     this.inked = true;
     if (document.hidden) return;
     if (this.frame === 0 && (alive || fading || this.moving || this.inkAlive || (lively && this.cost < 100))) this.frame = requestAnimationFrame(this.tick);
@@ -1862,7 +1862,7 @@ export class Universe {
     finisher.end(W, H, glow, 1 + (warp > 0.6 ? 0 : 0.5 * this.flash), middle === null ? 0 : warp, middle ?? undefined);
 
     this.onStage?.("names");
-    this.write(look, f, now, gone);
+    this.writeOver(look, f, now, gone);
     this.report(eyeFar);
     this.onStage?.(null);
   }
@@ -1887,7 +1887,7 @@ export class Universe {
     if (this.field !== null && sheet !== null) this.field.draw.draw(v, sheet, aim ? 1 : STRETCH, aim ? 1 - logStep(pilot.fov, 0.25, 2.5) : 1);
     const middle = warp > 0.01 ? Warp.middle(v.look, v.focal, this.shift, pilot.heading) : null;
     finisher.end(W, H, 0.05, 1, middle === null ? 0 : warp, middle ?? undefined);
-    this.write(v.look, this.focal(), now, gone);
+    this.writeOver(v.look, this.focal(), now, gone);
     this.report(length(v.look.eye));
   }
 
@@ -2163,6 +2163,13 @@ export class Universe {
   // ---- words on the picture ----------------------------------------------------------------
 
   /** Names, rings and lines, on a canvas of their own over the picture. `anew` also chooses again what gets a name and what a model. */
+  /** A part at the right edge, half way up, that stays free of names: how wide and how high. The page has words of its own there. */
+  free: readonly [wide: number, high: number] | null = null;
+  private writeOver(look: Look, f: number, now: number, gone: number, anew = true): void {
+    this.write(look, f, now, gone, anew);
+    // why not a mask in the style sheet: a browser would work through it for the whole window, for every picture, on top of ours.
+    if (this.free !== null && this.width >= 700) this.ink.clearRect(this.width - this.free[0], (this.height - this.free[1]) / 2, ...this.free);
+  }
   private write(look: Look, f: number, now: number, gone: number, anew = true): void {
     const { pilot, ink } = this;
     if (anew && now - this.labelled > (this.rate === 0 ? 260 : 0)) { // names go along with worlds that move
