@@ -1771,7 +1771,9 @@ export class Universe {
     } else this.discs.rest();
     this.onStage?.("models");
     const from = (at: Vec3): Vec3 => pilot.from(at);
-    this.show.drawGalaxies(v, finisher.light, from, reach, pixelAngle, this.pictures.get("famous") ?? null, NORTH);
+    // Asked for here too: the Clouds of Magellan are nearer than the place where the discs above begin.
+    const photographs = this.show.heroes.some((h) => h.model.own >= 0) ? this.wear("famous") : null;
+    this.show.drawGalaxies(v, finisher.light, from, reach, pixelAngle, photographs, NORTH);
     this.show.drawClusters(v, from, R);
     if (this.clouds !== null && eyeFar < 2e5) {
       this.points.drawFamily("clouds", v, { reach: R, gain: 0.10 * logStep(R, 250, 2500) * (1 - logStep(R, 40_000, 150_000)), most: 7 });
