@@ -10,7 +10,8 @@ The map's own list (`data/map/planets.json`) has the 683 planets of 441 stars ne
 ## What NASA's list adds and decides
 
 - **3,398 planets that the first step lacks**, 1,663 papers in all, each planet with its own.
-- **The name and the year of every planet**, also those of the first step. The year is that of its discovery.
+- **The year of every planet's discovery**, also for those of the first step.
+- **Names, where the first step has only a number.** Where it has a name, that stays, because the archive says KOI-351 where people say Kepler-90. A star with only a survey's number takes the name of its planets if one has a better one. Three usual names were put in by hand: Kepler-13, Kepler-70 and YSES 1.
 - **Whether it is a planet.** What the archive no longer lists would go. On 26 December that was none.
 - **Gaps of the first step**, mostly weights. Where the first step has a number, that number stays.
 
