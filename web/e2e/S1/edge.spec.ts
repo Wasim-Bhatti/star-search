@@ -105,6 +105,7 @@ test("a link by number leads to its galaxy, under its name where it has one, and
   test.setTimeout(120_000);
   const errors = await open(page, "#pgc-12412");
   await expect(card(page)).toHaveText("NGC 1300", { timeout: 60_000 });
+  await expect(page).toHaveURL(/#galaxies-\d+$/); // why waited for: the page writes the address a moment later, and would write over ours
   await page.goto("/#quaia-2119505646919139328-q720457111307"); await page.reload();
   await expect(card(page)).toHaveText("A quasar", { timeout: 60_000 });
   await expect(page).toHaveURL(/#quaia-2119505646919139328-q720457111307$/);
