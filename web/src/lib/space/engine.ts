@@ -1624,12 +1624,15 @@ export class Universe {
     const ball = this.target.kind === "void";
     const far = Math.max(logStep(R, 1.2e8, 5e8), ball ? 1 : 0);
     const abroad = logStep(Math.max(eyeFar, 1), 3e5, 1e6);
+    // From far out hundreds of thousands of points fall on few pixels, and lit as usual they would add up to one white blot.
+    // So the faint ones step back behind the bright, which leaves points, threads and gaps to be seen.
+    const [web, all] = [ball ? 0 : logStep(R, 1e9, 5e9), logStep(R, 1e10, 1e11)];
     return {
-      far: { reach: R, gain: 0.0085 * far * crowd(1.6e9, 1.7) * (ball ? 3 : 1), near: ball ? [0.15 * R, 0.5 * R] : undefined, most: 2.6 },
+      far: { reach: R, gain: 0.0085 * far * crowd(1.6e9, 1.7) * (ball ? 3 : 1) * 1.5 ** web, power: mix(USUAL, 0.8, web), near: ball ? [0.15 * R, 0.5 * R] : undefined, most: 2.6 },
       // Nearer home the same galaxies are the far background of every view, as in any long exposure.
       behind: { reach: 2e8, gain: 0.012 * (1 - far) * Math.max(0.6 * abroad, logStep(R, 3e4, 3e5)), near: [DOTTED[0] * R, DOTTED[1] * R], most: 1.9 },
       // why so little: a usual quasar outshines the galaxy that counts as 1 some sixty times.
-      quasars: { reach: R, gain: 3e-4 * logStep(R, 4e9, 3e10) * crowd(2.5e10, 0.8), most: 2.2 },
+      quasars: { reach: R, gain: 3e-4 * logStep(R, 4e9, 3e10) * crowd(2.5e10, 0.8) * 18 ** all, power: mix(USUAL, 1.4, all), most: 3 },
     };
   }
 
@@ -1672,7 +1675,7 @@ export class Universe {
       galactic?.drawGlow(nearer, finisher.light, milky * mix(0.3, 1.1, logStep(Math.max(reach, 1), 5000, 60_000)), pixelAngle, Math.max(reach / g, 1));
     } else galactic?.rest();
     const oldest = logStep(Math.max(reach, 1), 6e9, 6e10);
-    if (oldest > 0) this.backdrop.drawOldest(v, this.wear("oldest_light") ?? this.dark, this.space.index.oldestLightLy, oldest * 0.3);
+    if (oldest > 0) this.backdrop.drawOldest(v, this.wear("oldest_light") ?? this.dark, this.space.index.oldestLightLy, oldest * 0.09); // dark enough for the quasars before it to show as points
 
     this.onStage?.("stars");
     // Points, each layer exposed for the distance we look at.
