@@ -29,6 +29,7 @@ Matching by place would find more, and would also give one star the story of ano
 | The first line of an article can end in the middle of a sentence, or hold empty brackets where a sound clip stood | Such sentences and brackets are left out. Nothing else is changed |
 | The brightness listed for a nebula is mostly that of the stars inside it, so it promises too much | Only the shell of a dying star keeps it. For the rest the card says how hard they are to see, in words |
 | Four or more finders are usually a survey's team | Who found it is said only up to three names |
+| Wikidata has 1964 for the Andromeda Galaxy, a slip for 964 | Things in the lists NGC, IC and Messier get no year after 1908, when the last of them was printed. Andromeda has an entry by hand (`FINDERS`) with its source in `found_source`: al-Sufi was the first we know of to write it down, in a book of about 964 ([Hafez 2010](https://researchonline.jcu.edu.au/28854/)) |
 
 ## Asking politely
 

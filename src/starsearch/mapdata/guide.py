@@ -52,6 +52,16 @@ BORDERS = "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=VI/42/data&-ou
 #: A quotation this long still fits a card on a phone.
 LONGEST = 420
 MAG = re.compile(r"-?\d+(\.\d+)?")
+#: The last of the lists NGC, IC and Messier was printed in 1908: nothing in them was found later.
+LISTED = re.compile(r"(NGC|IC|Messier) \d")
+LISTS_END = 1908
+#: Who found it, where Wikidata is wrong or does not say, and the page where we read it.
+FINDERS = {
+    "galaxies:Messier 31": {  # Wikidata: 1964, a slip for 964
+        "by": "Abd al-Rahman al-Sufi", "year": 964,
+        "found_source": "https://researchonline.jcu.edu.au/28854/",
+    },
+}  # fmt: skip
 
 ARTICLE = """?a schema:about ?s; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?t.
   ?s wikibase:sitelinks ?n."""
@@ -271,6 +281,11 @@ def match(answers: dict[str, list[dict]], ngc: dict[str, dict], ours: dict) -> d
         if name in stars:
             continue
         found[f"name:{name}"] = {"title": title, "name": name, "known": 0}
+    for key, f in found.items():
+        in_a_list = LISTED.match(key.split(":")[1]) or LISTED.match(f.get("title", ""))
+        if in_a_list and f.get("year", 0) > LISTS_END:
+            del f["year"]
+        f.update(FINDERS.get(key, {}))
     return found
 
 
@@ -415,7 +430,7 @@ def write(found: dict[str, dict], read: dict[str, dict], day: str, out: Path) ->
         page = read.get(f.get("title", ""))
         if page and f.get("item", page["item"]) != page["item"]:
             page = None  # the address leads on to a list, or to the thing it belongs to
-        entry = {k: f[k] for k in ("by", "year", "mag") if k in f}
+        entry = {k: f[k] for k in ("by", "year", "found_source", "mag") if k in f}
         if page is not None:
             quoted += 1
             entry |= {k: page[k] for k in ("title", "revision", "item", "says")}
