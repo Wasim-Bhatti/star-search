@@ -54,6 +54,8 @@ export function where(r: Report): string {
   return `You are ${formatLy(ly)} light years from the Sun.`;
 }
 
+export const isCluster = (t: Target, u: Universe): boolean => (t.kind === "deep" && (t.layer === "clusters" || t.layer === "globulars")) || (t.kind === "mark" && u.clusterRow(t.index) !== null);
+
 export function resolve(stop: Stop, ready: Ready): Target | null {
   const to = stop.to;
   if ("kind" in to) return to;

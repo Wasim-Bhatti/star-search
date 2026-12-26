@@ -185,6 +185,7 @@ nothing else changed.
 | 114 | `web/src/components/guide/Atlas.tsx`, `Happening.tsx` and `web/src/lib/guide/wonders.ts`, `progress.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Progress that is kept in the browser only, and a next step chosen by distance |
 | 115 | `web/src/lib/guide/events.ts` and `experience.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Why a meteor shower comes back at an angle of the Earth's orbit and not at a date |
 | 116 | `web/src/components/space/voice.ts`, `sound.ts` and `voice.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Sound made from measured numbers with the browser's own audio parts |
+| 117 | `web/src/components/space/crowd.ts` and `crowd.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Empty, usual and never looked at: three things that all look black |
 
 Planned modules get a row when the package that writes them starts.
 

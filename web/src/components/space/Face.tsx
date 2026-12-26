@@ -25,8 +25,9 @@ import { Icon, PillButton, RoundButton } from "../frame";
 import { SearchBox } from "../search/SearchBox";
 import { auraOf, css } from "./aura";
 import { Card } from "./Card";
+import { Crowd } from "./Crowd";
 import type { Journey } from "./journeys";
-import { cardFor, countedFor, insideOf, resolve, where, type DeepNames, type Names, type Ready } from "./look";
+import { cardFor, countedFor, insideOf, isCluster, resolve, where, type DeepNames, type Names, type Ready } from "./look";
 import { OwnTable, type Opened } from "./OwnTable";
 import { isNew, markFar, markFound, markStop, useProgress } from "./progress";
 import { Rail } from "./Rail";
@@ -166,7 +167,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
   // The sound, off until somebody wants it. One player lives from "on" to "off".
   const [sound, setSound] = useState(false);
   const player = useRef<{ play: (v: Voice) => void; stop: () => void } | null>(null);
-  const voice = report === null || colour === null ? null : voiceOf(report.fromSunLy, colour, null);
+  const voice = report === null || colour === null ? null : voiceOf(report.fromSunLy, colour, report.around.ratio);
   const latest = useRef(voice);
   latest.current = voice;
   useEffect(() => {
@@ -205,12 +206,22 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
   const tabs = (plain: boolean) => (guide !== null && world !== null && report !== null && shown !== null && layers === null && !near && !report.standing
     ? <guide.CardTabs plain={plain} world={world} target={shown} title={title ?? ""} go={hop} report={report} /> : null);
 
+  // The card stands on the foot where both do not fit side by side, and the foot is as high as what is in it.
+  const foot = useRef<HTMLElement>(null);
+  const [high, setHigh] = useState(0);
+  useEffect(() => {
+    const watch = new ResizeObserver(([e]) => setHigh(Math.round(e.borderBoxSize[0].blockSize)));
+    watch.observe(foot.current!);
+    return () => watch.disconnect();
+  }, []);
+  // Said where you have flown to a thing: a wide view looks from far outside, and a star cluster is a crowd that the smooth law leaves out.
+  const crowded = report !== null && target !== null && !report.flying && report.stage === "off" && !report.standing && !(report.lock.on && (target.kind === "scene" || isCluster(target, universe!)));
   // The wheel turns the view also where a word or a button happens to lie over it. What scrolls by itself keeps its wheel.
   const wheel = (e: React.WheelEvent) => {
     if ((e.target as Element).closest(".space__card, .star-panel, [popover]") === null) canvas.current?.dispatchEvent(new WheelEvent("wheel", e.nativeEvent));
   };
   return (
-    <div className="face" onWheel={wheel} data-panel={showPanel ? "open" : "closed"} data-voyage={trip !== null || undefined} style={aura === null ? undefined : { "--aura": aura } as React.CSSProperties}>
+    <div className="face" onWheel={wheel} data-panel={showPanel ? "open" : "closed"} data-voyage={trip !== null || undefined} style={{ "--foot": `${high}px`, ...(aura === null ? {} : { "--aura": aura }) } as React.CSSProperties}>
       <div className="space__top">
         <div className="search" role="search">
           <RoundButton className="search__open" label="Find something" {...opens("search-field")}><Icon name="search" /></RoundButton>
@@ -259,7 +270,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
       ) : null}
 
       {report === null || trip !== null ? null : <Rail fromSunLy={report.fromSunLy} go={hop} />}
-      <footer className="space__foot">
+      <footer ref={foot} className="space__foot">
         {trip !== null ? null : (
           <aside aria-label="Lock and time" className="space__aids">
             {ready !== null && report !== null && !report.lock.on && report.lock.target.kind !== "scene" && !report.standing && !report.flying && report.stage === "off"
@@ -276,7 +287,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
             {solar && report !== null ? <PillButton className="dock__time" aria-expanded={timing} aria-label={`Time: ${DATE.format(dateOf(report.clock.days))}`} onClick={() => { if (timing) universe?.setNow(); setClock(!timing); }}><Icon name="time" /><span>{DATE.format(dateOf(report.clock.days))}</span></PillButton> : null}
           </div>
         )}
-        <p className="space__where">{report === null ? "" : where(report)}</p>
+        <p className="space__where">{report === null ? "" : where(report)}{crowded ? <Crowd around={report.around} /> : null}</p>
       </footer>
       <div id="atlas" className="atlas" role="dialog" aria-label="Atlas" {...popover} onToggle={(e) => setAtlas(e.newState === "open")}>
         <RoundButton className="space__shut" label="Close the Atlas" onClick={() => document.getElementById("atlas")?.hidePopover()}><Icon name="close" /></RoundButton>

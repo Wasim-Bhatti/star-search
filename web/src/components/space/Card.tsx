@@ -9,6 +9,7 @@
 //   is there, so that the thing itself makes the entrance. At most two actions stand on the card, picked
 //   by what is special here; the rest are behind "More" with the story, the sky, the
 //   neighbours and the sources.
+import { WebKey } from "./Crowd";
 import { lazy, Suspense, useState } from "react";
 import { sameTarget, type Report, type Target } from "../../lib/space/engine";
 import type { Stories } from "../../lib/space/stories";
@@ -84,6 +85,7 @@ export function Card({ ready, report, shown, card, layers, list, stories, counte
           {settled && target.kind === "star" && !report.standing ? <Suspense fallback={null}><LightStrip universe={u} stars={ready.stars} source={ready.source} row={target.row} /></Suspense> : null}
           {layers === null && !report.standing ? <Wonders key={card.title} name={card.title} stories={stories} counted={counted} nth={nth} /> : null}
           {report.standing && picked === null ? <p className="space__honest">Each star is where you would see it from here, and as bright. The band of light behind them is made stronger than your eyes could see it.</p> : null}
+          {settled && target.kind === "scene" && target.id === "web" ? <WebKey universe={u} /> : null}
           {acts.length > 0 || folds ? (
             <div className="space__acts">
               {acts.slice(0, 2)}
