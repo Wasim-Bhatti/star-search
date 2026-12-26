@@ -527,14 +527,14 @@
    "evidence": "A photograph gives a disc's lean and not its near side. Only Andromeda, Triangulum and the Large Magellanic Cloud have it from the motions of their stars; src/starsearch/mapdata picks a side for the others."
   },
   {
-   "says": "From this far, our own galaxy and its neighbours are drawn 4 times wider than they are, and those far behind up to 24 times.",
+   "says": "From this far, our own galaxy and its neighbours are drawn a little over 2 times wider than they are, and those far behind up to 6 times.",
    "rests_on": "design",
-   "evidence": "The factors in web/src/lib/space/engine.ts by which galaxies are drawn wider when seen from far away."
+   "evidence": "Up to a million light years the factor is one, then the distance in millions of light years to the power 0.7, at most 24 (`drawnWidth` in web/src/lib/space/gl/discs.ts). The view opens 3.4 million light years off: 2.4 times there, and 6.2 for the farthest, which count as four times as far."
   },
   {
    "says": "Come closer than a million light years, and each has its true width.",
    "rests_on": "design",
-   "evidence": "The same factors fall to one within a million light years of the eye."
+   "evidence": "The same factor is one up to a million light years from the eye (`drawnWidth` in web/src/lib/space/gl/discs.ts)."
   },
   {
    "says": "Half a million galaxies, in walls and threads.",
@@ -789,7 +789,7 @@
   {
    "says": "The nearest are drawn up to 24 times too big, so that you can see them.",
    "rests_on": "design",
-   "evidence": "The factor is min(24, reach / 4.4 million) in web/src/lib/space/engine.ts."
+   "evidence": "Up to a million light years the factor is one, then the distance in millions of light years to the power 0.7, at most 24, which it reaches at 94 million light years (`drawnWidth` in web/src/lib/space/gl/discs.ts)."
   },
   {
    "says": "Every galaxy is cut out of it and hung at its own distance.",
@@ -979,7 +979,7 @@
   {
    "says": "In wide views galaxies are drawn up to 24 times too big, so that you can see them.",
    "rests_on": "design",
-   "evidence": "The factor is min(24, reach / 4.4 million) in web/src/lib/space/engine.ts."
+   "evidence": "Up to a million light years the factor is one, then the distance in millions of light years to the power 0.7, at most 24, which it reaches at 94 million light years (`drawnWidth` in web/src/lib/space/gl/discs.ts)."
   },
   {
    "says": "It only happens to stand in the way.",

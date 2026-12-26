@@ -124,7 +124,7 @@ One can fly to a void (`#void-1`). The list gives it as a ball, although real on
 
 ## How wide galaxies are drawn
 
-The spaces between galaxies are some 20 times their size, so from a few million light years true ones are specks. From 3.5 million light years on, the galaxies are drawn 4 times wider than they are, our own included. Those far behind them grow with their distance, up to 24 times. The nearer you come, the less, and within a million light years each is as wide as it is measured (`swell` in `gl/discs.ts`). Their places are never moved.
+The spaces between galaxies are some 20 times their size, so from a few million light years true ones are specks. So each galaxy, our own included, is as wide as it is measured up to a million light years from you, and beyond that it is drawn wider the farther it is: about 2 times at 3 million, 5 times at 10 million, and never more than 24 times. One rule holds for the light, the model and the photograph, and on the way to a galaxy it never shrinks in the picture. Beside a galaxy (nearer than 250,000 light years) all others keep their true width (`drawnWidth` in `gl/discs.ts`). Their places are never moved.
 
 A galaxy near us without a listed size is drawn as a dwarf. The lists hold nearly all galaxies that look wider than 2 minutes of arc, so a giant that nobody noticed is not a fair guess. Until 2026-12-26 five such rows stood beside the Andromeda Galaxy as big spirals.
 
