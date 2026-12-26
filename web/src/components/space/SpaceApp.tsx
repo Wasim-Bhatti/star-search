@@ -95,7 +95,7 @@ export function SpaceApp() {
       if (measuring) import("../../lib/space/measure").then((m) => live && m.offerMeasuring(u, canvas.current!), (e: unknown) => console.warn("The measuring page did not load", e));
       import("../guide").then(async (g) => { await g.ready(); if (live) setGuide(() => g); }, (e: unknown) => console.warn("The guide did not load", e)); // the cards work without it
       loadStories(fetchSource(SPACE_BASE)).then((s) => { if (live) setStories(s); }, () => undefined); // the cards work without them
-      stars.text().then((t) => { if (live) { u.setText(t); setNames(t); } }, () => undefined);
+      u.picture.then(() => stars.text()).then((t) => { if (live) { u.setText(t); setNames(t); } }, () => undefined);
       u.stays.then(() => loadDeepSky(fetchSource(DEEP_BASE))).then(async (d) => { const n = await d.names(); if (live) { u.deepNames = n; setDeep(d); setDeepNames(n); } }, () => undefined);
     };
     start().catch((e: unknown) => live && setProblem(plainMessage(e)));

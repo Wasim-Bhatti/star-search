@@ -103,6 +103,8 @@ export const SCENES3 = {
   all: { name: "Everything we can see", dist: 1.35e11, pitch: 0.35 },
 } as const;
 export type SceneId = keyof typeof SCENES3;
+/** Whether a scene shows galaxies and not our own stars. */
+const amongGalaxies = (t: Target): boolean => t.kind === "scene" && (t.id === "group" || t.id === "web" || t.id === "all");
 /** The other galaxies in which we have real stars (farstars.ts). */
 export const FAR_GALAXIES = ["m31", "m33", "lmc", "smc"] as const;
 export type FarGalaxy = (typeof FAR_GALAXIES)[number];
@@ -225,6 +227,9 @@ export class Universe {
   readonly small: boolean;
   /** Kept when somebody stays (stay.ts); what a passer-by does not need waits for it. The page sets it for phones. */
   stays: Promise<void> = Promise.resolve();
+  private pictured: () => void = () => undefined;
+  /** Kept when all that the first picture needs is here, so that nothing else has to share the line with it. */
+  readonly picture = new Promise<void>((here) => (this.pictured = here));
   private readonly pictures = new Map<string, WebGLTexture | null>();
   private readonly dark: WebGLTexture;
   private readonly stars: Catalogue;
@@ -619,8 +624,13 @@ export class Universe {
     this.wake();
   }
   private async bring(): Promise<void> {
-    this.wear(this.small ? "sky_small" : "sky");
-    await null; // why: the page says where the files are just after it has made us
+    await null; // why: the page says where the files are, and what to look at, just after it has made us
+    const out = amongGalaxies(this.target);
+    const sky = () => this.wear(this.small ? "sky_small" : "sky");
+    if (!out) {
+      sky();
+      this.pictured();
+    }
     const get = async (id: SpaceLayer) => {
       const rows = await this.space.layer(id);
       this.layers.set(id, rows);
@@ -638,11 +648,15 @@ export class Universe {
     };
     await this.bringGalaxy().catch((e: unknown) => console.warn("the galaxy's own file is not here", e)); // the photograph and the first list stand without it
     // What the first picture needs comes first: out there the galaxies and the web between them, in here the stars alone.
-    const out = this.target.kind === "scene" && /^(group|web|all)$/.test(this.target.id);
     const web = () => this.bringWeb().catch((e: unknown) => console.warn("the map of voids is not here", e)); // the galaxies stand without it
-    if (out) await Promise.all([get("galaxies").catch(() => undefined), web()]);
+    if (out) {
+      await this.bringGalaxies().catch((e: unknown) => console.warn("the far galaxies are not here", e));
+      await web();
+      this.pictured();
+    }
     await this.stays;
-    for (const id of ["clusters", "globulars", "hot", "galaxies"] as const) if (!(out && id === "galaxies")) await get(id).catch(() => undefined); // one missing layer must not stop the rest
+    if (out) sky();
+    for (const id of ["clusters", "globulars", "hot", "galaxies"] as const) await get(id).catch(() => undefined); // one missing layer must not stop the rest
     await this.bringHosts().catch((e: unknown) => console.warn("the list of far planets is not here", e));
     if (!out) await web();
     this.show.fetch(); // before anybody flies to a galaxy, so that it is there on arrival
