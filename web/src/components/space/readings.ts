@@ -119,6 +119,11 @@ export function readings(t: Target, u: Universe, stars: Catalogue, days: number,
         heat("Without air", warmthOf(system, t.index), "worked out"),
       ];
     }
+    case "void": {
+      const v = u.voids[t.index];
+      if (v === undefined) return [];
+      return [{ name: "Width", value: `${about(2 * v.radiusLy)} light years`, sure: "measured", draw: { kind: "line", at: wayAlong(2 * v.radiusLy), heat: false } }, light(v.ly, "measured")];
+    }
     case "nebula": {
       const c = u.cloud(t.index);
       if (c === null) return [];

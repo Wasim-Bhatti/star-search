@@ -75,6 +75,7 @@ export function auraOf(t: Target, u: Universe, near: boolean): Rgb {
       const galaxy = u.galaxyRow(t.index);
       return galaxy === null ? OLD : GALAXIES[u.galaxyType(galaxy)] ?? FAINT;
     }
+    case "void": return SCENES.web;
     case "field": return SCENES.deep;
     case "own": return SCENES.neighbours;
     case "scene": return SCENES[t.id];

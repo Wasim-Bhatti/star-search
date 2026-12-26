@@ -116,6 +116,15 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
     if (t.kind === "world") return planetCard(system.planets[t.index], warmthOf(system, t.index), orbitOf(system, t.index).orbit / LY_PER_AU, system.id);
     return starCard(system.id, system.numbers, length(system.at), system.planets.length, false, year);
   }
+  if (t.kind === "void") {
+    const v = u.voids[t.index];
+    if (v === undefined) return { title: "A void", what: "Looking up where it is…", lines: [], honest: "" };
+    return {
+      title: v.name, what: "A vast room between the galaxies with almost nothing in it.",
+      lines: [`It is about ${formatLy(Number((2 * v.radiusLy).toPrecision(2)))} light years wide.`, ...(v.crowd === null ? [] : [`It holds about ${Math.round(100 * v.crowd)}% of the galaxies that the same room around it holds.`]), ...(v.note === "" ? [] : [v.note])],
+      honest: "Real voids are crooked and have no edge. The dashed line is a ball with the same room inside, and the blue is ours: space there is black.",
+    };
+  }
   const star = names === null ? "This star" : names.proper[t.row] || names.name[t.row];
   const n = u.starNumbers(t.row);
   if (t.kind === "planet") {

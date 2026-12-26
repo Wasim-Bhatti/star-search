@@ -115,6 +115,8 @@ Between the stars and between the galaxies the page knows how crowded the place 
 
 In the cosmic web the galaxies take their colour from that: blue where they are alone, violet for the usual, gold in a crowd, grey where nobody can say. Slanted lines cover the sky no survey has looked at. The colours are ours; the key on the page says so. `showAround(true)` also fills the voids with blue.
 
+One can fly to a void (`#void-1`). The list gives it as a ball, although real ones are crooked, so the edge is a dashed line. The blue inside follows the measured numbers and leaves out what holds galaxies after all. Only the galaxies within a few radii are shown, or those far behind would seem to stand in it. The eye arrives on the side with the fewest galaxies in the way. A place is named after a void only where our own map finds fewer galaxies than usual: two of the balls in the list reach over our own group.
+
 ## How wide galaxies are drawn
 
 The spaces between galaxies are some 20 times their size, so from a few million light years true ones are specks. From 3.5 million light years on, the galaxies are drawn 4 times wider than they are, our own included. Those far behind them grow with their distance, up to 24 times. The nearer you come, the less, and within a million light years each is as wide as it is measured (`swell` in `gl/discs.ts`). Their places are never moved.
