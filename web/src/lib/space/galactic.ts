@@ -37,7 +37,7 @@ export function starsAgainstHome(p: Vec3): number {
   return at(p[0], p[1], p[2]) / at(0, 0, 0);
 }
 
-/** The arm a place is in, if it is in a stretch that somebody measured, or null. */
+/** The arm a place is in, as one says it ("Local Arm"), if it is in a stretch that somebody measured, or null. */
 export function armAt(p: Vec3): string | null {
   const [x, y] = [MILKY_WAY.sunToCentre - p[0], p[1]];
   const kpc = Math.hypot(x, y) / 1000 / KLY_PER_KPC;
@@ -50,7 +50,7 @@ export function armAt(p: Vec3): string | null {
       if (off < 1 && (best === null || off < best.off)) best = { name: arm.name, off };
     }
   }
-  return best === null || Math.abs(p[2]) > 1000 ? null : best.name;
+  return best === null || Math.abs(p[2]) > 1000 ? null : `${best.name} Arm`;
 }
 
 export class Galactic {
@@ -64,7 +64,7 @@ export class Galactic {
   private asked: { eye: Vec3; limit: number } | null = null;
 
   constructor(gl: GL, noise: WebGLTexture, small: boolean, source: Source, onReady: () => void) {
-    this.milky = new Milky(gl, noise);
+    this.milky = new Milky(gl, noise, small ? 1024 : 1536);
     this.steady = new Steady(gl);
     this.small = small;
     this.onReady = onReady;
@@ -100,12 +100,13 @@ export class Galactic {
 
   /** The glow of the stars too faint to be points, and the dust before them. */
   drawGlow(v: PointView, into: Target, share: number, pixelAngle: number, reach: number): void {
-    // Memory costs little and pixels much: remember a picture as fine as the screen up to a point, work out a sixth of it.
+    // Memory costs little and pixels much: remember a picture as fine as the screen up to a point, work out a ninth of it.
     const fine = Math.min(1, (this.small ? 700 : 1100) / Math.max(into.width, into.height));
     // What is near enough to shift: the gas round the eye when in the disc, or the whole galaxy from outside.
     const { eye } = v.look;
     const near = Math.max(150, Math.min(reach, 2500), Math.abs(eye[2]) * 0.6, 0.35 * (Math.hypot(eye[0] - MILKY_WAY.sunToCentre, eye[1]) - 50_000));
-    this.steady.draw(into, v, "", fine, 0.4, near, share, (nudge, shake) => this.milky.paint(v, nudge, shake, pixelAngle / fine, this.small ? 48 : 72));
+    this.milky.prepare();
+    this.steady.draw(into, v, "", fine, 0.34, near, share, (nudge, shake) => this.milky.paint(v, nudge, shake, pixelAngle / fine, this.small ? 48 : 72));
   }
   rest(): void {
     this.steady.rest();

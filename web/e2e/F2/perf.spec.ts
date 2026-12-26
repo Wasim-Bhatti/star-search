@@ -31,7 +31,7 @@ const busy = (page: Page) =>
     for (let run = 0; run < 5; run++) {
       const t0 = performance.now();
       let s = 0;
-      for (let i = 0; i < 3e6; i++) s += Math.sqrt(i);
+      for (let i = 0; i < 2e7; i++) s += Math.sqrt(i);
       best = Math.min(best, performance.now() - t0 + (s < 0 ? 1 : 0));
     }
     return best;
@@ -79,8 +79,10 @@ test(`12,000 stars zoom with a few ms of script per frame at 4x CPU slowdown (ta
   const client = await page.context().newCDPSession(page);
   // why more than once: a neighbour on GitHub's machine can slow the first measurement and not the second (2.38
   // was seen). Each try measures both anew, the limit is the same, and the slowdown stays on after the last.
+  // why the pause: four tries were once over within a second of opening the page, all while it was being drawn.
   let [unthrottled, throttled, slowdown] = [0, 0, 0];
-  for (let tries = 0; tries < 4 && slowdown <= 2.5; tries++) {
+  for (let tries = 0; tries < 8 && slowdown <= 2.5; tries++) {
+    if (tries > 0) await page.waitForTimeout(1500);
     await client.send("Emulation.setCPUThrottlingRate", { rate: 1 });
     unthrottled = await busy(page);
     await client.send("Emulation.setCPUThrottlingRate", { rate: 4 });

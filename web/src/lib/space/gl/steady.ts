@@ -48,6 +48,8 @@ void main() { o = vec4(texture(uFrom, vUv).rgb * uShare, 0.0); }`;
 const [STILL, TURNING] = [22, 9];
 /** How many pictures a still view goes on getting better for; only a few where each takes longer than `LONG` milliseconds. */
 const [ENOUGH, FEW, LONG] = [48, 8, 150];
+/** The least share of its usual width that a sample is drawn at when pictures come late. */
+const LEAST_EFFORT = 0.45;
 /** The golden ratio's relatives: they spread any number of samples evenly over a square. */
 const spread = (i: number): readonly [number, number] => [((i * 0.7548776662) % 1) - 0.5, ((i * 0.5698402910) % 1) - 0.5];
 type Was = { readonly look: Look; readonly focal: readonly [number, number]; readonly shift: readonly [number, number]; readonly key: string };
@@ -55,6 +57,12 @@ export type Paint = (nudge: readonly [number, number], shake: number, width: num
 
 /** How much of the memory may stay after the eye moved `step` when the nearest thing worth seeing is `near` away. */
 export const keepAfter = (step: number, near: number): number => (step === 0 ? 1 : Math.exp(-14 * (step / Math.max(near, 1e-12))));
+
+/**
+ * How much work the next sample may be, from how long the last picture took (milliseconds). Down at once when late, up slowly:
+ * a view that stalls is worse than a rough one that sharpens a moment later. A gap over a second is a pause, and says nothing.
+ */
+export const effortAfter = (effort: number, ms: number): number => (ms > 1000 ? effort : Math.max(LEAST_EFFORT, Math.min(1, effort * (ms > 90 ? 0.7 : ms < 35 ? 1.08 : 1))));
 
 export class Steady {
   private readonly gl: GL;
@@ -79,6 +87,7 @@ export class Steady {
   }
   private enough = ENOUGH;
   private last = 0;
+  private effort = 1;
   rest(): void {
     this.was = null;
   }
@@ -91,11 +100,18 @@ export class Steady {
     const { gl } = this;
     const size = (k: number): [number, number] => [Math.max(2, Math.round(into.width * k)), Math.max(2, Math.round(into.height * k))];
     const [W, H] = size(fine);
-    const [w, h] = size(fine * rough);
-    if (this.past?.width !== W || this.past.height !== H || this.fresh?.width !== w) {
-      [this.fresh, this.past, this.next].forEach((t) => freeTarget(gl, t));
-      [this.fresh, this.past, this.next] = [makeTarget(gl, w, h, true), makeTarget(gl, W, H, true), makeTarget(gl, W, H, true)];
+    const now = performance.now();
+    this.effort = effortAfter(this.effort, now - this.last);
+    // In steps of a tenth, or every picture would ask the card for memory of a new size.
+    const [w, h] = size(fine * rough * (Math.ceil(this.effort * 10) / 10));
+    if (this.past?.width !== W || this.past.height !== H) {
+      [this.past, this.next].forEach((t) => freeTarget(gl, t));
+      [this.past, this.next] = [makeTarget(gl, W, H, true), makeTarget(gl, W, H, true)];
       this.was = null;
+    }
+    if (this.fresh?.width !== w || this.fresh.height !== h) {
+      freeTarget(gl, this.fresh);
+      this.fresh = makeTarget(gl, w, h, true);
     }
     const { was } = this;
     const same = (a: Vec3, b: Vec3): boolean => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
@@ -103,10 +119,9 @@ export class Steady {
     const still = known && same(was.look.eye, v.look.eye) && same(was.look.ahead, v.look.ahead) && same(was.look.up, v.look.up) && was.focal[1] === v.focal[1] && was.shift[0] === v.shift[0];
     this.stood = still ? this.stood + 1 : 0;
     gl.disable(gl.BLEND);
+    if (this.stood > 1 && this.busy) this.enough = now - this.last > LONG ? FEW : ENOUGH;
+    this.last = now;
     if (!still || this.busy) {
-      const now = performance.now();
-      if (this.stood > 1) this.enough = now - this.last > LONG ? FEW : ENOUGH;
-      this.last = now;
       this.count++;
       const nudge = spread(this.count);
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.fresh!.frame);

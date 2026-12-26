@@ -9,7 +9,7 @@ import { CROWD, crowdingAt, loadCrowding, VOID } from "./crowding";
 import { dimming, DUST, dustAt, loadDust, unpack } from "./dust";
 import { place } from "./frame";
 import { armAt, starsAgainstHome } from "./galactic";
-import { keepAfter } from "./gl/steady";
+import { effortAfter, keepAfter } from "./gl/steady";
 
 const disk = { bytes: async (path: string) => {
   const b = readFileSync(`public/data/space/${path}`);
@@ -64,7 +64,7 @@ describe("where in our galaxy we are", () => {
     expect(starsAgainstHome([0, 0, 60_000])).toBeLessThan(0.001);
   });
   it("knows the arm the Sun is in, and names none where nobody has measured one", () => {
-    expect(armAt([0, 0, 0])).toBe("Local");
+    expect(armAt([0, 0, 0])).toBe("Local Arm");
     expect(armAt([45_000, 0, 0])).toBeNull();
     expect(armAt([0, 0, 5000])).toBeNull();
   });
@@ -75,5 +75,13 @@ describe("what a picture may keep of the last one", () => {
     expect(keepAfter(0, 100)).toBe(1);
     expect(keepAfter(1, 100)).toBeGreaterThan(0.8);
     expect(keepAfter(50, 100)).toBeLessThan(0.01);
+  });
+  it("is worked out from fewer pixels when pictures come late, and from all again when they do not", () => {
+    let effort = 1;
+    for (let i = 0; i < 9; i++) effort = effortAfter(effort, 400);
+    expect(effort).toBe(0.45);
+    expect(effortAfter(effort, 5000)).toBe(effort); // nobody moved: that is no late picture
+    for (let i = 0; i < 20; i++) effort = effortAfter(effort, 16);
+    expect(effort).toBe(1);
   });
 });

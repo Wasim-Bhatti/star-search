@@ -5,10 +5,11 @@
 // Each file is compressed alone, with gzip level 9 and brotli quality 11. Exits with an error when
 // either limit is passed (1 kB = 1000 bytes, as in docs/architecture/stack.md).
 //
-// Three limits. The first is for what a page needs to work. It was 150 kB with Preact and is 200 kB
-// since the move to React (2026-12-24), which weighs 66 kB more. The other two are for what is fetched
+// Several limits. The first is for what a page needs to work. It was 150 kB with Preact and is 200 kB
+// since the move to React (2026-12-24), which weighs 66 kB more. The others are for what is fetched
 // after the first picture is up, so that nobody waits for it: the guide (story, sky, sources,
-// logbook), and Three.js, which only browsers with WebGPU ask for.
+// logbook), what draws the Milky Way, clouds, galaxies up close and voids, and Three.js, which only
+// browsers with WebGPU ask for.
 import { readFileSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -19,6 +20,7 @@ export const LIMIT_BYTES = 200_000;
 export const LATER = [
   { name: "What lies over the picture", files: /^src\/components\/space\/Face\./, limit: 75_000 },
   { name: "The guide", files: /^src\/components\/guide\//, limit: 40_000 },
+  { name: "Deeper space", files: /^src\/lib\/space\/(?:galactic|crowding|feeding|gl\/web|models\/(?:solid|clouds))\./, limit: 40_000 },
   { name: "Three.js, with WebGPU", files: /^src\/lib\/space\/three\//, limit: 260_000 },
 ];
 

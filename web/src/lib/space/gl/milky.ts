@@ -15,11 +15,14 @@
 //   2008), and the bar. It stands for the stars too faint to be drawn one by one.
 //   Dust also shines: it scatters the light that falls on it. That is why the space between bright places
 //   is not black in deep pictures, and it is worked out here from the same two numbers.
+//   The clumps and threads are worked out once (baked.ts) and only read here. A line of sight takes as many steps as
+//   it needs: few straight up out of the disc, where all is behind you after 2,000 light years, and many along it.
 //   Lengths are in thousands of light years, with the Sun in the middle and x towards the galaxy's.
 import { ARM_MAP, armMap } from "../arms";
 import { DUST } from "../dust";
 import { MILKY_WAY } from "./backdrop";
-import { bind, bytesTexture, NOISE, Program, SCREEN_VERTEX, type GL } from "./kit";
+import { bake, DISC_HALF, GRAIN, type Baked } from "./baked";
+import { bind, bytesTexture, Program, SCREEN_VERTEX, type GL } from "./kit";
 import type { PointView } from "./points";
 
 const CENTRE = (MILKY_WAY.sunToCentre / 1000).toFixed(3);
@@ -43,9 +46,8 @@ vec2 measured(vec3 p) {
 
 const MILKY = `
 in vec2 vUv; out vec4 o;
-${NOISE}
 ${DUSTY}
-uniform vec3 uEye, uRight, uUp, uAhead; uniform vec2 uFocal, uShift, uNudge; uniform float uShake, uPixelAngle, uStars, uRound; uniform sampler2D uArms; uniform int uSteps;
+uniform vec3 uEye, uRight, uUp, uAhead; uniform vec2 uFocal, uShift, uNudge; uniform float uShake, uPixelAngle, uStars, uRound; uniform sampler2D uDisc; uniform highp sampler3D uGrain; uniform float uStep; uniform int uSteps;
 void main() {
   vec3 d;
   if (uRound > 0.5) { float l = (0.5 - vUv.x) * 6.283185307, b = (vUv.y - 0.5) * 3.141592654; d = vec3(cos(b) * cos(l), cos(b) * sin(l), sin(b)); }
@@ -60,14 +62,17 @@ void main() {
   vec3 light = vec3(0.0), through = vec3(1.0);
   float before = t0, steps = float(uSteps);
   // From inside, steps grow with distance: a cloud beside you needs short ones, one across the galaxy does not.
-  // From outside, half of them go to the thin sheet that holds the gas, and the rest to the haze above and below.
+  // From outside, a few go to the haze above and below, and the rest to the thin sheet that holds the gas: more when it is seen from its edge.
   float reach = log(1.0 + (t1 - t0) / 0.12);
   float s0 = (-0.55 - from.z) / d.z, s1 = (0.55 - from.z) / d.z, near = clamp(min(s0, s1), t0, t1), far = clamp(max(s0, s1), t0, t1);
   if (abs(d.z) < 1e-4) { near = t0; far = t1; }
-  for (int i = 0; i < uSteps; i++) {
-    float s = (float(i) + shake) / steps, t;
-    if (within) t = 0.12 * (exp(s * reach) - 1.0);
-    else t = s < 0.15 ? mix(t0, near, s / 0.15) : s < 0.85 ? mix(near, far, (s - 0.15) / 0.7) : mix(far, t1, (s - 0.85) / 0.15);
+  float sheet = clamp(10.0 + 5.0 * sqrt(far - near), 14.0, steps - 8.0);
+  steps = within ? clamp(ceil(steps * reach / 6.2), 14.0, steps) : ceil(sheet) + 8.0;
+  float aslant = within ? 0.6 : 0.0;
+  for (int i = 0; i < int(steps); i++) {
+    float s = float(i) + shake, t;
+    if (within) t = 0.12 * (exp(s / steps * reach) - 1.0);
+    else t = s < 4.0 ? mix(t0, near, s / 4.0) : s < steps - 4.0 ? mix(near, far, (s - 4.0) / (steps - 8.0)) : mix(far, t1, (s - steps + 4.0) / 4.0);
     float dt = max(t - before, 0.0); before = t;
     vec3 p = uEye + d * t, g = vec3(p.x - ${CENTRE}, p.y, p.z);
     float r = length(g.xy), z = abs(g.z);
@@ -83,32 +88,23 @@ void main() {
     float dust = 0.0;
     if (z < 1.9) {
       vec2 known = measured(p);
-      vec4 n = noise4(vec3(g.xy * 0.42, 3.0));
-      float turned = atan(-g.y, -g.x);
-      // The arms wander a little, or they would look drawn with a compass.
-      vec3 mapped = textureLod(uArms, vec2(turned / 6.283185307 + 0.006 * (n.x - 0.5), (r + 1.5 * (n.y - 0.5)) / ${ARM_MAP.edgeKly}.0), 0.0).rgb;
-      // Clumps in coordinates that wind with the arms (12 degrees), so that they are drawn out along them.
-      float u = turned + log(max(r, 0.5)) * 4.7;
-      vec3 wound = vec3(cos(u) * 5.5, sin(u) * 5.5, log(max(r, 0.5)) * 4.2);
-      float feather = fbmFine(wound, 4, wide * 5.5 / max(r, 2.0));
-      vec3 bent = vec3(p.xy, p.z * 1.5) + 1.6 * vec3(n.zw - 0.5, 0.0); // pushed about, or the clumps would sit in a row like beads
-      float fine = fbmFine(bent * 0.6 + 7.0, 7, wide * 0.6);
-      float patchy = smoothstep(0.22, 0.72, noise4(vec3(g.xy * 0.13, 21.0)).x); // some stretches of an arm make stars and others rest
-      float arm = clamp(mapped.r * (0.35 + 0.95 * patchy) * (1.0 + 1.1 * feather), 0.0, 1.6);
-      float clump = max(0.0, 0.55 + 1.5 * fine + 0.6 * feather);
-      float young = exp(-(r - 27.0) / 9.5) * smoothstep(54.0, 33.0, r) * smoothstep(8.0, 14.0, r) * exp(-z / 0.33);
-      glow += young * (0.12 + 14.0 * arm * arm * clump * clump) * vec3(0.50, 0.69, 1.0);
-      // Clouds lit from inside by newborn stars. Near the Sun the real ones are drawn on their own (models/clouds.ts).
-      float knot = smoothstep(0.66, 0.90, noise4(vec3(g.xy * 2.1, 9.0)).z) * smoothstep(0.35, 0.9, arm) * (1.0 - 0.9 * known.y) * (1.0 - smoothstep(0.2, 0.7, wide * 2.1));
-      glow += young * knot * max(0.0, 0.5 + 1.8 * fine) * 11.0 * vec3(1.0, 0.25, 0.36);
-      // Dust: the map where there is one, with finer threads added, and the arms' inner edges elsewhere.
-      float guess = 1.5 * exp(-(r - 27.0) / 13.0) * smoothstep(9.0, 14.0, r) * exp(-z / 0.32) * (0.3 + 3.2 * mapped.g + 0.4 * mapped.r) * max(0.0, 0.5 + 2.2 * (ridges(vec3(bent.xy * 0.7, g.z * 2.2), 4) - 0.55) + 1.4 * fine + 0.6 * feather);
-      guess += 3.0 * exp(-r / 2.0) * exp(-z / 0.15);
-      if (known.y > 0.0) {
-        // Threads: ridges for the walls between hollows, clumps for what is in them.
-        float threads = fbmFine(p * 8.0 + 3.0, 6, wide * 8.0), walls = (1.0 - smoothstep(0.02, 0.12, wide)) * (ridges(p * 6.0 + 1.5 * threads, 3) - 0.62);
-        known.x *= exp(2.6 * threads + 3.2 * walls - 0.4);
+      vec3 kept = textureLod(uDisc, (g.xy + aslant * g.z * vec2(1.0, -0.7)) / ${2 * DISC_HALF}.0 + 0.5, log2(max(wide / uStep, 1.0))).rgb;
+      kept *= kept * vec3(4.0, 8.0, 2.0);
+      // Threads: clumps, and the walls between hollows. Two sizes of the same block, each gone where it is finer than a pixel.
+      vec2 grain = vec2(0.0);
+      if (wide < 0.5) {
+        vec3 q = p * ${GRAIN.perKly.toFixed(3)};
+        vec2 a = textureLod(uGrain, q, log2(max(wide * ${(GRAIN.perKly * GRAIN.size).toFixed(1)}, 1.0))).rg, b = textureLod(uGrain, q * 4.0 + 0.37, log2(max(wide * ${(4 * GRAIN.perKly * GRAIN.size).toFixed(1)}, 1.0))).rg;
+        grain = vec2(2.0 * a.x - 1.0 + 0.25 * (2.0 * b.x - 1.0), a.y + 0.25 * b.y - 0.655);
       }
+      float finer = max(0.0, 1.0 + 1.6 * grain.x);
+      float young = exp(-(r - 27.0) / 9.5) * smoothstep(54.0, 33.0, r) * smoothstep(8.0, 14.0, r) * exp(-z / 0.33);
+      glow += young * (0.12 + 14.0 * kept.r * kept.r * finer * finer) * vec3(0.50, 0.69, 1.0);
+      // Clouds lit from inside by newborn stars. Near the Sun the real ones are drawn on their own (models/clouds.ts).
+      glow += young * kept.b * finer * (1.0 - 0.9 * known.y) * (1.0 - smoothstep(0.2, 0.7, wide * 2.1)) * 11.0 * vec3(1.0, 0.25, 0.36);
+      // Dust: the map where there is one, with finer threads added, and the arms' inner edges elsewhere.
+      float guess = 1.5 * exp(-(r - 27.0) / 13.0) * smoothstep(9.0, 14.0, r) * exp(-z / 0.32) * kept.g * finer + 3.0 * exp(-r / 2.0) * exp(-z / 0.15);
+      known.x *= exp(2.6 * grain.x + 3.2 * (1.0 - smoothstep(0.02, 0.12, wide)) * grain.y - 0.4);
       dust = mix(guess, known.x, known.y);
       // What it scatters: the light that comes to it from all round, a little bluer than it was.
       glow += dust * uStars * 0.42 * (0.7 * exp(-(r - 27.0) / 9.0) * vec3(0.72, 0.82, 1.0)) * rim;
@@ -131,9 +127,13 @@ export class Milky {
   private readonly arms: WebGLTexture;
   private readonly none: WebGLTexture;
   private dust: WebGLTexture | null = null;
+  private baked: Baked | null = null;
+  private readonly across: number;
 
-  constructor(gl: GL, noise: WebGLTexture) {
+  /** `across`: how fine the picture of the clumps is, in pixels a side. */
+  constructor(gl: GL, noise: WebGLTexture, across: number) {
     this.gl = gl;
+    this.across = across;
     this.noise = noise;
     this.arms = bytesTexture(gl, ARM_MAP.angles, ARM_MAP.radii, armMap());
     this.program = new Program(gl, SCREEN_VERTEX, MILKY);
@@ -144,12 +144,19 @@ export class Milky {
     return (this.dust = block(this.gl, DUST.wide, DUST.high, bytes));
   }
 
+  /** Works out the clumps, if that has not been done. Call before the frame to draw into is set. */
+  prepare(): void {
+    this.baked ??= bake(this.gl, this.noise, this.arms, this.across);
+  }
+
   /** One sample into whatever is being drawn. `round` draws the whole sky unrolled, for checking against photographs. */
   paint(v: PointView, nudge: readonly [number, number], shake: number, pixelAngle: number, steps: number, round = false): void {
     const { gl } = this;
+    const { baked } = this;
+    if (baked === null) return;
     const e = v.look.eye;
     this.program.use({
-      uNoise: bind(gl, 0, this.noise, gl.TEXTURE_3D), uDust: bind(gl, 1, this.dust ?? this.none, gl.TEXTURE_3D), uArms: bind(gl, 2, this.arms), uKnown: this.dust === null ? 0 : 1,
+      uGrain: bind(gl, 0, baked.grain, gl.TEXTURE_3D), uDust: bind(gl, 1, this.dust ?? this.none, gl.TEXTURE_3D), uDisc: bind(gl, 2, baked.disc), uStep: baked.step, uKnown: this.dust === null ? 0 : 1,
       uEye: [e[0] / 1000, e[1] / 1000, e[2] / 1000], uRight: v.look.right, uUp: v.look.up, uAhead: v.look.ahead, uFocal: v.focal, uShift: v.shift,
       uNudge: nudge, uShake: shake, uPixelAngle: pixelAngle, uStars: 1, uSteps: steps, uRound: round ? 1 : 0,
     });
