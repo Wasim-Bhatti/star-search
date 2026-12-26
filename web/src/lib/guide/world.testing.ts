@@ -30,7 +30,7 @@ export async function shippedWorld(): Promise<World> {
   const layers = new Map<NamedLayer3, Uint16Array>(await Promise.all((["clusters", "globulars", "galaxies"] as const).map(async (l) => [l, await space.layer(l)] as const)));
   const universe = Object.assign(Object.create(Universe.prototype) as Universe, {
     stars, space, planets, layers, deepNames, shapes: await space.shapes(), power: Float32Array.from(stars.column("lum_lsun")), text: names, markRows: new Map(), days: 0, filled: null, hosts: parseHosts(readJson("space/systems.json")), clouds: parseClouds(readJson("space/nebulae.json")),
-    quasars: byNumber(parseQuasars(readJson("space/famous-quasars.json"))),
+    systems: new Map(), quasars: byNumber(parseQuasars(readJson("space/famous-quasars.json"))),
   });
   return { universe, stars, space, planets, source: sourceOf("map"), names, deepNames };
 }

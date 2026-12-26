@@ -62,7 +62,8 @@ const judge = await (await browser.newContext()).newPage();
 await judge.evaluate(prepareJudge);
 
 await page.clock.install();
-await page.goto(address);
+// why not the bare address: that shows a welcome first, without the card, and then nothing that the card does can go wrong.
+await page.goto(`${address}#body-Earth`);
 await page.waitForFunction(() => window.universe && window.wonders?.length > 50, null, { timeout: 90_000 });
 await page.addStyleTag({ content: ".space > *:not(canvas) { visibility: hidden !important } .space__names { visibility: hidden !important }" });
 await page.waitForLoadState("networkidle");
