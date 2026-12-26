@@ -7,7 +7,8 @@
 //   Size on the screen is the only rule, so nothing depends on what was clicked: fly past a galaxy
 //   and it becomes solid as well. A model fades in between 26 and 60 pixels while the picture of the
 //   same thing fades out, which hides the change. At most three galaxies and two clusters are built at
-//   once; more would never be that large together, but for a crowd that hardly differs from pictures.
+//   once. In a crowd more than three can be large, so a model also comes and goes by the clock, in a third of a second:
+//   which ones have a model is looked at a few times a second, but how large and how strong each is, in every picture.
 //   Places come in relative to the eye from the pilot, which can say them exactly. The difference
 //   of two places in the universe is good to about a light hour at the Virgo cluster, and the
 //   black hole there is not much larger than that.
@@ -15,7 +16,7 @@ import { writeStarColour } from "../../data/derive";
 import { basisFor, cross, dot, scaled, unit, type Look } from "../camera";
 import { length, type Vec3 } from "../frame";
 import type { GalaxyShot } from "../gl/galaxy";
-import { FAMOUS, swell } from "../gl/discs";
+import { FAMOUS, drawnWidth } from "../gl/discs";
 import { fence } from "../gl/fence";
 import { plainTexture, type GL, type Target } from "../gl/kit";
 import type { PointLayers, PointView } from "../gl/points";
@@ -51,11 +52,29 @@ export type Cluster = { readonly id: string; readonly at: Vec3; readonly halfLy:
 export type Hole = { readonly at: Vec3; readonly suns: number; readonly fed: number; /** It stands in a disc that reaches far beyond what gl/hole.ts draws. */ readonly wide?: boolean; readonly axis: Vec3; readonly seed: number };
 /** Where the eye is, seen from a place: exact even when both are far from home. */
 export type EyeFrom = (at: Vec3) => Vec3;
-/** `radiusLy` is how wide it is drawn, which is more than it is from far off (swell). */
-export type Hero = { readonly model: GalaxyModel; readonly share: number; readonly radiusLy: number };
+/** `radiusLy` is how wide it is drawn, which is more than it is from far off (drawnWidth). `grown` is how far it has faded in, by the clock. */
+export type Hero = { readonly model: GalaxyModel; readonly share: number; readonly radiusLy: number; readonly grown: number };
+/** At most so many galaxies as models, and how many seconds one takes to come or go. */
+const [MOST, FADE] = [3, 0.3];
+/** One that has a model keeps it until another looks this many times wider, or two of one size would take turns. */
+export const STAYS = 1.2;
+
+/** The models of the next picture: those that are wanted come and the others go, each at an even pace, and all are as wide as this picture asks. */
+export function nextHeroes(heroes: readonly Hero[], wanted: readonly GalaxyModel[], farOf: (m: GalaxyModel) => number, perRadian: number, away: number, gone: number): readonly Hero[] {
+  const step = gone > 0 ? gone / FADE : 1;
+  const next = heroes.map(({ model, grown }) => ({ model, grown: Math.max(0, Math.min(1, grown + (wanted.includes(model) ? step : -step))) })).filter((h) => h.grown > 0);
+  // One that is wanted waits until another has faded out, since three at once are what a card can bear.
+  for (const model of wanted) if (next.length < MOST && !next.some((h) => h.model === model)) next.push({ model, grown: Math.min(1, step) });
+  return next.map(({ model, grown }) => {
+    const far = farOf(model);
+    const radiusLy = model.radiusLy * drawnWidth(far, away);
+    return { model, radiusLy, grown, share: fade((radiusLy / far) * perRadian, FAINT, FULL) * fade(grown, 0, 1) };
+  });
+}
 
 export class Show {
   heroes: readonly Hero[] = [];
+  private wanted: readonly GalaxyModel[] = [];
   private clusters: readonly Cluster[] = [];
   private readonly gl: GL;
   /** The renderers of galaxies and holes: a file of their own, fetched when the first is near. */
@@ -110,28 +129,33 @@ export class Show {
     return m;
   }
 
-  /** `perRadian` is how many pixels of the page one radian covers, `away` how far what we look at is. */
-  choose(models: readonly GalaxyModel[], clusters: readonly Cluster[], from: EyeFrom, perRadian: number, away: number): void {
+  /** Says which galaxies and clusters should have a model now, the most wanted first. The change itself is made picture by picture (`measure`). */
+  choose(models: readonly GalaxyModel[], clusters: readonly Cluster[]): void {
     if (models.length > 0) this.fetch();
-    this.heroes = this.solid === null ? [] : models.map((model) => {
-      const far = length(from(model.at));
-      const radiusLy = model.radiusLy * swell(Math.min(far, away));
-      return { model, radiusLy, share: fade((radiusLy / far) * perRadian, FAINT, FULL) };
-    }).filter((h) => h.share > 0).slice(0, 3);
+    this.wanted = models.slice(0, MOST);
     this.clusters = clusters.slice(0, 2);
+  }
+  /** Sizes every model for this picture. `perRadian` is how many pixels of the page one radian covers, `away` how far what we look at is, `gone` the seconds since the last picture; 0 is no time passing, and then nothing fades. */
+  measure(from: EyeFrom, perRadian: number, away: number, gone: number): void {
+    if (this.solid !== null) this.heroes = nextHeroes(this.heroes, this.wanted, (m) => length(from(m.at)), perRadian, away, gone);
+  }
+  /** True while a model comes or goes. */
+  get fading(): boolean {
+    return this.solid !== null && (this.heroes.some((h) => h.grown < 1 || !this.wanted.includes(h.model)) || this.wanted.some((m) => !this.heroes.some((h) => h.model === m)));
   }
 
   /** Light first, then stars. `reach` is what the exposure is set for. */
   drawGalaxies(v: PointView, into: Target, from: EyeFrom, reach: number, pixelAngle: number, famous: WebGLTexture | null, north: Vec3): void {
     const { gl, small, solid } = this;
     if (solid === null) return;
-    if (this.heroes.length === 0) return solid.slow.rest();
-    const shots = this.heroes.map((h) => this.shotOf(h, v, from(h.model.at), reach, pixelAngle, famous !== null, north));
+    const heroes = this.heroes.filter((h) => h.share > 0);
+    if (heroes.length === 0) return solid.slow.rest();
+    const shots = heroes.map((h) => this.shotOf(h, v, from(h.model.at), reach, pixelAngle, famous !== null, north));
     // How far the eye may move before what it saw has shifted: a share of the way to the galaxy, or inside one of the way to its nearest gas.
-    const near = Math.min(...this.heroes.map((h, i) => h.radiusLy * Math.max(0.02, length(shots[i].from) - 0.9)));
+    const near = Math.min(...heroes.map((h, i) => h.radiusLy * Math.max(0.02, length(shots[i].from) - 0.9)));
     // Beside the black hole in its heart a galaxy is an even glow all round, and a few pixels say all there is to say.
-    const deep = reach < 0.004 * this.heroes[0].radiusLy;
-    solid.slow.draw(into, v, this.heroes.map((h) => h.model.index).join(), small ? 0.75 : 1, deep ? 0.18 : small ? 0.4 : 0.5, near, 1, (nudge, shake, w, h) => {
+    const deep = reach < 0.004 * heroes[0].radiusLy;
+    solid.slow.draw(into, v, heroes.map((h) => h.model.index).join(), small ? 0.75 : 1, deep ? 0.18 : small ? 0.4 : 0.5, near, 1, (nudge, shake, w, h) => {
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.BLEND);

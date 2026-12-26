@@ -26,7 +26,7 @@ import { length, minus, place, seenFrom, type Vec3 } from "./frame";
 import { Backdrop } from "./gl/backdrop";
 import { HALF_CUT } from "./gl/ball";
 import { Bodies, PLAIN_STYLE, type Ball, type Cut, type Shot, type StarLook } from "./gl/bodies";
-import { Discs, FAMOUS, swell } from "./gl/discs";
+import { Discs, FAMOUS, drawnWidth } from "./gl/discs";
 import { DeepField } from "./gl/field";
 import { loadPicture, noiseBlock, plainTexture, type GL } from "./gl/kit";
 import { Lines } from "./gl/lines";
@@ -54,7 +54,7 @@ import { loadHosts, orbitOf, systemOfHost, warmthOf, type Host, type System } fr
 import { holeRadiusLy, WEIGHED } from "./models/recipe";
 import { pathAt, starBeside, starsIn, type Sleeper } from "./models/measured";
 import { faceOf, NO_FACE, type Face } from "./models/faces";
-import { Show, type Cluster, type GalaxyModel, type Hole } from "./models/show";
+import { Show, STAYS, type Cluster, type GalaxyModel, type Hole } from "./models/show";
 import { Sharpness } from "./sharpness";
 import { nearestIn, type Tree } from "./tree";
 import { Helper } from "./helper";
@@ -959,7 +959,16 @@ export class Universe {
     if (t.kind === "pgc" || t.kind === "point") this.bringOuter().catch((e: unknown) => console.warn(e));
     if (t.kind === "nebula") this.bringClouds().catch((e: unknown) => console.warn(e));
     // why not yet: its place is in a file still on its way, and `bring` calls again when it is there.
-    if (t.kind === "nebula" ? this.clouds !== null : t.kind === "void" ? t.index < this.voids.length : t.kind === "pgc" ? this.outer.has(t.pgc) : t.kind !== "deep" || this.layers.has(t.layer)) this.pilot.fly(this.goalFor(t), performance.now());
+    if (t.kind === "nebula" ? this.clouds !== null : t.kind === "void" ? t.index < this.voids.length : t.kind === "pgc" ? this.outer.has(t.pgc) : t.kind !== "deep" || this.layers.has(t.layer)) {
+      const goal = this.goalFor(t);
+      this.pilot.fly(goal, performance.now());
+      // What a trip out of our galaxy needs is asked for as it begins, or the galaxies would change while one comes near.
+      if (length(goal.pose.focus) + goal.pose.dist > 1e6) {
+        this.wantOuter();
+        this.show.fetch();
+        for (const picture of ["galaxies", "famous"]) this.wear(picture);
+      }
+    }
     this.labelled = this.built = 0;
     this.wake();
   }
@@ -1495,13 +1504,13 @@ export class Universe {
     const lively = this.closeUp() && !this.calm;
     const { due } = this;
     if (alive || fading || this.moving || due || ((lively || seen.some((x, i) => x !== this.seen[i])) && now - this.lastDrawn > 32)) {
+      if (alive) this.pace(now - this.lastDrawn, now); // before the drawing: a canvas that gets another size is empty until then
       this.moving = this.due = false;
       this.seen = seen;
       const from = performance.now();
       this.draw(now, before, gone);
       // why not when `draw` returns: it only hands the work over. A slow card holds the page up after that, and the next frame comes when it is done.
       requestAnimationFrame(() => (this.cost = performance.now() - from));
-      if (alive) this.pace(now - this.lastDrawn, now);
       this.lastDrawn = now;
     } else if (!this.inked || this.inkAlive) this.write(this.pilot.look(), this.focal(), now, gone, false);
     this.inked = true;
@@ -1607,6 +1616,7 @@ export class Universe {
     const warp = this.calm ? 0 : pilot.warp;
 
     if (this.stage === "in" || (this.stage === "aim" && pilot.fov < 6)) return this.drawField(v, now, gone, warp, W, H);
+    this.show.measure((at) => pilot.from(at), f * (this.height / 2), pilot.reach(), this.calm ? 0 : gone);
     finisher.begin();
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
@@ -1624,7 +1634,7 @@ export class Universe {
       // Our own galaxy grows from far off like all the others: an eye that is g times nearer sees it g times wider.
       const middle = this.space.index.landmarks[0].at;
       const out = minus(look.eye, middle);
-      const g = swell(Math.min(length(out), reach));
+      const g = drawnWidth(length(out), reach);
       const nearer: PointView = g === 1 ? v : { ...v, look: { ...look, eye: plus(middle, scaled(out, 1 / g)) } };
       galactic?.drawGlow(nearer, finisher.light, milky * mix(0.3, 1.1, logStep(Math.max(reach, 1), 5000, 60_000)), pixelAngle, Math.max(reach / g, 1));
     } else galactic?.rest();
@@ -2024,6 +2034,7 @@ export class Universe {
       this.built = now;
       this.build(f);
     }
+    if (anew && this.show.fading) this.moving = true;
     ink.clearRect(0, 0, this.width, this.height);
     const paper: Paper = { ink, look, focal: f, width: this.width, height: this.height, shift: this.shift };
     const r = pilot.standing ? 0 : this.radiusOf(this.target);
@@ -2159,12 +2170,21 @@ export class Universe {
     const { eye } = pilot.look();
     if (this.filled !== null && reach < 3e7 && length(eye) > 1e5) {
       const best: { i: number; big: number }[] = [];
-      this.discs.wide(eye, 26 / perRadian, reach, (i, big) => i !== mine?.index && best.push({ i, big }));
+      const has = new Set(this.show.heroes.map((h) => h.model.index));
+      const { ahead } = pilot.look();
+      const edge = Math.cos(Math.atan(Math.hypot(this.width / this.height, 1) / f)); // the cone round the picture, corners too
+      this.discs.wide(eye, 26 / perRadian, reach, (i, big) => {
+        if (i === mine?.index) return;
+        const way = minus(this.seatOf(i), eye);
+        const far = length(way);
+        // One beside the picture needs none, unless it is so wide that it reaches in.
+        if (dot(way, ahead) / far > Math.cos(Math.min(Math.PI, Math.acos(edge) + 1.5 * big))) best.push({ i, big: has.has(i) ? big * STAYS : big });
+      });
       best.sort((a, b) => b.big - a.big).slice(0, 3 - models.length).forEach((b) => models.push(this.modelOf(b.i)!));
     }
     const cluster = this.clusterOf(this.target);
     if (cluster !== null) clusters.push(cluster);
-    this.show.choose(models, clusters, (at) => pilot.from(at), perRadian, reach);
+    this.show.choose(models, clusters);
     // Among worlds or beside a star the others stay away: Gaia's picture of the sky has them already.
     this.clouds?.choose(this.target.kind === "nebula" ? this.target.index : -1, reach > 1 && !pilot.standing, eye, perRadian);
   }

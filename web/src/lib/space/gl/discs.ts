@@ -36,23 +36,26 @@ export const FAMOUS: readonly (readonly [string, number])[] = [
   ["Whirlpool Galaxy", 0.115], ["Pinwheel Galaxy", 0.22], ["Sombrero Galaxy", 0.09], ["Centaurus A", 0.2],
 ];
 
-/** The spaces between galaxies are some 20 times their size, so from a few million light years true ones would be
- *  specks. From there on they are drawn this many times wider, and nearer than the first distance as wide as they are. */
-export const SWELL = 4;
-const SWELLS = [1e6, 3.5e6] as const;
-/** How many times too wide a galaxy is drawn that is `off` light years away: the lesser of its own distance and that of what we look at. */
-export function swell(off: number): number {
-  const t = Math.max(0, Math.min(1, Math.log(Math.max(off, 1) / SWELLS[0]) / Math.log(SWELLS[1] / SWELLS[0])));
-  return 1 + (SWELL - 1) * t * t * (3 - 2 * t);
+/** The spaces between galaxies are some 20 times their size, so from a few million light years true ones would be specks. */
+const [TRUE, POWER, WIDEST, BEHIND] = [1e6, 0.7, 24, 4];
+/**
+ * How many times wider than it is a galaxy is drawn that is `off` light years away, or less (`drawnWidth`). Up to a million light years it is as wide as it is. From there on the factor grows with the distance to the
+ * power 0.7, so that its angle still grows, as the distance to the power 0.3, all the way to it: with a power of one it would
+ * keep its size while you come, and with more it would shrink. The shader has the same rule, for all galaxies, models and pictures.
+ */
+const swell = (off: number): number => Math.min(WIDEST, Math.max(1, (off / TRUE) ** POWER));
+/**
+ * The same for a galaxy `far` light years off while we look at something `away` light years off. Beside a galaxy the others stand
+ * as wide as they are, as in a photograph; the farther we look, the more they are helped. Those behind what we look at are helped
+ * up to four times its distance, since with no more help than it gets they would go out as specks.
+ */
+export const drawnWidth = (far: number, away: number): number => swell(Math.min(far, BEHIND * away));
+/** From far off, how bright a galaxy looks hangs less on its distance: 0 up to a million light years, 1 from 3.5 million on. */
+function farness(away: number): number {
+  const t = Math.max(0, Math.min(1, Math.log(Math.max(away, 1) / TRUE) / Math.log(3.5)));
+  return t * t * (3 - 2 * t);
 }
 
-/** How many times too wide a galaxy is drawn that is `far` light years away while we look at something `away` light years off. As in the shader. */
-function widened(far: number, away: number): number {
-  const off = Math.min(away, far);
-  const whole = (swell(away) - 1) / (SWELL - 1);
-  return Math.min(WIDEST, Math.max(swell(off) * (1 + whole * (Math.sqrt(Math.max(far / 4.4e6, 1)) - 1)), off / 4.4e6));
-}
-const WIDEST = 24;
 /** The outskirts of a disc, and a little room round it: the square is this many times wider than the galaxy. */
 const ROOM = 1.3 * 1.12;
 /** Less light than this is not drawn. */
@@ -70,7 +73,7 @@ const PALE = "0.3";
 const VERTEX = `
 #define ACROSS ${ACROSS}
 uniform highp usampler2D uAll; uniform int uFirst;
-uniform vec3 uEye, uRight, uUp, uAhead, uNorth; uniform vec2 uFocal, uShift; uniform float uGain, uPixelAngle, uReach, uAway, uFade, uWide; uniform int uHero[3]; uniform float uGone[3]; uniform int uOwn[8]; uniform float uWidth[8];
+uniform vec3 uEye, uRight, uUp, uAhead, uNorth; uniform vec2 uFocal, uShift; uniform float uGain, uPixelAngle, uReach, uAway, uFade; uniform int uHero[3]; uniform float uGone[3]; uniform int uOwn[8]; uniform float uWidth[8];
 out vec2 vAt; flat out vec3 vCentre, vAxis, vEast, vTop; flat out vec4 vLook; flat out float vRadius, vPhoto, vTurn; flat out int vOwn;
 void main() {
   gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -88,8 +91,7 @@ void main() {
   float radius = 100.0 * pow(10.0, aKind.x / 20.0) * 1.3;
   vOwn = -1;
   for (int i = 0; i < 8; i++) if (uOwn[i] == int(aId)) { vOwn = i; radius = d * tan(uWidth[i]); }
-  float off = min(uAway, far), swell = 1.0 + ${(SWELL - 1).toFixed(1)} * smoothstep(${Math.log(SWELLS[0]).toFixed(4)}, ${Math.log(SWELLS[1]).toFixed(4)}, log(off));
-  radius *= vOwn < 0 ? min(max(swell * mix(1.0, sqrt(max(far / 4.4e6, 1.0)), uWide), off / 4.4e6), ${WIDEST}.0) : swell;
+  radius *= clamp(pow(min(${BEHIND.toFixed(1)} * uAway, far) / ${TRUE.toFixed(1)}, ${POWER}), 1.0, ${WIDEST}.0);
   if (c.z < -radius) return;
   float smallest = uPixelAngle * far * 1.2;
   float size = max(radius, smallest);
@@ -257,12 +259,12 @@ export class Discs {
       const from = first;
       walk(tree, eye, (x, y, z, round, most) => {
         const far = Math.hypot(x, y, z);
-        return most * swell(Math.min(far + round, away)) > least * (far - round);
+        return most * drawnWidth(far + round, away) > least * (far - round);
       }, (a, b) => {
         for (let k = a; k < b; k++) {
           const i = tree.order[k];
           const far = Math.hypot(at[3 * i] - eye[0], at[3 * i + 1] - eye[1], at[3 * i + 2] - eye[2]);
-          const share = (swell(Math.min(far, away)) * radii[i]) / far;
+          const share = (drawnWidth(far, away) * radii[i]) / far;
           if (share > least) each(from + i, share);
         }
       });
@@ -273,7 +275,7 @@ export class Discs {
   /** The most light that a galaxy no wider than `radius` can send from somewhere between `near` and `far` light years. The same sums as in the shader. */
   private light(radius: number, near: number, far: number): number {
     const { reach, gain, pixelAngle, away, fade } = this.shown!;
-    const spread = Math.min(1, (radius * 1.3 * widened(far, away)) / (pixelAngle * near * 1.2));
+    const spread = Math.min(1, (radius * 1.3 * drawnWidth(far, away)) / (pixelAngle * near * 1.2));
     return gain * spread * spread * Math.min(1, Math.min(reach / near, 4) ** fade);
   }
 
@@ -291,11 +293,11 @@ export class Discs {
   private offerLot<T>({ tree, at, radii, bright }: Arranged, finder: Finder<T>, eye: Vec3, away: number, make: (i: number) => T): void {
     finder.through(tree, (x, y, z, round, most) => {
       const far = Math.hypot(x, y, z);
-      return finder.meets(x, y, z, round, most * widened(far + round, away)) && this.light(most, Math.max(far - round, 1), far + round) >= SEEN;
+      return finder.meets(x, y, z, round, most * drawnWidth(far + round, away)) && this.light(most, Math.max(far - round, 1), far + round) >= SEEN;
     }, (i) => {
       const [x, y, z] = [at[3 * i] - eye[0], at[3 * i + 1] - eye[1], at[3 * i + 2] - eye[2]];
       const far = Math.max(Math.hypot(x, y, z), 1);
-      const radius = radii[i] * widened(far, away);
+      const radius = radii[i] * drawnWidth(far, away);
       if (finder.meets(x, y, z, 0, radius) && this.light(radii[i], far, far) * bright[i] >= SEEN) finder.offer([at[3 * i], at[3 * i + 1], at[3 * i + 2]], radius, 0, () => make(i));
     });
   }
@@ -310,12 +312,11 @@ export class Discs {
     this.shown = null;
     if (this.lots[0].tree.order.length === 0 || typical === null || gain < 1e-4) return;
     const { gl } = this;
-    const wide = (swell(away) - 1) / (SWELL - 1);
-    const fade = 2 - 1.85 * wide * (1 - Math.max(0, Math.min(1, Math.log(away / 1.5e7) / Math.log(7))));
+    const fade = 2 - 1.85 * farness(away) * (1 - Math.max(0, Math.min(1, Math.log(away / 1.5e7) / Math.log(7))));
     this.shown = { reach, gain, pixelAngle, away, fade };
     this.program.use({
       uEye: v.look.eye, uRight: v.look.right, uUp: v.look.up, uAhead: v.look.ahead, uFocal: v.focal, uShift: v.shift,
-      uGain: gain, uPixelAngle: pixelAngle, uReach: reach, uAway: away, uWide: wide, uFade: fade, uNorth: north,
+      uGain: gain, uPixelAngle: pixelAngle, uReach: reach, uAway: away, uFade: fade, uNorth: north,
       uTypical: bind(gl, 0, typical), uFamous: bind(gl, 1, famous ?? typical), uAll: bind(gl, 2, this.all), uOwn: famous === null ? FAMOUS.map(() => -1) : own, uWidth: FAMOUS.map((f) => (f[1] * Math.PI) / 180),
       uHero: [0, 1, 2].map((i) => heroes[i]?.index ?? -1), uGone: [0, 1, 2].map((i) => heroes[i]?.share ?? 0),
     });
@@ -336,7 +337,7 @@ export class Discs {
     const may = (x: number, y: number, z: number, round: number, most: number): boolean => {
       const deep = x * ax + y * ay + z * az;
       const far = Math.sqrt(x * x + y * y + z * z);
-      const room = (round + most * ROOM * widened(far + round, away)) * slant;
+      const room = (round + most * ROOM * drawnWidth(far + round, away)) * slant;
       return deep > -room && far * far - deep * deep <= ((deep > 0 ? deep * cone : 0) + room) ** 2 && this.light(most, Math.max(far - round, 1), far + round) >= LEAST;
     };
     for (const [i, { tree }] of this.lots.entries()) {
