@@ -221,7 +221,10 @@ export class Universe {
   private readonly bodies: Bodies;
   private readonly lines: Lines;
   private readonly warp: Warp;
-  private readonly small: boolean;
+  /** A phone. */
+  readonly small: boolean;
+  /** Kept when somebody stays (stay.ts); what a passer-by does not need waits for it. The page sets it for phones. */
+  stays: Promise<void> = Promise.resolve();
   private readonly pictures = new Map<string, WebGLTexture | null>();
   private readonly dark: WebGLTexture;
   private readonly stars: Catalogue;
@@ -272,7 +275,7 @@ export class Universe {
   private async bringGalaxy(): Promise<void> {
     if (this.source === null) return;
     const { Galactic } = await import("./galactic");
-    this.galactic = new Galactic(this.gl, this.bodies.noise, this.small, this.source, this.helper, () => {
+    this.galactic = new Galactic(this.gl, this.bodies.noise, this.small, this.source, this.helper, this.stays, () => {
       if (this.target.kind === "far" && !this.placed) this.go(this.target); // a link asked for a star before the list of cubes was here
       this.wakeSoon();
     }, () => this.wakeSoon(5));
@@ -555,7 +558,7 @@ export class Universe {
     if (this.source === null) throw new Error("nobody said where the files are");
     const [{ Galaxies }, { loadGalaxies }, named] = await Promise.all([import("./galaxies"), import("./galaxytiles"), this.space.layer("galaxies")]);
     const { logMin, logMax } = this.space.index;
-    const galaxies = new Galaxies(this.gl, this.source, this.helper, await loadGalaxies(this.source), this.discs, named, [logMin, logMax], this.discRoom, this.small, () => this.wakeSoon(5));
+    const galaxies = new Galaxies(this.gl, this.source, this.helper, await loadGalaxies(this.source), this.discs, named, [logMin, logMax], this.discRoom, this.small, this.stays, () => this.wakeSoon(5));
     await built(this.gl);
     this.galaxies = galaxies;
     this.wake();
@@ -634,9 +637,14 @@ export class Universe {
       this.wakeSoon();
     };
     await this.bringGalaxy().catch((e: unknown) => console.warn("the galaxy's own file is not here", e)); // the photograph and the first list stand without it
-    for (const id of ["clusters", "globulars", "hot", "galaxies"] as const) await get(id).catch(() => undefined); // one missing layer must not stop the rest
+    // What the first picture needs comes first: out there the galaxies and the web between them, in here the stars alone.
+    const out = this.target.kind === "scene" && /^(group|web|all)$/.test(this.target.id);
+    const web = () => this.bringWeb().catch((e: unknown) => console.warn("the map of voids is not here", e)); // the galaxies stand without it
+    if (out) await Promise.all([get("galaxies").catch(() => undefined), web()]);
+    await this.stays;
+    for (const id of ["clusters", "globulars", "hot", "galaxies"] as const) if (!(out && id === "galaxies")) await get(id).catch(() => undefined); // one missing layer must not stop the rest
     await this.bringHosts().catch((e: unknown) => console.warn("the list of far planets is not here", e));
-    await this.bringWeb().catch((e: unknown) => console.warn("the map of voids is not here", e)); // the galaxies stand without it
+    if (!out) await web();
     this.show.fetch(); // before anybody flies to a galaxy, so that it is there on arrival
     await this.bringClouds().catch((e: unknown) => console.warn("the clouds are not here", e)); // the rest stands without them
     this.pack({ kind: "body", name: "Earth" }); // where most people go first

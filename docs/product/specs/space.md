@@ -210,7 +210,7 @@ This is the first step towards an engine for other people's data. The parts stan
 
 ## Data
 
-`python -m starsearch.mapdata.space` (stars, galaxies, web), `python -m starsearch.mapdata.pictures` (worlds, sky), `python -m starsearch.mapdata.galaxyphotos`, `python -m starsearch.mapdata.deepfield`, `python -m starsearch.mapdata.measured` (weights, widths, ages and black holes), `python -m starsearch.mapdata.guide` (articles, nicknames, borders), `python -m starsearch.mapdata.dust`, `python -m starsearch.mapdata.density`, `python -m starsearch.mapdata.startiles` (Gaia's stars in pieces). About 50 MB together, before the full set of Gaia's stars, fetched one file at a time when you come near. See their docstrings and [`../../data/MAP_DATA.md`](../../data/MAP_DATA.md).
+`python -m starsearch.mapdata.space` (stars, galaxies, web), `python -m starsearch.mapdata.pictures` (worlds, sky), `python -m starsearch.mapdata.galaxyphotos`, `python -m starsearch.mapdata.deepfield`, `python -m starsearch.mapdata.measured` (weights, widths, ages and black holes), `python -m starsearch.mapdata.guide` (articles, nicknames, borders), `python -m starsearch.mapdata.dust`, `python -m starsearch.mapdata.density`, `python -m starsearch.mapdata.startiles` (Gaia's stars in pieces). About 50 MB together, before the full set of Gaia's stars, fetched one file at a time when you come near. On a phone a visitor who only opens the map gets some 5 MB (7 for the cosmic web): the first picture and the twelve best cubes. The rest, some 12 MB, comes once somebody touches the page or has looked for ten seconds (`stay.ts`). See their docstrings and [`../../data/MAP_DATA.md`](../../data/MAP_DATA.md).
 
 ## Not built yet
 

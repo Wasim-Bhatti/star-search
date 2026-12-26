@@ -106,6 +106,7 @@ export function armAt(p: Vec3): string | null {
   return best === null || Math.abs(p[2]) > 1000 ? null : `${best.name} Arm`;
 }
 
+
 export class Galactic {
   private readonly milky: Milky;
   private readonly steady: Steady;
@@ -122,7 +123,7 @@ export class Galactic {
   dust: Uint8Array | null = null;
 
   /** `onReady` is called when something came that changes the picture at once, `onStars` for each cube of stars: there can be hundreds. */
-  constructor(gl: GL, noise: WebGLTexture, small: boolean, source: Source, helper: Helper, onReady: () => void, onStars: () => void) {
+  constructor(gl: GL, noise: WebGLTexture, small: boolean, source: Source, helper: Helper, stays: Promise<void>, onReady: () => void, onStars: () => void) {
     this.milky = new Milky(gl, noise, small ? 1024 : 1536);
     this.steady = new Steady(gl);
     this.dusty = new Dusty(gl);
@@ -134,10 +135,12 @@ export class Galactic {
       this.steady.again();
       onReady();
     };
-    void this.bring(gl, source, helper);
+    void this.bring(gl, source, helper, stays);
   }
-  private async bring(gl: GL, source: Source, helper: Helper): Promise<void> {
-    const dust = loadDust(source).then((map) => {
+  /** Called when the glow of our galaxy is drawn, which is nothing without its dust. */
+  private askDust: () => void = () => undefined;
+  private async bring(gl: GL, source: Source, helper: Helper, stays: Promise<void>): Promise<void> {
+    const dust = Promise.race([stays, new Promise<void>((now) => (this.askDust = now))]).then(() => loadDust(source)).then((map) => {
       this.dust = map;
       void helper.ask("dust", map);
       const texture = this.milky.setDust(map);
@@ -160,6 +163,7 @@ export class Galactic {
       }
       this.onStars();
     }).then((shelf) => {
+      shelf.hold(stays);
       this.stars = new Follower(shelf, crowd);
       this.onReady();
     });
@@ -188,6 +192,7 @@ export class Galactic {
       this.askedFine = true;
       this.fine().catch((e: unknown) => console.warn("the finer dust is not here", e));
     }
+    this.askDust();
     this.milky.prepare();
     this.steady.draw(into, v, "", fine, 0.34, near, share, (nudge, shake) => this.milky.paint(v, nudge, shake, pixelAngle / fine, this.small ? 48 : 72));
   }
