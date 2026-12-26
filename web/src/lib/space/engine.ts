@@ -1391,7 +1391,7 @@ export class Universe {
     this.points.drawLayer("cosmos", v, { reach: R, gain: 0.0085 * far * crowd(1.6e9, 1.15), most: 2.6 }, [1, 0.86, 0.68], this.web?.dressed(this.around.share));
     // Nearer home the same galaxies are the far background of every view, as in any long exposure.
     const behind = (1 - far) * Math.max(0.6 * abroad, logStep(R, 3e4, 3e5));
-    if (behind > 0) this.points.drawLayer("cosmos", v, { reach: 2e8, gain: 0.012 * behind, near: [3 * R, 9 * R], most: 1.9 }, [1, 0.86, 0.68], this.web?.dressed(0, 2.6e8 + 2 * eyeFar));
+    if (behind > 0) this.points.drawLayer("cosmos", v, { reach: 2e8, gain: 0.007 * behind, near: [3 * R, 9 * R], most: 1.9 }, [1, 0.86, 0.68], this.web?.dressed(0, 2.6e8 + 2 * eyeFar));
     this.points.drawLayer("quasars", v, { reach: R, gain: 0.012 * logStep(R, 4e9, 3e10) * crowd(2.5e10, 0.8), most: 2.2 }, [0.68, 0.78, 1]);
 
     if (warp > 0.02 && before !== null) this.points.drawStreaks(v, before, { reach: R, gain: starGain * travel * 1.6 }, W, H);

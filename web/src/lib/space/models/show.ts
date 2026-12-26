@@ -143,13 +143,21 @@ export class Show {
     if (solid === null) return;
     if (this.heroes.length === 0) return solid.slow.rest();
     const shots = this.heroes.map((h) => this.shotOf(h, v, from(h.model.at), reach, pixelAngle, famous !== null, north));
-    const key = JSON.stringify([shots, into.width, into.height]);
-    solid.slow.draw(into, key, small ? 0.3 : 0.5, small ? 0.75 : 1, (sample, w, h) => {
+    // How far the eye may move before what it saw has shifted: a share of the way to the galaxy, or inside one of the way to its nearest gas.
+    const near = Math.min(...this.heroes.map((h, i) => h.model.radiusLy * Math.max(0.02, length(shots[i].from) - 0.9)));
+    // Beside the black hole in its heart a galaxy is an even glow all round, and a few pixels say all there is to say.
+    const deep = reach < 0.004 * this.heroes[0].model.radiusLy;
+    solid.slow.draw(into, v, this.heroes.map((h) => h.model.index).join(), small ? 0.75 : 1, deep ? 0.18 : small ? 0.4 : 0.5, near, 1, (nudge, shake, w, h) => {
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE);
       for (const s of shots) {
         fence(gl, s.from, 1.5, s, v, w, h);
-        solid.galaxies.paint(s, famous ?? this.blank, sample, w, h);
+        solid.galaxies.paint(s, famous ?? this.blank, nudge, shake);
       }
       gl.disable(gl.SCISSOR_TEST);
+      gl.disable(gl.BLEND);
     });
     for (const s of shots) solid.galaxies.drawStars(s, reach / s.radiusLy);
   }

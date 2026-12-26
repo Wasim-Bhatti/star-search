@@ -1,0 +1,79 @@
+// Study tier: SUPPORTING
+//
+// The two measured blocks as the site ships them, and what they say of places that astronomers know.
+// Approach and trade-offs: directions and distances of voids and clusters are from papers and NED, not from our own files.
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import type { Source } from "../data";
+import { CROWD, crowdingAt, loadCrowding, VOID } from "./crowding";
+import { dimming, DUST, dustAt, loadDust, unpack } from "./dust";
+import { place } from "./frame";
+import { armAt, starsAgainstHome } from "./galactic";
+import { keepAfter } from "./gl/steady";
+
+const disk = { bytes: async (path: string) => {
+  const b = readFileSync(`public/data/space/${path}`);
+  return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
+} } as unknown as Source;
+const crowds = await loadCrowding(disk);
+const dust = await loadDust(disk);
+
+describe("how crowded with galaxies a place is", () => {
+  it.each([["the Boötes void", 80, 60, 700e6], ["the Local Void", 48, 11, 75e6]])("finds %s empty", (_, l, b, ly) => {
+    expect(crowdingAt(crowds, place(l, b, ly))!).toBeLessThan(VOID);
+  });
+  it.each([["Virgo", 284, 74.5, 54e6], ["Coma", 58, 88, 335e6], ["Perseus", 150.6, -13.3, 240e6]])("finds the %s Cluster crowded", (_, l, b, ly) => {
+    expect(crowdingAt(crowds, place(l, b, ly))!).toBeGreaterThan(CROWD);
+  });
+  it("says it does not know behind the Milky Way's band, past the surveys and beyond the blocks", () => {
+    expect(crowdingAt(crowds, place(0, 0, 200e6))).toBeNull();
+    expect(crowdingAt(crowds, place(270, -30, 1500e6))).toBeNull();
+    expect(crowdingAt(crowds, place(80, 60, 9e9))).toBeNull();
+  });
+});
+
+describe("the dust between the stars", () => {
+  it("lets us see far up out of the disc and not far along it", () => {
+    const up = dimming(dust, [0, 0, 0], [0, 0, 1300]);
+    const along = dimming(dust, [0, 0, 0], [6000, 0, 0], 200);
+    expect(up).toBeLessThan(0.25);
+    expect(along).toBeGreaterThan(1);
+  });
+  it("has the dark clouds of Taurus where they are, 460 light years off", () => {
+    // Galli and others 2019 (A&A 630, A137): 130 to 160 parsecs; l 168 to 174, b -16.
+    const cloud = Math.max(...[430, 460, 490, 520].map((ly) => dustAt(dust, place(172, -15, ly))!));
+    expect(cloud).toBeGreaterThan(8 * dustAt(dust, [0, 0, 0])!);
+  });
+  it("gives the same sum both ways, and nothing outside the map", () => {
+    const [a, b] = [place(30, 5, 2000), place(200, -10, 1500)];
+    expect(dimming(dust, a, b)).toBeCloseTo(dimming(dust, b, a), 6);
+    expect(dustAt(dust, [DUST.across, 0, 0])).toBeNull();
+  });
+  it("refuses a file that unpacks to more or less than it should", async () => {
+    const packed = (await disk.bytes("dust.bin", 4e6)) as ArrayBuffer;
+    await expect(unpack("dust.bin", packed, 1000)).rejects.toThrow(/oversized/);
+    await expect(unpack("dust.bin", packed, 5e6)).rejects.toThrow(/truncated/);
+  });
+});
+
+describe("where in our galaxy we are", () => {
+  it("counts more stars towards the middle and fewer above the disc", () => {
+    expect(starsAgainstHome([0, 0, 0])).toBe(1);
+    expect(starsAgainstHome([12_000, 0, 0])).toBeGreaterThan(2);
+    expect(starsAgainstHome([0, 0, 3000])).toBeLessThan(0.2);
+    expect(starsAgainstHome([0, 0, 60_000])).toBeLessThan(0.001);
+  });
+  it("knows the arm the Sun is in, and names none where nobody has measured one", () => {
+    expect(armAt([0, 0, 0])).toBe("Local");
+    expect(armAt([45_000, 0, 0])).toBeNull();
+    expect(armAt([0, 0, 5000])).toBeNull();
+  });
+});
+
+describe("what a picture may keep of the last one", () => {
+  it("is all of it when the eye only turned, and little after a long step", () => {
+    expect(keepAfter(0, 100)).toBe(1);
+    expect(keepAfter(1, 100)).toBeGreaterThan(0.8);
+    expect(keepAfter(50, 100)).toBeLessThan(0.01);
+  });
+});

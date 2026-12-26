@@ -258,13 +258,11 @@ export class Galaxies {
     };
   }
 
-  /** One sample of the gas and the unresolved stars, into whatever is being drawn. `sample` moves the walk's steps. */
-  paint(g: GalaxyShot, famous: WebGLTexture, sample: number, width: number, height: number): void {
-    // Spread evenly by the golden ratio and its relative in two dimensions.
-    const part = (k: number): number => (sample * k) % 1;
+  /** One sample of the gas and the unresolved stars, into whatever is being drawn. `nudge` moves it by a part of a pixel, `shake` (0 to 1) moves the walk's steps. */
+  paint(g: GalaxyShot, famous: WebGLTexture, nudge: readonly [number, number], shake: number): void {
     this.light.use({
-      ...this.shape(g), uNoise: bind(this.gl, 0, this.noise, this.gl.TEXTURE_3D), uFamous: bind(this.gl, 1, famous), uShare: g.share, uShake: part(0.618034),
-      uNudge: sample === 0 ? [0, 0] : [(2 * part(0.754878) - 1) / width, (2 * part(0.569841) - 1) / height], uPixelAngle: g.pixelAngle,
+      ...this.shape(g), uNoise: bind(this.gl, 0, this.noise, this.gl.TEXTURE_3D), uFamous: bind(this.gl, 1, famous), uShare: g.share, uShake: shake,
+      uNudge: nudge, uPixelAngle: g.pixelAngle,
       uOwn: g.own?.index ?? -1, uOwnWide: g.own?.wide ?? 1, uEast: g.own?.east ?? [1, 0, 0], uTop: g.own?.north ?? [0, 1, 0], uTilt: g.own?.tilt ?? 1,
     });
     this.gl.drawArrays(this.gl.TRIANGLES, 0, 3);
