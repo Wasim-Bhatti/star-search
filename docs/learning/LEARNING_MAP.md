@@ -215,6 +215,7 @@ nothing else changed.
 | 143 | `web/src/lib/space/measure.ts` and `measure.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; STUDY: "A little in each picture, the mouse first" | | Timing a card that works later than the page; why the slowest in twenty says more than the average |
 | 144 | `web/src/lib/space/gl/crowd.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; STUDY: "A little in each picture, the mouse first" | | Drawing only the front of a sorted list, and doing the rest of the sorting a slice at a time |
 | 145 | `web/src/lib/space/galaxies.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Fetching how a thing looks only when it would be more than a point; one number for each of a million things without a list |
+| 146 | `src/starsearch/mapdata/dustnear.py` and `tests/test_dustnear.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [dust-near.md](../data/sources/dust-near.md) | | Cutting a block into bricks, so that empty space costs nothing, and joining two maps without a seam |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -293,6 +294,8 @@ above.
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-26** `dustnear.py` and its test, new: SUPPORTING. Proposed by Claude; Wasim to confirm
+  or raise.
 - **2026-12-26** `density.py` counts anew from the cubes, each part of the sky by the survey that
   looked at it, so the south is known too. Worth learning: a survey's own habits can pass for
   empty space, and a test for drift with distance shows it.
