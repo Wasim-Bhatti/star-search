@@ -141,11 +141,11 @@ export function galaxyCard(name: string, code: number, radiusLy: number | null, 
 /** A galaxy or quasar without a name. What nobody measured is drawn like that of a galaxy as bright and of the same colour, and the card says which parts those are. */
 export function farGalaxyCard(name: string, g: GalaxyFacts, face: Face): Card {
   const lines = [wayBack(g.ly), ...(g.who === null || g.who.list === "" || g.who.list === "pgc" ? [] : [`It has no name, only a number in a list: ${g.who.number}.`])];
-  const place = `Its place${g.rough ? " is measured roughly" : " is measured"}`;
+  const place = `Its place is measured${g.rough ? ", its distance roughly" : ""}`;
   if (g.quasar) return {
     title: name, what: "The bright heart of a far galaxy, where a giant black hole is feeding.",
     lines: [...lines, "A quasar can outshine all the stars of the galaxy around it."],
-    honest: `${place}, and so is its brightness. The galaxy around it is drawn as a common one, and the black hole has a usual weight.`,
+    honest: `${place}. Its brightness is measured too. The galaxy around it is drawn as a common one, and the black hole has a usual weight.`,
   };
   const seen = faceWords(face);
   const parts = (guess: boolean): string => {
@@ -157,7 +157,7 @@ export function farGalaxyCard(name: string, g: GalaxyFacts, face: Face): Card {
   return {
     title: name, what: `${kind[0].toUpperCase()}${kind.slice(1)}.`,
     lines: [...lines, g.guessed.size ? "Its size is not in the lists we use." : `It is about ${lightYears(g.radiusLy * 2)} across. The Milky Way's bright disc is about 100,000.`, ...(seen === null ? [] : [seen])],
-    honest: `${place}.${known === "" ? "" : ` So ${known.includes(" and ") ? "are" : "is"} its ${known}.`}${guessed === "" ? "" : ` Its ${guessed} ${guessed.includes(" and ") ? "are guesses" : "is a guess"}, taken from another galaxy that is as bright and has the same colour.`} Every star and cloud you meet inside it is drawn, not observed. In wide views galaxies are drawn up to 24 times too big, so that you can see them.`,
+    honest: `${place}.${known === "" ? "" : ` Its ${known} ${known.includes(" and ") ? "are" : "is"} measured too.`}${guessed === "" ? "" : ` Its ${guessed} ${guessed.includes(" and ") ? "are guesses" : "is a guess"}, taken from another galaxy that is as bright and has the same colour.`} Every star and cloud you meet inside it is drawn, not observed. In wide views galaxies are drawn up to 24 times too big, so that you can see them.`,
   };
 }
 
@@ -304,9 +304,9 @@ export const SCENE_WORDS: Record<SceneId, { what: string; honest: string }> = {
   sky: { what: "Two million stars, each at its measured distance. Every star you can see with your own eyes is here, if its distance is known.", honest: "They thin out with distance only because faint, far stars are not in our list. Space does not. In a crowded view the faintest stars are left out, as your eye would lose them." },
   galaxy: { what: "Our galaxy: hundreds of billions of stars, and we are inside it.", honest: "This is a model. On our side the arms follow what radio telescopes have traced, and the dark dust within 9,800 light years of us is measured. Its finest threads, and all that is farther off, are a guess in the same style. Nobody has seen our galaxy from outside." },
   group: { what: "Two big galaxies, ours and Andromeda, with a crowd of small ones around them.", honest: "Places and sizes are measured, and so is how far each one leans. Which edge is nearer to us is known for only a few. From this far, our own galaxy and its neighbours are drawn a little over 2 times wider than they are, and those far behind up to 6 times. Come closer than a million light years, and each has its true width. Eight famous galaxies wear their own photographs. The others borrow that of a real galaxy of the same type." },
-  web: { what: "Half a million galaxies, in walls and threads.", honest: "The nearest are drawn up to 24 times too big, so that you can see them. The straight edges are where the three surveys we use stop, and not the edge of anything real. Long streaks that point at us are not real: galaxies in a crowd move fast, and that blurs their distances." },
+  web: { what: "One and a half million galaxies, in walls and threads.", honest: "The nearest are drawn up to 24 times too big, so that you can see them. The straight edges are where the surveys we use stop, and not the edge of anything real. Long streaks that point at us are not real: galaxies in a crowd move fast, and that blurs their distances." },
   deep: { what: "One small, dark spot of sky, a tenth as wide as the full Moon, as the Hubble telescope saw it. Scroll or pinch to fly into it.", honest: "This is one photograph, the Hubble Ultra Deep Field, with its depth given back. Every galaxy is cut out of it and hung at its own distance. About one distance in fifty is measured from the galaxy's spectrum. The others are judged from its colours, and a few of them will be badly wrong. Sideways everything is stretched 1,900 times, or the whole field would be a thread too thin to see." },
-  all: { what: "All that light has had time to reach us from.", honest: "The outer shell is a real map of the oldest light, made by the Planck spacecraft, with its tiny differences in warmth made visible. The two pale fans are quasars, the bright hearts of far galaxies. They fan out because the survey we use looked in those directions, and dust in our own galaxy hides others." },
+  all: { what: "All that light has had time to reach us from.", honest: "The outer shell is a real map of the oldest light, made by the Planck spacecraft, with its tiny differences in warmth made visible. The pale cloud in the middle is quasars, the bright hearts of far galaxies. It is cut in two because dust in our own galaxy hides those behind it." },
 };
 
 export const SUN_CARD: Card = {

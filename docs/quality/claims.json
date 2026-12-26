@@ -537,7 +537,7 @@
    "evidence": "The same factor is one up to a million light years from the eye (`drawnWidth` in web/src/lib/space/gl/discs.ts)."
   },
   {
-   "says": "Half a million galaxies, in walls and threads.",
+   "says": "One and a half million galaxies, in walls and threads.",
    "rests_on": "test",
    "evidence": "web/src/lib/space/shipped.test.ts checks the count in the shipped file."
   },
@@ -599,7 +599,7 @@
   {
    "says": "Every point is a galaxy.",
    "rests_on": "design",
-   "evidence": "The layer holds only objects classed as galaxies by 2MRS, SDSS or DESI."
+   "evidence": "The cubes of galaxies hold only objects that their survey classed as galaxies; quasars have cubes of their own (docs/data/sources/galaxy-cubes.md)."
   },
   {
    "says": "They gather in walls and threads with great empty spaces between.",

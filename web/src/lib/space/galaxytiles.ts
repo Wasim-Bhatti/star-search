@@ -17,7 +17,7 @@
 import { DataError, type Source } from "../data";
 import type { Vec3 } from "./frame";
 import { NO_FACE, QUESTIONS, type Face, type Question } from "./models/faces";
-import { parseNodes, type Node, type Packing, type TileIndex } from "./startiles";
+import { cubeOf, parseNodes, type Node, type Packing, type TileIndex } from "./startiles";
 
 export const CUBES: Packing = { folder: "galaxies", edge: 2 ** 36, logMin: 4, logMax: 11, brightest: -30, span: 25 };
 /** The absolute magnitude of a big galaxy such as our own: a power of 1 when it is drawn as a point. */
@@ -126,19 +126,16 @@ export function rowOf(who: Uint8Array, list: string, number: string, lists: read
   return -1;
 }
 
-/** The way down to a place through cube after cube, deeper than any we have: "r" or "q", and then which eighth each time. */
-export function wayTo(root: "r" | "q", at: Vec3): string {
-  let half = CUBES.edge / 2;
-  const middle = [0, 0, 0];
-  let way: string = root;
-  for (let depth = 0; depth < 12; depth++) {
-    half /= 2;
-    let eighth = 0;
-    for (let i = 0; i < 3; i++) {
-      if (at[i] >= middle[i]) eighth |= 1 << i;
-      middle[i] += at[i] >= middle[i] ? half : -half;
-    }
+/**
+ * The way down to a galaxy through cube after cube, deeper than any we have: "r" or "q", and then which eighth each time. It
+ * goes on from the cube that has the galaxy now, since a place on a cube's edge can be packed as one a hair beyond it.
+ */
+export function wayTo(key: string, at: Vec3): string {
+  let [way, { middle, half }] = [key, cubeOf(key, CUBES.edge)];
+  while (way.length < 13) {
+    const eighth = (at[0] >= middle[0] ? 1 : 0) + (at[1] >= middle[1] ? 2 : 0) + (at[2] >= middle[2] ? 4 : 0);
     way += eighth;
+    ({ middle, half } = { middle: middle.map((m, i) => m + (eighth & (1 << i) ? half : -half) / 2) as unknown as Vec3, half: half / 2 });
   }
   return way;
 }

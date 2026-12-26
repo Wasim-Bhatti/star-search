@@ -1,7 +1,7 @@
 // Study tier: SUPPORTING
 //
-// The 1.65 million galaxies and quasars that nobody gave a name, drawn and found from their cubes (galaxytiles.ts). A file of
-// its own, fetched by those who leave our galaxy.
+// The far galaxies and quasars, 1.6 million of them without a name, drawn and found from their cubes (galaxytiles.ts). A file
+// of its own, fetched by those who leave our galaxy.
 //
 // Approach and trade-offs:
 //   From far off a galaxy is a point, from nearer a tilted disc, and beside you a body with arms. The points come from all cubes
@@ -226,6 +226,6 @@ export class Galaxies {
   listed(t: CubeRow): Listed | null {
     const [who, tile] = [this.facts(t)?.who ?? null, this.tile(t.key)];
     if (who === null || tile === null || who.list === "") return null;
-    return who.list === "pgc" ? { list: "pgc", number: who.number } : { list: who.list, number: who.number, way: wayTo(t.key.startsWith("q") ? "q" : "r", tile.place(t.row)) };
+    return who.list === "pgc" ? { list: "pgc", number: who.number } : { list: who.list, number: who.number, way: wayTo(t.key, tile.place(t.row)) };
   }
 }

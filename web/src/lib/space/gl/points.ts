@@ -1,7 +1,7 @@
 // Study tier: SUPPORTING
 //
-// Draws everything that is a point of light: 17,837 stars one by one, 189,000 hot stars,
-// clusters, half a million galaxies and the quasars.
+// Draws the points of light whose whole list the page holds: 17,837 stars one by one, 189,000 hot stars and the clusters.
+// Those that come in cubes, Gaia's stars and the far galaxies, are drawn by crowd.ts with the same law.
 //
 // Approach and trade-offs:
 //   One law decides how bright a point is: its light spread over the square of its distance.

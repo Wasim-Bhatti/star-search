@@ -195,7 +195,7 @@ nothing else changed.
 | 123 | `web/src/lib/space/gl/web.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Glow, hollows and the hatched veil of the unknown |
 | 124 | `web/src/lib/space/systems.ts` and `systems.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | A planet's place from the length of its year, and what is not known about its orbit |
 | 125 | `web/src/lib/space/voids.ts` and `voids.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [voids.md](../data/sources/voids.md) | | Which empty room a place is in, and why two of the balls in the list are wrong about us |
-| 126 | `web/src/lib/space/outer.ts` and `outer.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Two lists that work as one, and a link that outlives the file it points into |
+| 126 | `web/src/lib/space/galaxytiles.ts` and `galaxytiles.test.ts` (in place of `outer.ts`) | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [galaxy-cubes.md](../data/sources/galaxy-cubes.md) | | A link that outlives the files it points into; a number too long for JavaScript; what comes from an address is compared and never made into a file's name |
 | 127 | `web/src/lib/space/models/faces.ts` and `faces.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [galaxy-shapes.md](../data/sources/galaxy-shapes.md) | | Answers that carry how sure they are, and a model that guesses only the rest |
 | 128 | `web/src/lib/space/tree.ts`: C14, `grow` and `walk`, and `tree.test.ts` (PLUMBING) | CORE | 2026-12-26 | [Walkthrough C14](walkthroughs/2026-12-26-tree.md); STUDY: "A tree of balls" | | Ruling out a crowd with one question, so that a million things answer within one picture |
 | 129 | `web/src/lib/space/pointing.ts` and `pointing.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; STUDY: "A tree of balls" | | What can be seen can be meant: keeping the best dozen without making an object for each of a million |
@@ -214,6 +214,7 @@ nothing else changed.
 | 142 | `web/src/lib/space/models/gaps.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Filling in the size and tilt that nobody measured, always the same way, and marking it as a guess |
 | 143 | `web/src/lib/space/measure.ts` and `measure.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; STUDY: "A little in each picture, the mouse first" | | Timing a card that works later than the page; why the slowest in twenty says more than the average |
 | 144 | `web/src/lib/space/gl/crowd.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; STUDY: "A little in each picture, the mouse first" | | Drawing only the front of a sorted list, and doing the rest of the sorting a slice at a time |
+| 145 | `web/src/lib/space/galaxies.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Fetching how a thing looks only when it would be more than a point; one number for each of a million things without a list |
 
 Planned modules get a row when the package that writes them starts.
 

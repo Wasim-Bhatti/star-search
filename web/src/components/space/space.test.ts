@@ -17,15 +17,20 @@ const planets = parsePlanets(JSON.parse(readFileSync(at("planets.json"), "utf8")
 
 describe("address codes", () => {
   it("come back as they went out", () => {
-    for (const code of ["sun", "body-Saturn", "star-32349", "star-70890-0", "mark-3", "scene-web", "galaxies-5", "clusters-3", "globulars-7", "nebula-0", "nebula-1046"]) {
+    for (const code of ["sun", "body-Saturn", "star-32349", "star-70890-0", "mark-3", "scene-web", "galaxies-5", "clusters-3", "globulars-7", "nebula-0", "nebula-1046", "pgc-14993", "desi-39627733772076551-r012", "quaia-4800195161003160960-q0123", "2mrs-12345678901234567-r7"]) {
       const t = fromCode(code, stars, 21, planets, () => 100);
       expect(t, code).not.toBeNull();
       expect(toCode(t!, stars)).toBe(code);
     }
   });
   it("refuse anything that is not one of ours", () => {
-    for (const code of ["", "star-", "star-1e9", "star-99999999", "star--1", "body-Krypton", "body-__proto__", "scene-constructor", "scene-", "mark-21", "mark-1.5", "<img src=x>", "star-32349%00", "galaxies-100", "clusters-", "quasars-5", "nebula-", "nebula-5000", "nebula--1", "nebula-1.5"])
+    for (const code of ["", "star-", "star-1e9", "star-99999999", "star--1", "body-Krypton", "body-__proto__", "scene-constructor", "scene-", "mark-21", "mark-1.5", "<img src=x>", "star-32349%00", "galaxies-100", "clusters-", "quasars-5", "nebula-", "nebula-5000", "nebula--1", "nebula-1.5", "pgc-0", "pgc-1e3", "desi-5", "desi-5-", "desi-5-r8", "desi-5-r/../x", "desi-123456789012345678901-r1", "nobody-5-r1"])
       expect(fromCode(code, stars, 21, planets, () => 100), code).toBeNull();
+  });
+  it("name a far galaxy by its number in a survey, and never by its row, which moves", () => {
+    const t = { kind: "galaxy", key: "r01", row: 7 } as const;
+    expect(toCode(t, stars, () => ({ list: "desi", number: "39627733772076551", way: "r0123" }))).toBe("desi-39627733772076551-r0123");
+    expect(toCode(t, stars, () => null)).toBe("scene-web"); // its number is still on the way
   });
   it("read a planet that is not there as its star", () => {
     expect(fromCode("star-32349-7", stars, 21, planets, () => 100)).toEqual(fromCode("star-32349", stars, 21, planets, () => 100));
@@ -76,6 +81,15 @@ describe("the words", () => {
     expect(galaxyCard("M", 3, 7e4, 2.5e6).lines[0]).toBe("It is about 2.5 million light years away, so we see it as it was about 2.5 million years ago.");
     expect(farGalaxyCard("M", FAR, NO_FACE).lines[0]).toBe("It is about 2.7 billion light years away today. Its light set out about 2.5 billion years ago, when it was nearer: space has stretched since.");
     expect(farGalaxyCard("M", { ...FAR, quasar: true, ly: 2.8e10 }, NO_FACE).lines[0]).toMatch(/28 billion light years away today.*about 13 billion years ago/);
+  });
+  it("say of a far galaxy what is measured and what is a guess", () => {
+    const card = (guessed: Partial<typeof FAR.guessed> | object, more = {}) => farGalaxyCard("PGC 5", { ...FAR, ...more, guessed: { ...FAR.guessed, ...guessed } }, NO_FACE);
+    expect(card({}).what).toBe("A galaxy."); // the kind is a guess, so the card does not say it
+    expect(card({}).honest).toContain("Its place is measured. Its size, tilt and type are guesses, taken from another galaxy");
+    expect(card({}).lines).toContain("Its size is not in the lists we use.");
+    expect(card({ size: false, tilt: false, kind: false }, { rough: true })).toMatchObject({ what: "A spiral galaxy.", honest: expect.stringMatching(/^Its place is measured, its distance roughly\. Its size, tilt and type are measured too\. Every star/) });
+    expect(card({ size: false }).honest).toContain("Its size is measured too. Its tilt and type are guesses");
+    expect(card({}, { who: { list: "desi", number: "39627733772076551", by: "desi", off: 0, named: null } }).lines[1]).toContain("39627733772076551");
   });
   it("say who judged a galaxy's arms, and only what the program was sure of", () => {
     const sure = 83;

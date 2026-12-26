@@ -101,8 +101,18 @@ test("a far galaxy is found by its number in the PGC catalogue", async ({ page }
   expect(errors).toEqual([]);
 });
 
+test("a link by number leads to its galaxy, under its name where it has one, and with every digit of a long number", async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors = await open(page, "#pgc-12412");
+  await expect(card(page)).toHaveText("NGC 1300", { timeout: 60_000 });
+  await page.goto("/#quaia-2119505646919139328-q720457111307"); await page.reload();
+  await expect(card(page)).toHaveText("A quasar", { timeout: 60_000 });
+  await expect(page).toHaveURL(/#quaia-2119505646919139328-q720457111307$/);
+  expect(errors).toEqual([]);
+});
+
 test("a number that is not on our map gets an answer, and no endless wait", async ({ page }) => {
-  const errors = await open(page, "#pgc-12412"); // NGC 1300, which our files know by its name only
+  const errors = await open(page, "#pgc-99999999");
   await expect(page.locator(".space__card")).toContainText("This number is not on our map", { timeout: 60_000 });
   expect(errors).toEqual([]);
 });
