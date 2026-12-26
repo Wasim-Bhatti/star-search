@@ -42,16 +42,17 @@ export class Finder<T> {
   readonly found: Near<T>[] = [];
   /** How many things and balls were looked at: what a look costs, without the clock. */
   looked = 0;
-  private readonly look: Look;
+  readonly look: Look;
   private readonly perAngle: number;
   private readonly middle: readonly [number, number];
   private readonly px: number;
   private readonly py: number;
   private readonly reach: number;
   private readonly height: number;
-  private readonly way: Vec3;
+  /** The line of sight that the pointer means. */
+  readonly way: Vec3;
   /** The cone's width for each light year of its length. */
-  private readonly wide: number;
+  readonly wide: number;
   private readonly same: (a: T, b: T) => boolean;
   /** Nothing farther from the eye than this can be meant: there is a world before it. */
   private wall = Infinity;
@@ -141,15 +142,17 @@ export class Finder<T> {
       const bare = (full * light(i)) / (x * x + y * y + z * z);
       if (bare * (p.most ?? 1) < least || !this.meets(x, y, z, 0, 0)) return;
       const here: Vec3 = p.eye === undefined ? [at[3 * i], at[3 * i + 1], at[3 * i + 2]] : [here0[0] + x, here0[1] + y, here0[2] + z];
-      const worth = (light: number): number => (p.bonus ?? 0) + Math.min(WORTH, 4 * Math.log10(1 + 10 * light ** (light < 1 ? (e.power ?? USUAL) : USUAL)));
+      const worthy = (light: number): number => (p.bonus ?? 0) + worth(light, e.power);
       // What stands before it takes longest to reckon, so that comes last, and only for one that could be meant.
-      if (!this.counts(this.scoreOf(here, 0) - worth(bare * (p.most ?? 1)))) return;
+      if (!this.counts(this.scoreOf(here, 0) - worthy(bare * (p.most ?? 1)))) return;
       const seen = bare * (p.left?.(i, here) ?? 1) * (e.near === undefined ? 1 : fade(Math.hypot(x, y, z), e.near));
-      if (seen >= least) this.offer(here, 0, worth(seen), () => make(i));
+      if (seen >= least) this.offer(here, 0, worthy(seen), () => make(i));
     }, eye);
   }
 }
 
+/** How many pixels nearer to the pointer something counts for its light. */
+export const worth = (light: number, power = USUAL): number => Math.min(WORTH, 4 * Math.log10(1 + 10 * light ** (light < 1 ? power : USUAL)));
 /** The least light that is seen: the law of `show` (gl/points.ts), the other way round. */
 const leastOf = (e: Exposure): number => FAINT ** (1 / (e.power ?? USUAL));
 /** As `smoothstep` in the shader. */

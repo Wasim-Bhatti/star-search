@@ -10,7 +10,7 @@
 //   convincing picture of something nobody has seen is the easiest way for this page to
 //   mislead.
 import { widthSeen, type Planet } from "../../lib/data";
-import type { SceneId } from "../../lib/space/engine";
+import type { ImaginedStar, SceneId } from "../../lib/space/engine";
 import { formatLy } from "../../lib/render";
 import { FAMOUS } from "../../lib/space/gl/discs";
 import type { RefId } from "../../lib/guide/cite";
@@ -210,6 +210,23 @@ export function farStarCard(s: FarStar, year: number): Card {
     honest: `${s.mag === null ? "Its direction is measured." : "Its direction, light and colour are measured."} ${beats
       ? "Its distance is worked out from its beat."
       : `How deep in its galaxy it stands is not known, so we ${s.depth === "lot" ? "picked a depth like that of the beating stars beside it" : "put it in the galaxy's disc"}.`}${s.mag === null ? "" : " Dust in front can make a star look fainter and cooler than it is."}${s.story === null ? ` It is very likely in that galaxy: of 100 such stars, ${ours} may be stars of our own galaxy that stand in front.` : ""} ${s.mag === null ? "There is no light there that we could draw, so the map only marks the place." : "The pattern on its surface is drawn."}`,
+  };
+}
+
+/** A star that no list has. The first thing the card says is that we made it up. */
+export function inventedStarCard(s: ImaginedStar): Card {
+  const home = / (Galaxy|Cloud)$/.test(s.homeName) ? `the ${s.homeName}` : s.homeName || "this galaxy";
+  const sort = s.hue === "blue" ? "a hot, young, blue star" : s.hue === "white" ? (s.mag < 3 ? "a white star, brighter than the Sun" : "a star much like the Sun") : s.mag < 3 ? "an old, swollen, orange star" : "a small, cool, reddish star";
+  const middle = Math.hypot(...s.at) * s.home.radiusLy;
+  const where = s.home.recipe.arms === 0 || Math.hypot(...s.at) < s.home.recipe.bulgeWide * 1.5 ? "" : s.arm > 0.5 ? ", in one of its arms" : ", between its arms";
+  return {
+    title: "An imagined star", what: `It stands for the billions of stars in ${home} that nobody has listed.`,
+    lines: [
+      `It is about ${lightYears(middle)} from the middle of ${home}${where}.`,
+      `We made it ${sort}, because stars like that live in such places.`,
+      "Telescopes see this galaxy's light, but for most of its stars they cannot tell one from the next.",
+    ],
+    honest: "This star is invented. Its place, light and colour come from rolls of dice. What is known of the galaxy weights the dice: its shape, its arms and its young stars. How common each sort of star is, we counted round the Sun. It stands in the same spot on every visit.",
   };
 }
 

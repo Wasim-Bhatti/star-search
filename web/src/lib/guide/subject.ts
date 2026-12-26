@@ -98,7 +98,7 @@ export type InSky = {
 };
 /** Where to look for it from the Earth; null for the Earth itself, for whole scenes and for what stands in no sky chart. */
 export function inSky(t: Target, w: World): InSky | null {
-  if (t.kind === "scene" || t.kind === "own" || t.kind === "sun" || (t.kind === "body" && t.name === "Earth")) return null;
+  if (t.kind === "scene" || t.kind === "own" || t.kind === "invented" || t.kind === "sun" || (t.kind === "body" && t.name === "Earth")) return null;
   if (t.kind === "body") {
     const home = bodyNamed(t.name)?.orbit?.of; // a moon stands beside its planet, seen from here
     const name = home === undefined || home === "Earth" ? t.name : home;

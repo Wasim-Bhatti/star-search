@@ -10,6 +10,14 @@ test.use({ viewport: { width: 900, height: 600 }, contextOptions: { reducedMotio
 // GitHub draws in software, where one page can take half a minute to settle. Tests that need still longer say so.
 test.describe.configure({ timeout: 120_000 });
 
+// A shader that does not compile leaves a page that works and a layer that is not drawn. All tests here once passed with one.
+const errors: string[] = [];
+test.beforeEach(({ page }) => {
+  errors.length = 0;
+  page.on("pageerror", (e) => errors.push(e.message));
+});
+test.afterEach(() => expect(errors).toEqual([]));
+
 const open = async (page: Page, code: string, title: string): Promise<void> => {
   await page.goto(`/${code}`);
   await expect(page.locator(".space__where")).toContainText("You are", { timeout: 40_000 });
@@ -122,4 +130,38 @@ test("a famous galaxy near us wears its own photograph when a link opens there",
   const picture = page.waitForResponse((r) => r.url().endsWith("/data/pictures/famous.webp"), { timeout: 60_000 });
   await open(page, "#mark-8", "Large Magellanic Cloud");
   expect((await picture).ok()).toBe(true);
+});
+
+test("inside another galaxy a star can be picked, and one flies from star to star", async ({ page }) => {
+  // Until 2026-12-26 every click in there meant the whole galaxy, which filled the picture, and never one of its stars.
+  test.setTimeout(240_000);
+  await open(page, "#mark-10", "Andromeda Galaxy");
+  const picture = page.locator(".space__picture");
+  await picture.focus();
+  for (let i = 0; i < 9; i++) await page.keyboard.press("+");
+  const flyThere = page.getByRole("button", { name: "Fly there" });
+  let last = page.url();
+  for (let trip = 0; trip < 2; trip++) {
+    await expect(async () => {
+      for (let i = 0; i < 12 && !(await flyThere.isVisible()); i++) await page.mouse.click(430 + (i % 4) * 90, 170 + Math.floor(i / 4) * 80);
+      await expect(flyThere).toBeVisible({ timeout: 3000 });
+      await expect(page.locator(".space__card")).toContainText(/star/i, { timeout: 100 });
+    }).toPass({ timeout: 90_000 });
+    await flyThere.click();
+    await expect(flyThere).toBeHidden({ timeout: 20_000 });
+    await expect.poll(() => page.url(), { timeout: 20_000 }).not.toBe(last); // Gaia's number comes a moment later
+    await expect(page).toHaveURL(/#(m31|invented)-/);
+    last = page.url();
+    for (let i = 0; i < 3; i++) await page.keyboard.press("-");
+  }
+});
+
+test("a link to an invented star opens beside it, and its card says first that we made it up", async ({ page }) => {
+  await open(page, "#invented-9951-8-67-8-m3", "An imagined star");
+  await expect(page.locator(".space__card")).toContainText("nobody has listed");
+  await more(page);
+  await expect(page.getByText("This star is invented.")).toBeVisible();
+  await expect(page.getByText(/from the middle of the Whirlpool Galaxy/)).toBeVisible();
+  await expect(page).toHaveURL(/#invented-9951-8-67-8-m3$/);
+  await expect.poll(() => seen(page), { timeout: 60_000 }).toBeGreaterThan(25_000);
 });

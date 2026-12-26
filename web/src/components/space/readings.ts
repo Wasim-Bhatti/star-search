@@ -104,6 +104,10 @@ export function readings(t: Target, u: Universe, stars: Catalogue, days: number,
         ...(n.measured ? [heat("Surface", n.kelvin, "worked out")] : []),
       ];
     }
+    case "invented": {
+      const s = u.inventedStar(t);
+      return s === null ? [] : [wide(s.radiusSuns, 1, "Sun", "guessed", against(s.radiusSuns, "Sun", "Suns")), light(length(s.place), "measured roughly"), heat("Surface", s.kelvin, "guessed")];
+    }
     case "host": {
       const system = u.systemOf(t);
       if (system === null) return [];

@@ -33,6 +33,10 @@ export function toCode(t: Target, stars: Catalogue, listed: (t: Target) => Liste
       const known = listed(t);
       return known === null ? "scene-web" : code(known);
     }
+    case "invented": {
+      const known = listed(t); // a galaxy whose number here can change gives its own link
+      return known !== null ? code(known) : `invented-${t.galaxy}-${[t.size, ...t.cube].map((n) => String(n).replace("-", "m")).join("-")}`;
+    }
     case "mark": return `mark-${t.index}`;
     case "nebula": return `nebula-${t.index}`;
     case "void": return `void-${t.index}`;
@@ -58,6 +62,11 @@ export function fromCode(code: string, stars: Catalogue, marks: number, planets:
     // why text: these numbers can be longer than a JavaScript number holds. The way is only compared with our own list of cubes, never made into the name of a file.
     if (kind === "pgc") return { kind: "listed", list: kind, number: a };
     return /^[rq][0-7]{1,12}$/.test(b ?? "") ? { kind: "listed", list: kind, number: a, way: b } : null;
+  }
+  if (kind === "invented" && n >= 0 && n < count("galaxies")) {
+    // An invented star: the size of its cube and which cube, all of it whole numbers. The dice say whether one stands there.
+    const [size, ...cube] = code.split("-").slice(2).map((s) => (/^m?\d{1,8}$/.test(s) ? Number(s.replace("m", "-")) : NaN));
+    return cube.length === 3 && [size, ...cube].every(Number.isInteger) && Math.abs(size) < 20 ? { kind: "invented", galaxy: n, size, cube: [cube[0], cube[1], cube[2]] } : { kind: "deep", layer: "galaxies", index: n };
   }
   if (kind === "mark" && n >= 0 && n < marks) return { kind: "mark", index: n };
   if ((kind === "galaxies" || kind === "clusters" || kind === "globulars") && n >= 0 && n < count(kind)) return { kind: "deep", layer: kind, index: n };

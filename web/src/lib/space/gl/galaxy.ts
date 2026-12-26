@@ -22,6 +22,7 @@
 //   take over, so there are always new stars ahead, at no cost in memory. All of them are invented;
 //   nobody has a list of the stars in another galaxy but for the brightest of the nearest few.
 import type { Vec3 } from "../frame";
+import { ALONG, CLOSEST_AT, CUBE_GAIN, SAMPLE, sampleShare, saltOf, sizesAt, type Cube } from "../models/invented";
 import type { GalaxyRecipe } from "../models/recipe";
 import { bind, NOISE, Program, SCREEN_VERTEX, type GL } from "./kit";
 
@@ -184,9 +185,9 @@ vec4 share(uvec4 v) { return vec4(v >> 8u) / 16777216.0; }`;
 const STARS = `
 ${SHAPE}
 ${DICE}
-uniform vec3 uRight, uUp, uAhead; uniform vec2 uFocal, uShift; uniform float uPixel, uGain, uGas, uBulge, uFlat, uCell, uEnds; uniform ivec3 uBase; uniform vec3 uRest; uniform int uMode; uniform uint uSalt;
+uniform vec3 uRight, uUp, uAhead; uniform vec2 uFocal, uShift; uniform float uPixel, uGain, uGas, uBulge, uFlat, uCell, uEnds, uSize, uRadiusLy; uniform ivec3 uBase, uSkip; uniform vec3 uRest; uniform int uMode, uSkips; uniform uint uSalt;
 out vec4 vColour;
-const int N = 24;
+const int N = ${ALONG};
 void main() {
   gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0;
   vec3 v; float light; vec4 r, k;
@@ -206,10 +207,14 @@ void main() {
   } else {
     ivec3 i = ivec3(gl_VertexID % N, (gl_VertexID / N) % N, gl_VertexID / (N * N)) - N / 2;
     ivec3 cube = uBase + i;
+    if (uSkips == 1 && cube == uSkip) return; // we are so near that it is a ball
     r = share(dice(uvec4(uvec3(cube), uSalt)));
     k = share(dice(uvec4(uvec3(cube), uSalt + 77u)));
     v = (vec3(i) - uRest + r.xyz) * uCell;
     vec3 p = uFrom + v;
+    // How many sizes wider this cube is than the smallest at its place, by the rule in models/invented.ts.
+    float far = length(p) * uRadiusLy, larger = uSize - ${CLOSEST_AT};
+    if (larger < 0.0) return;
     float flat_ = length(p.xy), ball = length(vec3(p.xy, p.z / uFlat));
     float arm = uForm < 0.5 ? 0.0 : armsAt(pulled(p.xy), 0.0).x;
     float full = uForm < 0.5 ? 0.0 : exp(-flat_ / 0.4) * exp(-abs(p.z) / uThick) * (0.45 + 0.9 * arm);
@@ -219,6 +224,9 @@ void main() {
     // Thin out towards the last cubes, or their edge would show as a box round the eye.
     light = uGain * uEnds * (0.12 / (k.y + 0.03)) * 60.0 / (d * d) * smoothstep(12.0, 7.0, d);
     k.z *= 0.35 + 0.65 * arm * step(uBulgeWide * 1.5, flat_);
+    // The commonest stars are small and red, and only the rarer, brighter ones can be blue.
+    if (larger < 2.5) k.z = 0.0;
+    if (larger < 1.5) k.w = 1.0;
   }
   vec3 s = vec3(dot(v, uRight), dot(v, uUp), dot(v, uAhead));
   float seen = pow(min(light, 1e6), 0.42);
@@ -269,15 +277,11 @@ export type GalaxyShot = {
   readonly heart: number;
   /** Invent no stars farther apart than this many light years: the brighter ones are real there. Null where all are invented. */
   readonly apart: number | null;
+  /** An invented star that is drawn as a ball instead. */
+  readonly skip: { readonly size: number; readonly cube: Cube } | null;
   /** For a famous one: which photograph, half its width in radii, and east and north there. */
   readonly own: { readonly index: number; readonly wide: number; readonly east: Vec3; readonly north: Vec3; readonly tilt: number } | null;
 };
-/** Sizes of cube at once, each twice the last. */
-const SIZES = 8;
-/** The smallest cube, as a power of two in light years. */
-const CLOSEST = -5;
-const PER_CUBE = 24 ** 3;
-const SAMPLE = 36_000;
 
 export class Galaxies {
   private readonly gl: GL;
@@ -324,31 +328,26 @@ export class Galaxies {
     this.gl.bindVertexArray(null);
   }
 
-  /** The stars one by one: a sample of the whole from afar, and cubes of them round the eye. */
-  drawStars(g: GalaxyShot, reach: number): void {
+  /** The stars one by one: a sample of the whole from afar, and cubes of them round the eye (models/invented.ts has the same stars for the pointer). */
+  drawStars(g: GalaxyShot): void {
     const { gl } = this;
     gl.bindVertexArray(this.none);
     const far = Math.hypot(...g.from);
     const common = { ...this.shape(g), uPixel: g.pixel };
-    const salt = Math.floor(g.seed * 1e6);
-    if (g.apart === null) {
-      this.stars.use({ ...common, uMode: 0, uGain: g.starShare * 0.012 * Math.min(1, far / 0.3) ** 1.5 * (g.own === null ? 1 : 0.6), uCell: 1 });
-      gl.uniform1ui(gl.getUniformLocation(this.stars.handle, "uSalt"), salt);
+    const some = sampleShare(g, far);
+    if (some > 0) {
+      this.stars.use({ ...common, uMode: 0, uGain: g.starShare * some * (g.own === null ? 1 : 0.6), uCell: 1 });
+      gl.uniform1ui(gl.getUniformLocation(this.stars.handle, "uSalt"), saltOf(g, 0));
       gl.drawArrays(gl.POINTS, 0, SAMPLE);
     }
-    // From the size that fills the view down, but no closer together than stars are even in a crowded
-    // middle: some hundredths of a light year. Those last cubes stay, as the sky round the black hole.
-    const top = Math.max(CLOSEST + 1, Math.log2(Math.min((Math.min(reach, 0.8) / 5) * g.radiusLy, g.apart ?? Infinity)));
-    const bottom = Math.max(CLOSEST, top - SIZES);
-    for (let k = Math.ceil(bottom); k <= Math.floor(top); k++) {
+    for (const { k, ends } of sizesAt(g, g.from)) {
       const cell = 2 ** k / g.radiusLy;
-      if (cell * 12 < far - 1.4) continue; // its cubes do not reach the galaxy
       const base = g.from.map((x) => Math.floor(x / cell)) as [number, number, number];
-      const ends = Math.min(1, top - k) * Math.min(1, k - bottom + (bottom === CLOSEST ? 1 : 0));
-      this.stars.use({ ...common, uMode: 1, uGain: g.starShare * 0.004, uCell: cell, uRest: g.from.map((x, i) => x / cell - base[i]), uEnds: ends });
+      this.stars.use({ ...common, uMode: 1, uGain: g.starShare * CUBE_GAIN, uCell: cell, uRest: g.from.map((x, i) => x / cell - base[i]), uEnds: ends, uSize: k, uRadiusLy: g.radiusLy, uSkips: g.skip?.size === k ? 1 : 0 });
+      if (g.skip?.size === k) gl.uniform3i(gl.getUniformLocation(this.stars.handle, "uSkip"), ...g.skip.cube);
       gl.uniform3i(gl.getUniformLocation(this.stars.handle, "uBase"), ...base);
-      gl.uniform1ui(gl.getUniformLocation(this.stars.handle, "uSalt"), salt + k);
-      gl.drawArrays(gl.POINTS, 0, PER_CUBE);
+      gl.uniform1ui(gl.getUniformLocation(this.stars.handle, "uSalt"), saltOf(g, k));
+      gl.drawArrays(gl.POINTS, 0, ALONG ** 3);
     }
     gl.bindVertexArray(null);
   }
