@@ -14,15 +14,15 @@
 import { writeStarColour } from "../../data/derive";
 import { basisFor, cross, dot, scaled, unit, type Look } from "../camera";
 import { length, type Vec3 } from "../frame";
-import { Galaxies, type GalaxyShot } from "../gl/galaxy";
+import type { GalaxyShot } from "../gl/galaxy";
 import { FAMOUS } from "../gl/discs";
-import { HOLE_REACH, Holes } from "../gl/hole";
+import { fence } from "../gl/fence";
 import { plainTexture, type GL, type Target } from "../gl/kit";
-import { Patient } from "../gl/patient";
 import type { PointLayers, PointView } from "../gl/points";
 import { chance } from "../worlds";
 import { family } from "./population";
-import { galaxyRecipe, guessType, holeRadiusLy, type GalaxyRecipe } from "./recipe";
+import { bentShare, dazzle, galaxyRecipe, guessType, HOLE_REACH, holeRadiusLy, type GalaxyRecipe } from "./recipe";
+import type { Solid } from "./solid";
 
 const SHAPE_BYTES = 5;
 /** For a galaxy whose size nobody has listed: a common one. */
@@ -69,7 +69,7 @@ export function squint(r: GalaxyRecipe, reach: number): number {
 
 export type GalaxyModel = { readonly index: number; readonly at: Vec3; readonly radiusLy: number; readonly axis: Vec3; readonly recipe: GalaxyRecipe; readonly seed: number; /** Place in the list of famous photographs, or -1. */ readonly own: number };
 export type Cluster = { readonly id: string; readonly at: Vec3; readonly halfLy: number; readonly years: number; readonly count: number; /** Invent no star with more light than this, in Suns: our list of real ones would have it. */ readonly most: number };
-export type Hole = { readonly at: Vec3; readonly suns: number; readonly fed: number; readonly axis: Vec3; readonly seed: number };
+export type Hole = { readonly at: Vec3; readonly suns: number; readonly fed: number; /** It stands in a disc that reaches far beyond what gl/hole.ts draws. */ readonly wide?: boolean; readonly axis: Vec3; readonly seed: number };
 /** Where the eye is, seen from a place: exact even when both are far from home. */
 export type EyeFrom = (at: Vec3) => Vec3;
 export type Hero = { readonly model: GalaxyModel; readonly share: number };
@@ -78,10 +78,12 @@ export class Show {
   heroes: readonly Hero[] = [];
   private clusters: readonly Cluster[] = [];
   private readonly gl: GL;
-  private readonly galaxies: Galaxies;
-  private readonly holes: Holes;
-  private readonly slow: Patient;
-  private readonly slowHole: Patient;
+  /** The renderers of galaxies and holes: a file of their own, fetched when the first is near. */
+  private solid: Solid | null = null;
+  private asked = false;
+  /** Called when they have come, so that the picture is drawn again. */
+  onReady: () => void = () => undefined;
+  private readonly noise: WebGLTexture;
   private readonly points: PointLayers;
   private readonly small: boolean;
   private readonly blank: WebGLTexture;
@@ -92,15 +94,25 @@ export class Show {
     this.points = points;
     this.small = small;
     this.blank = plainTexture(gl, [0, 0, 0, 255]);
-    this.galaxies = new Galaxies(gl, noise);
-    this.holes = new Holes(gl, noise);
-    this.slow = new Patient(gl);
-    this.slowHole = new Patient(gl);
+    this.noise = noise;
+  }
+
+  /** Fetches the renderers. Until they are here a galaxy stays the picture it was. */
+  fetch(): void {
+    if (this.asked) return;
+    this.asked = true;
+    import("./solid").then(({ makeSolid }) => {
+      this.solid = makeSolid(this.gl, this.noise);
+      this.onReady();
+    }, (e: unknown) => {
+      this.asked = false; // a lost connection can be tried again
+      console.warn("the models are not here", e);
+    });
   }
 
   /** True while holding still makes the picture better. */
   get busy(): boolean {
-    return this.slow.busy || this.slowHole.busy;
+    return this.solid !== null && (this.solid.slow.busy || this.solid.slowHole.busy);
   }
 
   model(index: number, at: Vec3, shapes: Int8Array, name: string | null, own: number): GalaxyModel {
@@ -120,24 +132,26 @@ export class Show {
 
   /** `perRadian` is how many pixels of the page one radian covers. */
   choose(models: readonly GalaxyModel[], clusters: readonly Cluster[], from: EyeFrom, perRadian: number): void {
-    this.heroes = models.map((model) => ({ model, share: fade((model.radiusLy / length(from(model.at))) * perRadian, FAINT, FULL) })).filter((h) => h.share > 0).slice(0, 3);
+    if (models.length > 0) this.fetch();
+    this.heroes = this.solid === null ? [] : models.map((model) => ({ model, share: fade((model.radiusLy / length(from(model.at))) * perRadian, FAINT, FULL) })).filter((h) => h.share > 0).slice(0, 3);
     this.clusters = clusters.slice(0, 2);
   }
 
   /** Light first, then stars. `reach` is what the exposure is set for. */
   drawGalaxies(v: PointView, into: Target, from: EyeFrom, reach: number, pixelAngle: number, famous: WebGLTexture | null, north: Vec3): void {
-    if (this.heroes.length === 0) return this.slow.rest();
-    const { gl, small } = this;
+    const { gl, small, solid } = this;
+    if (solid === null) return;
+    if (this.heroes.length === 0) return solid.slow.rest();
     const shots = this.heroes.map((h) => this.shotOf(h, v, from(h.model.at), reach, pixelAngle, famous !== null, north));
     const key = JSON.stringify([shots, into.width, into.height]);
-    this.slow.draw(into, key, small ? 0.3 : 0.5, small ? 0.75 : 1, (sample, w, h) => {
+    solid.slow.draw(into, key, small ? 0.3 : 0.5, small ? 0.75 : 1, (sample, w, h) => {
       for (const s of shots) {
-        this.scissor(s.from, 1.5, s, v, w, h);
-        this.galaxies.paint(s, famous ?? this.blank, sample, w, h);
+        fence(gl, s.from, 1.5, s, v, w, h);
+        solid.galaxies.paint(s, famous ?? this.blank, sample, w, h);
       }
       gl.disable(gl.SCISSOR_TEST);
     });
-    for (const s of shots) this.galaxies.drawStars(s, reach / s.radiusLy);
+    for (const s of shots) solid.galaxies.drawStars(s, reach / s.radiusLy);
   }
 
   private shotOf({ model: m, share }: Hero, v: PointView, eye: Vec3, reach: number, pixelAngle: number, pictured: boolean, north: Vec3): GalaxyShot {
@@ -152,23 +166,6 @@ export class Show {
       share: share * squint(m.recipe, reach / m.radiusLy), starShare: share,
       own: m.own < 0 || !pictured ? null : { index: m.own, wide: (length(m.at) * Math.tan((FAMOUS[m.own][1] * Math.PI) / 180)) / m.radiusLy, east: own(unit(cross(north, dir))), north: own(up), tilt: Math.max(0.12, Math.abs(dot(m.axis, dir))) },
     };
-  }
-
-  /** Works only on the part of the picture that a ball round this can touch. */
-  private scissor(from: Vec3, radius: number, s: { right: Vec3; up: Vec3; ahead: Vec3 }, v: PointView, w: number, h: number): void {
-    const { gl } = this;
-    const c = scaled(from, -1);
-    const [x, y, z] = [dot(c, s.right), dot(c, s.up), dot(c, s.ahead)];
-    if (z < radius * 1.6) return gl.disable(gl.SCISSOR_TEST);
-    const r = (radius / Math.sqrt(z * z - radius * radius)) * 1.6;
-    const across = (at: number, focal: number, shift: number, size: number): [number, number] => {
-      const mid = ((at / z) * focal + shift) * 0.5 + 0.5;
-      const lo = Math.max(0, Math.floor((mid - r * focal * 0.5) * size));
-      return [lo, Math.max(0, Math.min(size, Math.ceil((mid + r * focal * 0.5) * size)) - lo)];
-    };
-    const [[x0, wide], [y0, tall]] = [across(x, v.focal[0], v.shift[0], w), across(y, v.focal[1], v.shift[1], h)];
-    gl.enable(gl.SCISSOR_TEST);
-    gl.scissor(x0, y0, wide, tall);
   }
 
   /** The star clusters near enough to come apart into stars. */
@@ -198,20 +195,23 @@ export class Show {
   }
 
   /** The black hole, if we are near enough for it to be more than a point. */
-  drawHole(hole: Hole | null, v: PointView, into: Target, from: EyeFrom, pixelAngle: number, time: number): void {
+  drawHole(hole: Hole | null, v: PointView, into: Target, from: EyeFrom, pixelAngle: number, time: number, sky: { readonly picture: WebGLTexture; readonly share: number }): void {
     const wide = hole === null ? 0 : holeRadiusLy(hole.suns);
     const eye = hole === null ? null : from(hole.at);
-    if (hole === null || eye === null || (wide * HOLE_REACH) / length(eye) / pixelAngle < 3) return this.slowHole.rest();
+    if (hole === null || eye === null || (wide * HOLE_REACH) / length(eye) / pixelAngle < 3) return this.solid?.slowHole.rest();
+    const { solid } = this;
+    if (solid === null) return this.fetch();
     const [x, y, z] = basisFor(hole.axis);
     const own = (a: Vec3): Vec3 => [dot(a, x), dot(a, y), dot(a, z)];
     const look: Look = v.look;
     const h = {
       from: scaled(own(eye), 1 / wide), right: own(look.right), up: own(look.up), ahead: own(look.ahead), focal: v.focal, shift: v.shift, pixelAngle,
-      fed: hole.fed, seed: hole.seed, share: fade((wide * HOLE_REACH) / length(eye) / pixelAngle, 3, 30),
+      fed: hole.fed, out: hole.wide ? 1e9 : 17, dazzle: hole.wide ? dazzle(length(eye) / wide) : 0, seed: hole.seed, share: bentShare((wide * HOLE_REACH) / length(eye) / pixelAngle),
+      own: [...x, ...y, ...z], sky: sky.share,
     };
-    this.slowHole.draw(into, JSON.stringify([h, time, into.width]), this.small ? 0.4 : 0.6, this.small ? 0.75 : 1, (sample, w, hh) => {
-      this.scissor(h.from, HOLE_REACH, h, v, w, hh);
-      this.holes.paint(h, time, sample, w, hh);
+    solid.slowHole.draw(into, JSON.stringify([h, time, into.width]), this.small ? 0.4 : 0.6, this.small ? 0.75 : 1, (sample, w, hh) => {
+      fence(this.gl, h.from, HOLE_REACH, h, v, w, hh);
+      solid.holes.paint(h, sky.picture, time, sample, w, hh);
       this.gl.disable(this.gl.SCISSOR_TEST);
     });
   }

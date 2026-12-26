@@ -16,6 +16,7 @@ export function toCode(t: Target, stars: Catalogue): string {
     case "planet": return `star-${stars.column("star_id")[t.row]}-${t.index}`;
     case "deep": return `${t.layer}-${t.index}`;
     case "mark": return `mark-${t.index}`;
+    case "nebula": return `nebula-${t.index}`;
     case "field": return "scene-deep";
     case "own": return "scene-neighbours"; // somebody's own table is not in the address
     case "scene": return `scene-${t.id}`;
@@ -27,6 +28,7 @@ export function fromCode(code: string, stars: Catalogue, marks: number, planets:
   if (kind === "sun") return { kind: "sun" };
   if (kind === "body" && bodyNamed(a) !== undefined) return { kind: "body", name: a };
   if (kind === "scene" && Object.hasOwn(SCENES3, a ?? "")) return { kind: "scene", id: a as SceneId };
+  if (kind === "nebula" && n >= 0 && n < 5000) return { kind: "nebula", index: n }; // the list comes later, and then says no to what is not in it
   if (kind === "mark" && n >= 0 && n < marks) return { kind: "mark", index: n };
   if ((kind === "galaxies" || kind === "clusters" || kind === "globulars") && n >= 0 && n < count(kind)) return { kind: "deep", layer: kind, index: n };
   if (kind === "star" && n >= 0) {

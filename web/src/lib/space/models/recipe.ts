@@ -103,5 +103,14 @@ export function galaxyRecipe(k: number, stage: number, radiusLy: number, name: s
   };
 }
 
+/** How far out the bending of light round a black hole is followed, in radii of the hole. */
+export const HOLE_REACH = 42;
+/** Where the brightest middle of a wide disc ends in the picture, seen from so far off, all in radii of the hole. Near the hole it is where the disc is truly hottest; from farther off the eye would be blinded, so it grows with the view. */
+export const dazzle = (far: number): number => Math.max(7.8, far * 0.13);
+/** How much of the bent light round a hole shows when it is so many pixels wide on the screen: none under 3, all from 30. */
+export const bentShare = (pixels: number): number => {
+  const t = Math.max(0, Math.min(1, (pixels - 3) / 27));
+  return t * t * (3 - 2 * t);
+};
 /** The radius of a black hole's edge (Schwarzschild), in light years: 2.95 km for each Sun. */
 export const holeRadiusLy = (suns: number): number => (2.95325 * suns) / KM_PER_LY;

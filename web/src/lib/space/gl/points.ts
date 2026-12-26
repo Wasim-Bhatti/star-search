@@ -172,7 +172,7 @@ export class PointLayers {
   /** Places are from the cluster's own middle, so 32 bits are plenty. */
   setFamily(id: string, at: Float32Array, colour: Uint8Array, power: Float32Array): void {
     const { gl } = this;
-    const oldest = this.families.keys().next().value;
+    const oldest = [...this.families.keys()].find((k) => k !== "clouds"); // the clouds between the stars stay
     if (this.families.size >= 6 && oldest !== undefined) {
       const gone = this.families.get(oldest)!;
       gl.deleteVertexArray(gone.vao);

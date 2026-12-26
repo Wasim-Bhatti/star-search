@@ -10,7 +10,7 @@
 //   thing in 3D and another on the map. What you look at is kept in the address after "#", so a
 //   view can be sent to somebody. The address holds only our own short codes, and anything else
 //   in it is ignored.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DATA_BASE, fetchSource, loadCatalogue, plainMessage, type Catalogue, type Planets, type Source } from "../../lib/data";
 import { DIST_ROUGH } from "../../lib/data";
 import { DEEP_BASE, loadDeepSky, type DeepSky } from "../../lib/deep";
@@ -29,12 +29,14 @@ import { Wonders } from "./Wonders";
 import { planetsOf, StarPanel } from "../panel";
 import { SearchBox } from "../search/SearchBox";
 import { fromCode, toCode } from "./address";
+import { cloudCard } from "./cloudcard";
 import { bodyCard, fieldCard, galaxyCard, insideCard, planetCard, SCENE_WORDS, starCard, SUN_CARD, type Card, clusterCard, holeCard, sleeperCard } from "./facts";
 import { JOURNEYS, type Journey, type Stop } from "./journeys";
 import { OwnTable, type Opened } from "./OwnTable";
 import { Timeline } from "./Timeline";
 import "./space.css";
 
+const LightStrip = lazy(() => import("./LightStrip"));
 const popover = { popover: "auto" } as Record<string, string>;
 const opens = (id: string) => ({ popoverTarget: id }) as Record<string, string>;
 /** What is most unusual about a thing among its kind on our own map. */
@@ -111,6 +113,7 @@ export function SpaceApp() {
       }
       const u = universe;
       u.onReport = setReport;
+      u.source = fetchSource(SPACE_BASE);
       u.bringField = () => loadField(fetchSource(SPACE_BASE));
       // Three.js and WebGPU come after the first picture, and only where they can work. The first
       // renderer goes on drawing the worlds until then, on phones, and wherever this fails.
@@ -171,7 +174,7 @@ export function SpaceApp() {
     if (ready === null) return new Promise<never>(() => undefined); // still loading: a new `load` follows when it is ready
     const { landmarks } = ready.space.index;
     const { near } = ready.space.measured;
-    const holes = near.map((s, i): Entry => ({ target: { kind: "landmark", index: landmarks.length - near.length + i }, label: s.name, note: `sleeping black hole, about ${formatLy(Number(s.ly.toPrecision(2)))} light years`, keys: keysFor(s.name, s.name.replace("Gaia ", ""), "black hole"), rank: 10 }));
+    const holes = near.map((s, i): Entry => ({ target: { kind: "landmark", index: landmarks.length - near.length + i }, label: s.name, note: `${s.feeds === null ? "sleeping " : ""}black hole, about ${formatLy(Number(s.ly.toPrecision(2)))} light years`, keys: keysFor(s.name, s.name.replace("Gaia ", ""), s.feeds?.also ?? "", "black hole"), rank: 10 }));
     return [...await buildEntries(ready.stars, deep, ready.planets), ...holes];
   }, [ready, deep]);
   const choose = (entry: Entry) => {
@@ -334,6 +337,7 @@ export function SpaceApp() {
             ? <p className="m-0 flex items-center gap-1.5 text-sm text-muted [text-shadow:0_0_4px_#000]"><Icon name="lock" /> Locked on {lockName(ready, report)}</p>
             : <PillButton className="pill--go" onClick={() => ready.universe.lockOn()} aria-keyshortcuts="F"><Icon name="lock" /> Lock on {lockName(ready, report)} again</PillButton>
         ) : null}
+        {ready !== null && target?.kind === "star" && picked === null && report?.standing !== true ? <Suspense fallback={null}><LightStrip universe={ready.universe} stars={ready.stars} source={ready.source} row={target.row} /></Suspense> : null}
         {ready !== null && report !== null && inSolarSystem(report) ? <Timeline universe={ready.universe} clock={report.clock} /> : null}
       </aside>
       <footer className="space__foot">
@@ -443,6 +447,7 @@ function cardFor(t: Target, r: Ready, names: { proper: readonly string[]; name: 
     if (t.layer === "galaxies") return galaxyCard(name, u.galaxyType(t.index), u.galaxyRadius(t.index), ly);
     return clusterCard(name, t.layer === "globulars", ly, u.clusterNumbers(t.layer, t.index));
   }
+  if (t.kind === "nebula") return cloudCard(u.cloud(t.index));
   if (t.kind === "own") return { title: u.nameOf(t), what: `About ${formatLy(Number(length(u.placeOf(t)).toPrecision(3)))} light years from the Sun.`, lines: [], honest: "This comes from the table you opened. We have not checked it." };
   if (t.kind === "field") return fieldCard(u.nameOf(t), u.fieldFacts(t.index));
   const star = names === null ? "This star" : names.proper[t.row] || names.name[t.row];
