@@ -133,13 +133,13 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
     const worlds = BODIES.map((b): Entry => ({ target: { kind: "body", name: b.name }, label: b.name === "Moon" ? "The Moon" : b.name, note: b.name === "Pluto" ? "dwarf planet" : b.orbit === undefined ? "planet of the Sun" : b.name === "Moon" ? "our moon" : `moon of ${b.orbit.of}`, keys: keysFor(b.name, b.orbit === undefined && b.name !== "Pluto" ? "planet" : ""), rank: -40 }));
     const sun: Entry = { target: { kind: "body", name: "Sun" }, label: "The Sun", note: "our own star", keys: keysFor("Sun"), rank: -40 };
     const wholes = (Object.keys(SCENES3) as SceneId[]).map((id): Entry => ({ target: { kind: "scene", id }, label: SCENES3[id].name, note: "a wide view", keys: keysFor(SCENES3[id].name, SCENES3[id].name.replace(/^(The|Our) /, ""), id === "deep" ? "Hubble Ultra Deep Field" : ""), rank: 0 }));
-    const entries = [sun, ...worlds, ...await buildEntries(ready.stars, deep, ready.planets, true), ...holes, ...wholes, ...hostEntries(ready.universe.hosts), ...voidEntries(ready.universe.voids)];
+    const entries = [sun, ...worlds, ...await buildEntries(ready.stars, deep, ready.planets, true, ready.universe.planetNames), ...holes, ...wholes, ...hostEntries(ready.universe.hosts, ready.universe.planetNames), ...voidEntries(ready.universe.voids)];
     if (guide === null) return entries;
     const space = fetchSource(SPACE_BASE);
     const more = await Promise.all([loadCloudEntries(space), loadAbroad(space, landmarks), loadQuasarEntries(space)].map((list) => list.catch(() => []))); // the rest can be found without them
     const all = [...entries, ...more.flat()];
     return guide.knownThings(guide.guideSource).then((known) => withNicknames(all, known, { stars: ready.stars, deepNames }), () => all);
-  }, [ready, deep, deepNames, guide]);
+  }, [ready, names, deep, deepNames, guide]);
   /** A galaxy by its number in the PGC catalogue: 463,752 of them, looked up when somebody asks for one. */
   const beyond = (text: string): Entry | "wait" | null => {
     const number = /^\s*pgc\s*([1-9]\d{0,7})\s*$/i.exec(text)?.[1];

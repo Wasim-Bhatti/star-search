@@ -57,6 +57,7 @@ import type { Cloud, Clouds } from "./models/clouds";
 import type { WorldLooks, Worlds3, WorldShot } from "./three/worlds";
 import { allLight, kindOf, massGuess, starLook, sunsOf, type StarNumbers } from "./starlook";
 import { loadHosts, openingOrbit, orbitOf, systemOfHost, warmthOf, type Host, type System } from "./systems";
+import { NO_PLANET_NAMES, type PlanetNames } from "./planetnames";
 import { starSort, type Cube, type Invented } from "./models/invented";
 import { holeRadiusLy, WEIGHED } from "./models/recipe";
 import { pathAt, starBeside, starsIn, type Sleeper } from "./models/measured";
@@ -698,6 +699,7 @@ export class Universe {
     return null;
   }
 
+  planetNames: PlanetNames = NO_PLANET_NAMES;
   deepNames: { readonly [layer: string]: readonly string[] } | null = null;
   setText(text: StarText): void {
     this.text = text;

@@ -6,6 +6,7 @@
 // Approach and trade-offs:
 //   Kept apart from the components so that the card, the journeys and the line at the bottom ask
 //   the same questions in one place, and so that none of it is loaded before the first picture.
+import { namesLine } from "../../lib/space/planetnames";
 import { DIST_ROUGH, type Catalogue, type Planets, type Source } from "../../lib/data";
 import { formatLy } from "../../lib/render";
 import { standsOut } from "../../lib/space/stories";
@@ -132,9 +133,11 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
   if (t.kind === "host" || t.kind === "world") {
     const system = u.systemOf(t);
     if (system === null) return { title: "A star with planets", what: "Looking up where it is…", lines: [], honest: "" };
-    if (t.kind === "world") return planetCard(system.planets[t.index], warmthOf(system, t.index), orbitOf(system, t.index).orbit / LY_PER_AU, system.id);
+    if (t.kind === "world") return planetCard(system.planets[t.index], warmthOf(system, t.index), orbitOf(system, t.index).orbit / LY_PER_AU, system.id, namesLine(system.planets[t.index].name, u.planetNames));
+    const official = u.planetNames.hosts.get(system.id);
     const { lyOff, unseen } = u.hosts[t.index];
-    const card = starCard(system.id, system.numbers, length(system.at), system.planets.length, lyOff !== null, year);
+    const bare = starCard(system.id, system.numbers, length(system.at), system.planets.length, lyOff !== null, year);
+    const card = official === undefined ? bare : { ...bare, lines: [`Its official name is ${official}.`, ...bare.lines] };
     if (!unseen) return card;
     // Nobody knows how hot these are, so the card does not say.
     return { ...card, lines: card.lines.filter((l) => !l.startsWith("Its surface")), honest: kindOf(system.numbers) === "pulsar" ? "Its pulses and its weight were measured. Its width is the usual one for a pulsar, and its colour is a guess." : "Nobody has seen this star, only weighed it. Its light, colour and size are the usual ones for its weight." };
@@ -152,7 +155,7 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
   const n = u.starNumbers(t.row);
   if (t.kind === "planet") {
     const p = u.planetsOf(t.row)[t.index];
-    return planetCard(p, u.warmth(t.row, t.index), orbitLy(p.periodD ?? 30, massGuess(n)) / LY_PER_AU, star);
+    return planetCard(p, u.warmth(t.row, t.index), orbitLy(p.periodD ?? 30, massGuess(n)) / LY_PER_AU, star, namesLine(p.name, u.planetNames));
   }
   return starCard(star, n, r.stars.derived.distLy[t.row], u.planetsOf(t.row).length, r.stars.derived.distClass[t.row] === DIST_ROUGH, year);
 }
