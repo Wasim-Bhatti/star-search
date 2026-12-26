@@ -294,6 +294,9 @@ above.
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-26** `src/starsearch/data/surveys.py` is gone, with the files `cosmos.bin`, `quasars.bin` and
+  three beside them: the galaxies in cubes (`galaxytiles.py`) took their place, and `galaxylists.py`
+  asks the surveys now. The checks on those files moved to `test_galaxytiles.py`.
 - **2026-12-26** `dustnear.py` and its test, new: SUPPORTING. Proposed by Claude; Wasim to confirm
   or raise.
 - **2026-12-26** `density.py` counts anew from the cubes, each part of the sky by the survey that

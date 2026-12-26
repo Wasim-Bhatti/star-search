@@ -138,6 +138,25 @@ def test_the_crowd_thins_without_a_step():
     assert change.min() > 0.7 and change.max() < 1.3
 
 
+def test_the_coma_cluster_is_a_crowd_in_the_right_place():
+    # Abell 1656: l 57.6, b +88.0, redshift 0.0231 (0.0240 against the oldest light).
+    near = AT @ space.direction(57.6, 87.96) > np.cos(np.radians(1.5))
+    count, edges = np.histogram(LY[near] / 1e6, bins=np.arange(200, 500, 10))
+    assert 320 <= edges[count.argmax()] <= 350
+
+
+def test_discs_look_like_discs_and_point_every_way():
+    measured = ~flagged("r", "tilt_typical") & ~flagged("r", "size_typical")
+    look = LOOKS["r"][measured]
+    axis = look["axis"].astype(float)
+    assert np.abs(np.linalg.norm(axis, axis=1) / 127 - 1).max() < 0.02
+    radius = 100 * 10 ** (look["radius"] / 20)
+    # One galaxy with a name, PGC 1162170, is wider than we take from the lists by ourselves.
+    assert 25_000 < np.median(radius) < 60_000 and (radius > 260_000).sum() == 1
+    # As many are seen from the side as there should be, if they are turned at random.
+    assert 0.5 < np.median(np.abs(np.sum(axis / 127 * AT[measured], axis=1))) < 0.8
+
+
 def test_what_was_borrowed_is_flagged():
     for r in "rq":
         assert (LOOKS[r]["radius"] > 0).all() and (LOOKS[r]["kind"] > 0).all()

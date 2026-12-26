@@ -16,11 +16,8 @@ Approach and trade-offs:
     motion (some 300 km/s, up to 1,000 inside a big cluster): it stretches clusters into
     "fingers" that point at us. We leave them, because taking them out means guessing.
 
-    The galaxies come from three surveys joined, each counted once: 2MRS sees the whole sky but
-    only its brightest galaxies, SDSS and DESI go far deeper but over part of it. Where the
-    crowd suddenly thins at a straight edge, that is where a survey stopped looking. Nobody
-    can fly round that, and the page says so. How many are kept depends on redshift alone and
-    changes smoothly, for the reason given in ``deep.py``: a cut of ours must not look real.
+    The galaxies here are those with a name. All others, and the quasars, are in cubes
+    (``galaxytiles.py``).
 
     Galaxies have measured sizes, tilts and types in HyperLEDA. The tilt comes from how
     squashed the disc looks (Hubble's formula, with a disc one fifth as thick as it is wide).
@@ -39,31 +36,20 @@ import numpy as np
 from astropy import units as u
 from astropy.coordinates import SkyCoord
 
-from starsearch.data import surveys, vizier
+from starsearch.data import vizier
 from starsearch.data.http import fetch
 from starsearch.mapdata import deep
 from starsearch.mapdata.build import keeper
 
 LOG_MIN, LOG_MAX = 1.0, 11.0
-SEED = 20261224
 SPEED_OF_LIGHT = 299_792.458  # km/s
 #: The Sun's motion against the oldest light: km/s, and towards which galactic l, b (Planck 2018).
 OUR_MOTION = (369.82, 264.021, 48.253)
-#: How far out the galaxies go (redshift 0.2 is 2.7 billion light years) and the slices asked for.
-GALAXY_SLICES = (0.003, 0.05, 0.08, 0.1, 0.12, 0.15, 0.2)
-QUASAR_SLICES = (0.1, 1.2, 1.7, 2.1, 2.5, 7)
-GALAXIES_KEPT = 500_000
-QUASARS_KEPT = 160_000
 #: A disc seen exactly edge-on still looks this fraction as thick as it is wide.
 DISC_THICKNESS = 0.2
 CONSTELLATIONS = "https://raw.githubusercontent.com/ofrohn/d3-celestial/7e720a3de062059d4c5400a379146a601d9010e0/data/"
 
 CREDITS = [
-    "Galaxies and quasars: Sloan Digital Sky Survey, Data Release 18 (Almeida et al. 2023, ApJS "
-    "267, 44), www.sdss.org.",
-    "Galaxies: DESI Data Release 1, Bright Galaxy Survey catalogues (DESI Collaboration 2026), "
-    "CC BY 4.0.",
-    "Galaxies over the whole sky: Huchra et al. 2012, 2MASS Redshift Survey, ApJS 199, 26.",
     "Galaxy sizes, tilts and types: Paturel et al. 2003, HyperLEDA (VizieR VII/237).",
     "Galaxy types, where HyperLEDA has none: de Vaucouleurs et al. 1991, RC3 (VizieR VII/155).",
     "Hot stars: Zari et al. 2021, A&A 650, A112 (the filtered sample), from Gaia EDR3.",
@@ -115,28 +101,6 @@ def in_our_axes(rows: np.ndarray) -> np.ndarray:
     """(ra, dec, z) to (galactic l, galactic b, z)."""
     sky = SkyCoord(rows[:, 0] * u.deg, rows[:, 1] * u.deg).galactic
     return np.column_stack([sky.l.deg, sky.b.deg, rows[:, 2]])
-
-
-def smooth_sample(z: np.ndarray, keep: int, bins: int = 60) -> np.ndarray:
-    """Which rows to keep so that about ``keep`` remain: a chance that depends on redshift
-    only, all of the nearest and fewer of the plentiful, with no step anywhere."""
-    if len(z) <= keep:
-        return np.ones(len(z), dtype=bool)
-    order = np.argsort(z)
-    rank = np.empty(len(z))
-    rank[order] = np.arange(len(z))
-    edges = np.linspace(z.min(), z.max(), bins + 1)
-    count = np.interp(edges, z[order], rank[order])
-    density = np.gradient(count, edges)
-    density = np.convolve(np.pad(density, 4, mode="edge"), np.ones(9) / 9, mode="valid")
-    low, high = 0.0, float(density.max())
-    for _ in range(60):  # find the level at which the capped total is what we want
-        level = (low + high) / 2
-        share = np.minimum(1.0, level / np.maximum(density, 1e-9))
-        total = np.interp(z, edges, share).sum()
-        low, high = (level, high) if total < keep else (low, level)
-    chance = np.random.default_rng(SEED).random(len(z))
-    return chance < np.interp(z, edges, share)
 
 
 def disc_normal(ra_deg, dec_deg, pa_deg, log_r25) -> np.ndarray:
@@ -288,33 +252,6 @@ def main(argv: list[str] | None = None) -> int:
     rc3 = table("rc3_types", "VII/155/rc3", "PGC,type")
     cf4_kept = [r for r in cf4 if deep._f(r.get("DM")) and deep._f(r.get("GLON")) is not None]
 
-    def slices(kind: str, edges) -> np.ndarray:
-        parts = [
-            keep(f"sdss_{kind}_{a}_{b}", lambda a=a, b=b: surveys.sdss_slice(kind, a, b))
-            for a, b in zip(edges, edges[1:], strict=False)
-        ]
-        return in_our_axes(np.vstack(parts))
-
-    sdss = slices("GALAXY", GALAXY_SLICES)
-    desi = in_our_axes(surveys.desi_bright(args.cache, GALAXY_SLICES[0], GALAXY_SLICES[-1]))
-    near = table("survey_cz", "J/ApJS/199/26/table3", "GLON,GLAT,cz")
-    twomass = np.array(
-        [[float(r["GLON"]), float(r["GLAT"]), float(r["cz"]) / SPEED_OF_LIGHT]
-         for r in near if r["cz"] and r["GLON"]]
-    )  # fmt: skip
-    twomass = twomass[twomass[:, 2] > GALAXY_SLICES[0]]
-    all_galaxies = deep.join(deep.join(desi, sdss), twomass)
-    quasars = slices("QSO", QUASAR_SLICES)
-    print("2MRS", len(twomass), "SDSS", len(sdss), "DESI", len(desi), "joined", len(all_galaxies))
-
-    def placed(rows: np.ndarray, count: int) -> np.ndarray:
-        rows = rows[np.lexsort(rows.T)]
-        z = without_our_motion(rows[:, 0], rows[:, 1], rows[:, 2])
-        ok = z > 0.002
-        rows, z = rows[ok], z[ok]
-        chosen = smooth_sample(z, count)
-        return encode(rows[chosen, 0], rows[chosen, 1], deep.comoving_ly(z[chosen]))
-
     hot = table("hot", "J/A+A/650/A112/filtered", "GLON,GLAT,d50kin,d16kin,d84kin", Gmag="<13.5")
     h = np.array(
         [[float(r[k]) for k in ("GLON", "GLAT", "d50kin", "d16kin", "d84kin")]
@@ -326,8 +263,6 @@ def main(argv: list[str] | None = None) -> int:
 
     layers = {
         "hot": encode(h[:, 0], h[:, 1], h[:, 2] * 1000 * deep.LY_PER_PC),
-        "cosmos": placed(all_galaxies, GALAXIES_KEPT),
-        "quasars": placed(quasars, QUASARS_KEPT),
     }
     for name, rows in (("clusters", clusters), ("globulars", globulars), ("galaxies", named)):
         layers[name] = encode(*([r[k] for r in rows] for k in ("l", "b", "ly")))

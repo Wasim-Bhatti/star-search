@@ -16,11 +16,10 @@ import numpy as np
 import pytest
 
 from starsearch.mapdata import galaxyfaces as faces
-from starsearch.mapdata import galaxyshapes, space
+from starsearch.mapdata import galaxytiles, space
 
 SPACE = Path(__file__).parent.parent / "web/public/data/space"
 NAMED = np.fromfile(SPACE / "faces.bin", faces.FACE)
-POINTS = np.fromfile(SPACE / "cosmos-faces.bin", faces.FACE)
 SHAPES = np.fromfile(SPACE / "shapes.bin", np.int8).reshape(-1, 5)
 
 
@@ -121,17 +120,17 @@ def shipped_axis(ra, dec):
 
 def test_the_example_in_the_specification_is_a_galaxy_we_have():
     text = (SPACE.parents[3] / "docs/product/specs/space.md").read_text("utf-8")
-    ours = np.fromfile(SPACE / "cosmos-who.bin", galaxyshapes.WHO)["pgc"]
+    ours = np.concatenate(
+        [np.fromfile(f, galaxytiles.WAY)["pgc"] for f in (SPACE / "galaxies/pgc").glob("*.bin")]
+    )
     examples = re.findall(r"#pgc-(\d+)", text)
     assert examples and all(int(n) in ours for n in examples)
 
 
 def test_the_files_go_together():
     assert len(NAMED) == len(SHAPES)
-    assert len(POINTS) == (SPACE / "cosmos-who.bin").stat().st_size // galaxyshapes.WHO.itemsize
     legend = json.loads((SPACE / "faces.json").read_text("utf-8"))
     assert legend["bytes"] == list(faces.FACE.names)
-    for f in (NAMED, POINTS):
-        for q, answers in legend["answers"].items():
-            assert len(answers) == len(faces.QUESTIONS[q]) >= f[q].max()
-            assert ((f[q] > 0) == (f[q + "_sure"] >= 50)).all()
+    for q, answers in legend["answers"].items():
+        assert len(answers) == len(faces.QUESTIONS[q]) >= NAMED[q].max()
+        assert ((NAMED[q] > 0) == (NAMED[q + "_sure"] >= 50)).all()
