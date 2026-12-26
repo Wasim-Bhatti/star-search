@@ -100,6 +100,29 @@ def test_our_own_numbers_stay_and_nasa_fills_the_gaps():
     assert p["from"][0] == 0 and len(p["from"]) == 2
 
 
+def test_a_star_keeps_the_name_that_people_know():
+    """NASA calls Kepler-90 KOI-351. Nobody would find it by that."""
+    ours = {
+        "name": "Kepler-90 b", "periodD": 365.25, "radiusEarth": 1.3, "massEarth": None, "au": 1.0,
+        "warmK": 280.0, "method": "Transit", "year": None, "from": [0],
+    }  # fmt: skip
+    star = {"name": "Kepler-90", "gaia": "77", "mass": 1.0, "planets": [ours]}
+    rows = [row("KOI-351 b"), row("KOI-351 i", pl_orbper="14.4", pl_orbsmax="0.12")]
+    rows = [r | {"hostname": "KOI-351"} for r in rows]
+    (h,) = join(rows, {"credits": [], "sources": ["old"], "hosts": [star]})["hosts"]
+    assert h["name"] == "Kepler-90"
+    assert [p["name"] for p in h["planets"]] == ["Kepler-90 i", "Kepler-90 b"]
+
+
+def test_a_survey_number_gives_way_to_a_name():
+    h = {"name": "KOI-12", "planets": [{"name": "KOI-12 b"}, {"name": "Kepler-448 c"}]}
+    nasaplanets.rename(h)
+    assert (h["name"], h["planets"][0]["name"]) == ("Kepler-448", "Kepler-448 b")
+    h = {"name": "K2-166", "planets": [{"name": "K2-166 b"}, {"name": "EPIC 201615463 c"}]}
+    nasaplanets.rename(h)
+    assert h["planets"][1]["name"] == "K2-166 c"
+
+
 def test_planets_of_our_own_stars_are_not_repeated():
     assert join([row()], near=["X-1 b"])["hosts"] == []
 
@@ -123,6 +146,13 @@ def test_everything_that_ships_can_be_drawn_and_traced():
         assert h["planets"] and -12 < h["M"] < 20 and 1 < h["ly"] < 1e5
         assert all(0 <= n < last for r in [h, *h["planets"]] for n in r["from"])
         assert h["from"] and all(p["from"] and p["year"] for p in h["planets"])
+
+
+def test_the_famous_ones_are_there_by_name():
+    stars, names = {h["name"] for h in HOSTS}, {p["name"] for _, p in PLANETS}
+    assert {"Kepler-90", "Kepler-88", "Kepler-448", "Kepler-13", "YSES 1"} <= stars
+    assert {"Kepler-22 b", "Kepler-186 f", "Kepler-452 b", "Kepler-90 i", "HAT-P-11 b"} <= names
+    assert len(names) == len(PLANETS) and len(stars) == len(HOSTS)
 
 
 def test_nothing_that_ships_is_also_on_the_near_list():

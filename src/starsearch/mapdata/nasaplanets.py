@@ -7,7 +7,8 @@ Approach and trade-offs:
     Exoplanet Archive has everything else, one paper per planet. This second step takes the
     file of the first and adds to it. Where both have a planet, the size of the first step
     stays, and NASA fills what is empty: its weight, and the year it was found. NASA also has
-    the last word on what a planet is called and whether it is one: what it no longer lists goes.
+    the last word on whether something is a planet: what it no longer lists goes. Names go by
+    what people say, so a survey's number is used only where there is nothing better.
 
     The archive fills its own gaps with rules, such as a weight guessed from a width. Those
     numbers say "Calculated Value" or "M-R relationship" and are left empty here. From a star's
@@ -59,6 +60,10 @@ COLUMNS = (
 WORST_DISTANCE = 0.3
 #: What weighs less than this many Suns never lights up as a star.
 LIGHTEST_STAR = 0.08
+#: Names that are only a place in some survey's list. People know the star by another, if any.
+SURVEY = re.compile(r"(KOI-\d|KIC \d|EPIC \d|TIC \d|TYC \d|2MASS J)")
+#: Usual names that the archive does not give (Wikipedia's articles name both, 26 December 2026).
+USUAL_NAMES = {"KOI-13": "Kepler-13", "KOI-55": "Kepler-70", "TYC 8998-760-1": "YSES 1"}
 #: The faintest a star can truly be. Beyond it, what shines there belongs to something else.
 FAINTEST = 20.0
 #: How far an orbit's size may be from what Kepler's third law makes of its year.
@@ -203,6 +208,22 @@ def settle(planet: dict, mass: float | None, ours: bool) -> None:
             planet[what] = None
 
 
+def rename(host: dict) -> None:
+    """Give a star that has only a survey's number the name of its planets, or the usual one, and
+    its planets the name of their star."""
+    if SURVEY.match(host["name"]):
+        named = re.compile(r"((?:Kepler|K2|TOI)-\d+) [b-z]$")
+        others = {m[1] for p in host["planets"] if (m := named.match(p["name"]))}
+        usual_name = USUAL_NAMES.get(host["name"])
+        host["name"] = usual_name or (others.pop() if len(others) == 1 else host["name"])
+    if SURVEY.match(host["name"]):
+        return
+    for p in host["planets"]:
+        letter = re.search(r" [b-z]$", p["name"])
+        if SURVEY.match(p["name"]) and letter:
+            p["name"] = host["name"] + letter[0]
+
+
 def joined(file: dict, rows: list[dict[str, str]], near: set[str], own: np.ndarray) -> dict:
     """Our file with NASA's planets. ``near`` has the planets of our own stars, ``own`` where
     those stars stand. Stars we had keep their order, and new ones come after them by name."""
@@ -240,9 +261,14 @@ def joined(file: dict, rows: list[dict[str, str]], near: set[str], own: np.ndarr
                 lost["no sure place or no light"] += len(group)
                 continue
             new.append(h)
-        had, h["planets"], h["name"] = h["planets"], [], name
+        # The archive says KOI-351 where people say Kepler-90. Our name stays unless it is a number.
+        if h["name"].startswith("KOI-"):
+            h["name"] = name
+        had, h["planets"] = h["planets"], []
         for r in group:
             p = planet(r, number_of)
+            if p["name"].startswith(name + " "):
+                p["name"] = h["name"] + p["name"].removeprefix(name)
             old = next((q for q in had if same(q, p)), None)
             if old:
                 had.remove(old)
@@ -255,6 +281,7 @@ def joined(file: dict, rows: list[dict[str, str]], near: set[str], own: np.ndarr
                 p = old | filled | {"name": p["name"], "year": p["year"], "from": papers} | extra
             settle(p, h["mass"], ours=old is not None)
             h["planets"].append(p)
+        rename(h)
         h["planets"].sort(key=lambda q: (q["au"] is None, q["au"] or 0, q["name"]))
         kept.add(id(h))
         if had:
