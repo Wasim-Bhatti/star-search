@@ -20,8 +20,10 @@ Approach and trade-offs:
     towards "usual", by ``PRIOR`` galaxies, or a small sample would shout.
 
     Two blocks: a fine one near us from the 2MASS Redshift Survey, which saw the whole sky but
-    for the band our own galaxy hides, and a coarse one to 2.7 billion light years from the
-    galaxies drawn in the view (SDSS, DESI and 2MRS), which covers a third of it.
+    for the band our own galaxy hides, and a coarse one to 2.7 billion light years from
+    the galaxies drawn in the view. There each part of the sky is judged by the deepest survey
+    that looked at it: DESI and SDSS in the north and middle, and 6dFGS in the south,
+    where the count ends at 2 billion light years.
 
     What is wrong with it: distances come from redshifts, so a cluster is stretched along our
     line of sight; and galaxies are not all there is. Dark matter follows them, but more evenly.
@@ -44,10 +46,12 @@ from scipy.optimize import minimize
 
 from starsearch.data import vizier
 from starsearch.mapdata import deep, space
+from starsearch.mapdata.galaxylist import CODE
+from starsearch.mapdata.galaxytiles import POINT, WHO
 
 CREDIT = (
     "How crowded with galaxies space is: worked out here from "
-    "Huchra et al. 2012 (2MRS), SDSS and DESI."
+    "Huchra et al. 2012 (2MRS), SDSS, DESI and 6dFGS."
 )
 CUBES = 128
 #: Half the side of each block, in millions of light years.
@@ -62,6 +66,16 @@ PRIOR = 1.0
 LEAST, MOST, COARSE = 1 / 30, 30.0, 4
 #: Patches of sky, all of one size: so many round and so many up. About 2 by 2 degrees.
 ROUND, UP = 180, 90
+#: Whose galaxies say where the sky was looked at, the deepest first: the lists, from how many
+#: millions of light years on they are counted for that, how wide the picture is blurred (the 6dF
+#: survey has few galaxies to a patch), and how far the count goes. Beyond 2 billion light years
+#: 6dF has only some hundred galaxies, many chosen for being odd.
+#: Not here: 2dFGRS. It has single fields strewn about, so patches are half looked at, and a third
+#: of its far part came out as void. 6dF looked at the same sky.
+REGIONS = ((("desi", "sdss", "gama"), 700, 1.0, 2700.0), (("6df",), 200, 2.0, 2000.0))
+#: These saw every part of the sky alike, so they count in each. A deep little field of another
+#: survey must not: it would raise what is expected in all of its region, and make it look empty.
+EVERYWHERE = ("measured", "2mrs", "6df")
 #: The Local Group's motion against the Sun's: km/s and towards which l, b
 #: (Karachentsev & Makarov 1996).
 GROUP_MOTION = (316.0, 93.0, -4.0)
@@ -152,40 +166,78 @@ def near_block(table: list[dict[str, str]]) -> tuple[np.ndarray, np.ndarray]:
     return crowding(places, expected.astype(np.float32), NEAR)
 
 
-def far_block(cosmos: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    l_deg, b_deg, ly = space.decode(cosmos)
-    mly = ly / 1e6
+def looked_at(sky: np.ndarray, taken: np.ndarray, blur: float) -> tuple[np.ndarray, np.ndarray]:
+    """Which patches a survey covered, and how well each beside the usual one, from the patch of
+    each of its galaxies. ``taken``: patches that a deeper survey answers for."""
+    size = ROUND * UP
+    count = np.bincount(sky, minlength=size).astype(float)
+    rough = even_out(count, 0.6 * blur)
+    seen = (rough > 0.4 * np.median(rough[rough > 0.3 * rough.mean()])) & ~taken
+    # why divided by the same for the patches themselves: at an edge half the neighbours are empty.
+    smooth = even_out(count * seen, 1.2 * blur)
+    return seen, smooth / np.maximum(even_out(seen.astype(float), 1.2 * blur), 1e-3)
+
+
+def far_block(
+    l_deg: np.ndarray, b_deg: np.ndarray, mly: np.ndarray, by: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
     sky = patches(l_deg, b_deg)
     size = ROUND * UP
-    count = np.bincount(sky[mly > 700], minlength=size).astype(float)
-    rough = even_out(count, 0.6)
-    seen = rough > 0.4 * np.median(rough[rough > 3])
-    # why divided by the same for the patches themselves: at an edge half the neighbours are empty.
-    smooth = even_out(count * seen, 1.2) / np.maximum(even_out(seen.astype(float), 1.2), 1e-3)
-    # Surveys that go deeper show more far galaxies for each near one. Patches alike in that
-    # share a curve.
-    deep_ = even_out(np.bincount(sky[mly > 1700], minlength=size).astype(float), 2.5)
-    mid = even_out(np.bincount(sky[(mly > 500) & (mly < 1500)], minlength=size).astype(float), 2.5)
-    depth = np.where(seen, deep_ / np.maximum(mid, 1e-3), np.nan)
-    cuts = np.nanquantile(depth, [0.2, 0.5])
-    kind = np.where(seen, np.digitize(depth, cuts), -1)
+    kinds = []  # patches that share a curve, how well each was looked at, who counts, how far
+    taken = np.zeros(size, bool)
+    for names, beyond, blur, farthest in REGIONS:
+        own = np.isin(by, [CODE[n] for n in names]) & (mly > beyond)
+        seen, smooth = looked_at(sky[own], taken, blur)
+        taken |= seen
+        groups = [seen]
+        if "desi" in names:
+            # Surveys that go deeper show more far galaxies for each near one. Patches alike in
+            # that share a curve.
+            far_, mid = (
+                even_out(np.bincount(sky[own & among], minlength=size).astype(float), 2.5)
+                for among in (mly > 1700, mly < 1500)
+            )
+            depth = np.where(seen, far_ / np.maximum(mid, 1e-3), np.nan)
+            step = np.digitize(depth, np.nanquantile(depth, [0.2, 0.5]))
+            groups = [seen & (step == k) for k in range(3)]
+        for mine in groups:
+            full = np.median(smooth[mine])
+            share = np.where(mine, np.minimum(smooth / full, 1.3), 0.0)
+            counted = np.isin(by, [CODE[n] for n in (*names, *EVERYWHERE)]) & (mly < farthest)
+            kinds.append((mine, share, counted, farthest))
     away = middles(FAR)
     x, y, w = np.meshgrid(away, away, away, indexing="ij")
     d = np.sqrt(x**2 + y**2 + w**2)
     where = patches(np.degrees(np.arctan2(y, x)), np.degrees(np.arcsin(w / d)))
     expected = np.zeros_like(d)
-    keep = np.zeros(len(mly), dtype=bool)
-    for k in range(len(cuts) + 1):
-        mine = kind == k
-        full = np.median(smooth[mine])
-        share = np.where(mine, np.minimum(smooth / full, 1.3), 0.0)
-        inside = mine[sky]
+    keep = np.zeros(len(mly), bool)
+    for mine, share, counted, farthest in kinds:
+        inside = mine[sky] & counted
         keep |= inside
-        curve = usual(mly[inside], share.sum() / size, 200.0, 2700.0)
+        curve = usual(mly[inside], share.sum() / size, 200.0, farthest)
         expected += curve(d) * share[where]
-        print("kind", k, "patches", mine.sum(), "galaxies", inside.sum())
+        edges = np.arange(200, farthest + 1, 250)
+        shell = np.histogram(mly[inside], edges)[0]
+        middle = (edges[1:] + edges[:-1]) / 2
+        due = curve(middle) * share.sum() / size * 4 * np.pi / 3 * np.diff(edges.astype(float) ** 3)
+        print(f"{mine.sum():,} patches, {inside.sum():,} galaxies; by shell beside the curve:",
+              np.round(shell / due, 2))  # fmt: skip
     places = space.direction(l_deg[keep], b_deg[keep]) * mly[keep, None]
     return crowding(places, (expected * (2 * FAR / CUBES) ** 3).astype(np.float32), FAR)
+
+
+def drawn(folder: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Longitude, latitude, distance and whose distance it is, of every galaxy in the cubes.
+    Quasars are left out: they shine from much farther, so they say little about any one place."""
+    index = json.loads((folder / "galaxies.json").read_text("utf-8"))
+    names = [n[0] for n in index["nodes"] if not n[0].startswith(index["quasar_root"])]
+    p, who = (
+        np.concatenate([np.fromfile(folder / f"{n}{ending}.bin", kind) for n in names])
+        for ending, kind in (("", POINT), (".who", WHO))
+    )
+    low, high = index["log10_ly"]
+    ly = 10 ** (low + p["d"] / 65535 * (high - low))
+    return (p["l"] + 0.5) / 65536 * 360, p["b"] / 65535 * 180 - 90, ly / 1e6, who["lists"] >> 4
 
 
 def encode(ratio: np.ndarray, trust: np.ndarray) -> bytes:
@@ -219,7 +271,7 @@ def main() -> None:
             raise SystemExit(f"2MRS has 43,533 galaxies with a speed; VizieR sent {len(rows)}")
         kept.write_text(json.dumps(rows))
     near = near_block(json.loads(kept.read_text()))
-    far = far_block(np.fromfile(args.space / "cosmos.bin", "<u2").reshape(-1, 3))
+    far = far_block(*drawn(args.space / "galaxies"))
     body = encode(*near) + encode(*far)
     (args.space / "density.bin").write_bytes(gzip.compress(body, 9, mtime=0))
     np.savez_compressed(args.cache / "density.npz", near=near, far=far)

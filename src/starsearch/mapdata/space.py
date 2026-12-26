@@ -71,8 +71,8 @@ CREDITS = [
     "Constellation figures: d3-celestial by Olaf Frohn, BSD 3-Clause licence.",
     # why written out and not taken from dust.py and density.py: density.py imports this file
     "Dust between the stars: Vergely, Lallement & Cox 2022, A&A 664, A174 (VizieR J/A+A/664/A174).",
-    "How crowded with galaxies space is: worked out here from Huchra et al. 2012 (2MRS), SDSS and "
-    "DESI.",
+    "How crowded with galaxies space is: worked out here from Huchra et al. 2012 (2MRS), SDSS, "
+    "DESI and 6dFGS.",
 ]
 
 

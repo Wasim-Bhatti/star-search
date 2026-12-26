@@ -286,6 +286,9 @@ above.
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-26** `density.py` counts anew from the cubes, each part of the sky by the survey that
+  looked at it, so the south is known too. Worth learning: a survey's own habits can pass for
+  empty space, and a test for drift with distance shows it.
 - **2026-12-26** `galaxylist.py`, `galaxytiles.py` and their tests, new: SUPPORTING (they decide
   which galaxies there are and how far). `galaxylists.py`, new: PLUMBING, it only asks and reads.
   Proposed by Claude; Wasim to confirm or raise.
