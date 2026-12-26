@@ -120,7 +120,7 @@ export function SpaceApp() {
         aria-label="The universe in three dimensions. Arrow keys turn the view, plus and minus zoom, W, A, S and D fly. Enter picks the thing in the middle, and Enter again flies there. Or use the search." />
       <canvas ref={worlds} className="space__over" aria-hidden="true" />
       <canvas ref={ink} className="space__names" aria-hidden="true" />
-      <h1 className="name space__name">Star Search</h1>
+      <header><h1 className="name space__name">Star Search</h1></header>
       {problem !== null ? (
         <div className="space__problem" role="alert">
           <p>{problem}</p>

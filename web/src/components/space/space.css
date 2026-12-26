@@ -799,15 +799,17 @@ body:has(.space) {
   }
 }
 
-/* No room for the card beside the dock: the card stands on it. */
+/* No room for the card beside the clock, or beside the dock: the card stands on it. */
+@media (max-width: 1339px) {
+  .face:has([aria-label="Time"]) .space__card {
+    bottom: 10.5rem;
+    max-height: calc(100% - var(--bar-h) - 11rem);
+  }
+}
 @media (max-width: 1179px) {
   .space__card {
     bottom: 7rem;
     max-height: calc(100% - var(--bar-h) - 7.5rem);
-  }
-  .face:has([aria-label="Time"]) .space__card {
-    bottom: 10.5rem;
-    max-height: calc(100% - var(--bar-h) - 11rem);
   }
 }
 @media (max-width: 699px) {

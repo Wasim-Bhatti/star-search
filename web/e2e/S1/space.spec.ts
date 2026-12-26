@@ -8,8 +8,11 @@ import { expect, test, type Page } from "@playwright/test";
 
 test.use({ contextOptions: { reducedMotion: "reduce" }, launchOptions: { executablePath: process.env.CHROMIUM_PATH, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
 
+const HOME = "#scene-neighbours";
+/** Opens the lower half of the card, where the finer points are. */
+const more = (page: Page) => page.getByRole("button", { name: "More about it" }).click();
 const line = (page: Page) => page.locator(".space__where");
-async function open(page: Page, code = ""): Promise<string[]> {
+async function open(page: Page, code = HOME): Promise<string[]> {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
@@ -18,13 +21,48 @@ async function open(page: Page, code = ""): Promise<string[]> {
   return errors;
 }
 
+test("a first visit begins at home, and the way to the edge starts with one press", async ({ page }) => {
+  const errors = await open(page, "");
+  await expect(page.getByRole("heading", { name: "This is home." })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Next wonder" })).toHaveCount(0); // one thing is asked at a time
+  await page.getByRole("button", { name: "Take me to the edge" }).click();
+  await expect(page.getByRole("heading", { name: "From home to the edge" })).toBeVisible();
+  await page.getByRole("button", { name: "Set off" }).click();
+  await expect(page.getByText("Stop 1 of 8")).toBeVisible();
+  await page.getByRole("button", { name: "Leave this journey" }).click();
+  await expect(page.getByRole("heading", { name: "Earth", exact: true })).toBeVisible();
+  await page.goto("/map"); // away and back
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Earth", exact: true })).toBeVisible({ timeout: 40_000 }); // greeted once
+  expect(errors).toEqual([]);
+});
+
+test("the next wonder leads outward, and the rail shows how far one has come", async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors = await open(page, "#body-Earth");
+  const card = page.locator(".space__card h2");
+  const here = page.locator(".rail__here");
+  await expect(card).toHaveText("Earth");
+  const height = (await here.boundingBox())!.y;
+  for (let i = 0; i < 4; i++) {
+    const before = (await card.textContent())!;
+    await page.getByRole("button", { name: "Next wonder" }).click();
+    await expect(card).not.toHaveText(before);
+    await expect(page.locator(".space__card:not([data-flying]) .space__find")).toBeVisible({ timeout: 20_000 });
+  }
+  expect((await here.boundingBox())!.y, "the mark has gone up").toBeLessThan(height);
+  expect(errors).toEqual([]);
+});
+
 test("draws the nearest stars, and every step of the scale", async ({ page }) => {
   test.setTimeout(120_000);
   const errors = await open(page);
+  const rail = page.getByRole("navigation", { name: "How far from home" });
   await expect(page.getByRole("heading", { name: "The nearest stars" })).toBeVisible();
-  for (const [button, heading, far] of [["Planets", "The Solar System", "times as far from the Sun"], ["Milky Way", "The Milky Way", "light years"], ["Galaxies", "Our nearest galaxies", "million"], ["Cosmic web", "The cosmic web", "billion"], ["Deep field", "The deep field", "through the telescope"], ["Everything", "Everything we can see", "billion"]] as const) {
-    await page.getByRole("button", { name: button, exact: true }).click();
+  for (const [button, heading, far] of [["Planets", "The Solar System", "times as far from the Sun"], ["Milky Way", "The Milky Way", "light years"], ["Galaxies", "Our nearest galaxies", "million"], ["Cosmic web", "The cosmic web", "billion"], ["Everything", "Everything we can see", "billion"]] as const) {
+    await rail.getByRole("button", { name: button, exact: true }).click();
     await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+    await expect(rail.getByRole("button", { name: button, exact: true })).toHaveAttribute("aria-current", "location");
     await expect(line(page)).toContainText(far);
     await page.waitForLoadState("networkidle");
     const shot = await page.locator(".space__picture").screenshot();
@@ -36,11 +74,11 @@ test("draws the nearest stars, and every step of the scale", async ({ page }) =>
 test("goes to a planet, looks at the sky from there, and steps back", async ({ page }) => {
   const errors = await open(page, "#body-Saturn");
   await expect(page.getByRole("heading", { name: "Saturn" })).toBeVisible();
-  await page.getByRole("button", { name: "Look at the sky from here" }).click();
+  await page.getByRole("button", { name: "See the sky from here" }).click();
   await expect(page.getByText("Each star is where you would see it from here")).toBeVisible();
   await page.getByRole("button", { name: "Step back" }).click();
-  await expect(page.getByRole("button", { name: "Look at the sky from here" })).toBeVisible();
-  await page.getByRole("button", { name: "Home" }).click();
+  await expect(page.getByRole("button", { name: "See the sky from here" })).toBeVisible();
+  await page.getByRole("button", { name: "Earth", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Earth" })).toBeVisible();
   await expect(page).toHaveURL(/#body-Earth$/);
   expect(errors).toEqual([]);
@@ -62,13 +100,19 @@ test("every journey runs to its last stop", async ({ page }) => {
   test.setTimeout(180_000);
   const errors = await open(page);
   for (const [name, stops] of [["From home to the edge", 8], ["The lives of stars", 5], ["Other people's skies", 4]] as const) {
-    await page.getByRole("button", { name: "Journeys" }).click();
-    await page.getByRole("button", { name }).click();
+    await page.getByRole("button", { name: "Atlas" }).click();
+    await page.getByRole("tab", { name: "Journeys" }).click();
+    await page.getByRole("dialog").getByRole("button", { name }).click();
+    await expect(page.getByRole("heading", { name })).toBeVisible();
+    await page.getByRole("button", { name: "Set off" }).click();
     for (let i = 1; i <= stops; i++) {
-      await expect(page.getByText(`stop ${i} of ${stops}`)).toBeVisible();
+      await expect(page.getByText(`Stop ${i} of ${stops}`)).toBeVisible();
       if (i < stops) await page.getByRole("button", { name: "Next" }).click();
     }
+    await page.getByRole("button", { name: "Finish" }).click();
+    await expect(page.getByRole("heading", { name })).toBeVisible(); // the end has a page of its own
     await page.getByRole("button", { name: "Explore from here" }).click();
+    await expect(page.locator(".space__card")).toBeVisible();
   }
   expect(errors).toEqual([]);
 });
@@ -79,7 +123,8 @@ test("search finds a star, and Science opens its full record", async ({ page }) 
   await box.fill("Algol");
   await page.getByRole("option").first().click();
   await expect(page.getByRole("heading", { name: "Algol" })).toBeVisible();
-  await page.getByRole("button", { name: "Science" }).click();
+  await more(page);
+  await page.getByRole("button", { name: "All its numbers" }).click();
   await expect(page.locator(".star-panel table").first()).toBeVisible();
   await expect(page.locator(".star-panel")).toContainText("light years");
 });
@@ -90,9 +135,9 @@ test("somebody who types before the page has loaded still gets an answer", async
   await expect(page.getByRole("option").first()).toContainText("Algol", { timeout: 30_000 });
 });
 
-test("a made-up address opens the ordinary view", async ({ page }) => {
+test("a made-up address opens at home", async ({ page }) => {
   const errors = await open(page, "#star-<script>alert(1)</script>-99");
-  await expect(page.getByRole("heading", { name: "The nearest stars" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "This is home." })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -108,17 +153,36 @@ test("a browser with no WebGL is told so and given the flat map", async ({ page 
 for (const [width, height] of [[1280, 800], [390, 844], [320, 640]] as const)
   test(`fits ${width} pixels and passes the accessibility check`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await open(page, "#sun");
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    expect(violations.map((v) => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
+    const check = async (what: string) => {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), what).toBe(true);
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.map((v) => `${what}: ${v.id}: ${v.nodes[0].html}`)).toEqual([]);
+    };
+    await open(page, "");
+    await check("the welcome");
+    await page.getByRole("button", { name: "Take me to the edge" }).click();
+    await page.getByRole("button", { name: "Set off" }).click();
+    await check("a journey");
+    await page.getByRole("button", { name: "Leave this journey" }).click();
+    await check("the card");
+    await more(page);
+    await check("the open card");
   });
 
-test("showing the last step on a phone slides the row of steps and not the page", async ({ page }) => {
+test("every step of the rail is on a phone's screen and big enough for a thumb", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  await open(page, "#scene-deep");
-  const chosen = page.getByRole("button", { name: "Deep field" });
-  await expect(chosen).toHaveAttribute("aria-pressed", "true");
+  await open(page, "#scene-all");
+  const steps = page.getByRole("navigation", { name: "How far from home" }).getByRole("button");
+  await expect(steps).toHaveCount(8);
+  for (const step of await steps.all()) {
+    const at = (await step.boundingBox())!;
+    expect(at.x).toBeGreaterThanOrEqual(0);
+    expect(at.x + at.width).toBeLessThanOrEqual(360);
+    expect(at.height).toBeGreaterThanOrEqual(44);
+    expect(at.width).toBeGreaterThanOrEqual(40);
+  }
+  const chosen = steps.last();
+  await expect(chosen).toHaveAttribute("aria-current", "location");
   const box = (await chosen.boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(360);
@@ -146,7 +210,9 @@ test("a world opens to show its layers, and shuts", async ({ page }) => {
   await page.getByRole("button", { name: "Look inside" }).click();
   await expect(page.getByRole("heading", { name: "Inside Earth" })).toBeVisible();
   await expect(page.locator(".space__layers li")).toHaveCount(5);
-  await page.getByRole("button", { name: "Science" }).click();
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("button", { name: "Science view" }).click();
+  await page.keyboard.press("Escape");
   await expect(page.locator(".space__layers")).toContainText("1,220 km from the middle to its top");
   await page.getByRole("button", { name: "Close it" }).click();
   await expect(page.getByRole("heading", { name: "Earth", exact: true })).toBeVisible();
@@ -156,12 +222,15 @@ test("a world opens to show its layers, and shuts", async ({ page }) => {
 test("the deep field is flown through, and a galaxy in it can be picked", async ({ page }) => {
   const errors = await open(page, "#scene-deep");
   await expect(page.getByRole("heading", { name: "The deep field" })).toBeVisible();
+  await expect(line(page)).toContainText("through the telescope");
   await page.waitForLoadState("networkidle");
+  expect((await page.locator(".space__picture").screenshot()).length, "the picture is not blank").toBeGreaterThan(20_000);
   await page.locator(".space__picture").focus();
   for (let i = 0; i < 12; i++) await page.keyboard.press("+");
   await expect(line(page)).toContainText(/billion light years/);
   await page.keyboard.press("Enter");
   await expect(page.locator(".space__card h2")).toHaveText(/^Galaxy \d+$/);
+  await more(page);
   await expect(page.locator(".space__card")).toContainText("billion years ago");
   expect(errors).toEqual([]);
 });
@@ -188,6 +257,7 @@ test("the star goes along between the 3D view and the flat map, and old links st
   await page.getByRole("option").first().click();
   await expect(page).toHaveURL(/\/#star-\d+$/);
   const star = page.url().split("-").at(-1)!;
+  await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("link", { name: "See it in 2D" }).click();
   await expect(page).toHaveURL(new RegExp(`/map#.*star=${star}`));
   await expect(page.getByRole("heading", { name: "Algol" }).first()).toBeVisible({ timeout: 20_000 });
@@ -200,8 +270,9 @@ test("the star goes along between the 3D view and the flat map, and old links st
 
 test("what is locked stays locked, wherever the pointer is while the wheel turns", async ({ page }) => {
   const errors = await open(page, "#body-Mars");
-  const lock = page.locator(".space__aids");
-  await expect(lock).toContainText("Locked on Mars");
+  const lost = page.getByRole("button", { name: "Lock on Mars again" }); // there only when the hold is lost
+  await expect(page.locator(".space__card h2")).toHaveText("Mars");
+  await expect(lost).toHaveCount(0);
   const start = await line(page).textContent();
   const wheel = async (times: number, by: number, x: number, y: number) => {
     await page.mouse.move(x, y);
@@ -211,7 +282,7 @@ test("what is locked stays locked, wherever the pointer is while the wheel turns
   for (const [x, y] of [[450, 120], [1150, 520], [640, 400]]) await wheel(12, 90, x, y);
   await expect(line(page)).not.toHaveText(start!); // far out
   for (const [x, y] of [[900, 150], [430, 300], [1100, 500]]) await wheel(12, -90, x, y);
-  await expect(lock).toContainText("Locked on Mars");
+  await expect(lost).toHaveCount(0);
   await expect(page.locator(".space__card h2")).toHaveText("Mars");
   await expect(line(page)).toHaveText(start!);
   // Sliding the view lets go, and one press takes hold again.
@@ -219,13 +290,14 @@ test("what is locked stays locked, wherever the pointer is while the wheel turns
   await page.mouse.down({ button: "right" });
   await page.mouse.move(820, 420, { steps: 4 });
   await page.mouse.up({ button: "right" });
-  await page.getByRole("button", { name: "Lock on Mars again" }).click();
-  await expect(lock).toContainText("Locked on Mars");
+  await lost.click();
+  await expect(lost).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
 test("the clock runs, stops, goes to any day and comes back to now", async ({ page }) => {
   const errors = await open(page, "#scene-solar");
+  await page.getByRole("button", { name: /^Time:/ }).click();
   const time = page.getByRole("group", { name: "Time" });
   const day = time.getByLabel("Day");
   const today = await day.inputValue();
@@ -250,6 +322,7 @@ test("the card and the clock never cover each other, whatever the width", async 
     await page.goto("/map"); // away and back, so that each width is opened afresh
     await page.goto("/#body-Earth");
     const clock = page.getByRole("group", { name: "Time" });
+    await page.getByRole("button", { name: /^Time:/ }).click();
     await expect(clock).toBeVisible();
     await expect(async () => {
       const [a, b] = [(await page.locator(".space__card").boundingBox())!, (await clock.boundingBox())!];

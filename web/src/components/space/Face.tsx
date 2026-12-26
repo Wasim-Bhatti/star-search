@@ -185,9 +185,13 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
   const tabs = (plain: boolean) => (guide !== null && world !== null && report !== null && shown !== null && layers === null && !near && !report.standing
     ? <guide.CardTabs plain={plain} world={world} target={shown} title={title ?? ""} go={hop} report={report} /> : null);
 
+  // The wheel turns the view also where a word or a button happens to lie over it. What scrolls by itself keeps its wheel.
+  const wheel = (e: React.WheelEvent) => {
+    if ((e.target as Element).closest(".space__card, .star-panel, [popover]") === null) canvas.current?.dispatchEvent(new WheelEvent("wheel", e.nativeEvent));
+  };
   return (
-    <div className="face" data-panel={showPanel ? "open" : "closed"} data-voyage={trip !== null || undefined} style={aura === null ? undefined : { "--aura": aura } as React.CSSProperties}>
-      <header className="space__top">
+    <div className="face" onWheel={wheel} data-panel={showPanel ? "open" : "closed"} data-voyage={trip !== null || undefined} style={aura === null ? undefined : { "--aura": aura } as React.CSSProperties}>
+      <div className="space__top">
         <div className="search" role="search">
           <RoundButton className="search__open" label="Find something" {...opens("search-field")}><Icon name="search" /></RoundButton>
           <div id="search-field" className="search__field" {...popover}
@@ -207,7 +211,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
           </div>
         </nav>
         <div id="own-table" className="space__own" {...popover}><OwnTable universe={universe} dropped={dropped} onOpened={setOwn} /></div>
-      </header>
+      </div>
 
       {trip !== null ? (
         <Voyage journey={trip.journey} at={trip.at} flying={report?.flying === true} onStep={(at) => visit(trip.journey, at)} onLeave={() => setTrip(null)} onOthers={() => { setTrip(null); openAtlas("journeys"); }} />
