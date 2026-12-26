@@ -10,16 +10,18 @@
 //   tiles means the stars of the first list alone.
 import type { Source } from "../data";
 import { ARMS, armRadius, KLY_PER_KPC } from "./arms";
-import { dustAt, loadDust } from "./dust";
+import { dimming, dustAt, loadDust, TAPS } from "./dust";
 import { length, type Vec3 } from "./frame";
 import { MILKY_WAY } from "./gl/backdrop";
-import { Crowd, inSight } from "./gl/crowd";
+import { Crowd, Dusty, Follower, inSight, limitFor } from "./gl/crowd";
 import type { GL, Target } from "./gl/kit";
 import { Milky } from "./gl/milky";
 import { USUAL, type Exposure, type PointView } from "./gl/points";
 import { Steady } from "./gl/steady";
+import type { Helper } from "./helper";
+import type { Finder } from "./pointing";
 import { sunsOf } from "./starlook";
-import { faintest, gapTo, Shelf, type About, type Tile } from "./startiles";
+import { faintest, Shelf, type About, type Tile } from "./startiles";
 
 /** A star of the tiles: which cube, and which one in it. */
 export type FarRow = { readonly key: string; readonly row: number };
@@ -57,9 +59,6 @@ export function adaptTo(steps: ArrayLike<number>, most: number): Adapted {
   if (lit(STEEP, 0) <= most) return { power: least(USUAL, STEEP, (x) => lit(x, 0) <= most), dim: 0 };
   return { power: STEEP, dim: least(0, BRIGHTER, (x) => lit(STEEP, x) <= most) };
 }
-/** The magnitude a star seems to have from the eye when it sends this much light under this exposure. */
-const limitFor = (e: Exposure, light: number): number => 4.83 - 2.5 * Math.log10((light * 32.6156 ** 2) / (e.gain * e.reach ** 2));
-
 /** How many stars there are in a place, counted against the Sun's surroundings: two discs and the bar (Juric and others 2008, ApJ 673, 864). */
 export function starsAgainstHome(p: Vec3): number {
   const at = (x: number, y: number, z: number): number => {
@@ -94,40 +93,55 @@ export class Galactic {
   private readonly small: boolean;
   private readonly onReady: () => void;
   private readonly onStars: () => void;
-  private crowd: Crowd | null = null;
-  shelf: Shelf | null = null;
+  private stars: Follower | null = null;
+  private readonly dusty: Dusty;
+  get shelf(): Shelf | null {
+    return this.stars?.shelf ?? null;
+  }
   dust: Uint8Array | null = null;
-  private asked: { eye: Vec3; limit: number; slack: number } | null = null;
 
   /** `onReady` is called when something came that changes the picture at once, `onStars` for each cube of stars: there can be hundreds. */
-  constructor(gl: GL, noise: WebGLTexture, small: boolean, source: Source, onReady: () => void, onStars: () => void) {
+  constructor(gl: GL, noise: WebGLTexture, small: boolean, source: Source, helper: Helper, onReady: () => void, onStars: () => void) {
     this.milky = new Milky(gl, noise, small ? 1024 : 1536);
     this.steady = new Steady(gl);
+    this.dusty = new Dusty(gl);
     this.small = small;
     this.onReady = onReady;
     this.onStars = onStars;
-    void this.bring(gl, source);
+    void this.bring(gl, source, helper);
   }
-  private async bring(gl: GL, source: Source): Promise<void> {
+  private async bring(gl: GL, source: Source, helper: Helper): Promise<void> {
     const dust = loadDust(source).then((map) => {
       this.dust = map;
+      void helper.ask("dust", map);
       const texture = this.milky.setDust(map);
       this.steady.rest();
       this.onReady();
-      return { map, texture };
+      return texture;
     });
+    // The dust before the stars of a cube that came before the map of dust.
+    const dim = async (tile: Tile): Promise<void> => {
+      const dims = await helper.ask("dims", tile.places);
+      if (dims !== null) crowd.dim(tile.node.key, dims);
+    };
     const room = this.small ? 90 : 300;
-    const tiles = Shelf.open(source, room, (tile, gone) => {
-      if (gone !== null) this.crowd?.drop(gone);
-      if (tile !== null) this.crowd?.add(tile);
+    const crowd = new Crowd(gl, room, true);
+    const tiles = Shelf.open(source, room, (file) => helper.ask("cube", { file, stars: true }), (tile, gone) => {
+      if (gone !== null) crowd.drop(gone);
+      if (tile !== null) {
+        crowd.add(tile);
+        if (tile.dims === null && this.dust !== null) void dim(tile);
+      }
       this.onStars();
     }).then((shelf) => {
-      this.crowd = new Crowd(gl, room);
-      this.shelf = shelf;
+      this.stars = new Follower(shelf, crowd);
       this.onReady();
     });
     await tiles.catch((e: unknown) => console.warn("the far stars are not here", e));
-    await dust.then(({ map, texture }) => this.crowd?.setDust(map, texture)).catch((e: unknown) => console.warn("the measured dust is not here", e));
+    await dust.then(async (texture) => {
+      await Promise.all(Array.from(this.shelf?.held.values() ?? [], (tile) => (tile.dims === null ? dim(tile) : null)));
+      this.dusty.dust = texture;
+    }).catch((e: unknown) => console.warn("the measured dust is not here", e));
     this.onReady();
   }
 
@@ -150,27 +164,21 @@ export class Galactic {
     this.steady.rest();
   }
 
-  /** The stars of the tiles. `e` is the exposure they share with the stars of the first list. */
-  drawStars(v: PointView, e: Exposure, skip: FarRow | null): void {
-    if (this.crowd === null || this.shelf === null) return;
+  /** True when the last picture had no time to pick out all stars that can be seen from there, and the next one goes on with it. */
+  late = false;
+  /** The stars of the tiles. `e` is the exposure they share with the stars of the first list, `ms` how long the picking out may take. */
+  drawStars(v: PointView, e: Exposure, skip: FarRow | null, ms: number): void {
+    if (this.stars === null) return;
     const { eye } = v.look;
-    const limit = limitFor(e, LEAST ** (USUAL / (e.power ?? USUAL)));
-    const was = this.asked;
-    const slack = 0.05 * e.reach;
-    if (was === null || Math.abs(was.limit - limit) > 0.25 || Math.hypot(eye[0] - was.eye[0], eye[1] - was.eye[1], eye[2] - was.eye[2]) > Math.min(slack, was.slack)) {
-      this.asked = { eye: [...eye], limit, slack };
-      this.shelf.look(eye, limit);
-      this.crowd.stale = true;
-    }
-    const now = this.asked!;
-    if (this.crowd.stale) this.crowd.sift(now.eye, now.limit + 0.25, now.slack);
-    this.crowd.draw(v, e, skip);
+    const limit = limitFor(e, LEAST ** (USUAL / (e.power ?? USUAL)), 4.83);
+    this.late = this.stars.follow(eye, limit, 0.05 * e.reach, ms);
+    this.stars.crowd.draw(v, e, this.dusty.dressed(eye), skip);
   }
   /** How the eye adapts to the stars in this picture, if they may light `most` pixels of the page. */
   adapt(v: PointView, e: Exposure, most: number): Adapted {
     if (this.shelf === null) return { power: USUAL, dim: 0 };
     const { eye } = v.look;
-    const full = limitFor(e, 1);
+    const full = limitFor(e, 1, 4.83);
     // How many stars there are in each step of one magnitude, from some that are brighter than full strength down.
     const steps = new Float64Array(STEPS);
     for (const tile of this.shelf.held.values()) {
@@ -188,23 +196,15 @@ export class Galactic {
     return adaptTo(steps, most);
   }
   get drawn(): number {
-    return this.crowd?.drawn ?? 0;
+    return this.stars?.crowd.drawn ?? 0;
   }
 
-  /** Every star of the tiles that a pointer could mean: where it is and how much light it sends here, for the brightest of each cube. */
-  offer(v: { readonly eye: Vec3 }, reach: number, tell: (at: Vec3, light: number, star: FarRow) => void): void {
-    if (this.shelf === null) return;
-    const { eye } = v;
-    for (const [key, tile] of this.shelf.held) {
-      // Only stars about as bright as those that get a name: pointing at faint specks would be a lottery.
-      const n = tile.upTo(4.83 - 2.5 * Math.log10((0.02 * Math.max(gapTo(tile.node, eye), 1) ** 2) / reach ** 2));
-      const { places } = tile;
-      for (let i = 0; i < n; i++) {
-        const [x, y, z] = [places[3 * i], places[3 * i + 1], places[3 * i + 2]];
-        const light = (sunsOf(tile.mag(i)) * reach * reach) / ((x - eye[0]) ** 2 + (y - eye[1]) ** 2 + (z - eye[2]) ** 2);
-        if (light > 0.02) tell([x, y, z], light, { key, row: i });
-      }
-    }
+  /** Offers the stars of the tiles that the pointer could mean (pointing.ts), as this exposure shows them. Dust that hides one from the eye hides it from the pointer. */
+  offer<T>(finder: Finder<T>, eye: Vec3, exposure: Exposure, make: (star: FarRow) => T): void {
+    const { dust } = this;
+    const away = Math.max(0, Math.min(1, (length(eye) - 2) / 8)); // as in crowd.ts
+    const left = (_: number, at: Vec3): number => (dust === null || away === 0 ? 1 : 10 ** (-0.4 * away * (dimming(dust, eye, at, TAPS) - dimming(dust, [0, 0, 0], at, TAPS))));
+    this.stars?.offer(finder, eye, exposure, sunsOf, { left }, (row, { node }) => make({ key: node.key, row }));
   }
   tile(key: string): Tile | null {
     return this.shelf?.held.get(key) ?? null;
@@ -215,18 +215,7 @@ export class Galactic {
 
   /** The nearest star of the tiles, in light years; Infinity when none is held. */
   nearest(eye: Vec3): number {
-    let best = Infinity;
-    for (const tile of this.shelf?.held.values() ?? []) {
-      if (gapTo(tile.node, eye) >= best) continue;
-      const { places } = tile;
-      let least = best * best;
-      for (let i = 0; i < places.length; i += 3) {
-        const d = (places[i] - eye[0]) ** 2 + (places[i + 1] - eye[1]) ** 2 + (places[i + 2] - eye[2]) ** 2;
-        if (d < least) least = d;
-      }
-      best = Math.sqrt(least);
-    }
-    return best;
+    return this.stars?.nearest(eye) ?? Infinity;
   }
   /** How many stars there are here beside the Sun's surroundings, by the smooth law. */
   crowded(eye: Vec3): number {

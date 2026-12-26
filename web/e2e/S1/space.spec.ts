@@ -154,6 +154,14 @@ test("an answer in the search stays while more names arrive", async ({ page }) =
   expect(await page.evaluate(() => document.body.dataset.gone)).toBeUndefined();
 });
 
+test("the measuring page waits for a press, and says that nothing is sent", async ({ page }) => {
+  await page.goto("/#measure");
+  const panel = page.getByRole("region", { name: "Measure this computer" });
+  await expect(panel).toContainText("Nothing is sent.");
+  await panel.getByRole("button", { name: "Measure" }).click();
+  await expect(panel.getByRole("status")).toContainText("1 of 11: The Earth");
+});
+
 test("a made-up address opens at home", async ({ page }) => {
   const errors = await open(page, "#star-<script>alert(1)</script>-99");
   await expect(page.getByRole("heading", { name: "This is home." })).toBeVisible();

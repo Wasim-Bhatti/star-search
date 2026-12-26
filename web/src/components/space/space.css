@@ -1080,3 +1080,31 @@ body:has(.space) {
     }
   }
 }
+
+/* The panel of the measuring page (lib/space/measure.ts), at the address #measure. */
+.measure {
+  position: fixed;
+  z-index: var(--z-bars);
+  top: 5rem;
+  left: 50%;
+  width: min(40rem, 100vw - 2 * var(--gutter));
+  padding: 1rem;
+  transform: translateX(-50%);
+  background: var(--ground);
+  border: var(--hairline) solid var(--line);
+}
+.measure p {
+  margin: 0 0 0.75rem;
+}
+.measure textarea {
+  display: block;
+  width: 100%;
+  margin: 0.75rem 0;
+  background: var(--ground);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--size-small);
+}
+.measure [hidden] {
+  display: none;
+}

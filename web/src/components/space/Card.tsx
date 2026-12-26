@@ -11,11 +11,12 @@
 //   neighbours and the sources.
 import { WebKey } from "./Crowd";
 import { lazy, Suspense, useState } from "react";
+import { formatLy } from "../../lib/render";
+import { length } from "../../lib/space/frame";
 import { sameTarget, type Report, type Target } from "../../lib/space/engine";
 import type { Stories } from "../../lib/space/stories";
 import { ours } from "../../lib/guide/progress";
 import { Icon, PillButton, RoundButton } from "../frame";
-import { toCode } from "./address";
 import type { Card as Words, insideCard } from "./facts";
 import type { Ready } from "./look";
 import type { Opened } from "./OwnTable";
@@ -69,7 +70,7 @@ export function Card({ ready, report, shown, card, layers, list, stories, counte
       <RoundButton className="space__shut" label="Close" onClick={onClose}><Icon name="close" /></RoundButton>
       {report.choices.length > 1 && picked !== null ? (
         <div className="space__which" role="group" aria-label="Which one did you mean?">
-          {report.choices.map((t) => <button key={toCode(t, ready.stars)} type="button" aria-pressed={sameTarget(t, picked)} onClick={() => u.pick(t, report.choices)}>{u.nameOf(t) || "A galaxy"}</button>)}
+          {report.choices.map((t) => <button key={JSON.stringify(t)} type="button" aria-pressed={sameTarget(t, picked)} onClick={() => u.pick(t, report.choices)}>{u.nameOf(t) || "A galaxy"}{t.kind === "galaxy" ? `, ${formatLy(Number(length(u.placeOf(t)).toPrecision(2)))} light years` : ""}</button>)}
         </div>
       ) : null}
       <h2>{layers?.title ?? card.title}</h2>

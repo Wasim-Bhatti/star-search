@@ -4,11 +4,16 @@
 // something a stranger can write, so reading it accepts only our own short codes: a word from a
 // fixed list, whole numbers of at most nine digits, and only things that are really there.
 import type { Catalogue, Planets } from "../../lib/data";
+import type { Listed } from "../../lib/space/galaxytiles";
 import { SCENES3, type NamedLayer3, type SceneId, type Target } from "../../lib/space/engine";
 import { bodyNamed } from "../../lib/space/worlds";
 
-/** A short code for the address: "star-32349", "body-Saturn", "scene-web". */
-export function toCode(t: Target, stars: Catalogue): string {
+/** The surveys that number the far galaxies, by the short names in our files. */
+const SURVEYS: readonly string[] = ["pgc", "desi", "sdss", "2mrs", "gama", "6df", "2df", "quaia", "hizoa", "milliquas"];
+const code = ({ list, number, way }: Listed): string => `${list}-${number}${way === undefined ? "" : `-${way}`}`;
+
+/** A short code for the address: "star-32349", "body-Saturn", "scene-web". `listed` gives the number of a far galaxy, or null before that is here. */
+export function toCode(t: Target, stars: Catalogue, listed: (t: Target) => Listed | null = () => null): string {
   switch (t.kind) {
     case "sun": return "sun";
     case "body": return `body-${t.name}`;
@@ -18,7 +23,12 @@ export function toCode(t: Target, stars: Catalogue): string {
     case "world": return `host-${t.host}-${t.index}`;
     case "planet": return `star-${stars.column("star_id")[t.row]}-${t.index}`;
     case "deep": return `${t.layer}-${t.index}`;
-    case "pgc": return `pgc-${t.pgc}`;
+    case "listed": return code(t);
+    case "galaxy": {
+      // why not its row: that moves when the files are made anew, and the link would then show another galaxy
+      const known = listed(t);
+      return known === null ? "scene-web" : code(known);
+    }
     case "mark": return `mark-${t.index}`;
     case "nebula": return `nebula-${t.index}`;
     case "void": return `void-${t.index}`;
@@ -35,7 +45,11 @@ export function fromCode(code: string, stars: Catalogue, marks: number, planets:
   if (kind === "scene" && Object.hasOwn(SCENES3, a ?? "")) return { kind: "scene", id: a as SceneId };
   if (kind === "nebula" && n >= 0 && n < 5000) return { kind: "nebula", index: n }; // the list comes later, and then says no to what is not in it
   if (kind === "void" && n >= 0 && n < 5000) return { kind: "void", index: n }; // the same
-  if (kind === "pgc" && n > 0) return { kind: "pgc", pgc: n }; // the same
+  if (SURVEYS.includes(kind) && /^[1-9]\d{0,19}$/.test(a ?? "")) {
+    // why text: these numbers can be longer than a JavaScript number holds. The way is only compared with our own list of cubes, never made into the name of a file.
+    if (kind === "pgc") return { kind: "listed", list: kind, number: a };
+    return /^[rq][0-7]{1,12}$/.test(b ?? "") ? { kind: "listed", list: kind, number: a, way: b } : null;
+  }
   if (kind === "mark" && n >= 0 && n < marks) return { kind: "mark", index: n };
   if ((kind === "galaxies" || kind === "clusters" || kind === "globulars") && n >= 0 && n < count(kind)) return { kind: "deep", layer: kind, index: n };
   if (kind === "far" && /^r[0-7]{0,12}$/.test(a ?? "") && /^\d{1,4}$/.test(b ?? "")) return { kind: "far", key: a, row: Number(b) }; // its cube comes later, and then says no to what is not in it

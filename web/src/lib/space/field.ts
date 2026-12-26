@@ -77,11 +77,21 @@ export function fieldPlace(f: Field, i: number, stretch: number): { at: Vec3; ra
   return { at: plus(scaled(info.ahead, ly), across), radius: (Math.max(rows[o + 4], rows[o + 5]) / info.size) * k };
 }
 
-/** How many years ago the light set out that now reaches us from so far away. */
-export function lightTook(info: FieldInfo, ly: number): number {
-  const { tookLy: x, tookYears: y } = info;
-  let i = 1;
-  while (i < x.length - 1 && x[i] < ly) i++;
-  const t = Math.min(1, (ly - x[i - 1]) / (x[i] - x[i - 1]));
-  return y[i - 1] + t * (y[i] - y[i - 1]);
+/** Planck's measured universe (2018, the one our distances are worked out with): how fast space stretches, and its shares of matter and of light. */
+const STRETCHING = 67.66 / 299_792.458 / 3.2615638e6;
+const [MATTER, LIGHT] = [0.30966, 9.2e-5];
+/**
+ * How many years the light was on its way from something that is `ly` away today. Space stretched meanwhile, so it is less than the distance:
+ * a step that is long today was as much shorter then as space was smaller. We walk the way back and add up the steps as the light met them.
+ */
+export function lightTook(ly: number): number {
+  const step = ly / 256;
+  const shrink = (a: number) => STRETCHING * Math.sqrt(MATTER * a + (1 - MATTER - LIGHT) * a ** 4 + LIGHT) * step;
+  let [size, years] = [1, 0];
+  for (let i = 0; i < 256; i++) {
+    const middle = size - shrink(size) / 2;
+    years += middle * step;
+    size -= shrink(middle);
+  }
+  return years;
 }

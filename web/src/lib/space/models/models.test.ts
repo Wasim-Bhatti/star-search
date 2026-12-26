@@ -14,7 +14,9 @@ import type { Vec3 } from "../frame";
 import { KM_PER_LY } from "../worlds";
 import { BEND } from "../gl/hole";
 import { galaxyRecipe, guessType, holeRadiusLy } from "./recipe";
-import { fillGaps, squint } from "./show";
+import { fillGaps } from "./gaps";
+import { nextHeroes, squint, type GalaxyModel, type Hero } from "./show";
+import { drawnWidth } from "../gl/discs";
 
 const even = (n: number): number => (n * 0.618034) % 1;
 
@@ -114,4 +116,41 @@ it("the eye's place is exact beside a black hole in another galaxy", () => {
   const pilot = new Pilot({ pose: { focus: at, dist, yaw: 0.6, pitch: 0.2, basis: basisFor([0, 0, 1]) }, radius: 0, floor: dist / 10 });
   const v = pilot.from(at);
   expect(Math.hypot(...v) / dist).toBeCloseTo(1, 9);
+});
+
+describe("how wide a galaxy is drawn", () => {
+  it("never shrinks as you come nearer, and is true from a million light years on", () => {
+    let last = 0;
+    for (let far = 1e10; far > 1e5; far *= 0.99) {
+      const angle = drawnWidth(far, far) / far;
+      expect(angle, `${far}`).toBeGreaterThan(last);
+      last = angle;
+    }
+    expect(drawnWidth(999_999, 999_999)).toBe(1);
+    expect(drawnWidth(5e7, 1e5), "from beside a galaxy all are as wide as they are").toBe(1);
+  });
+});
+
+describe("models that come and go", () => {
+  const model = (index: number, radiusLy: number): GalaxyModel => ({ index, radiusLy, at: [0, 0, 0] }) as unknown as GalaxyModel;
+  const [a, b, c, d] = [1, 2, 3, 4].map((i) => model(i, 40_000 + i));
+  it("grow and fade by the clock, never more than three at once, and never by a leap", () => {
+    let heroes: readonly Hero[] = [];
+    const share = (m: GalaxyModel): number => heroes.find((h) => h.model === m)?.share ?? 0;
+    for (let i = 0; i < 120; i++) {
+      const before = [a, b, c, d].map(share);
+      // The four take turns, as in a crowd that one flies through.
+      const wanted = i < 40 ? [a, b, c] : i < 45 ? [a, b, d] : i < 50 ? [a, b, c] : [d, b, c];
+      heroes = nextHeroes(heroes, wanted, () => 1e6, 1500 * 2, 1e6, 1 / 60);
+      expect(heroes.length).toBeLessThanOrEqual(3);
+      [a, b, c, d].forEach((m, k) => expect(Math.abs(share(m) - before[k])).toBeLessThan(0.1));
+    }
+    expect([a, b, c, d].map((m) => share(m) > 0)).toEqual([false, true, true, true]);
+  });
+  it("are as wide as this picture asks and not the last one", () => {
+    const far = nextHeroes([], [a], () => 2e6, 1000, 2e6, 0);
+    const near = nextHeroes(far, [a], () => 1.9e6, 1000, 1.9e6, 1 / 60);
+    expect(near[0].radiusLy / 1.9e6).toBeGreaterThan(far[0].radiusLy / 2e6);
+    expect(far[0].grown).toBe(1); // no time passes, so nothing fades
+  });
 });

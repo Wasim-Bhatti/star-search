@@ -17,7 +17,7 @@ import { bodyNamed, bodyPlace, EARTH_RADIUS_LY, KM_PER_LY, orbitLy } from "../..
 import { orbitOf, warmthOf } from "../../lib/space/systems";
 import { LY_PER_AU } from "../../lib/space/planets";
 import { cloudCard } from "./cloudcard";
-import { bodyCard, fieldCard, galaxyCard, insideCard, planetCard, SCENE_WORDS, starCard, SUN_CARD, type Card, clusterCard, holeCard, sleeperCard } from "./facts";
+import { bodyCard, fieldCard, galaxyCard, insideCard, planetCard, farGalaxyCard, SCENE_WORDS, starCard, SUN_CARD, type Card, clusterCard, holeCard, sleeperCard } from "./facts";
 import type { Stop } from "./journeys";
 
 export type Ready = { readonly universe: Universe; readonly stars: Catalogue; readonly space: Space; readonly planets: Planets | null; readonly source: Source };
@@ -97,10 +97,10 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
     if (t.layer === "galaxies") return galaxyCard(name, u.galaxyType(t.index), u.galaxyRadius(t.index), ly, u.faceOf(t));
     return clusterCard(name, t.layer === "globulars", ly, u.clusterNumbers(t.layer, t.index));
   }
-  if (t.kind === "pgc") {
-    const g = u.outerFacts(t.pgc);
-    if (g === null) return { title: `PGC ${t.pgc}`, what: "Looking up where it is…", lines: [], honest: "" };
-    return galaxyCard(`PGC ${t.pgc}`, g.kind, g.radiusLy, g.ly, u.faceOf(t));
+  if (t.kind === "listed") return { title: u.nameOf(t), what: u.lookUp(t) === null ? "This number is not on our map. The galaxy may be there under its name: try the search." : "Looking up where it is…", lines: [], honest: "" };
+  if (t.kind === "galaxy") {
+    const g = u.galaxyFacts(t);
+    return g === null ? { title: u.nameOf(t), what: "Looking up where it is…", lines: [], honest: "" } : farGalaxyCard(u.nameOf(t), g, u.faceOf(t));
   }
   if (t.kind === "far") {
     const n = u.farNumbers(t);

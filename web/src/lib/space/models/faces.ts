@@ -24,12 +24,14 @@ export type Question = keyof typeof QUESTIONS;
 const ORDER = Object.keys(QUESTIONS) as Question[];
 /** The answer to each question, counted from 1 in the order above, with the share of people who would give it, in percent. A question without a sure answer is left out. */
 export type Face = {
-  readonly [q in Question]?: { readonly answer: number; readonly sure: number };
+  readonly [q in Question]?: { readonly answer: number; /** Missing for the galaxies in cubes: more than half. */ readonly sure?: number };
 } & {
   /** Who said what kind of galaxy it is, where it was not HyperLEDA's old list. */
   readonly kindBy?: "atlas" | "program";
   /** Its width on the sky is the Siena Galaxy Atlas's, not HyperLEDA's. */
   readonly widthBy?: "atlas";
+  /** The motions of its stars or gas show which edge is nearer to us. A photograph alone does not. */
+  readonly nearSide?: true;
 };
 export const NO_FACE: Face = {};
 
@@ -46,5 +48,5 @@ export function faceOf(faces: Uint8Array | null, row: number): Face {
     const [answer, sure] = [faces[at + 1 + 2 * i], faces[at + 2 + 2 * i]];
     return answer >= 1 && answer <= QUESTIONS[q].length ? [[q, { answer, sure }] as const] : [];
   });
-  return { ...Object.fromEntries(said), ...(flags & 4 ? { kindBy: "program" as const } : flags & 2 ? { kindBy: "atlas" as const } : {}), ...(flags & 8 ? { widthBy: "atlas" as const } : {}) };
+  return { ...Object.fromEntries(said), ...(flags & 4 ? { kindBy: "program" as const } : flags & 2 ? { kindBy: "atlas" as const } : {}), ...(flags & 8 ? { widthBy: "atlas" as const } : {}), ...(flags & 32 ? { nearSide: true as const } : {}) };
 }

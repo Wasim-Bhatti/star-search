@@ -50,8 +50,8 @@ export const wayAlong = (years: number): number => clamp(Math.log(Math.max(years
 export const heatAlong = (kelvin: number): number => clamp(Math.log(Math.max(kelvin, 30) / 30) / Math.log(40_000 / 30));
 
 const light = (ly: number, sure: Sure): Reading => ({ name: "Its light took", value: spell(ly), sure, draw: { kind: "line", at: wayAlong(ly), heat: false } });
-/** Past 300 million light years space has stretched while the light was on its way, so the two numbers part: there we give the distance now. */
-const farOff = (ly: number): Reading => (ly < 3e8 ? light(ly, "measured") : { name: "How far", value: `${about(ly)} light years`, sure: ly < 3e9 ? "measured" : "worked out", draw: { kind: "line", at: wayAlong(ly), heat: false } });
+/** Far out space has stretched while the light was on its way, so it took fewer years than the galaxy is now light years away. */
+const farOff = (ly: number): Reading => light(lightTook(ly), ly < 3e9 ? "measured" : "worked out");
 const heat = (name: string, kelvin: number, sure: Sure): Reading => ({ name, value: `${about(kelvin - 273.15)} °C`, sure, draw: { kind: "line", at: heatAlong(kelvin), heat: true } });
 const wide = (it: number, than: number, known: string, sure: Sure, value: string): Reading => ({ name: "Width", value, sure, draw: { kind: "sizes", it, than, known } });
 /** "1.7 Suns", "15% of the Sun". */
@@ -154,12 +154,14 @@ export function readings(t: Target, u: Universe, stars: Catalogue, days: number,
     }
     case "field": {
       const f = u.fieldFacts(t.index);
-      return f === null || f.star ? [] : [light(lightTook(f.info, f.ly), f.read ? "measured" : "worked out")];
+      return f === null || f.star ? [] : [light(lightTook(f.ly), f.read ? "measured" : "worked out")];
     }
-    case "pgc": {
-      const g = u.outerFacts(t.pgc);
-      return g === null ? [] : [wide(2 * g.radiusLy, MILKY, "Milky Way", "measured", against((2 * g.radiusLy) / MILKY, "Milky Way", "Milky Ways")), farOff(g.ly)];
+    case "galaxy": {
+      const g = u.galaxyFacts(t);
+      if (g === null) return [];
+      const far = farOff(g.ly);
+      return [...(g.quasar || g.guessed.size ? [] : [wide(2 * g.radiusLy, MILKY, "Milky Way", "measured", against((2 * g.radiusLy) / MILKY, "Milky Way", "Milky Ways"))]), g.rough ? { ...far, sure: "measured roughly" as const } : far];
     }
-    case "own": case "scene": return [];
+    case "listed": case "own": case "scene": return [];
   }
 }

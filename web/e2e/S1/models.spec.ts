@@ -40,6 +40,22 @@ test("a link to a galaxy opens there, and it never goes black on the way in", as
   await expect(page.getByRole("heading", { name: "IC 5119", exact: true })).toBeVisible({ timeout: 20_000 });
 });
 
+test("on the way from the Earth to a galaxy its title is never that of its black hole", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" }); // without motion there is no trip
+  await open(page, "#body-Earth", "Earth");
+  await page.evaluate(() => {
+    const seen: string[] = ((window as never as { __titles: string[] }).__titles = []);
+    const note = () => document.querySelectorAll("h2").forEach((h) => seen.push(h.textContent ?? ""));
+    new MutationObserver(note).observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
+  await page.getByRole("combobox").fill("NGC 1600");
+  await page.getByRole("option").first().click();
+  await expect(page.getByRole("button", { name: "Go to its black hole" })).toBeVisible({ timeout: 30_000 });
+  const titles = await page.evaluate(() => [...new Set((window as never as { __titles: string[] }).__titles)]);
+  expect(titles).toContain("NGC 1600");
+  expect(titles.filter((t) => t.includes("black hole"))).toEqual([]);
+});
+
 test("a galaxy without a black hole offers none", async ({ page }) => {
   await open(page, "#mark-11", "Triangulum Galaxy");
   await expect(page.getByRole("button", { name: "Go to its black hole" })).toHaveCount(0);

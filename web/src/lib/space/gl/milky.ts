@@ -9,7 +9,7 @@
 //   rift in Cygnus is dark because there is dust there, and it moves when you fly past it.
 //   Within 9,800 light years of the Sun the dust is measured: Vergely and others (2022) worked out where
 //   it is from the reddening of 40 million stars (dust.ts). What is finer than their map, 65 light years,
-//   is added as threads that change no average. Farther out nobody has such a map: there the dust and the
+//   is added as threads that change no average, and what is coarser is left as measured, but for a quarter at most. Farther out nobody has such a map: there the dust and the
 //   young stars follow the arms that radio telescopes traced (arms.ts), and the clumps are invented.
 //   The stars' light is a smooth law, with measured sizes: a thin disc and a thick one (Juric and others
 //   2008), and the bar. It stands for the stars too faint to be drawn one by one.
@@ -32,6 +32,9 @@ const HALF = [DUST.across / 2, DUST.across / 2, DUST.tall / 2].map((x) => (x / 1
 /** From the box's edges to the middles of its outermost numbers. */
 const TEXELS = `vec3(${[DUST.wide, DUST.wide, DUST.high].map((n) => ((n - 1) / n / 2).toFixed(6)).join(", ")})`;
 const DEEP = (DUST.mostMagPerLy * 1000 * 0.921).toFixed(4);
+
+/** The mean of the walls in the block of grain (baked.ts), and the logarithm of the mean of the small threads as they are used below; both summed over two million places. */
+const [WALLS, THREADS_MEAN] = ["0.504", "0.235"];
 
 export const DUSTY = `
 uniform highp sampler3D uDust; uniform float uKnown;
@@ -91,11 +94,13 @@ void main() {
       vec3 kept = textureLod(uDisc, (g.xy + aslant * g.z * vec2(1.0, -0.7)) / ${2 * DISC_HALF}.0 + 0.5, log2(max(wide / uStep, 1.0))).rgb;
       kept *= kept * vec3(4.0, 8.0, 2.0);
       // Threads: clumps, and the walls between hollows. Two sizes of the same block, each gone where it is finer than a pixel.
-      vec2 grain = vec2(0.0);
+      vec2 grain = vec2(0.0), large = vec2(0.0), small = vec2(0.0);
       if (wide < 0.5) {
         vec3 q = p * ${GRAIN.perKly.toFixed(3)};
         vec2 a = textureLod(uGrain, q, log2(max(wide * ${(GRAIN.perKly * GRAIN.size).toFixed(1)}, 1.0))).rg, b = textureLod(uGrain, q * 4.0 + 0.37, log2(max(wide * ${(4 * GRAIN.perKly * GRAIN.size).toFixed(1)}, 1.0))).rg;
-        grain = vec2(2.0 * a.x - 1.0 + 0.25 * (2.0 * b.x - 1.0), a.y + 0.25 * b.y - 0.655);
+        large = vec2(2.0 * a.x - 1.0, a.y - ${WALLS});
+        small = vec2(2.0 * b.x - 1.0, b.y - ${WALLS});
+        grain = large + 0.25 * small;
       }
       float finer = max(0.0, 1.0 + 1.6 * grain.x);
       float young = exp(-(r - 27.0) / 9.5) * smoothstep(54.0, 33.0, r) * smoothstep(8.0, 14.0, r) * exp(-z / 0.33);
@@ -104,7 +109,10 @@ void main() {
       glow += young * kept.b * finer * (1.0 - 0.9 * known.y) * (1.0 - smoothstep(0.2, 0.7, wide * 2.1)) * 11.0 * vec3(1.0, 0.25, 0.36);
       // Dust: the map where there is one, with finer threads added, and the arms' inner edges elsewhere.
       float guess = 1.5 * exp(-(r - 27.0) / 13.0) * smoothstep(9.0, 14.0, r) * exp(-z / 0.32) * kept.g * finer + 3.0 * exp(-r / 2.0) * exp(-z / 0.15);
-      known.x *= exp(2.6 * grain.x + 3.2 * (1.0 - smoothstep(0.02, 0.12, wide)) * grain.y - 0.4);
+      // What the map could have shown, 60 light years and up, we change by a quarter at most. Below that the threads are free,
+      // and are divided by their mean, so that the dust of any one cloud stays as much as was measured.
+      float close = 1.0 - smoothstep(0.02, 0.12, wide);
+      known.x *= exp(dot(large, vec2(0.2, 0.2)) + close * dot(small, vec2(2.6, 3.2)) - close * close * ${THREADS_MEAN});
       dust = mix(guess, known.x, known.y);
       // What it scatters: the light that comes to it from all round, a little bluer than it was.
       glow += dust * uStars * 0.42 * (0.7 * exp(-(r - 27.0) / 9.0) * vec3(0.72, 0.82, 1.0)) * rim;

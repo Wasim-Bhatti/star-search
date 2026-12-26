@@ -15,6 +15,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type
 import { fetchSource } from "../../lib/data";
 import type { DeepSky } from "../../lib/deep";
 import { formatLy } from "../../lib/render";
+import { length } from "../../lib/space/frame";
 import { loadCloudEntries, withNicknames } from "../../lib/guide/nicknames";
 import { PAIR_COLUMNS, pairCard } from "../../lib/guide/pairs";
 import { buildEntries, hostEntries, voidEntries, keysFor, type Entry } from "../../lib/search";
@@ -136,18 +137,36 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
     const all = [...entries, ...clouds];
     return guide.knownThings(guide.guideSource).then((known) => withNicknames(all, known, { stars: ready.stars, deepNames }), () => all);
   }, [ready, deep, deepNames, guide]);
+  /** A galaxy by its number in the PGC catalogue: 463,752 of them, looked up when somebody asks for one. */
+  const beyond = (text: string): Entry | "wait" | null => {
+    const number = /^\s*pgc\s*([1-9]\d{0,7})\s*$/i.exec(text)?.[1];
+    if (universe === null || number === undefined) return null;
+    const found = universe.lookUp({ list: "pgc", number });
+    if (found === "wait" || found === null) return found;
+    return { target: { kind: "listed", list: "pgc", number }, label: `PGC ${number}`, note: `galaxy, about ${formatLy(Number(length(universe.placeOf(found)).toPrecision(2)))} light years`, keys: [], rank: 0 };
+  };
   const choose = (entry: Entry) => {
     const t = entry.target;
     if (t.kind === "landmark") hop({ kind: "mark", index: t.index });
     else if (t.kind === "deep") hop({ kind: "deep", layer: t.layer, index: t.index });
     else if (t.kind === "body" && t.name === "Sun") hop({ kind: "sun" });
-    else if (t.kind === "nebula" || t.kind === "void" || t.kind === "host" || t.kind === "world" || t.kind === "body" || t.kind === "scene") hop(t);
+    else if (t.kind === "nebula" || t.kind === "void" || t.kind === "listed" || t.kind === "host" || t.kind === "world" || t.kind === "body" || t.kind === "scene") hop(t);
     else if (ready !== null && ready.stars.derived.distLy[t.row] > 0) hop({ kind: "star", row: t.row });
     else onProblem("Nobody knows how far away that star is, so it has no place in this view. You can find it on the flat map.");
   };
 
   /** The card is about what you have picked, or else about what you look at. */
   const shown = picked ?? target;
+  // A tap on nothing gets an answer too, for as long as it takes to read.
+  const [lost, setLost] = useState(false);
+  const missed = report?.missed ?? 0;
+  useEffect(() => {
+    if (missed === 0) return;
+    setLost(true);
+    const timer = setTimeout(() => setLost(false), 4000);
+    return () => clearTimeout(timer);
+  }, [missed]);
+  useEffect(() => setLost(false), [picked, target]);
   const near = report?.heart === "near" && picked === null;
   const [pairs, setPairs] = useState(false);
   useEffect(() => {
@@ -258,7 +277,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
           <RoundButton className="search__open" label="Find something" {...opens("search-field")}><Icon name="search" /></RoundButton>
           <div id="search-field" className="search__field" {...popover}
             onToggle={(e) => { if (e.newState === "open") e.currentTarget.querySelector("input")?.focus(); }}>
-            <SearchBox load={load} onChoose={choose} />
+            <SearchBox load={load} onChoose={choose} beyond={beyond} />
           </div>
         </div>
         <nav aria-label="More about Star Search">
@@ -318,7 +337,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
             {solar && report !== null ? <PillButton className="dock__time" aria-expanded={timing} aria-label={`Time: ${DATE.format(dateOf(report.clock.days))}`} onClick={() => { if (timing) universe?.setNow(); setClock(!timing); }}><Icon name="time" /><span>{DATE.format(dateOf(report.clock.days))}</span></PillButton> : null}
           </div>
         )}
-        <p className="space__where">{report === null ? "" : where(report)}{crowded ? <Crowd around={report.around} /> : null}</p>
+        <p className="space__where"><span role="status">{lost ? "Nothing we know of is there. Try a point of light." : ""}</span>{report === null || lost ? "" : where(report)}{crowded ? <Crowd around={report.around} /> : null}</p>
       </footer>
       <div id="atlas" className="atlas" role="dialog" aria-label="Atlas" {...popover} onToggle={(e) => setAtlas(e.newState === "open")}>
         <RoundButton className="space__shut" label="Close the Atlas" onClick={() => document.getElementById("atlas")?.hidePopover()}><Icon name="close" /></RoundButton>

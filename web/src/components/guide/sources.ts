@@ -19,6 +19,7 @@ import { bodyNamed } from "../../lib/space/worlds";
 import { refsFor, type Cited, type RefId } from "../../lib/guide/cite";
 import type { Entry } from "../../lib/guide/articles";
 import { GALAXIES } from "../../lib/guide/kinds";
+import type { Who } from "../../lib/space/galaxytiles";
 import { PAIR_COLUMNS, pairOf } from "../../lib/guide/pairs";
 import { deepRow, numbersOf, SHINES, type World } from "../../lib/guide/subject";
 
@@ -130,12 +131,24 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
       ...(v.crowd === null ? [] : [line("Galaxies in it", `${Math.round(v.crowd * 100)}% of the usual number for its size`, "Our own count on this map, inside it and in a shell round it")]),
     ];
   }
-  if (t.kind === "pgc") {
-    const g = u.outerFacts(t.pgc);
-    return g === null ? [] : shapeLines(g.radiusLy, g.kind, u.faceOf(t));
+  if (t.kind === "galaxy") {
+    const g = u.galaxyFacts(t);
+    return g === null || g.who === null ? [] : [surveyLine(g.ly, g.who), ...(g.quasar ? [] : shapeLines(g.guessed.size ? null : g.radiusLy, g.guessed.kind ? 0 : g.kind, u.faceOf(t)))];
   }
-  if (t.kind === "scene" || t.kind === "own") return [];
+  if (t.kind === "scene" || t.kind === "own" || t.kind === "listed") return [];
   return deepLines(t, w, await newcomers());
+}
+const STRETCHED = "from how far its light has been stretched. We turned that into a distance with Planck's numbers for the universe";
+/** The surveys that measured the far galaxies, by their short names in our files. */
+const SURVEYS: Readonly<Record<string, readonly [string, ...RefId[]]>> = {
+  desi: ["The Dark Energy Spectroscopic Instrument (DESI), Data Release 1", "desi"], sdss: ["The Sloan Digital Sky Survey, Data Release 18", "sdss"], "2mrs": ["The 2MASS Redshift Survey", "twomrs"],
+  gama: ["The GAMA survey (Baldry and others 2018)"], "6df": ["The 6dF Galaxy Survey (Jones and others 2009)"], "2df": ["The 2dF Galaxy Redshift Survey (Colless and others 2001)"],
+  milliquas: ["The Million Quasars catalogue (Flesch 2023)"], quaia: ["Quaia, from Gaia and unWISE (Storey-Fisher and others 2024)"], hizoa: ["HIZOA, a search by radio behind the Milky Way (Staveley-Smith and others 2016)"],
+};
+function surveyLine(ly: number, who: Who): Cited {
+  const [name, ...refs] = SURVEYS[who.by] ?? ["A survey of galaxies"];
+  const off = who.off === null ? ". It may be a quarter off, or more" : who.off >= 0.03 ? `. It may be ${Math.round(100 * who.off)}% off` : "";
+  return line("How far away", lightYears(ly), `${name}, ${STRETCHED}${off}`, ...refs);
 }
 /** Galaxies from this row on come from another list, and that list measured their width in another way. */
 let asked: Promise<DeepLayer["added"]> | null = null;
@@ -180,7 +193,7 @@ function shapeLines(radius: number | null, type: number, face: Face): Cited[] {
   const program = "Judged from its photograph by the program Zoobot";
   const said = (q: Question, what: string): Cited[] => {
     const a = face[q];
-    return a === undefined ? [] : [line(what, QUESTIONS[q][a.answer - 1], `${program}, which expects ${a.sure} of 100 people to agree`, "zoobot")];
+    return a === undefined ? [] : [line(what, QUESTIONS[q][a.answer - 1], a.sure === undefined ? `${program}, which expects more than half of people to agree` : `${program}, which expects ${a.sure} of 100 people to agree`, "zoobot")];
   };
   const atlas = ["The Siena Galaxy Atlas", "siena"] as const;
   const by: readonly [string, RefId] = face.kindBy === "program" ? [program, "zoobot"] as const : face.kindBy === "atlas" ? atlas : ["HyperLEDA, or the RC3 catalogue (de Vaucouleurs and others 1991) where that has none", "leda"] as const;

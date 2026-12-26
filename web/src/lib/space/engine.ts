@@ -26,11 +26,11 @@ import { length, minus, place, seenFrom, type Vec3 } from "./frame";
 import { Backdrop } from "./gl/backdrop";
 import { HALF_CUT } from "./gl/ball";
 import { Bodies, PLAIN_STYLE, type Ball, type Cut, type Shot, type StarLook } from "./gl/bodies";
-import { Discs, FAMOUS, swell } from "./gl/discs";
+import { Discs, DOTTED, FAMOUS, drawnWidth } from "./gl/discs";
 import { DeepField } from "./gl/field";
 import { loadPicture, noiseBlock, plainTexture, type GL } from "./gl/kit";
 import { Lines } from "./gl/lines";
-import { PointLayers, USUAL, type PointView } from "./gl/points";
+import { MOST_DRESSED, MOST_POWER, PointLayers, powerOf, USUAL, type Exposure, type PointView } from "./gl/points";
 import { Finisher } from "./gl/post";
 import { Warp } from "./gl/warp";
 import { fieldPlace, lyOf, STAR_FLAG, FIELD_COLUMNS, STRETCH, type Field } from "./field";
@@ -38,10 +38,13 @@ import { listen } from "./input";
 import { INTERIORS, drawnTop, paintLayers, starInterior, type Interior } from "./interiors";
 import { drawCaptions, drawEdge, drawLabels, drawRing, onPaper, type Fades, type Label, type Paper } from "./labels";
 import { FOV, Pilot, type Goal } from "./pilot";
+import { Finder, type Near } from "./pointing";
 import { daysSince2000, LY_PER_AU, orbitPath, PLANET_NAMES } from "./planets";
 import { evenTime } from "./moons";
 import type { drawMeal } from "./feeding";
 import type { Adapted, Galactic } from "./galactic";
+import type { Galaxies, GalaxyFacts } from "./galaxies";
+import type { Listed } from "./galaxytiles";
 import type { About } from "./startiles";
 import type { Void } from "./voids";
 import type { Web } from "./gl/web";
@@ -53,8 +56,11 @@ import { loadHosts, orbitOf, systemOfHost, warmthOf, type Host, type System } fr
 import { holeRadiusLy, WEIGHED } from "./models/recipe";
 import { pathAt, starBeside, starsIn, type Sleeper } from "./models/measured";
 import { faceOf, NO_FACE, type Face } from "./models/faces";
-import { fillGaps, Show, type Cluster, type GalaxyModel, type Hole } from "./models/show";
+import { Show, STAYS, type Cluster, type GalaxyModel, type Hole } from "./models/show";
 import { Sharpness } from "./sharpness";
+import { nearestIn, type Tree } from "./tree";
+import { Helper } from "./helper";
+import { SHAPE_BYTES } from "./models/gaps";
 import type { Space, SpaceLayer } from "./universe";
 import { EARTH_RADIUS_LY, axesNow, axesOf, BODIES, bodyNamed, bodyPlace, chance, ECLIPTIC_POLE, fromSky, impression, KM_PER_LY, SUN_RADIUS_LY, widestKm, type Body, widthOf } from "./worlds";
 
@@ -70,8 +76,10 @@ export type Target =
   | { readonly kind: "host"; readonly index: number }
   | { readonly kind: "world"; readonly host: number; readonly index: number }
   | { readonly kind: "deep"; readonly layer: NamedLayer3; readonly index: number }
-  /** A galaxy of the cosmic web with a measured shape (outer.ts), by its number in the PGC catalogue. */
-  | { readonly kind: "pgc"; readonly pgc: number }
+  /** A galaxy or quasar without a name, by its cube and its row in it (galaxies.ts). The rows move when the files are made anew, so a link has its number in a survey (`Universe.listed`). */
+  | { readonly kind: "galaxy"; readonly key: string; readonly row: number }
+  /** One of those as a link or a search names it. It becomes a `galaxy`, or a named one, as soon as it is found. */
+  | ({ readonly kind: "listed" } & Listed)
   | { readonly kind: "mark"; readonly index: number }
   /** A cloud of glowing gas between the stars, by its place in nebulae.json. */
   | { readonly kind: "nebula"; readonly index: number }
@@ -108,6 +116,8 @@ export type Report = {
   readonly picked: Target | null;
   /** When a tap could have meant several things: which ones, likeliest first. */
   readonly choices: readonly Target[];
+  /** How many taps have found nothing. */
+  readonly missed: number;
   /** What the view circles, and whether it still does: sliding or flying by hand lets go. */
   readonly lock: { readonly target: Target; readonly on: boolean };
   /** Is the world or star we look at cut open? */
@@ -180,17 +190,19 @@ function looks3(b: Body): WorldLooks {
   return l;
 }
 
-
 /** One repeat of a living star takes this long on the screen, whatever it takes in the sky. */
 export const REPEAT_MS = 14_000;
 
+/** `left` says how much of its light a galaxy at a place keeps: the web dims those in voids (gl/web.ts). */
+/** With less gain than this nothing of a layer is seen. */
+const DARK = 1e-6;
+type Lit = { stars?: Exposure; tiles?: Exposure; clusters?: Exposure; globulars?: Exposure; quasars?: Exposure; cosmos: readonly { readonly exposure: Exposure; readonly left: (at: Vec3) => number }[] };
 export const sameTarget = (a: Target | null, b: Target | null): boolean => JSON.stringify(a) === JSON.stringify(b);
-type Near = { readonly target: Target; readonly at: Vec3; readonly score: number };
 
 export class Universe {
   readonly canvas: HTMLCanvasElement;
   private readonly ink: CanvasRenderingContext2D;
-  private readonly gl: GL;
+  readonly gl: GL;
   private readonly finisher: Finisher;
   private readonly points: PointLayers;
   private readonly discs: Discs;
@@ -214,7 +226,7 @@ export class Universe {
   /** The shapes with a fair guess wherever the list is silent: what is drawn, and never what a card says. */
   private filled: Int8Array | null = null;
   /** Where every galaxy is, three numbers each: working them out from the file each time would cost milliseconds. */
-  private seats = new Float64Array(0);
+  private seats: Float64Array | Float32Array = new Float64Array(0);
   private built = 0;
 
   readonly pilot: Pilot;
@@ -225,6 +237,7 @@ export class Universe {
   /** What the view circles. It becomes the target when the eye has come close enough. */
   private locked: Target = this.target;
   /** With nothing locked: the place on the screen that a zoom holds still, and the thing there. */
+  private missed = 0;
   private anchor: { x: number; y: number; at: Vec3; target: Target | null } | null = null;
   /** The deep field: "aim" while the telescope closes in from home, "in" once it can be flown through. */
   private stage: "off" | "aim" | "in" = "off";
@@ -249,7 +262,7 @@ export class Universe {
   private async bringGalaxy(): Promise<void> {
     if (this.source === null) return;
     const { Galactic } = await import("./galactic");
-    this.galactic = new Galactic(this.gl, this.bodies.noise, this.small, this.source, () => {
+    this.galactic = new Galactic(this.gl, this.bodies.noise, this.small, this.source, this.helper, () => {
       if (this.target.kind === "far" && !this.placed) this.go(this.target); // a link asked for a star before the list of cubes was here
       this.wakeSoon();
     }, () => this.wakeSoon(5));
@@ -265,7 +278,9 @@ export class Universe {
     this.hosts.forEach((h, i) => h.tile !== null && this.hostAt.set(`${h.tile.key}/${h.tile.row}`, i));
     const colour = new Uint8Array(4 * this.alone.length);
     this.alone.forEach((h, k) => writeStarColour(colour, 4 * k, this.hosts[h].heat ?? 5500));
-    this.points.setFamily("hosts", new Float32Array(this.alone.flatMap((h) => this.hosts[h].at)), colour, new Float32Array(this.alone.map((h) => sunsOf(this.hosts[h].mag))));
+    const [at, light] = [new Float32Array(this.alone.flatMap((h) => this.hosts[h].at)), new Float32Array(this.alone.map((h) => sunsOf(this.hosts[h].mag)))];
+    this.points.setFamily("hosts", at, colour, light);
+    void this.plant("hosts", at, light);
     const { target } = this;
     if (target.kind === "host" || target.kind === "world" || target.kind === "far") this.go(target);
     this.wakeSoon();
@@ -291,7 +306,7 @@ export class Universe {
   /** Galaxies at a place beside the usual number; null where nobody has looked, or before the file is here. */
   private crowdedAt: (p: Vec3) => number | null = () => null;
   private felt: { readonly at: Vec3; readonly when: number; readonly was: Around } | null = null;
-  /** What it is like where the eye is. Asked at most three times a second: it looks at every star in reach. */
+  /** What it is like where the eye is. Asked at most three times a second. */
   private feel(eye: Vec3): Around {
     const now = performance.now();
     const { felt } = this;
@@ -303,21 +318,14 @@ export class Universe {
   private measure(eye: Vec3): Around {
     const far = length(eye);
     const round = (x: number): number | null => (Number.isFinite(x) ? Number(x.toPrecision(2)) : null);
-    const least = (at: ArrayLike<number>): number => {
-      let best = Infinity;
-      for (let i = 0; i < at.length; i += 3) {
-        const d = (at[i] - eye[0]) ** 2 + (at[i + 1] - eye[1]) ** 2 + (at[i + 2] - eye[2]) ** 2;
-        if (d < best) best = d; // NaN, a star with no distance, is never less
-      }
-      return Math.sqrt(best);
-    };
     if (far < 2e5) {
-      const star = Math.min(far, least(this.at), this.galactic?.nearest(eye) ?? Infinity);
+      const near = this.trees.get("stars");
+      const star = Math.min(far, near === undefined ? Infinity : nearestIn(near.tree, near.at, eye, far), this.galactic?.nearest(eye) ?? Infinity);
       if (star < 0.25) return { scale: "system", name: null, ratio: null, nearestLy: round(star), known: true };
       return { scale: "stars", name: this.galactic?.where(eye) ?? null, ratio: this.galactic === null ? null : round(this.galactic.crowded(eye)), nearestLy: round(star), known: true };
     }
     const ratio = this.crowdedAt(eye);
-    return { scale: "galaxies", name: this.voidAt(eye, ratio)?.name ?? null, ratio: ratio === null ? null : round(ratio), nearestLy: round(Math.min(far, least(this.seats))), known: ratio !== null || this.web === null };
+    return { scale: "galaxies", name: this.voidAt(eye, ratio)?.name ?? null, ratio: ratio === null ? null : round(ratio), nearestLy: round(Math.min(far, this.discs.nearest(eye), this.galaxies?.nearest(eye) ?? Infinity)), known: ratio !== null || this.web === null };
   }
   /** Fills the empty regions with colour, and makes the rest plainer. */
   showAround(on: boolean): void {
@@ -380,6 +388,15 @@ export class Universe {
   /** Show the Sun as cameras for ultraviolet light do. */
   ultra = false;
   onReport: (r: Report) => void = () => undefined;
+  /** Told as each part of a picture begins, and null at its end. Only the measuring page listens (measure.ts). */
+  onStage: ((stage: string | null) => void) | null = null;
+  get flying(): boolean {
+    return this.pilot.travelling;
+  }
+  /** The share of the screen's pixels, along each side, that we draw. */
+  get sharp(): number {
+    return this.sharpness.share;
+  }
   /** The WebGPU worlds, once they are loaded; until then, and without WebGPU, `bodies` draws every world. */
   private worlds3: Worlds3 | null = null;
   private shots3: WorldShot[] = [];
@@ -461,6 +478,7 @@ export class Universe {
     // A star with no distance has no place in space. It is left out here and stays on the flat map's ring.
     const shown = this.at.map((x) => (x === x ? x : 1e9));
     this.points.setStars(shown, stars.derived.colourRgba, this.power);
+    void this.plant("stars", this.at, this.power);
     const first = this.goalFor(this.target);
     this.pilot = new Pilot({ ...first, pose: { ...first.pose, dist: 9, yaw: first.pose.yaw - 0.7 } });
     this.pilot.calm = this.calm;
@@ -480,48 +498,85 @@ export class Universe {
 
   // ---- loading what is not needed for the first picture ------------------------------------
 
-  /** Takes in the galaxies that have a shape: the named ones at first, later with those of the web behind them. */
-  private seat(rows: Uint16Array, shapes: Int8Array): void {
-    this.seats = new Float64Array(rows.length);
-    for (let i = 0; i < rows.length / 3; i++) this.seats.set(this.space.placeOf(rows, i), 3 * i);
-    this.shapes = shapes;
-    this.filled = fillGaps(shapes, (i, axis) => Math.abs(dot(axis, unit(this.seatOf(i)))), (i) => length(this.seatOf(i)));
-    this.discs.set(this.seats, this.filled);
+  /** Takes in the named galaxies with their shapes. */
+  private async seat(rows: Uint16Array, shapes: Int8Array): Promise<void> {
+    const { discs, filled } = await this.helper.ask("seats", { rows, shapes, log: [this.space.index.logMin, this.space.index.logMax] });
+    [this.seats, this.shapes, this.filled] = [discs.at, shapes, filled];
+    this.discs.set(discs, this.discRoom);
   }
   /** What the photograph of each shows, in the same order. */
   private faces: Uint8Array | null = null;
   /** What the photograph of a galaxy shows; empty for all else and where nobody has judged it. */
   faceOf(t: Target): Face {
     const model = this.galaxyModel(t);
-    return model === null ? NO_FACE : faceOf(this.faces, model.index);
+    return t.kind === "galaxy" ? (this.galaxies?.look(t)?.guessed.kind === false ? this.galaxies.face(t) : NO_FACE) : model === null ? NO_FACE : faceOf(this.faces, model.index);
   }
-  private seatOf = (row: number): Vec3 => [this.seats[3 * row], this.seats[3 * row + 1], this.seats[3 * row + 2]];
-  /** The web's galaxies with a measured shape: which row each PGC number has among the seats. Empty until somebody goes among the galaxies. */
-  private outer: ReadonlyMap<number, number> = new Map();
-  private askedOuter = false;
-  private async bringOuter(): Promise<void> {
-    const [named, web] = [this.layers.get("galaxies"), this.layers.get("cosmos")];
-    if (this.askedOuter || this.source === null || named === undefined || web === undefined || this.shapes === null) return;
-    this.askedOuter = true;
-    const { loadOuter, loadOuterFaces, joined } = await import("./outer");
-    const outer = await loadOuter(this.source, web.length / 3);
-    const more = await loadOuterFaces(this.source, outer.rows.length).catch((e: unknown) => (console.warn("faces are guessed from types", e), null));
-    if (this.faces !== null && more !== null) {
-      const both = new Uint8Array(this.faces.length + more.length);
-      both.set(this.faces);
-      both.set(more, this.faces.length);
-      this.faces = both;
-    }
-    const all = joined(named, this.shapes, web, outer);
-    this.seat(all.rows, all.shapes);
-    this.outer = new Map(Array.from(outer.pgc, (pgc, i) => [pgc, named.length / 3 + i] as const).filter(([pgc]) => pgc > 0)); // one without a number is drawn, and has no address
-    if (this.target.kind === "pgc") this.go(this.target); // a link asked for one before the list was here
-    this.wakeSoon();
+  /** Where a galaxy is, by its number: the named ones first, then those of the cubes. */
+  private seatOf = (id: number): Vec3 => {
+    if (3 * id < this.seats.length) return [this.seats[3 * id], this.seats[3 * id + 1], this.seats[3 * id + 2]];
+    const t = this.galaxies!.at(id);
+    return this.placeOf({ kind: "galaxy", ...t });
+  };
+  /** The galaxies and quasars without a name, in cubes (galaxies.ts). Fetched by those who leave our galaxy. */
+  private galaxies: Galaxies | null = null;
+  private askedGalaxies: Promise<Galaxies> | null = null;
+  private bringGalaxies(): Promise<Galaxies> {
+    return (this.askedGalaxies ??= this.openGalaxies());
   }
-  /** What is known of a galaxy of the web: its radius in light years and its kind as `galaxyType` says it, 0 where nobody knows. Null before the list is here, or if it is not in it. */
-  outerFacts(pgc: number): { readonly pgc: number; readonly ly: number; readonly radiusLy: number; readonly kind: number } | null {
-    const row = this.outer.get(pgc);
-    return row === undefined ? null : { pgc, ly: length(this.seatOf(row)), radiusLy: this.galaxyRadius(row) ?? 0, kind: this.galaxyType(row) };
+  private async openGalaxies(): Promise<Galaxies> {
+    if (this.source === null) throw new Error("nobody said where the files are");
+    const [{ Galaxies }, { loadGalaxies }, named] = await Promise.all([import("./galaxies"), import("./galaxytiles"), this.space.layer("galaxies")]);
+    const { logMin, logMax } = this.space.index;
+    this.galaxies = new Galaxies(this.gl, this.source, this.helper, await loadGalaxies(this.source), this.discs, named, [logMin, logMax], this.discRoom, this.small, () => this.wakeSoon(5));
+    this.wake();
+    return this.galaxies;
+  }
+  /** For how many cubes the galaxies can be more than points. */
+  private get discRoom(): number {
+    return this.small ? 40 : 150;
+  }
+  /** What is known of a galaxy or quasar of the cubes, with what is a guess marked as one. Null while its files are on the way, and for all else. */
+  galaxyFacts(t: Target): GalaxyFacts | null {
+    return t.kind === "galaxy" ? (this.galaxies?.facts(t) ?? null) : null;
+  }
+  /** Its number in a survey, for a link; null before that is here. */
+  listed(t: Target): Listed | null {
+    return t.kind === "galaxy" ? (this.galaxies?.listed(t) ?? null) : null;
+  }
+  /** How many questions about single galaxies have been answered, also with no: each time a card has something new to say. */
+  private answers = 0;
+  /** What each number that somebody asked for turned out to be: null where it is not on our map. */
+  private readonly lookedUp = new Map<string, Target | "wait" | null>();
+  /** Finds a galaxy by its number in a survey. The page asks again after "wait". */
+  lookUp({ list, number, way }: Listed): Target | "wait" | null {
+    const code = `${list}-${number}-${way ?? ""}`;
+    const have = this.lookedUp.get(code);
+    if (have !== undefined) return have;
+    this.lookedUp.set(code, "wait");
+    void this.bringGalaxies().then(async (all) => {
+      const row = await all.find({ list, number, way });
+      if (row !== null) await all.bring(row);
+      return row === null ? null : this.asKnown({ kind: "galaxy", ...row });
+    }).then((found) => {
+      this.lookedUp.set(code, found);
+      const t = this.target;
+      if (t.kind === "listed" && t.list === list && t.number === number && found !== null) this.go(found);
+      this.answers++;
+      this.wake();
+    }, (e: unknown) => {
+      console.warn("this number could not be looked up", e);
+      this.lookedUp.delete(code); // a lost connection can be tried again
+    });
+    return "wait";
+  }
+  /** Fetches what a card says about one of them. */
+  private async ask(t: Target): Promise<void> {
+    if (t.kind !== "galaxy") return;
+    const all = await this.bringGalaxies();
+    await Promise.all([all.bring(t), all.who(t)]);
+    this.answers++;
+    this.labelled = this.built = 0;
+    this.wake();
   }
   private async bring(): Promise<void> {
     this.wear(this.small ? "sky_small" : "sky");
@@ -532,16 +587,17 @@ export class Universe {
       if (id === "galaxies") {
         const [shapes, faces] = await Promise.all([this.space.shapes(), this.space.faces().catch((e: unknown) => (console.warn("faces are guessed from types", e), null))]);
         this.faces = faces;
-        this.seat(rows, shapes);
+        await this.seat(rows, shapes);
       }
       this.points.setLayer(id, rows);
+      if (id !== "hot" && id !== "galaxies") this.helper.ask("layer", { rows, log: [this.space.index.logMin, this.space.index.logMax], most: MOST_POWER }).then((grown) => this.trees.set(id, { ...grown, light: powerOf }), (e: unknown) => console.warn("these can be seen and not pointed at", e));
       // A link can ask for a thing before the file that says where it is has come.
       const t = this.target;
-      if ((t.kind === "deep" && t.layer === id) || (t.kind === "pgc" && id === "cosmos") || (t.kind === "mark" && this.rowAt(t.index)?.layer === id)) this.go(t);
+      if ((t.kind === "deep" && t.layer === id) || (t.kind === "mark" && this.rowAt(t.index)?.layer === id)) this.go(t);
       this.wakeSoon();
     };
     await this.bringGalaxy().catch((e: unknown) => console.warn("the galaxy's own file is not here", e)); // the photograph and the first list stand without it
-    for (const id of ["clusters", "globulars", "hot", "galaxies", "cosmos", "quasars"] as const) await get(id).catch(() => undefined); // one missing layer must not stop the rest
+    for (const id of ["clusters", "globulars", "hot", "galaxies"] as const) await get(id).catch(() => undefined); // one missing layer must not stop the rest
     await this.bringHosts().catch((e: unknown) => console.warn("the list of far planets is not here", e));
     await this.bringWeb().catch((e: unknown) => console.warn("the map of voids is not here", e)); // the galaxies stand without it
     this.show.fetch(); // before anybody flies to a galaxy, so that it is there on arrival
@@ -567,6 +623,7 @@ export class Universe {
   deepNames: { readonly [layer: string]: readonly string[] } | null = null;
   setText(text: StarText): void {
     this.text = text;
+    this.called = text.proper.flatMap((name, row) => (name !== "" && this.power[row] > 0 ? [row] : []));
     this.labelled = this.built = 0;
     this.wakeSoon();
   }
@@ -656,10 +713,8 @@ export class Universe {
         const rows = this.layers.get(t.layer);
         return rows === undefined ? [0, 0, 0] : this.space.placeOf(rows, t.index);
       }
-      case "pgc": {
-        const row = this.outer.get(t.pgc);
-        return row === undefined ? [0, 0, 0] : this.seatOf(row);
-      }
+      case "galaxy": return this.galaxies?.tile(t.key)?.place(t.row) ?? [0, 0, 0];
+      case "listed": return [0, 0, 0];
       case "mark": {
         // why not the landmark's own place: it is rounded, and the thing drawn there stands where its row says.
         const thing = this.rowAt(t.index);
@@ -700,10 +755,14 @@ export class Universe {
     if (model === null) return null;
     const known = this.heartName(model.index);
     const listed = Object.hasOwn(WEIGHED, known) ? undefined : this.space.measured.galaxies.get(model.index);
-    const suns = listed?.suns ?? model.recipe.holeSuns;
+    // A quasar is a big hole at its meal. Nobody has weighed most of them, so it gets a usual weight for one: some hundreds of millions of Suns.
+    const facts = this.galaxyFacts(t);
+    const quasar = facts?.quasar ?? false;
+    if (facts?.guessed.kind && !quasar) return null; // what is drawn there is a guess, and a hole in a guess would be one too many
+    const suns = listed?.suns ?? (quasar ? 5e8 : model.recipe.holeSuns);
     if (suns === 0) return null;
     const where = known || this.deepNames?.galaxies?.[model.index] || "this galaxy";
-    return { where: / (Galaxy|Cloud)$/.test(where) ? `the ${where}` : where, at: model.at, suns, fed: model.recipe.fed, axis: model.axis, seed: model.seed, source: listed?.by ?? WEIGHED[known]?.source ?? null, off: listed?.off };
+    return { where: / (Galaxy|Cloud)$/.test(where) ? `the ${where}` : where, at: model.at, suns, fed: quasar ? 1 : model.recipe.fed, axis: model.axis, seed: model.seed, source: listed?.by ?? WEIGHED[known]?.source ?? null, off: listed?.off };
   }
   /** The black hole that a landmark is, if it is one with a star beside it: asleep, or feeding on that star. */
   sleeper(t: Target): Sleeper | null {
@@ -713,12 +772,14 @@ export class Universe {
   private sleeperAxis = (s: Sleeper): Vec3 => cross(s.axes[0], s.axes[1]);
   /** The galaxy a target is, or is the middle of. */
   private galaxyModel(t: Target): GalaxyModel | null {
-    const row = t.kind === "deep" && t.layer === "galaxies" ? t.index : t.kind === "pgc" ? (this.outer.get(t.pgc) ?? -1) : t.kind === "mark" ? this.galaxyAt(t.index) : -1;
+    const row = t.kind === "deep" && t.layer === "galaxies" ? t.index : t.kind === "galaxy" ? (this.galaxies?.has(t) ? this.galaxies.idOf(t) : -1) : t.kind === "mark" ? this.galaxyAt(t.index) : -1;
     return row < 0 ? null : this.modelOf(row);
   }
-  private modelOf(row: number): GalaxyModel | null {
+  private modelOf(id: number): GalaxyModel | null {
     if (this.filled === null) return null;
-    return this.show.model(row, this.seatOf(row), this.filled, this.heartName(row), this.famousRows().indexOf(row), faceOf(this.faces, row));
+    if (3 * id < this.seats.length) return this.show.model(id, this.seatOf(id), this.filled.subarray(SHAPE_BYTES * id, SHAPE_BYTES * (id + 1)), this.heartName(id), this.famousRows().indexOf(id), faceOf(this.faces, id));
+    const look = this.galaxies?.look(this.galaxies.at(id)) ?? null;
+    return look === null ? null : this.show.model(id, this.seatOf(id), look.shape, "", -1, look.face);
   }
   /** The name under which its black hole may have been weighed. */
   private heartName(row: number): string {
@@ -792,7 +853,7 @@ export class Universe {
 
   /** How far a thing with no surface reaches. */
   private spread(t: Target): number {
-    return t.kind === "nebula" ? (this.clouds?.radius(t.index) ?? 0) : t.kind === "void" ? (this.voids[t.index]?.radiusLy ?? 0) : t.kind === "pgc" ? (this.outerFacts(t.pgc)?.radiusLy ?? 0) : t.kind === "deep" && t.layer === "galaxies" ? (this.galaxyRadius(t.index) ?? 0) : 0;
+    return t.kind === "nebula" ? (this.clouds?.radius(t.index) ?? 0) : t.kind === "void" ? (this.voids[t.index]?.radiusLy ?? 0) : t.kind === "galaxy" ? (this.galaxyFacts(t)?.radiusLy ?? 0) : t.kind === "deep" && t.layer === "galaxies" ? (this.galaxyRadius(t.index) ?? 0) : 0;
   }
 
   /** How wide the dark middle of a black hole looks, or 0: light within 2.6 times its radius falls in. */
@@ -863,7 +924,7 @@ export class Universe {
     if (s !== null && s.feeds !== null) return { focus, dist: Math.max(1.7 * s.au * LY_PER_AU + 3.6 * s.star.radiusSuns * SUN_RADIUS_LY, 0.6 * this.fitting(s.au * LY_PER_AU + s.star.radiusSuns * SUN_RADIUS_LY)), yaw: anglesFor(starBeside(s, this.days), basisFor(this.sleeperAxis(s))).yaw - 1.15, pitch: 0.36, basis: basisFor(this.sleeperAxis(s)) };
     // From above the plane of the orbit, so that its true shape shows, and not quite from the pole.
     if (s !== null) return { focus, dist: s.au * LY_PER_AU * 4.4 * (1 + 0.5 * s.squash), yaw: 0.6, pitch: 0.75, basis: basisFor(this.sleeperAxis(s)) };
-    const size = t.kind !== "mark" && galaxy !== null ? galaxy.radiusLy * 3.4 : cluster !== null ? cluster.halfLy * (cluster.count > 5000 ? 14 : 9) : t.kind === "deep" || t.kind === "pgc" ? 160 : this.markSize(t.index);
+    const size = t.kind !== "mark" && galaxy !== null ? galaxy.radiusLy * 3.4 : cluster !== null ? cluster.halfLy * (cluster.count > 5000 ? 14 : 9) : t.kind === "galaxy" ? 160_000 : t.kind === "mark" ? this.markSize(t.index) : 160;
     return { focus, dist: Math.min(size, length(focus) * 0.8), yaw: back.yaw, pitch: back.pitch, basis };
   }
 
@@ -888,16 +949,41 @@ export class Universe {
     this.open = { share: 0, want: 0, push: 0, last: 0 };
     this.pack(t);
     this.placed = t.kind === "host" || t.kind === "world" ? this.systemOf(t) !== null : t.kind !== "far" || this.galactic?.tile(t.key) != null;
+    if (t.kind === "listed") {
+      const found = this.lookUp(t);
+      if (found !== "wait" && found !== null) return this.go(found);
+      this.placed = false;
+      return this.wake();
+    }
+    if (t.kind === "galaxy") {
+      const here = this.galaxies?.has(t) ?? false;
+      this.ask(t).then(() => !here && this.galaxies?.has(t) && sameTarget(this.target, t) && this.go(t), (e: unknown) => console.warn("this galaxy did not come", e));
+      this.placed = here;
+      if (!here) return;
+    }
     if (!this.placed && t.kind !== "far") return; // the list of far planets is still on its way, and asks again
     if (t.kind === "far" && !this.placed) {
       // A link can point at a star whose cube nobody has fetched. `bringGalaxy` comes back here as well.
       void this.galactic?.shelf?.bring(t.key).then((tile) => tile !== null && t.row < tile.node.count && sameTarget(this.target, t) && this.go(t));
       return;
     }
-    if (t.kind === "pgc") this.bringOuter().catch((e: unknown) => console.warn(e));
     if (t.kind === "nebula") this.bringClouds().catch((e: unknown) => console.warn(e));
     // why not yet: its place is in a file still on its way, and `bring` calls again when it is there.
-    if (t.kind === "nebula" ? this.clouds !== null : t.kind === "void" ? t.index < this.voids.length : t.kind === "pgc" ? this.outer.has(t.pgc) : t.kind !== "deep" || this.layers.has(t.layer)) this.pilot.fly(this.goalFor(t), performance.now());
+    if (t.kind === "nebula" ? this.clouds !== null : t.kind === "void" ? t.index < this.voids.length : t.kind !== "deep" || this.layers.has(t.layer)) {
+      const goal = this.goalFor(t);
+      this.pilot.fly(goal, performance.now());
+      // What a trip out of our galaxy needs is asked for as it begins, or the galaxies would change while one comes near.
+      if (length(goal.pose.focus) + goal.pose.dist > 1e6) {
+        const [eye, away] = [lookOf(goal.pose).eye, goal.pose.dist];
+        this.bringGalaxies().then((all) => {
+          const lit = this.lightOf(Math.max(away, 12), length(eye));
+          all.expect("galaxies", eye, [lit.far, lit.behind].filter((e) => e.gain > DARK));
+          all.expect("quasars", eye, [lit.quasars].filter((e) => e.gain > DARK));
+        }, (e: unknown) => console.warn("the far galaxies are not here", e));
+        this.show.fetch();
+        for (const picture of ["galaxies", "famous"]) this.wear(picture);
+      }
+    }
     this.labelled = this.built = 0;
     this.wake();
   }
@@ -964,9 +1050,12 @@ export class Universe {
   /** Shows the visitor's own things among ours, and moves to where most of them are in view. Null takes them away. */
   setOwn(own: { at: Float32Array; reach: number; name: (i: number) => string } | null): void {
     this.own = own;
+    this.trees.delete("own");
     this.points.setOwn(own?.at ?? new Float32Array(0));
     this.pick(null);
     if (own === null) return this.wake();
+    const light = new Float32Array(own.at.length / 3).fill(1);
+    void this.helper.ask("tree", { at: own.at, light }).then((tree) => this.own === own && this.trees.set("own", { tree, at: own.at, light: () => 1 }));
     const goal = this.goalFor({ kind: "scene", id: "neighbours" });
     this.go({ kind: "scene", id: "neighbours" });
     this.pilot.fly({ ...goal, pose: { ...goal.pose, dist: Math.max(own.reach * 2.4, 1e-6) } }, performance.now());
@@ -977,6 +1066,7 @@ export class Universe {
     this.picked = t === null || sameTarget(t, this.target) ? null : this.asKnown(t);
     this.choices = choices;
     if (t !== null && !this.closeUp()) this.lockOn(this.asKnown(t));
+    if (t !== null) this.ask(t).catch((e: unknown) => console.warn("its card stays short", e));
     this.wake();
   }
   /** The view turns to this and circles it from now on. The eye stays where it is. */
@@ -1022,12 +1112,21 @@ export class Universe {
     this.markRows.set(mark, row);
     return row;
   }
+  /** The landmark that a row is, if it is one. */
+  private landmarkOf(layer: NamedLayer3, index: number): Target | null {
+    for (const [mark, row] of this.markRows) if (row?.layer === layer && row.index === index) return { kind: "mark", index: mark };
+    return null;
+  }
   private galaxyAt(mark: number): number {
     const row = this.rowAt(mark);
     return row?.layer === "galaxies" ? row.index : -1;
   }
   /** The same thing under the name that says most: a landmark that is one galaxy becomes that galaxy, a star of the tiles with known planets its system. */
   private asKnown(t: Target): Target {
+    if (t.kind === "galaxy") {
+      const index = this.galaxies?.namedRow(t) ?? -1;
+      return index < 0 ? t : { kind: "deep", layer: "galaxies", index };
+    }
     if (t.kind === "far") {
       const index = this.hostAt.get(`${t.key}/${t.row}`);
       return index === undefined ? t : { kind: "host", index };
@@ -1053,7 +1152,8 @@ export class Universe {
 
   private heart(): Report["heart"] {
     const hole = this.stage === "off" ? this.hole(this.target) : null;
-    return hole === null ? "none" : this.pilot.reach() < holeRadiusLy(hole.suns) * 400 ? "near" : "there";
+    // why not the pilot's reach: that is a few thousand kilometres beside the Earth too, and a trip that sets off from there would count as being at the hole.
+    return hole === null ? "none" : length(this.pilot.from(hole.at)) < holeRadiusLy(hole.suns) * 400 ? "near" : "there";
   }
   /** Dives to the black hole in the middle of what we look at. */
   toHeart(): void {
@@ -1172,22 +1272,24 @@ export class Universe {
       if (factor > 1 && this.open.want === 1 && pilot.pose.dist > 4.2 * this.radiusOf(this.target)) this.lookInside(false, false);
       if (this.locked.kind === "scene" && x !== null && y !== null) {
         // Nothing is locked: hold still whatever is under the pointer, until the pointer moves.
-        if (this.anchor === null || Math.hypot(x - this.anchor.x, y - this.anchor.y) > 6) {
-          const found = this.near(x, y)[0];
-          this.anchor = { x, y, at: found?.at ?? this.onFocusPlane(x, y), target: found?.target ?? null };
+        // why again when that was nothing: each step shows more, and what has come up under the pointer is what one is on the way to.
+        if (this.anchor === null || this.anchor.target === null || Math.hypot(x - this.anchor.x, y - this.anchor.y) > 6) {
+          const [found] = this.near(x, y);
+          const [beside] = found === undefined ? this.near(x, y, 160) : [];
+          this.anchor = { x, y, at: found?.at ?? this.onPlane(x, y, beside?.at ?? pilot.pose.focus), target: found?.target ?? null };
         }
         pilot.zoom(factor, this.anchor.at);
       } else pilot.zoom(factor);
     }
     this.wake();
   }
-  /** The place under a pointer, at the depth of what we look at. */
-  private onFocusPlane(x: number, y: number): Vec3 {
-    const { pilot } = this;
-    const l = pilot.look();
+  /** The place under a pointer, as deep in the picture as `like`. */
+  private onPlane(x: number, y: number, like: Vec3): Vec3 {
+    const l = this.pilot.look();
     const half = this.height / 2;
-    const k = pilot.pose.dist / this.focal();
-    return plus(pilot.pose.focus, plus(scaled(l.right, ((x - (this.width / 2) * (1 + this.shift[0])) / half) * k), scaled(l.up, ((half * (1 - this.shift[1]) - y) / half) * k)));
+    const deep = dot(minus(like, l.eye), l.ahead);
+    const k = deep / this.focal();
+    return plus(plus(l.eye, scaled(l.ahead, deep)), plus(scaled(l.right, ((x - (this.width / 2) * (1 + this.shift[0])) / half) * k), scaled(l.up, ((half * (1 - this.shift[1]) - y) / half) * k)));
   }
 
   setFigures(on: boolean): void {
@@ -1221,7 +1323,7 @@ export class Universe {
         this.wake();
       },
       turn: (dx, dy, at) => {
-        this.hover = this.anchor = null;
+        this.hover = this.anchor = this.pointer = null;
         pilot.turn(dx, dy, this.height, at);
         this.wake();
       },
@@ -1238,25 +1340,24 @@ export class Universe {
       },
       zoom: (factor, x, y) => this.zoom(factor, x, y),
       point: (x, y) => {
-        if (pilot.travelling || this.open.want === 1) return;
-        const best = this.near(x, y)[0];
-        const found = best === undefined || sameTarget(best.target, this.target) ? null : best;
-        if (sameTarget(found?.target ?? null, this.hover?.target ?? null)) return;
-        this.hover = found;
-        this.canvas.style.cursor = found === null ? "" : "pointer";
-        this.wake();
+        this.pointer = { x, y };
+        this.pointedAt = performance.now();
+        this.wakeInk();
       },
       leave: () => {
-        this.hover = null;
-        this.wake();
+        this.hover = this.pointer = null;
+        this.wakeInk();
       },
       tap: (x, y, twice, touch) => {
         const found = this.near(x, y, touch ? 30 : 20);
         const best = found[0];
-        if (best === undefined) return; // why: a tap on nothing used to drop what was picked
+        if (best === undefined) {
+          this.missed++; // why no more than that: a tap on nothing used to drop what was picked
+          return this.wake();
+        }
         if (twice || sameTarget(this.asKnown(best.target), this.picked)) return this.go(this.picked ?? best.target);
         // Things nearly as close to the finger as the best one: ask which was meant.
-        const close = found.filter((n) => n.score < best.score + (touch ? 10 : 5)).slice(0, 5).map((n) => n.target);
+        const close = found.filter((n) => n.score < best.score + (touch ? 10 : 5)).map((n) => n.target).filter((t, i) => i === 0 || t.kind !== "galaxy" || this.nameOf(t).startsWith("PGC")).slice(0, 5); // nobody can choose between things without names
         this.pick(best.target, close.length > 1 ? close : []);
       },
       key: (name, down, shift) => {
@@ -1348,6 +1449,33 @@ export class Universe {
     this.moving = true;
     if (this.frame === 0 && !this.lost) this.frame = requestAnimationFrame(this.tick);
   }
+  /** For what is only written over the picture: a ring, or a name that fades. The picture under it stays as it is. */
+  private wakeInk(): void {
+    this.inked = false;
+    if (this.frame === 0 && !this.lost) this.frame = requestAnimationFrame(this.tick);
+  }
+  private inked = true;
+  /** Where the mouse was last seen, until somebody has looked what is there. A mouse can move many times in one picture, and one look is enough. */
+  private pointer: { readonly x: number; readonly y: number } | null = null;
+  private pointedAt = 0;
+  private lookUnder({ x, y }: { readonly x: number; readonly y: number }): void {
+    this.pointer = null;
+    if (this.pilot.travelling || this.open.want === 1) return;
+    const best = this.near(x, y)[0];
+    this.hover = best === undefined || sameTarget(best.target, this.target) ? null : best;
+    this.canvas.style.cursor = this.hover === null ? "" : "pointer";
+  }
+  /** Makes a still picture finer after a while: never while the mouse moves, which has the first turn, and only as often as leaves the page as much time as it takes. */
+  private refine(): void {
+    if (this.finer !== 0) return;
+    this.finer = window.setTimeout(() => {
+      this.finer = 0;
+      if (performance.now() - this.pointedAt < 150) return this.refine();
+      this.due = true;
+      if (this.frame === 0 && !this.lost) this.frame = requestAnimationFrame(this.tick);
+    }, Math.max(48, this.cost));
+  }
+  private due = false;
   /** For files that arrive: each at once on the card, but a new picture only after `pause` times as long as one takes, or a slow machine does nothing but draw. Star cubes come by the hundred and wait longest. Three seconds at most, since the first picture of all is far slower than the rest. */
   private wakeSoon(pause = 1): void {
     if (this.soon) return;
@@ -1360,8 +1488,8 @@ export class Universe {
   private soon = false;
   /** Where the eye stood and looked in the last picture. */
   private seen: readonly number[] = [];
-  /** A finer picture of the same view is on its way. */
-  private finer = false;
+  /** The clock that a finer picture of the same view waits for, or 0. */
+  private finer = 0;
   /** How long the last picture took until the page could go on, in milliseconds. */
   private cost = 0;
   stop(): void {
@@ -1385,36 +1513,27 @@ export class Universe {
       next();
     }
     const fading = this.settle(gone);
-    const close = this.closeUp();
-    // A boiling star does not need more than 30 pictures a second while you hold still.
+    if (this.pointer !== null) this.lookUnder(this.pointer);
     // A tick that finds everything as the last picture showed it draws nothing: one follows every movement, and on a slow machine it cost as much as the movement.
     const { eye, ahead, up } = this.pilot.look();
     const seen = [...eye, ...ahead, ...up, this.pilot.fov];
-    const finer = (this.show.busy || this.clouds?.busy || this.galactic?.busy || this.web?.busy) === true;
-    const lively = close && !this.calm;
-    if (alive || fading || this.moving || ((finer || lively || seen.some((x, i) => x !== this.seen[i])) && now - this.lastDrawn > 32)) {
-      this.moving = false;
+    // A boiling star does not need more than 30 pictures a second while you hold still.
+    const lively = this.closeUp() && !this.calm;
+    const { due } = this;
+    if (alive || fading || this.moving || due || ((lively || seen.some((x, i) => x !== this.seen[i])) && now - this.lastDrawn > 32)) {
+      if (alive) this.pace(now - this.lastDrawn, now); // before the drawing: a canvas that gets another size is empty until then
+      this.moving = this.due = false;
       this.seen = seen;
       const from = performance.now();
       this.draw(now, before, gone);
       // why not when `draw` returns: it only hands the work over. A slow card holds the page up after that, and the next frame comes when it is done.
       requestAnimationFrame(() => (this.cost = performance.now() - from));
-      if (alive) this.pace(now - this.lastDrawn, now);
       this.lastDrawn = now;
-    }
-    if (this.frame !== 0 || document.hidden) return;
-    if (alive || fading || this.moving || (lively && this.cost < 100)) this.frame = requestAnimationFrame(this.tick);
-    else if (lively || this.show.busy || this.clouds?.busy || this.galactic?.busy || this.web?.busy) {
-      // A still picture that only gets finer can wait, and so can a world that only turns. Where each takes long, the page gets as much time in between for buttons and words.
-      if (this.cost < 100) this.frame = requestAnimationFrame(this.tick);
-      else if (!this.finer) {
-        this.finer = true;
-        setTimeout(() => {
-          this.finer = false;
-          if (this.frame === 0 && !this.lost) this.frame = requestAnimationFrame(this.tick);
-        }, this.cost);
-      }
-    }
+    } else if (!this.inked || this.inkAlive) this.write(this.pilot.look(), this.focal(), now, gone, false);
+    this.inked = true;
+    if (document.hidden) return;
+    if (this.frame === 0 && (alive || fading || this.moving || this.inkAlive || (lively && this.cost < 100))) this.frame = requestAnimationFrame(this.tick);
+    if (!alive && !fading && ((lively && this.cost >= 100) || this.show.busy || this.clouds?.busy || this.galactic?.busy || this.web?.busy)) this.refine();
   };
 
   /** A zoom that has come close to the thing under the pointer locks on to it. */
@@ -1455,7 +1574,7 @@ export class Universe {
       c.now = c.now.map((x, i) => x + (c.want[i] - x) * share) as unknown as Vec3;
       if (c.now.every((x, i) => Math.abs(x - c.want[i]) < 5e-4)) c.now = c.want;
     }
-    if (o.share === o.want) return filling || this.flash > 0 || this.inkAlive;
+    if (o.share === o.want) return filling || this.flash > 0;
     o.share = o.want > o.share ? Math.min(1, o.share + gone / 0.9) : Math.max(0, o.share - gone / 0.6);
     return true;
   }
@@ -1466,7 +1585,7 @@ export class Universe {
   /** Fewer pixels when the device cannot keep up, and all of them again when it can. */
   private pace(ms: number, now: number): void {
     // why the wait: the first seconds are spent loading, and each change needs time to show.
-    if (now - this.settledAt >= 1500 && this.sharpness.after(ms, now)) this.resize(this.width, this.height);
+    if (now - this.settledAt >= 1500 && this.sharpness.after(ms, now, this.cost)) this.resize(this.width, this.height);
   }
 
   private closeUp(): boolean {
@@ -1499,6 +1618,21 @@ export class Universe {
     return this.clear.now[2] / Math.tan((this.pilot.fov * Math.PI) / 360);
   }
 
+  /** How the galaxies and quasars of the cubes are lit, when what we look at is `R` light years off and the eye `eyeFar` from home. */
+  private lightOf(R: number, eyeFar: number): { readonly far: Exposure; readonly behind: Exposure; readonly quasars: Exposure } {
+    const crowd = (size: number, power: number): number => Math.min(1, (size / R) ** power);
+    const ball = this.target.kind === "void";
+    const far = Math.max(logStep(R, 1.2e8, 5e8), ball ? 1 : 0);
+    const abroad = logStep(Math.max(eyeFar, 1), 3e5, 1e6);
+    return {
+      far: { reach: R, gain: 0.0085 * far * crowd(1.6e9, 1.7) * (ball ? 3 : 1), near: ball ? [0.15 * R, 0.5 * R] : undefined, most: 2.6 },
+      // Nearer home the same galaxies are the far background of every view, as in any long exposure.
+      behind: { reach: 2e8, gain: 0.012 * (1 - far) * Math.max(0.6 * abroad, logStep(R, 3e4, 3e5)), near: [DOTTED[0] * R, DOTTED[1] * R], most: 1.9 },
+      // why so little: a usual quasar outshines the galaxy that counts as 1 some sixty times.
+      quasars: { reach: R, gain: 3e-4 * logStep(R, 4e9, 3e10) * crowd(2.5e10, 0.8), most: 2.2 },
+    };
+  }
+
   /** Draws one picture now. The loop calls this; so do the tests, which have no loop. */
   draw(now: number, before: Vec3 | null = null, gone = 0): void {
     const { gl, finisher, pilot } = this;
@@ -1514,6 +1648,8 @@ export class Universe {
     const warp = this.calm ? 0 : pilot.warp;
 
     if (this.stage === "in" || (this.stage === "aim" && pilot.fov < 6)) return this.drawField(v, now, gone, warp, W, H);
+    this.show.measure((at) => pilot.from(at), f * (this.height / 2), pilot.reach(), this.calm ? 0 : gone);
+    this.onStage?.("sky");
     finisher.begin();
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
@@ -1531,15 +1667,17 @@ export class Universe {
       // Our own galaxy grows from far off like all the others: an eye that is g times nearer sees it g times wider.
       const middle = this.space.index.landmarks[0].at;
       const out = minus(look.eye, middle);
-      const g = swell(Math.min(length(out), reach));
+      const g = drawnWidth(length(out), reach);
       const nearer: PointView = g === 1 ? v : { ...v, look: { ...look, eye: plus(middle, scaled(out, 1 / g)) } };
       galactic?.drawGlow(nearer, finisher.light, milky * mix(0.3, 1.1, logStep(Math.max(reach, 1), 5000, 60_000)), pixelAngle, Math.max(reach / g, 1));
     } else galactic?.rest();
     const oldest = logStep(Math.max(reach, 1), 6e9, 6e10);
     if (oldest > 0) this.backdrop.drawOldest(v, this.wear("oldest_light") ?? this.dark, this.space.index.oldestLightLy, oldest * 0.3);
 
+    this.onStage?.("stars");
     // Points, each layer exposed for the distance we look at.
     const R = Math.max(reach, 12);
+    this.lit = { cosmos: [] };
     const crowd = (size: number, power: number): number => Math.min(1, (size / R) ** power);
     // Beside a sunlit world, an eye or a camera sees few stars.
     const travel = (1 + 1.5 * warp) * (this.closeUp() && this.target.kind !== "star" && this.target.kind !== "sun" && this.target.kind !== "far" && this.target.kind !== "host" ? 0.4 : 1);
@@ -1550,24 +1688,37 @@ export class Universe {
     if (gone === 0) seen.now = seen.want; // no time passes, so there is nothing to ease
     const starlight = { ...bare, gain: bare.gain * 10 ** (-0.4 * seen.now.dim), power: seen.now.power };
     this.points.drawStars(v, starlight, this.hiddenRow());
+    this.lit.stars = starlight;
+    if (eyeFar < 3e5) this.lit.tiles = starlight;
     if (eyeFar < 3e5) this.points.drawFamily("hosts", v, starlight, this.target.kind === "host" ? this.alone.indexOf(this.target.index) : this.target.kind === "world" ? this.alone.indexOf(this.target.host) : -1);
-    if (eyeFar < 3e5) galactic?.drawStars(v, starlight, this.closeUp() || this.target.kind === "world" ? this.tileRow(this.target) : null);
+    if (eyeFar < 3e5 && galactic !== null) {
+      // Two milliseconds a picture, or a tenth of what one takes on a slow machine, which would else need hundreds of pictures.
+      galactic.drawStars(v, starlight, this.closeUp() || this.target.kind === "world" ? this.tileRow(this.target) : null, gone === 0 ? Infinity : Math.max(2, 0.1 * this.cost));
+      if (galactic.late) this.moving = true;
+    }
     // Hot stars bright enough to be in our list are mostly near us, so from far off they would look
     // like a burst round the Sun. That is our choice of stars and not the sky, so they fade out first.
     // With the tiles here most of them are drawn already, each in its own colour.
     const hot = (galactic?.shelf == null ? 1 : 0.35) * logStep(R, 400, 2500) * (1 - logStep(R, 9_000, 40_000));
     this.points.drawLayer("hot", v, { reach: R, gain: 0.0022 * hot, near: [30, 200], most: 2.4 }, [0.72, 0.84, 1]);
     const clusters = logStep(R, 150, 1500) * (1 - logStep(R, 14_000, 70_000));
-    this.points.drawLayer("clusters", v, { reach: R, gain: 0.35 * clusters, most: 5 }, [0.75, 0.9, 1]);
-    this.points.drawLayer("globulars", v, { reach: R, gain: 0.12 * logStep(R, 1500, 9000) * crowd(150_000, 1.2) * (1 - logStep(R, 8e5, 2e6)), most: 3.4 }, [1, 0.84, 0.62]);
+    this.lit.clusters = { reach: R, gain: 0.35 * clusters, most: 5 };
+    this.points.drawLayer("clusters", v, this.lit.clusters, [0.75, 0.9, 1]);
+    this.lit.globulars = { reach: R, gain: 0.12 * logStep(R, 1500, 9000) * crowd(150_000, 1.2) * (1 - logStep(R, 8e5, 2e6)), most: 3.4 };
+    this.points.drawLayer("globulars", v, this.lit.globulars, [1, 0.84, 0.62]);
+    this.onStage?.("galaxies");
     // Beside or inside another galaxy its neighbours stay in the sky. They used to go out with it.
     const abroad = logStep(Math.max(eyeFar, 1), 3e5, 1e6);
+    const lit = this.lightOf(R, eyeFar);
+    if (lit.far.gain + lit.behind.gain + lit.quasars.gain > DARK) this.bringGalaxies().catch((e: unknown) => console.warn("the far galaxies are not here", e));
+    const { galaxies } = this;
+    const behindDrawn = galaxies !== null && galaxies.drawn > 0 && lit.behind.gain > DARK;
     const near = Math.max(logStep(R, 6e4, 6e5), 0.6 * abroad) * (1 - logStep(R, 1.5e8, 6e8));
     if (near > 0) {
-      if (!this.askedOuter && eyeFar > 1e6) this.bringOuter().catch((e: unknown) => console.warn("the web's galaxies stay points", e));
       const famous = this.wear("famous");
-      this.discs.draw(v, Math.max(R, 3e6 * abroad), near * 1.5, pixelAngle, R, this.wear("galaxies"), famous, this.famousRows(), NORTH, this.show.heroes.map((h) => ({ index: h.model.index, share: h.share })));
-    }
+      this.discs.draw(v, Math.max(R, 3e6 * abroad), near * 1.5, pixelAngle, R, behindDrawn, this.wear("galaxies"), famous, this.famousRows(), NORTH, this.show.heroes.map((h) => ({ index: h.model.index, share: h.share })));
+    } else this.discs.rest();
+    this.onStage?.("models");
     const from = (at: Vec3): Vec3 => pilot.from(at);
     this.show.drawGalaxies(v, finisher.light, from, reach, pixelAngle, this.pictures.get("famous") ?? null, NORTH);
     this.show.drawClusters(v, from, R);
@@ -1577,18 +1728,28 @@ export class Universe {
     }
     const s = this.sleeper(this.target);
     if (s !== null && !pilot.standing) this.show.drawBeside(s.name, s.star.kelvin, v, minus(from(s.at), starBeside(s, this.days)), Math.max(reach, s.au * LY_PER_AU));
+    this.onStage?.("web");
     // Where galaxies crowd, where they are missing, and where nobody has looked.
     const ball = this.target.kind === "void" ? (this.voids[this.target.index] ?? null) : null;
     const webby = Math.max(logStep(R, 1.2e7, 1.2e8), ball === null ? 0 : 1) * (1 - logStep(R, 6e9, 2.5e10));
     if (webby > 0.001 && this.web !== null) this.web.draw(v, finisher.light, R, webby * 0.55, this.around.share, this.small, ball);
     else this.web?.rest();
-    const far = Math.max(logStep(R, 1.2e8, 5e8), ball === null ? 0 : 1);
-    this.points.drawLayer("cosmos", v, { reach: R, gain: 0.0085 * far * crowd(1.6e9, 1.15) * (ball === null ? 1 : 3), near: ball === null ? undefined : [0.15 * R, 0.5 * R], most: 2.6 }, [1, 0.86, 0.68], this.web?.dressed(this.around.share, undefined, ball));
-    // Nearer home the same galaxies are the far background of every view, as in any long exposure.
-    const behind = (1 - far) * Math.max(0.6 * abroad, logStep(R, 3e4, 3e5));
-    if (behind > 0) this.points.drawLayer("cosmos", v, { reach: 2e8, gain: 0.007 * behind, near: [3 * R, 9 * R], most: 1.9 }, [1, 0.86, 0.68], this.web?.dressed(0, 2.6e8 + 2 * eyeFar));
-    this.points.drawLayer("quasars", v, { reach: R, gain: 0.012 * logStep(R, 4e9, 3e10) * crowd(2.5e10, 0.8), most: 2.2 }, [0.68, 0.78, 1]);
+    if (galaxies !== null) {
+      const { around, web } = this;
+      const deep = 2.6e8 + 2 * eyeFar;
+      const shots = [
+        { exposure: lit.far, dressed: web?.dressed(around.share, false, undefined, ball), left: (at: Vec3) => web?.left(at, this.crowdedAt(at), around.share, undefined, ball) ?? 1 },
+        { exposure: lit.behind, dressed: web?.dressed(0, true, deep), left: (at: Vec3) => web?.left(at, this.crowdedAt(at), 0, deep) ?? 1 },
+      ].filter((s) => s.exposure.gain > DARK);
+      this.lit.cosmos = shots;
+      const ms = gone === 0 ? Infinity : Math.max(1, 0.05 * this.cost); // half of what the stars get: a galaxy at the edge of sight can wait for the next picture
+      const late = galaxies.draw("galaxies", v, shots, [1, 0.86, 0.68], ms);
+      this.lit.quasars = lit.quasars;
+      if ((lit.quasars.gain > DARK && galaxies.draw("quasars", v, [{ exposure: lit.quasars }], [0.68, 0.78, 1], ms)) || late) this.moving = true;
+      if (!pilot.travelling) for (const kind of ["galaxies", "quasars"] as const) galaxies.expect(kind, null, []);
+    }
 
+    this.onStage?.("near things");
     if (warp > 0.02 && before !== null) this.points.drawStreaks(v, before, { reach: R, gain: starGain * travel * 1.6 }, W, H);
 
     if (this.own !== null) this.points.drawOwn(v, R);
@@ -1604,10 +1765,13 @@ export class Universe {
     if (middle !== null) this.warp.draw(middle, warp, this.flown, W, H);
     if (pilot.travelling && warp > 0.6) this.flash = 0.5; // held while at speed, and let go on arrival
     const glow = (this.closeUp() ? (this.target.kind === "body" || this.isPlanet(this.target) ? 0.03 : 0.12) : 0.13) + 0.1 * warp;
+    this.onStage?.("finish");
     finisher.end(W, H, glow, 1 + (warp > 0.6 ? 0 : 0.5 * this.flash), middle === null ? 0 : warp, middle ?? undefined);
 
+    this.onStage?.("names");
     this.write(look, f, now, gone);
     this.report(eyeFar);
+    this.onStage?.(null);
   }
 
   /** The deep field: from home through the telescope, or from inside with everything stretched. */
@@ -1905,16 +2069,18 @@ export class Universe {
 
   // ---- words on the picture ----------------------------------------------------------------
 
-  private write(look: Look, f: number, now: number, gone: number): void {
+  /** Names, rings and lines, on a canvas of their own over the picture. `anew` also chooses again what gets a name and what a model. */
+  private write(look: Look, f: number, now: number, gone: number, anew = true): void {
     const { pilot, ink } = this;
-    if (now - this.labelled > (this.rate === 0 ? 260 : 0)) { // names go along with worlds that move
+    if (anew && now - this.labelled > (this.rate === 0 ? 260 : 0)) { // names go along with worlds that move
       this.labelled = now;
       this.labels = this.choose(look, f).filter((l) => l.strong || this.quiet.want === 0);
     }
-    if (now - this.built > 260) {
+    if (anew && now - this.built > 260) {
       this.built = now;
       this.build(f);
     }
+    if (anew && this.show.fading) this.moving = true;
     ink.clearRect(0, 0, this.width, this.height);
     const paper: Paper = { ink, look, focal: f, width: this.width, height: this.height, shift: this.shift };
     const r = pilot.standing ? 0 : this.radiusOf(this.target);
@@ -1936,7 +2102,11 @@ export class Universe {
     // A void has no edge of its own. This one is where the list puts it, and dashed so that it reads as drawn.
     if (this.target.kind === "void") drawEdge(paper, this.placeOf(this.target), this.spread(this.target), 1 - this.quiet.share);
     if (pilot.travelling) return;
-    if (this.hover !== null && !sameTarget(this.hover.target, this.picked)) ring(this.hover.target, false);
+    if (this.hover !== null && !sameTarget(this.hover.target, this.picked)) {
+      // Two names on one spot cannot be read. The picked one keeps its own, and the pointer's gets only its ring.
+      const [a, b] = [this.hover.at, this.picked === null ? null : this.placeOf(this.picked)].map((at) => (at === null ? null : onPaper(paper, at)));
+      ring(this.hover.target, false, b === null || Math.abs(a!.y - b.y) > 40 || Math.abs(a!.x - b.x) > 240);
+    }
     // From far off, a ring keeps showing what is locked.
     if (this.picked === null && this.locked.kind !== "scene" && !pilot.loose && !pilot.standing && !pilot.travelling && (Math.max(this.radiusOf(this.locked), this.shadowOf(this.locked), this.locked.kind === "nebula" || this.locked.kind === "void" ? this.spread(this.locked) : 0) / pilot.pose.dist) * f * (this.height / 2) < 5) ring(this.locked, true, false); // its name is there already
     if (this.picked !== null) {
@@ -1999,11 +2169,10 @@ export class Universe {
         for (const s of this.nearest(13)) out.push({ text: this.properOf(s.row), at: this.starPlace(s.row), strong: false, offset: 0, dot: true, quiet: s.ly > 11.5 && this.text.proper[s.row] === "" });
         return out;
       }
-      // One pass over every star, keeping the brightest from here that have a proper name.
+      // Of those with a proper name, the brightest from here.
       const best: { row: number; light: number }[] = [];
       const most = this.pilot.standing ? 24 : 14;
-      for (let i = 0; i < this.power.length; i++) {
-        if (!(this.power[i] > 0) || this.text.proper[i] === "") continue;
+      for (const i of this.called) {
         if ((t.kind === "star" || t.kind === "planet") && t.row === i) continue;
         const [x, y, z] = [this.at[3 * i] - look.eye[0], this.at[3 * i + 1] - look.eye[1], this.at[3 * i + 2] - look.eye[2]];
         const light = this.power[i] / (x * x + y * y + z * z);
@@ -2047,19 +2216,22 @@ export class Universe {
     const { eye } = pilot.look();
     if (this.filled !== null && reach < 3e7 && length(eye) > 1e5) {
       const best: { i: number; big: number }[] = [];
-      for (let i = 0; i < this.seats.length / 3; i++) {
-        const far = Math.hypot(this.seats[3 * i] - eye[0], this.seats[3 * i + 1] - eye[1], this.seats[3 * i + 2] - eye[2]);
-        // The widest galaxy listed has a radius of 316,000 light years.
-        const wide = swell(Math.min(far, reach));
-        if (far * 26 > 3.2e5 * wide * perRadian || i === mine?.index) continue;
-        const big = (wide * 100 * 10 ** (this.filled[5 * i + 3] / 20)) / far;
-        if (big * perRadian > 26) best.push({ i, big });
-      }
+      const has = new Set(this.show.heroes.map((h) => h.model.index));
+      const { ahead } = pilot.look();
+      const edge = Math.cos(Math.atan(Math.hypot(this.width / this.height, 1) / f)); // the cone round the picture, corners too
+      this.discs.wide(eye, 26 / perRadian, reach, (i, big) => {
+        if (i === mine?.index) return;
+        const way = minus(this.seatOf(i), eye);
+        const far = length(way);
+        // One beside the picture needs none, unless it is so wide that it reaches in.
+        if (dot(way, ahead) / far > Math.cos(Math.min(Math.PI, Math.acos(edge) + 1.5 * big))) best.push({ i, big: has.has(i) ? big * STAYS : big });
+      });
       best.sort((a, b) => b.big - a.big).slice(0, 3 - models.length).forEach((b) => models.push(this.modelOf(b.i)!));
     }
+    if (reach < 6e8 && length(eye) > 1e5) this.galaxies?.dress(eye, reach, 1 / (perRadian * this.pixel));
     const cluster = this.clusterOf(this.target);
     if (cluster !== null) clusters.push(cluster);
-    this.show.choose(models, clusters, (at) => pilot.from(at), perRadian, reach);
+    this.show.choose(models, clusters);
     // Among worlds or beside a star the others stay away: Gaia's picture of the sky has them already.
     this.clouds?.choose(this.target.kind === "nebula" ? this.target.index : -1, reach > 1 && !pilot.standing, eye, perRadian);
   }
@@ -2069,6 +2241,9 @@ export class Universe {
     return this.voids.flatMap((v, i) => (v.kind === "famous" && R > v.radiusLy * 1.5 && R < v.radiusLy * 25 ? [i] : []));
   }
 
+  /** The rows of the stars and of the galaxies that have a name and not only a number, so that writing names goes through hundreds and not a hundred thousand. */
+  private called: readonly number[] = [];
+  private calledGalaxies: { readonly names: readonly string[] | null; readonly rows: readonly number[] } = { names: null, rows: [] };
   /** The galaxies that look biggest from here and have a name rather than a number. */
   private galaxyNames(look: Look, f: number, seen: (p: Vec3) => boolean): Label[] {
     const rows = this.layers.get("galaxies");
@@ -2076,8 +2251,9 @@ export class Universe {
     if (rows === undefined || names === undefined || this.shapes === null) return [];
     const best: { i: number; big: number; at: Vec3 }[] = [];
     const t = this.target;
-    for (let i = 0; i < names.length; i++) {
-      if (names[i].startsWith("PGC") || this.shapes[5 * i + 3] <= 0 || (t.kind === "deep" && t.index === i)) continue;
+    if (this.calledGalaxies.names !== names) this.calledGalaxies = { names, rows: names.flatMap((n, i) => (n.startsWith("PGC") || this.shapes![5 * i + 3] <= 0 ? [] : [i])) };
+    for (const i of this.calledGalaxies.rows) {
+      if ((t.kind === "deep" && t.index === i)) continue;
       const at = this.space.placeOf(rows, i);
       const big = ((this.galaxyRadius(i) ?? 0) / length(minus(at, look.eye))) * f;
       if (big < 0.0022 || (best.length === 10 && big <= best[9].big) || !seen(at)) continue;
@@ -2117,7 +2293,11 @@ export class Universe {
       case "world": return this.systemOf(t)?.planets[t.index].name ?? "";
       case "mark": return this.space.index.landmarks[t.index].name;
       case "deep": return (t.layer === "galaxies" ? this.famous(t.index) : null) ?? this.deepNames?.[t.layer]?.[t.index] ?? "";
-      case "pgc": return `PGC ${t.pgc}`;
+      case "galaxy": {
+        const who = this.galaxyFacts(t)?.who;
+        return who?.list === "pgc" ? `PGC ${who.number}` : t.key.startsWith("q") ? "A quasar" : "A galaxy";
+      }
+      case "listed": return `${t.list.toUpperCase()} ${t.number}`;
       case "nebula": return this.cloud(t.index)?.name ?? "";
       case "void": return this.voids[t.index]?.name ?? "";
       case "own": return this.own?.name(t.index) ?? "";
@@ -2143,8 +2323,8 @@ export class Universe {
     const r: Report = {
       target: this.target, standing: pilot.standing && this.stage === "off", reachLy: round(pilot.reach()), fromSunLy: round(eyeFar),
       flying: pilot.travelling, speed: pilot.travelling ? Number(pilot.speed.toPrecision(1)) : 0,
-      picked: this.picked, choices: this.choices,
-      lock: { target: this.locked, on: !pilot.loose || this.locked.kind === "scene" }, inside: this.open.want === 1, stage: this.stage, heart: this.heart(), loaded: this.layers.size + (this.clouds === null ? 0 : 1) + (this.voids.length > 0 ? 1 : 0) + (this.hosts.length > 0 ? 1 : 0) + (this.outer.size > 0 ? 1 : 0),
+      picked: this.picked, choices: this.choices, missed: this.missed,
+      lock: { target: this.locked, on: !pilot.loose || this.locked.kind === "scene" }, inside: this.open.want === 1, stage: this.stage, heart: this.heart(), loaded: this.layers.size + (this.clouds === null ? 0 : 1) + (this.voids.length > 0 ? 1 : 0) + (this.hosts.length > 0 ? 1 : 0) + this.answers,
       around: this.feel(pilot.look().eye),
       clock: { days: Number(this.toldDays.toFixed(3)), rate: this.rate, live: this.live },
     };
@@ -2154,66 +2334,68 @@ export class Universe {
     this.onReport(r);
   }
 
+  /** How each kind of point was exposed in the last picture. What is not in here was not drawn, and cannot be pointed at. */
+  private lit: Lit = { cosmos: [] };
+  /** A second thread for what would hold the page up. */
+  private readonly helper = new Helper();
+  /** The points in trees, for pointing (pointing.ts) and for finding the nearest. A kind whose tree is not here yet can be seen and not pointed at. */
+  private readonly trees = new Map<string, { readonly tree: Tree; readonly at: Float32Array; readonly light: (i: number) => number }>();
+  private async plant(id: string, at: Float32Array, light: Float32Array): Promise<void> {
+    const tree = await this.helper.ask("tree", { at, light });
+    this.trees.set(id, { tree, at, light: (i) => light[i] });
+  }
+  /** What the last look at the pointer cost: how many things it went through. For measuring. */
+  looked = 0;
+
   /** What is under a pointer: everything within reach of it, best first. */
-  private near(px: number, py: number, reachPx = 24): Near[] {
+  private near(px: number, py: number, reachPx = 24): readonly Near<Target>[] {
     const look = this.pilot.look();
     const f = this.focal();
-    const half = this.height / 2;
-    const found: Near[] = [];
-    if (this.stage !== "off") return this.stage === "in" ? this.nearInField(px, py, look, f, half, reachPx) : [];
-    const offer = (at: Vec3, target: Target, bonus: number, radiusLy = 0) => {
-      const s = project(look, f, at);
-      if (!(s.depth > 0)) return;
-      const score = Math.hypot((this.width / 2) * (1 + this.shift[0]) + s.x * half - px, half * (1 - this.shift[1]) - s.y * half - py) - (radiusLy / s.depth) * f * half - bonus;
-      if (score < reachPx) found.push({ target, at, score });
-    };
+    if (this.stage !== "off") return this.stage === "in" ? this.nearInField(px, py, look, f, this.height / 2, reachPx) : [];
+    const { lit, trees } = this;
+    const finder = new Finder<Target>({ look, focal: f, width: this.width, height: this.height, shift: this.shift }, px, py, reachPx, sameTarget);
+    const t = this.target;
+    const r = this.radiusOf(t);
+    if (r > 0 && !this.pilot.standing) finder.hide(this.placeOf(t), r); // a world in front of us hides what is behind it
     const reach = Math.max(this.pilot.reach(), 12);
     if (length(look.eye) < 0.5) for (const b of BODIES) {
       const at = bodyPlace(b, this.even);
       const share = b.orbit === undefined ? 1 : (b.orbit.km / KM_PER_LY / length(minus(at, look.eye))) * f;
-      if (share > 0.06) offer(at, { kind: "body", name: b.name }, b.orbit === undefined ? 6 : 3, widestKm(b) / KM_PER_LY);
+      if (share > 0.06) finder.offer(at, widestKm(b) / KM_PER_LY, b.orbit === undefined ? 6 : 3, () => ({ kind: "body", name: b.name }));
     }
-    if (reach < 4e5) offer([0, 0, 0], { kind: "sun" }, 4, SUN_RADIUS_LY);
-    const t = this.target;
+    if (reach < 4e5) finder.offer([0, 0, 0], SUN_RADIUS_LY, 4, () => ({ kind: "sun" }));
     const system = this.systemOf(t);
     system?.planets.forEach((_, i) => {
       const w = orbitOf(system, i);
-      if (this.pilot.reach() < w.orbit * 200) offer(plus(system.at, w.from), this.planetTarget(t, i), 6, w.radiusLy);
+      if (this.pilot.reach() < w.orbit * 200) finder.offer(plus(system.at, w.from), w.radiusLy, 6, () => this.planetTarget(t, i));
     });
-    // What has faded before a crowd cannot be meant.
-    const share = 10 ** (-0.4 * this.adapted.now.dim);
-    if (reach < 6000) for (let i = 0; i < this.power.length; i++) {
-      if (!(this.power[i] > 0)) continue;
-      const p: Vec3 = [this.at[3 * i], this.at[3 * i + 1], this.at[3 * i + 2]];
-      const far = length(minus(p, look.eye));
-      const light = (share * this.power[i] * reach * reach) / (far * far);
-      if (light > 0.01) offer(p, { kind: "star", row: i }, Math.min(8, 2 * Math.log10(1 + light * 10)));
+    const point = (id: string, exposure: Exposure | undefined, more: { readonly bonus?: number; readonly most?: number; readonly left?: (i: number, at: Vec3) => number }, make: (i: number) => Target): void => {
+      const points = trees.get(id);
+      if (points !== undefined && exposure !== undefined) finder.points({ ...points, exposure, ...more }, make);
+    };
+    point("stars", lit.stars, {}, (row) => ({ kind: "star", row }));
+    if (lit.tiles !== undefined) {
+      point("hosts", lit.tiles, { bonus: 2 }, (k) => ({ kind: "host", index: this.alone[k] })); // a star with planets is worth more than its light
+      this.galactic?.offer(finder, look.eye, lit.tiles, (star) => this.asKnown({ kind: "far", ...star }));
     }
-    if (reach < 6000) for (const index of this.alone) {
-      const { at, mag } = this.hosts[index];
-      const light = share * sunsOf(mag) * (reach / length(minus(at, look.eye))) ** 2;
-      if (light > 0.01) offer(at, { kind: "host", index }, Math.min(8, 2 + 2 * Math.log10(1 + light * 10))); // a star with planets is worth more than its light
-    }
-    if (reach > 20 && reach < 6000) this.galactic?.offer(look, reach, (at, light, far) => light * share > 0.02 && offer(at, { kind: "far", ...far }, Math.min(7, 2 * Math.log10(1 + light * share * 10))));
-    if (reach > 60) this.space.index.landmarks.forEach((m, i) => reach > m.ly * 0.04 && reach < m.ly * 30 && offer(m.at, { kind: "mark", index: i }, 5));
-    if (this.clouds !== null && reach > 60 && reach < 4e4) this.clouds.list.forEach((c, i) => (i < this.clouds!.famous || reach > 600) && offer(c.at, { kind: "nebula", index: i }, i < this.clouds!.famous ? 5 : 0));
-    for (const i of this.voidsNamed(reach)) offer(this.voids[i].at, { kind: "void", index: i }, 5);
-    if (this.filled !== null && reach > 1e5 && reach < 6e8) {
-      const named = (this.layers.get("galaxies")?.length ?? 0) / 3;
-      for (let i = 0; i < named; i++) offer(this.seatOf(i), { kind: "deep", layer: "galaxies", index: i }, 0, this.galaxyRadius(i) ?? 0);
-      for (const [pgc, i] of this.outer) offer(this.seatOf(i), { kind: "pgc", pgc }, 0, this.galaxyRadius(i) ?? 0);
-    }
-    if (this.own !== null) for (let i = 0; i < this.own.at.length / 3; i++) offer([this.own.at[3 * i], this.own.at[3 * i + 1], this.own.at[3 * i + 2]], { kind: "own", index: i }, 6);
-    // A world in front of us hides what is behind it.
-    const r = this.radiusOf(this.target);
-    const mine = this.placeOf(this.target);
-    const front = r > 0 && !this.pilot.standing ? found.find((n) => sameTarget(n.target, this.target) && n.score < -4) : undefined;
-    const open = front === undefined ? found : found.filter((n) => n === front || length(minus(n.at, look.eye)) < length(minus(mine, look.eye)));
-    return open.sort((a, b) => a.score - b.score).slice(0, 12);
+    for (const layer of ["clusters", "globulars"] as const) point(layer, lit[layer], {}, (index) => this.landmarkOf(layer, index) ?? { kind: "deep", layer, index });
+    // Those without a name, and quasars. One that has a name after all comes out under that.
+    const { galaxies } = this;
+    for (const { exposure, left } of lit.cosmos) galaxies?.offer("galaxies", finder, look.eye, exposure, MOST_DRESSED, left, (g) => this.asKnown({ kind: "galaxy", ...g }));
+    if (lit.quasars !== undefined && lit.quasars.gain > DARK) galaxies?.offer("quasars", finder, look.eye, lit.quasars, 1, () => 1, (g): Target => ({ kind: "galaxy", ...g }));
+    if (reach > 60) this.space.index.landmarks.forEach((m, index) => reach > m.ly * 0.04 && reach < m.ly * 30 && finder.offer(m.at, 0, 5, () => this.asKnown({ kind: "mark", index })));
+    const { clouds } = this;
+    if (clouds !== null && reach > 60 && reach < 4e4) clouds.list.forEach((c, index) => (index < clouds.famous || reach > 600) && finder.offer(c.at, 0, index < clouds.famous ? 5 : 0, () => ({ kind: "nebula", index })));
+    for (const index of this.voidsNamed(reach)) finder.offer(this.voids[index].at, 0, 5, () => ({ kind: "void", index }));
+    const named = (this.layers.get("galaxies")?.length ?? 0) / 3;
+    this.discs.offer(finder, look.eye, (i): Target => (i < named ? { kind: "deep", layer: "galaxies", index: i } : { kind: "galaxy", ...galaxies!.at(i) }));
+    point("own", { reach: 1, gain: 1e30 }, { bonus: 6 - 8 }, (index) => ({ kind: "own", index }));
+    this.looked = finder.looked;
+    return finder.found;
   }
 
-  private nearInField(px: number, py: number, look: Look, f: number, half: number, reachPx: number): Near[] {
-    const found: Near[] = [];
+  private nearInField(px: number, py: number, look: Look, f: number, half: number, reachPx: number): Near<Target>[] {
+    const found: Near<Target>[] = [];
     const { data } = this.field!;
     const [cx, cy] = [(this.width / 2) * (1 + this.shift[0]), half * (1 - this.shift[1])];
     for (let i = 0; i < data.info.count; i++) {

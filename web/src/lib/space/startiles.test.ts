@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import type { Source } from "../data";
 import { length, type Vec3 } from "./frame";
 import { adaptTo } from "./galactic";
-import { cubeOf, faintest, gapTo, parseTiles, Shelf, Tile, TILES, wanted } from "./startiles";
+import { cubeOf, faintest, gapTo, parseTiles, prepare, Shelf, Tile, TILES, wanted, type Node } from "./startiles";
 
 const DIR = "public/data/space/";
 const file = JSON.parse(readFileSync(`${DIR}tiles.json`, "utf8")) as { nodes: [string, number, number, number][] };
@@ -17,7 +17,8 @@ const buffer = (path: string): ArrayBuffer => {
   return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
 };
 const disk: Source = { json: async () => file, bytes: async (path: string) => buffer(path) } as unknown as Source;
-const first = index.nodes.slice(0, 9).map((n) => new Tile(n, buffer(`tiles/${n.key}.bin`)));
+const tileOf = (n: Node, file: ArrayBuffer): Tile => new Tile(n, file, prepare(file, null));
+const first = index.nodes.slice(0, 9).map((n) => tileOf(n, buffer(`tiles/${n.key}.bin`)));
 /** Room for what single bytes and rounded numbers in the list cannot say. */
 const STEP = TILES.span / 255;
 
@@ -62,7 +63,7 @@ describe("a cube of stars", () => {
     }
   });
   it("is refused when its file is cut short", () => {
-    expect(() => new Tile(index.nodes[0], new ArrayBuffer(80))).toThrow(/truncated/);
+    expect(() => tileOf(index.nodes[0], new ArrayBuffer(80))).toThrow(/truncated/);
   });
 });
 
@@ -90,7 +91,7 @@ describe("the shelf", () => {
   const settle = (): Promise<void> => new Promise((done) => setTimeout(done, 60));
   it("keeps no more cubes than fit, and says which one goes", async () => {
     const seen = new Set<string>();
-    const shelf = new Shelf(index, disk, 4, (tile, gone) => {
+    const shelf = new Shelf(index, disk, 4, async (file) => prepare(file, null), (tile, gone) => {
       if (gone !== null) seen.delete(gone);
       if (tile !== null) seen.add(tile.node.key);
       expect(seen.size).toBeLessThanOrEqual(4);
@@ -106,12 +107,12 @@ describe("the shelf", () => {
     let asked = 0;
     const broken = { json: async () => file, bytes: async () => { asked++; throw new Error("gone"); } } as unknown as Source;
     const one = parseTiles({ ...file, nodes: [file.nodes[0]] });
-    const shelf = new Shelf(one, broken, 4, () => undefined);
+    const shelf = new Shelf(one, broken, 4, async (file) => prepare(file, null), () => undefined);
     for (let i = 0; i < 9; i++) shelf.look([0, 0, 0], 9), await settle();
     expect(asked).toBeLessThanOrEqual(3);
   });
   it("reads Gaia's name of a star, all 19 digits of it", async () => {
-    const shelf = new Shelf(index, disk, 4, () => undefined);
+    const shelf = new Shelf(index, disk, 4, async (file) => prepare(file, null), () => undefined);
     const about = await shelf.about("r", 0);
     expect(about?.id).toMatch(/^\d{15,19}$/);
     expect(about!.mag).toBeGreaterThan(0);
@@ -150,8 +151,9 @@ describe("picking out the stars that can be seen", () => {
     for (const eye of [[0, 0, 0], [500, 600, 400], [-3000, 2000, 900]] as Vec3[])
       for (const limit of [3, 6.5, 9])
         for (const t of first) {
-          const end = t.sift(eye, limit, 0, out, 7, 1000);
-          const picked = [...out.subarray(7, end)].map((n) => n - 1000);
+          const { sure, more } = t.sift(eye, limit, 0, out, 1000);
+          const picked = [...Array(sure).keys(), ...[...out.subarray(0, more)].map((n) => n - 1000)];
+          expect(new Set(picked).size, "each once").toBe(picked.length);
           const real = slow(t, eye, limit);
           // Within a hundred-thousandth of the edge of sight the two may round differently.
           const off = picked.filter((i) => !real.has(i)).length + [...real].filter((i) => !picked.includes(i)).length;
@@ -161,7 +163,8 @@ describe("picking out the stars that can be seen", () => {
   it("misses none while the eye stays within the slack", () => {
     const [eye, slack] = [[500, 600, 400] as Vec3, 40];
     for (const t of first) {
-      const picked = new Set(out.subarray(0, t.sift(eye, 7, slack, out, 0, 0)));
+      const { sure, more } = t.sift(eye, 7, slack, out, 0);
+      const picked = new Set([...Array(sure).keys(), ...out.subarray(0, more)]);
       for (const step of [[1, 0, 0], [0, -1, 0], [0.6, 0, 0.8], [-0.57, 0.57, -0.57]] as Vec3[]) for (const i of slow(t, [eye[0] + slack * step[0], eye[1] + slack * step[1], eye[2] + slack * step[2]], 7)) expect(picked.has(i), t.node.key).toBe(true);
     }
   });
