@@ -22,7 +22,7 @@ import { block, DUSTY } from "./milky";
 import { DOT, LAW, common, type Exposure, type PointView } from "./points";
 
 /** Steps through the dust between two places; the same number on both sides. */
-const TAPS = 10;
+export const TAPS = 10;
 /** One step of a byte of dimming, in magnitudes. */
 const DIM = 0.03;
 const STARS = `

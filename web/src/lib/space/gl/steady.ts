@@ -48,6 +48,8 @@ void main() { o = vec4(texture(uFrom, vUv).rgb * uShare, 0.0); }`;
 const [STILL, TURNING] = [22, 9];
 /** How many pictures a still view goes on getting better for; only a few where each takes longer than `LONG` milliseconds. */
 const [ENOUGH, FEW, LONG] = [48, 14, 150];
+/** How many samples a still view takes for one picture, where pictures come at least this fast (milliseconds). */
+const [AT_ONCE, QUICK] = [4, 90];
 /** The least share of its usual width that a sample is drawn at when pictures come late. */
 const LEAST_EFFORT = 0.45;
 /** The golden ratio's relatives: they spread any number of samples evenly over a square. */
@@ -117,11 +119,13 @@ export class Steady {
     const same = (a: Vec3, b: Vec3): boolean => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
     const known = was !== null && was.key === key;
     const still = known && same(was.look.eye, v.look.eye) && same(was.look.ahead, v.look.ahead) && same(was.look.up, v.look.up) && was.focal[1] === v.focal[1] && was.shift[0] === v.shift[0];
-    this.stood = still ? this.stood + 1 : 0;
+    // A still picture takes several samples at once: each time all the rest of the picture is drawn again with them.
+    const many = still && this.stood > 1 && now - this.last < QUICK ? AT_ONCE : 1;
+    this.stood = still ? this.stood + many : 0;
     gl.disable(gl.BLEND);
     if (this.stood > 1 && this.busy) this.enough = now - this.last > LONG ? FEW : ENOUGH;
     this.last = now;
-    if (!still || this.busy) {
+    if (!still || this.busy) for (let i = 0; i < many; i++) {
       this.count++;
       const nudge = spread(this.count);
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.fresh!.frame);
@@ -129,7 +133,7 @@ export class Steady {
       paint([(2 * nudge[0]) / w, (2 * nudge[1]) / h], (this.count * 0.618034) % 1, w, h);
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.next!.frame);
       gl.viewport(0, 0, W, H);
-      const from = was ?? { look: v.look, focal: v.focal, shift: v.shift };
+      const from = this.was ?? { look: v.look, focal: v.focal, shift: v.shift };
       const step = known ? Math.hypot(v.look.eye[0] - was.look.eye[0], v.look.eye[1] - was.look.eye[1], v.look.eye[2] - was.look.eye[2]) : 0;
       this.merge.use({
         uFresh: bind(gl, 0, this.fresh!.texture), uPast: bind(gl, 1, this.past!.texture), uRight: v.look.right, uUp: v.look.up, uAhead: v.look.ahead, uFocal: v.focal, uShift: v.shift,
