@@ -5,9 +5,11 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { decodeCatalogue, parsePlanets, type Planet } from "../../lib/data";
 import { impression } from "../../lib/space/worlds";
+import { NO_FACE } from "../../lib/space/models/faces";
 import { fromCode, toCode } from "./address";
-import { faceWords, galaxyCard, lightLeft, lightWords, planetCard, pointCard, starCard, widthWords } from "./facts";
+import { faceWords, farGalaxyCard, galaxyCard, lightLeft, lightWords, planetCard, starCard, widthWords } from "./facts";
 
+const FAR = { key: "r1", row: 0, ly: 2.7e9, quasar: false, mag: -22, kelvin: 5000, radiusLy: 5e4, kind: 3, guessed: { size: true, tilt: true, kind: true, colour: false, brightness: false }, rough: false, who: null } as const;
 const at = (p: string) => `public/data/map/${p}`;
 const names = ["glon_deg", "glat_deg", "dist_pc", "dist_class", "mag", "teff_k", "star_id"] as const;
 const stars = decodeCatalogue(JSON.parse(readFileSync(at("stars/columns.json"), "utf8")), Object.fromEntries(names.map((n) => [n, new Uint8Array(readFileSync(at(`stars/${n}.bin`))).buffer])));
@@ -72,8 +74,8 @@ describe("the words", () => {
   });
   it("give the light of a far galaxy fewer years than the galaxy has light years, and the same near us", () => {
     expect(galaxyCard("M", 3, 7e4, 2.5e6).lines[0]).toBe("It is about 2.5 million light years away, so we see it as it was about 2.5 million years ago.");
-    expect(pointCard(false, 2.7e9).lines[0]).toBe("It is about 2.7 billion light years away today. Its light set out about 2.5 billion years ago, when it was nearer: space has stretched since.");
-    expect(pointCard(true, 2.8e10).lines[0]).toMatch(/28 billion light years away today.*about 13 billion years ago/);
+    expect(farGalaxyCard("M", FAR, NO_FACE).lines[0]).toBe("It is about 2.7 billion light years away today. Its light set out about 2.5 billion years ago, when it was nearer: space has stretched since.");
+    expect(farGalaxyCard("M", { ...FAR, quasar: true, ly: 2.8e10 }, NO_FACE).lines[0]).toMatch(/28 billion light years away today.*about 13 billion years ago/);
   });
   it("say who judged a galaxy's arms, and only what the program was sure of", () => {
     const sure = 83;

@@ -70,7 +70,7 @@ export function Card({ ready, report, shown, card, layers, list, stories, counte
       <RoundButton className="space__shut" label="Close" onClick={onClose}><Icon name="close" /></RoundButton>
       {report.choices.length > 1 && picked !== null ? (
         <div className="space__which" role="group" aria-label="Which one did you mean?">
-          {report.choices.map((t) => <button key={JSON.stringify(t)} type="button" aria-pressed={sameTarget(t, picked)} onClick={() => u.pick(t, report.choices)}>{u.nameOf(t) || "A galaxy"}{t.kind === "point" ? `, ${formatLy(Number(length(u.placeOf(t)).toPrecision(2)))} light years` : ""}</button>)}
+          {report.choices.map((t) => <button key={JSON.stringify(t)} type="button" aria-pressed={sameTarget(t, picked)} onClick={() => u.pick(t, report.choices)}>{u.nameOf(t) || "A galaxy"}{t.kind === "galaxy" ? `, ${formatLy(Number(length(u.placeOf(t)).toPrecision(2)))} light years` : ""}</button>)}
         </div>
       ) : null}
       <h2>{layers?.title ?? card.title}</h2>

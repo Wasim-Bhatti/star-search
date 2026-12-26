@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { lookOf, GALAXY_UP, project } from "./camera";
 import type { Vec3 } from "./frame";
 import { USUAL } from "./gl/points";
-import { Finder, twins, type Sheet } from "./pointing";
+import { Finder, type Sheet } from "./pointing";
 import { grow } from "./tree";
 
 const dice = (seed: number) => () => ((seed = (seed * 48271) % 2147483647) / 2147483647);
@@ -98,15 +98,4 @@ describe("what is under the pointer", () => {
     expect(made).toBeLessThanOrEqual(40);
     finder.found.reduce((a, b) => (expect(b.score).toBeGreaterThanOrEqual(a.score), b));
   });
-});
-
-it("knows a galaxy again that another list puts at another distance, also over the edge of the sky", () => {
-  const at = (l: number, b: number): [number, number] => [Math.round((l / 360) * 65536) % 65536, Math.round(((b + 90) / 180) * 65535)];
-  const twin = twins(new Uint16Array([...at(120, 40), 5, ...at(0.002, -3), 9, ...at(200, 84), 7]));
-  expect(twin(...at(120, 40))).toBe(true);
-  expect(twin(...at(120 + 30 / 3600, 40))).toBe(true);
-  expect(twin(...at(120 + 90 / 3600, 40))).toBe(false);
-  expect(twin(...at(120, 40 + 90 / 3600))).toBe(false);
-  expect(twin(...at(359.997, -3))).toBe(true);
-  expect(twin(...at(200 + 0.08, 84))).toBe(true); // near the pole a degree of longitude is short
 });

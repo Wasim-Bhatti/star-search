@@ -19,14 +19,16 @@ import { place, type Vec3 } from "./frame";
 import { sunsOf } from "./starlook";
 import { grow, type Tree } from "./tree";
 
-export const TILES = {
-  /** Side of the biggest cube in light years, the Sun in its middle. */
-  edge: 65_536, most: 8192, bytes: 8, logMin: 1, logMax: 5,
-  /** The absolute magnitude of byte 0, and how many magnitudes 255 steps are. */
-  brightest: -10, span: 25, coolest: 2000, hottest: 50_000,
-} as const;
+/** How a set of cubes is cut and packed: the stars here, the galaxies in galaxytiles.ts. */
+export type Packing = {
+  readonly folder: string;
+  /** Side of the biggest cube in light years, the Sun in its middle. */ readonly edge: number;
+  /** The least and the greatest distance, as powers of ten of light years. */ readonly logMin: number; readonly logMax: number;
+  /** The absolute magnitude of byte 0, and how many magnitudes 255 steps are. */ readonly brightest: number; readonly span: number;
+};
+export const TILES = { folder: "tiles", edge: 65_536, most: 8192, bytes: 8, logMin: 1, logMax: 5, brightest: -10, span: 25, coolest: 2000, hottest: 50_000 } as const;
 const FILE = "tiles.json";
-const KEY = /^r[0-7]{0,12}$/;
+const KEY = /^[rq][0-7]{0,12}$/;
 
 export type Node = {
   readonly key: string; readonly count: number;
@@ -34,11 +36,11 @@ export type Node = {
   readonly top: number; readonly low: number;
   readonly middle: Vec3; readonly half: number;
 };
-export type TileIndex = { readonly nodes: readonly Node[]; readonly credits: readonly string[]; readonly cuts: unknown; readonly total: number };
+export type TileIndex = { readonly pack: Packing; readonly nodes: readonly Node[]; readonly credits: readonly string[]; readonly cuts: unknown; readonly total: number };
 
 /** Where a cube is, from its key: each digit says which of the eight inside the last one. */
-export function cubeOf(key: string): { middle: Vec3; half: number } {
-  let half: number = TILES.edge / 2;
+export function cubeOf(key: string, edge: number = TILES.edge): { middle: Vec3; half: number } {
+  let half = edge / 2;
   const middle = [0, 0, 0];
   for (const digit of key.slice(1)) {
     half /= 2;
@@ -53,37 +55,41 @@ export function parseTiles(json: unknown): TileIndex {
   };
   const j = (typeof json === "object" && json !== null ? json : bad("not an object")) as Record<string, unknown>;
   if (j.format !== "star-search-tiles" || j.version !== 1) return bad("not a version 1 star-search-tiles file");
-  if (!Array.isArray(j.nodes) || j.nodes.length < 1 || j.nodes.length > 20_000) return bad("nodes");
+  const nodes = parseNodes(j.nodes, TILES.edge, 0, bad);
+  return { pack: TILES, nodes, credits: Array.isArray(j.credits) ? j.credits.slice(0, 20).map((c) => String(c).slice(0, 600)) : bad("credits"), cuts: j.cuts ?? null, total: nodes.reduce((s, n) => s + n.count, 0) };
+}
+/** The list of cubes: each with its key, how many it holds, its brightest and its faintest, and `more` numbers besides. */
+export function parseNodes(list: unknown, edge: number, more: number, bad: (what: string) => never): readonly (Node & { readonly more: readonly number[] })[] {
+  if (!Array.isArray(list) || list.length < 1 || list.length > 20_000) return bad("nodes");
   const seen = new Set<string>();
-  const nodes = j.nodes.map((n: unknown): Node => {
-    if (!Array.isArray(n) || n.length < 4) return bad("a node is not a list of four");
+  return list.map((n: unknown) => {
+    if (!Array.isArray(n) || n.length < 4 + more) return bad(`a node is not a list of ${4 + more}`);
     const [key, count, top, low] = n as unknown[];
     if (typeof key !== "string" || !KEY.test(key) || seen.has(key)) return bad("a node's key");
-    if (key !== "r" && !seen.has(key.slice(0, -1))) return bad(`${key} comes before the cube it is in`);
+    if (key.length > 1 && !seen.has(key.slice(0, -1))) return bad(`${key} comes before the cube it is in`);
     seen.add(key);
     const real = (v: unknown, lo: number, hi: number): number => (typeof v === "number" && v >= lo && v <= hi ? v : bad(`${key}: a number out of range`));
     const n4 = real(count, 1, TILES.most);
     if (!Number.isInteger(n4)) return bad(`${key}: count`);
-    return { key, count: n4, top: real(top, -20, 40), low: real(low, -20, 40), ...cubeOf(key) };
+    return { key, count: n4, top: real(top, -40, 40), low: real(low, -40, 40), ...cubeOf(key, edge), more: n.slice(4, 4 + more).map((x) => real(x, 0, 1e12)) };
   });
-  return { nodes, credits: Array.isArray(j.credits) ? j.credits.slice(0, 20).map((c) => String(c).slice(0, 600)) : bad("credits"), cuts: j.cuts ?? null, total: nodes.reduce((s, n) => s + n.count, 0) };
 }
 
-const magOf = (byte: number): number => TILES.brightest + (byte / 255) * TILES.span;
+const magOf = (byte: number, pack: Packing): number => pack.brightest + (byte / 255) * pack.span;
 export const heatOf = (byte: number): number | null => (byte === 0 ? null : TILES.coolest * (TILES.hottest / TILES.coolest) ** (byte / 255));
 
-const placeIn = (rows: Uint16Array, i: number): Vec3 =>
-  place(((rows[4 * i] + 0.5) / 65536) * 360, (rows[4 * i + 1] / 65535) * 180 - 90, 10 ** (TILES.logMin + (rows[4 * i + 2] / 65535) * (TILES.logMax - TILES.logMin)));
+const placeIn = (rows: Uint16Array, i: number, pack: Packing): Vec3 =>
+  place(((rows[4 * i] + 0.5) / 65536) * 360, (rows[4 * i + 1] / 65535) * 180 - 90, 10 ** (pack.logMin + (rows[4 * i + 2] / 65535) * (pack.logMax - pack.logMin)));
 /** What is worked out for each cube, beside the page (growing.worker.ts): the places in light years, three numbers each; the same stars in a tree by their light, for
  *  pointing and for finding the nearest, and how much dust lies before each, seen from the Sun, or null when the map of it is not here. */
 export type Prepared = { readonly at: Float32Array; readonly tree: Tree; readonly dims: Uint8Array | null };
-export function prepare(file: ArrayBuffer, dust: Uint8Array | null): Prepared {
+export function prepare(file: ArrayBuffer, dust: Uint8Array | null, pack: Packing = TILES): Prepared {
   const [rows, bytes, at] = [new Uint16Array(file), new Uint8Array(file), new Float32Array((file.byteLength / TILES.bytes) * 3)];
-  for (let i = 0; i < at.length / 3; i++) at.set(placeIn(rows, i), 3 * i);
-  return { at, tree: grow(at, (i) => sunsOf(magOf(bytes[8 * i + 6]))), dims: dust === null ? null : dimsOf(dust, at) };
+  for (let i = 0; i < at.length / 3; i++) at.set(placeIn(rows, i, pack), 3 * i);
+  return { at, tree: grow(at, (i) => sunsOf(magOf(bytes[8 * i + 6], pack))), dims: dust === null ? null : dimsOf(dust, at) };
 }
 
-/** One cube's stars, as they came. */
+/** One cube's stars or galaxies, as they came. */
 export class Tile {
   readonly node: Node;
   readonly rows: Uint16Array;
@@ -91,29 +97,31 @@ export class Tile {
   readonly places: Float32Array;
   readonly tree: Tree;
   readonly dims: Uint8Array | null;
+  private readonly pack: Packing;
 
-  constructor(node: Node, file: ArrayBuffer, prepared: Prepared) {
-    if (file.byteLength !== node.count * TILES.bytes) throw new DataError(`tiles/${node.key}.bin`, "truncated", `${file.byteLength} bytes, expected ${node.count * TILES.bytes}`);
+  constructor(node: Node, file: ArrayBuffer, prepared: Prepared, pack: Packing = TILES) {
+    if (file.byteLength !== node.count * TILES.bytes) throw new DataError(`${pack.folder}/${node.key}.bin`, "truncated", `${file.byteLength} bytes, expected ${node.count * TILES.bytes}`);
     this.node = node;
+    this.pack = pack;
     this.rows = new Uint16Array(file);
     this.bytes = new Uint8Array(file);
     [this.places, this.tree, this.dims] = [prepared.at, prepared.tree, prepared.dims];
   }
   mag(i: number): number {
-    return magOf(this.bytes[8 * i + 6]);
+    return magOf(this.bytes[8 * i + 6], this.pack);
   }
   kelvin(i: number): number | null {
     return heatOf(this.bytes[8 * i + 7]);
   }
   place(i: number): Vec3 {
-    return placeIn(this.rows, i);
+    return placeIn(this.rows, i, this.pack);
   }
   /** How many of its stars, from the front, are at least this bright (absolute magnitude). Cost: the logarithm of their number. */
   upTo(M: number): number {
     let [lo, hi] = [0, this.node.count];
     while (lo < hi) {
       const mid = (lo + hi) >> 1;
-      if (magOf(this.bytes[8 * mid + 6]) <= M) lo = mid + 1;
+      if (this.mag(mid) <= M) lo = mid + 1;
       else hi = mid;
     }
     return lo;
@@ -134,7 +142,7 @@ export class Tile {
     for (let i = sure; i < n; i++) {
       if (bytes[8 * i + 6] !== byte) {
         byte = bytes[8 * i + 6];
-        far = (32.6156 * 10 ** ((limit - magOf(byte)) / 5) + slack) ** 2;
+        far = (32.6156 * 10 ** ((limit - this.mag(i)) / 5) + slack) ** 2;
       }
       if ((places[3 * i] - x) ** 2 + (places[3 * i + 1] - y) ** 2 + (places[3 * i + 2] - z) ** 2 <= far) out[more++] = first + i;
     }
@@ -199,9 +207,12 @@ export class Shelf {
     return this.coming.size > 0;
   }
 
-  /** Says from where we look, and how faint a star may be. */
-  look(eye: Vec3, limit: number): void {
-    this.list = wanted(this.index, eye, limit).slice(0, this.room);
+  /** Says from where we look, and how faint a star may be; `next` is where the eye is on its way to. */
+  look(eye: Vec3, limit: number, next: { readonly eye: Vec3; readonly limit: number } | null = null): void {
+    const here = wanted(this.index, eye, limit);
+    const best = new Map(here.map((w) => [w.node.key, w]));
+    for (const w of next === null ? [] : wanted(this.index, next.eye, next.limit)) if (w.spare > (best.get(w.node.key)?.spare ?? 0)) best.set(w.node.key, w);
+    this.list = (next === null ? here : [...best.values()].sort((a, b) => b.spare - a.spare)).slice(0, this.room);
     this.more();
   }
   /** Asks for one cube whatever we look at: a link may point at a star in it. */
@@ -223,8 +234,8 @@ export class Shelf {
   private async fetch(node: Node): Promise<void> {
     this.coming.add(node.key);
     try {
-      const file = await this.source.bytes(`tiles/${node.key}.bin`, node.count * TILES.bytes);
-      const tile = new Tile(node, file, await this.prepare(file));
+      const file = await this.source.bytes(`${this.index.pack.folder}/${node.key}.bin`, node.count * TILES.bytes);
+      const tile = new Tile(node, file, await this.prepare(file), this.index.pack);
       if (this.held.size >= this.room) this.letGo();
       this.held.set(node.key, tile);
       this.onTile(tile, null);

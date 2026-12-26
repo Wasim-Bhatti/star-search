@@ -542,14 +542,9 @@
    "evidence": "web/src/lib/space/shipped.test.ts checks the count in the shipped file."
   },
   {
-   "says": "One of half a million galaxies on this map.",
-   "rests_on": "our count",
-   "evidence": "The cosmos layer that space.json describes holds 499,706 galaxies."
-  },
-  {
-   "says": "Only its place is measured, so a common galaxy is drawn here.",
+   "says": "Every star and cloud you meet inside it is drawn, not observed.",
    "rests_on": "design",
-   "evidence": "seatFor in web/src/lib/space/engine.ts gives such a point a size and type by lot (fillGaps in models/show.ts)."
+   "evidence": "No layer in web/public/data/space holds stars of another galaxy; web/src/lib/space/gl/galaxy.ts makes them from a hash."
   },
   {
    "says": "A quasar can outshine all the stars of the galaxy around it.",

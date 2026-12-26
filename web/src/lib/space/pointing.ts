@@ -152,31 +152,3 @@ function fade(x: number, [low, high]: readonly [number, number]): number {
   const t = Math.max(0, Math.min(1, high > low ? (x - low) / (high - low) : x >= low ? 1 : 0));
   return t * t * (3 - 2 * t);
 }
-
-const [L_STEPS, B_STEPS] = [1024, 512];
-/**
- * Which rows of a packed layer are a galaxy of the other list once more, at another distance: two lists, two ways to measure.
- * Both stand in the same direction to within 42 seconds of arc. Cost: one look-up for each question, after one pass over the list.
- */
-export function twins(named: Uint16Array): (l: number, b: number) => boolean {
-  const near = 42 / 3600;
-  const cells = new Map<number, number[]>();
-  const cellOf = (l: number, b: number): number => (((l / 65536) * L_STEPS) | 0) * B_STEPS + Math.min(B_STEPS - 1, ((b / 65536) * B_STEPS) | 0);
-  for (let i = 0; i < named.length; i += 3) {
-    const key = cellOf(named[i], named[i + 1]);
-    const have = cells.get(key);
-    if (have === undefined) cells.set(key, [i]);
-    else have.push(i);
-  }
-  return (l, b) => {
-    const wide = Math.cos(((b / 65535) * 180 - 90) * (Math.PI / 180));
-    const [dl, db] = [Math.min(32768, ((near / Math.max(wide, 1e-4)) * 65536) / 360), (near * 65535) / 180];
-    const seen = new Set<number>();
-    for (const x of [l - dl, l, l + dl]) for (const y of [b - db, b, b + db]) seen.add(cellOf((x + 65536) % 65536, Math.max(0, Math.min(65535, y))));
-    for (const key of seen) for (const i of cells.get(key) ?? []) {
-      const off = Math.abs(named[i] - l);
-      if (Math.hypot((Math.min(off, 65536 - off) / 65536) * 360 * wide, ((named[i + 1] - b) / 65535) * 180) <= near) return true;
-    }
-    return false;
-  };
-}

@@ -69,11 +69,9 @@ void main() {
 const LINE = `
 in vec4 vColour; out vec4 o;
 void main() { o = vColour; }`;
-/** The packed layers. `dress` may change the colour and the light of each by where it is: void dress(vec3 at, inout vec3 colour, inout float power). */
-export const packed = (dress = "void dress(vec3 at, inout vec3 colour, inout float power) {}"): string => `
+const PACKED = `
 layout(location = 0) in uvec3 aRow;
 ${LAW}
-${dress}
 uniform vec2 uLog; uniform vec3 uTint;
 void main() {
   float l = (float(aRow.x) + 0.5) * 9.587379924285257e-5;
@@ -85,16 +83,15 @@ void main() {
   float vary = float(h >> 8) / 16777216.0;
   vec3 at = d * vec3(cos(b) * cos(l), cos(b) * sin(l), sin(b)), colour = uTint * (0.85 + 0.3 * vary);
   float power = 0.4 + 1.2 * vary * vary;
-  dress(at, colour, power);
   show(at, colour, power);
 }`;
-/** The power that a row has in `packed`, for pointing at what is seen. */
+/** The power that a row has in `PACKED`, for pointing at what is seen. */
 export function powerOf(row: number): number {
   let h = Math.imul(row, 2654435769);
   h = Math.imul(h ^ (h >>> 15), 2246822519);
   return 0.4 + 1.2 * ((h >>> 8) / 16777216) ** 2;
 }
-/** The greatest it can be, and how many times brighter a crowd round it can make it (gl/web.ts). */
+/** The greatest it can be, and how many times brighter a crowd round it can make a galaxy (gl/web.ts). */
 export const [MOST_POWER, MOST_DRESSED] = [1.6, 3.4] as const;
 export const DOT = `
 in vec4 vColour; out vec4 o;
@@ -129,7 +126,7 @@ export class PointLayers {
     this.gl = gl;
     this.log = log;
     this.star = new Program(gl, STAR, DOT);
-    this.packed = new Program(gl, packed(), DOT);
+    this.packed = new Program(gl, PACKED, DOT);
     this.streak = new Program(gl, STREAK, LINE);
   }
 
@@ -249,11 +246,10 @@ export class PointLayers {
     this.gl.drawArraysInstanced(this.gl.LINES, 0, 2, this.stars.count);
   }
 
-  /** `dressed` is another program for the same rows (see `packed`), with what it needs. */
-  drawLayer(id: string, v: PointView, e: Exposure, tint: readonly [number, number, number], dressed?: Dressed): void {
+  drawLayer(id: string, v: PointView, e: Exposure, tint: readonly [number, number, number]): void {
     const layer = this.layers.get(id);
     if (layer === undefined || e.gain <= 1e-6) return;
-    (dressed?.program ?? this.packed).use({ ...common(v, e), uLog: this.log, uTint: tint, ...dressed?.values });
+    this.packed.use({ ...common(v, e), uLog: this.log, uTint: tint });
     this.gl.bindVertexArray(layer.vao);
     this.gl.drawArrays(this.gl.POINTS, 0, layer.count);
   }

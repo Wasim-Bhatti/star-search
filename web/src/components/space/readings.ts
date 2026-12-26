@@ -156,11 +156,12 @@ export function readings(t: Target, u: Universe, stars: Catalogue, days: number,
       const f = u.fieldFacts(t.index);
       return f === null || f.star ? [] : [light(lightTook(f.ly), f.read ? "measured" : "worked out")];
     }
-    case "pgc": {
-      const g = u.outerFacts(t.pgc);
-      return g === null ? [] : [wide(2 * g.radiusLy, MILKY, "Milky Way", "measured", against((2 * g.radiusLy) / MILKY, "Milky Way", "Milky Ways")), farOff(g.ly)];
+    case "galaxy": {
+      const g = u.galaxyFacts(t);
+      if (g === null) return [];
+      const far = farOff(g.ly);
+      return [...(g.quasar || g.guessed.size ? [] : [wide(2 * g.radiusLy, MILKY, "Milky Way", "measured", against((2 * g.radiusLy) / MILKY, "Milky Way", "Milky Ways"))]), g.rough ? { ...far, sure: "measured roughly" as const } : far];
     }
-    case "point": return [farOff(length(u.placeOf(t)))];
-    case "own": case "scene": return [];
+    case "listed": case "own": case "scene": return [];
   }
 }

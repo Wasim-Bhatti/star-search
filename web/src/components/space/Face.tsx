@@ -15,6 +15,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type
 import { fetchSource } from "../../lib/data";
 import type { DeepSky } from "../../lib/deep";
 import { formatLy } from "../../lib/render";
+import { length } from "../../lib/space/frame";
 import { loadCloudEntries, withNicknames } from "../../lib/guide/nicknames";
 import { PAIR_COLUMNS, pairCard } from "../../lib/guide/pairs";
 import { buildEntries, hostEntries, voidEntries, keysFor, type Entry } from "../../lib/search";
@@ -136,20 +137,20 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
     const all = [...entries, ...clouds];
     return guide.knownThings(guide.guideSource).then((known) => withNicknames(all, known, { stars: ready.stars, deepNames }), () => all);
   }, [ready, deep, deepNames, guide]);
-  /** A galaxy of the web by its number in the PGC catalogue: 96,000 of them, fetched when somebody asks for one. */
+  /** A galaxy by its number in the PGC catalogue: 463,752 of them, looked up when somebody asks for one. */
   const beyond = (text: string): Entry | "wait" | null => {
-    const pgc = Number(/^\s*pgc\s*(\d{1,8})\s*$/i.exec(text)?.[1] ?? 0);
-    if (universe === null || pgc === 0) return null;
-    if (!universe.wantOuter()) return "wait";
-    const g = universe.outerFacts(pgc);
-    return g === null ? null : { target: { kind: "pgc", pgc }, label: `PGC ${pgc}`, note: `galaxy, about ${formatLy(Number(g.ly.toPrecision(2)))} light years`, keys: [], rank: 0 };
+    const number = /^\s*pgc\s*([1-9]\d{0,7})\s*$/i.exec(text)?.[1];
+    if (universe === null || number === undefined) return null;
+    const found = universe.lookUp({ list: "pgc", number });
+    if (found === "wait" || found === null) return found;
+    return { target: { kind: "listed", list: "pgc", number }, label: `PGC ${number}`, note: `galaxy, about ${formatLy(Number(length(universe.placeOf(found)).toPrecision(2)))} light years`, keys: [], rank: 0 };
   };
   const choose = (entry: Entry) => {
     const t = entry.target;
     if (t.kind === "landmark") hop({ kind: "mark", index: t.index });
     else if (t.kind === "deep") hop({ kind: "deep", layer: t.layer, index: t.index });
     else if (t.kind === "body" && t.name === "Sun") hop({ kind: "sun" });
-    else if (t.kind === "nebula" || t.kind === "void" || t.kind === "pgc" || t.kind === "host" || t.kind === "world" || t.kind === "body" || t.kind === "scene") hop(t);
+    else if (t.kind === "nebula" || t.kind === "void" || t.kind === "listed" || t.kind === "host" || t.kind === "world" || t.kind === "body" || t.kind === "scene") hop(t);
     else if (ready !== null && ready.stars.derived.distLy[t.row] > 0) hop({ kind: "star", row: t.row });
     else onProblem("Nobody knows how far away that star is, so it has no place in this view. You can find it on the flat map.");
   };

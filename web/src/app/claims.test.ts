@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { KINDS } from "../components/deep/DeepPanel";
 import { SCENES } from "../lib/deep/scenes";
-import { bodyCard, clusterCard, fieldCard, galaxyCard, holeCard, pointCard, sleeperCard, SCENE_WORDS, SUN_CARD } from "../components/space/facts";
+import { bodyCard, clusterCard, farGalaxyCard, fieldCard, galaxyCard, holeCard, sleeperCard, SCENE_WORDS, SUN_CARD } from "../components/space/facts";
 import { JOURNEYS } from "../components/space/journeys";
 import { ECLIPSES, eclipseWords, SHOWERS, showerWords } from "../lib/guide/events";
 import { CHAPTERS } from "../lib/guide/wonders";
@@ -23,6 +23,7 @@ import { isStrong, sentencesOf, split } from "./claims";
 type Claim = { says: string; rests_on: "test" | "source" | "design" | "our count"; evidence: string };
 const { claims } = JSON.parse(readFileSync("../docs/quality/claims.json", "utf8")) as { claims: Claim[] };
 
+const FAR = { key: "r1", row: 0, ly: 1, quasar: false, mag: -22, kelvin: 5000, radiusLy: 5e4, kind: 3, guessed: { size: true, tilt: true, kind: true, colour: false, brightness: false }, rough: false, who: null } as const;
 const NONE = { half: 0, age: 0, suns: 0 };
 const SLEEPER = parseMeasured(JSON.parse(readFileSync("public/data/space/measured.json", "utf8"))).near[0];
 
@@ -38,7 +39,7 @@ const space = [
   ...BODIES.map((b) => bodyCard(b, 1, 1).honest),
   ...[...Object.values(INTERIORS), ...(Object.keys(KIND_WORDS) as StarKind[]).flatMap((k) => [starInterior(k, 0.2), starInterior(k, 1), starInterior(k, 9)])].flatMap((i) => [i.words, ...i.layers.map((l) => l.what)]),
   galaxyCard("Andromeda Galaxy", 3, 1, 1).honest, galaxyCard("x", 3, 1, 1).honest, galaxyCard("x", 0, 1, 1).honest, galaxyCard("x", 0, null, 1).honest,
-  ...[pointCard(false, 1), pointCard(true, 1)].flatMap((c) => [c.what, ...c.lines.slice(1), c.honest]),
+  ...[...[true, false].flatMap((size) => [true, false].flatMap((tilt) => [true, false].flatMap((kind) => [true, false].map((rough) => ({ ...FAR, guessed: { ...FAR.guessed, size, tilt, kind }, rough }))))), { ...FAR, quasar: true }, { ...FAR, quasar: true, rough: true }].flatMap((g) => { const c = farGalaxyCard("x", g, {}); return [c.what, ...(g.quasar ? c.lines.slice(1) : []), c.honest]; }),
   ...[clusterCard("x", true, 1, NONE), clusterCard("x", false, 1, NONE), clusterCard("x", true, 1, { half: 5, age: 0, suns: 1e6 }), clusterCard("x", false, 1, { half: 5, age: 8, suns: 1000 }), sleeperCard(SLEEPER, true), sleeperCard(SLEEPER, false), ...FEEDERS.flatMap((f) => [sleeperCard(f, true), sleeperCard(f, false)]), holeCard("x", 1e8, null), holeCard("x", 1e8, "X"), holeCard("x", 1e8, "X", 0.2), holeCard("x", 1e8, "X", 1.2)].flatMap((c) => [c.what, ...c.lines.slice(1), c.honest]),
   ...[[true, false], [false, true], [false, false]].flatMap(([star, read]) => { const c = fieldCard("x", { ly: 1, star, read, info: {} as never }); return [c.what, c.honest]; }),
 ].flatMap(split);

@@ -13,6 +13,7 @@ import { widthSeen, type Planet } from "../../lib/data";
 import type { SceneId } from "../../lib/space/engine";
 import { formatLy } from "../../lib/render";
 import { FAMOUS } from "../../lib/space/gl/discs";
+import type { GalaxyFacts } from "../../lib/space/galaxies";
 import { lightTook, type FieldInfo } from "../../lib/space/field";
 import type { Interior } from "../../lib/space/interiors";
 import { NO_FACE, type Face } from "../../lib/space/models/faces";
@@ -95,14 +96,6 @@ export function planetCard(p: Planet, warmth: number, orbitAu: number, starName:
 }
 
 /** A galaxy or a quasar of the cosmic web of which our lists know the place and nothing else. */
-export function pointCard(quasar: boolean, ly: number): Card {
-  return quasar
-    ? { title: "A quasar", what: "The bright heart of a far galaxy, where a giant black hole is feeding. Only its place is measured. The rest is drawn.", lines: [wayBack(ly), "A quasar can outshine all the stars of the galaxy around it. The name of this one is not in our list."],
-        honest: "The galaxy around it is drawn as a common one, and the black hole has a usual weight." }
-    : { title: "A galaxy", what: "One of half a million galaxies on this map. Only its place is measured, so a common galaxy is drawn here.", lines: [wayBack(ly), "Its name is not in our list."],
-        honest: "Its size, shape and tilt are a likely guess, not a picture of this one." };
-}
-
 const GALAXY_KINDS = ["a galaxy", "a round (elliptical) galaxy", "a lens-shaped galaxy", "a spiral galaxy", "a barred spiral galaxy", "a galaxy with no clear shape", "a dwarf galaxy: round, very faint and with few stars"] as const;
 const ARMS = ["One arm", "Two arms", "Three arms", "Four arms", "More than four arms"] as const;
 /** What a galaxy's photograph shows, as the program judged it, in one sentence; null where it was sure of nothing worth saying. */
@@ -142,6 +135,29 @@ export function galaxyCard(name: string, code: number, radiusLy: number | null, 
           : face.kindBy === "program"
             ? "Its place, size and tilt are measured. A computer program judged its type from a photograph. What you see is a model built from all that."
           : "Its place, size, type and tilt are measured. What you see is a model built from those numbers."}${code === 1 || code === 6 || radiusLy === null || face.nearSide ? "" : " Which edge is nearer to us is not known, so we picked one."} Its single stars are not in our data, so every star and cloud you meet inside it is drawn, not observed. In wide views galaxies are drawn up to 24 times too big, so that you can see them.`,
+  };
+}
+
+/** A galaxy or quasar without a name. What nobody measured is drawn like that of a galaxy as bright and of the same colour, and the card says which parts those are. */
+export function farGalaxyCard(name: string, g: GalaxyFacts, face: Face): Card {
+  const lines = [wayBack(g.ly), ...(g.who === null || g.who.list === "" || g.who.list === "pgc" ? [] : [`It has no name, only a number in a list: ${g.who.number}.`])];
+  const place = `Its place${g.rough ? " is measured roughly" : " is measured"}`;
+  if (g.quasar) return {
+    title: name, what: "The bright heart of a far galaxy, where a giant black hole is feeding.",
+    lines: [...lines, "A quasar can outshine all the stars of the galaxy around it."],
+    honest: `${place}, and so is its brightness. The galaxy around it is drawn as a common one, and the black hole has a usual weight.`,
+  };
+  const seen = faceWords(face);
+  const parts = (guess: boolean): string => {
+    const named = ([["size", g.guessed.size], ["tilt", g.guessed.tilt], ["type", g.guessed.kind]] as const).filter(([, x]) => x === guess).map(([n]) => n);
+    return named.length < 2 ? named.join("") : `${named.slice(0, -1).join(", ")} and ${named[named.length - 1]}`;
+  };
+  const [known, guessed] = [parts(false), parts(true)];
+  const kind = g.guessed.kind ? GALAXY_KINDS[0] : GALAXY_KINDS[g.kind] ?? GALAXY_KINDS[0];
+  return {
+    title: name, what: `${kind[0].toUpperCase()}${kind.slice(1)}.`,
+    lines: [...lines, g.guessed.size ? "Its size is not in the lists we use." : `It is about ${lightYears(g.radiusLy * 2)} across. The Milky Way's bright disc is about 100,000.`, ...(seen === null ? [] : [seen])],
+    honest: `${place}.${known === "" ? "" : ` So ${known.includes(" and ") ? "are" : "is"} its ${known}.`}${guessed === "" ? "" : ` Its ${guessed} ${guessed.includes(" and ") ? "are guesses" : "is a guess"}, taken from another galaxy that is as bright and has the same colour.`} Every star and cloud you meet inside it is drawn, not observed. In wide views galaxies are drawn up to 24 times too big, so that you can see them.`,
   };
 }
 

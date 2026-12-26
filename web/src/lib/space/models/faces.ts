@@ -24,7 +24,7 @@ export type Question = keyof typeof QUESTIONS;
 const ORDER = Object.keys(QUESTIONS) as Question[];
 /** The answer to each question, counted from 1 in the order above, with the share of people who would give it, in percent. A question without a sure answer is left out. */
 export type Face = {
-  readonly [q in Question]?: { readonly answer: number; readonly sure: number };
+  readonly [q in Question]?: { readonly answer: number; /** Missing for the galaxies in cubes: more than half. */ readonly sure?: number };
 } & {
   /** Who said what kind of galaxy it is, where it was not HyperLEDA's old list. */
   readonly kindBy?: "atlas" | "program";
