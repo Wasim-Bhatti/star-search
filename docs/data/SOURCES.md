@@ -52,7 +52,7 @@ checks. What the sky map needs from the data is in [MAP_DATA.md](MAP_DATA.md).
 | [star-tiles.md](sources/star-tiles.md) | Two million of Gaia's stars, cut into cubes of space | Files ready since 2026-12-26 |
 | [far-planets.md](sources/far-planets.md) | 5,567 confirmed planets of 4,222 stars beyond our own list, from NASA's archive and five large papers | File ready since 2026-12-26 |
 | [voids.md](sources/voids.md) | 809 voids between the galaxies | File ready since 2026-12-26 |
-| [galaxy-shapes.md](sources/galaxy-shapes.md) | Measured size and tilt for 78,244 galaxies of the deep map and 10,631 more named ones (HyperLEDA) | Files ready since 2026-12-26 |
+| [galaxy-shapes.md](sources/galaxy-shapes.md) | Measured size and tilt for 142,000 galaxies, and arms, bars and mergers (HyperLEDA, Siena Galaxy Atlas, Zoobot) | Files ready since 2026-12-26 |
 | [next-catalogues.md](sources/next-catalogues.md) | Fifteen open catalogues and four that are locked or worth asking about | Survey of 2026-12-25, in the order to add them. Numbers 2 to 5 are in use |
 
 ## What the matching engine needs
