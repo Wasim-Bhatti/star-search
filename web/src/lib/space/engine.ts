@@ -1341,6 +1341,8 @@ export class Universe {
     }, Math.max(150, 5 * this.cost));
   }
   private soon = false;
+  /** Where the eye stood and looked in the last picture. */
+  private seen: readonly number[] = [];
   /** A finer picture of the same view is on its way. */
   private finer = false;
   /** How long the last picture took until the page could go on, in milliseconds. */
@@ -1368,8 +1370,14 @@ export class Universe {
     const fading = this.settle(gone);
     const close = this.closeUp();
     // A boiling star does not need more than 30 pictures a second while you hold still.
-    if (alive || fading || this.moving || now - this.lastDrawn > 32) {
+    // A tick that finds everything as the last picture showed it draws nothing: one follows every movement, and on a slow machine it cost as much as the movement.
+    const { eye, ahead, up } = this.pilot.look();
+    const seen = [...eye, ...ahead, ...up, this.pilot.fov];
+    const finer = (this.show.busy || this.clouds?.busy || this.galactic?.busy || this.web?.busy) === true;
+    const lively = close && !this.calm;
+    if (alive || fading || this.moving || ((finer || lively || seen.some((x, i) => x !== this.seen[i])) && now - this.lastDrawn > 32)) {
       this.moving = false;
+      this.seen = seen;
       const from = performance.now();
       this.draw(now, before, gone);
       // why not when `draw` returns: it only hands the work over. A slow card holds the page up after that, and the next frame comes when it is done.
@@ -1378,7 +1386,7 @@ export class Universe {
       this.lastDrawn = now;
     }
     if (this.frame !== 0 || document.hidden) return;
-    if (alive || fading || this.moving || (close && !this.calm)) this.frame = requestAnimationFrame(this.tick);
+    if (alive || fading || this.moving || lively) this.frame = requestAnimationFrame(this.tick);
     else if (this.show.busy || this.clouds?.busy || this.galactic?.busy || this.web?.busy) {
       // A still picture that only gets finer can wait. Where each takes long, the page gets as much time in between for buttons and words.
       if (this.cost < 100) this.frame = requestAnimationFrame(this.tick);
