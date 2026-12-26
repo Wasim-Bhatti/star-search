@@ -223,7 +223,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
     else if (one !== undefined && narrow) {
       if (more) return;
       sides = { ...sides, top: 56, bottom: all.height - one.top };
-    } else if (one !== undefined && all.width < 1180) sides = { ...sides, left: one.right };
+    } else if (one !== undefined && all.width < 1180) sides = { ...sides, left: one.right, right: all.right - (box(".rail")?.left ?? all.right) };
     const now = JSON.stringify(sides);
     if (now === told.current) return;
     told.current = now;

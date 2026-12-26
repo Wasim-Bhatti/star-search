@@ -29,6 +29,7 @@ test("the Earth is drawn with WebGPU: blue and white, dark on its night side", a
     for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { n++; r += d[i]; b += d[i + 2]; most = Math.max(most, d[i + 1]); }
     return { covered: n / 14_000, red: r / n, blue: b / n, most };
   });
+  await page.getByRole("button", { name: "Close", exact: true }).click(); // without the card the Earth has the whole window
   await page.locator(".space__picture").focus();
   // A WebGPU canvas can be read only in the moment it was drawn, so draw and read until both meet.
   let earth = await look();
