@@ -1555,6 +1555,16 @@
    "says": "Up to 10 shooting stars an hour in a perfect sky.",
    "rests_on": "source",
    "evidence": "International Meteor Organization, 2026 Meteor Shower Calendar, hourly rate under a perfect sky (ZHR) of the Ursids, read 2026-12-26; docs/data/sources/events.md."
+  },
+  {
+   "says": "The dust between the stars: Vergely, Lallement and Cox (2022), Astronomy and Astrophysics 664, A174.",
+   "rests_on": "source",
+   "evidence": "docs/data/sources/dust.md; the shipped map is held to three dark clouds that others measured, tests/test_dust.py."
+  },
+  {
+   "says": "It reaches 9,800 light years from us; beyond that the dust you see is our guess.",
+   "rests_on": "source",
+   "evidence": "Their map is 6,000 parsecs across with the Sun in the middle: 3,000 parsecs, 9,785 light years, each way."
   }
  ]
 }
