@@ -16,7 +16,7 @@
 //   Round (elliptical) galaxies are balls, so they look the same from every side, which real ones
 //   do not quite.
 //   A galaxy smaller than a pixel is drawn as one pixel with its light spread thinner, or it
-//   would flicker as you move. In the widest views they are drawn a few times too big, and the
+//   would flicker as you move. From far off they are drawn a few times too big (swell), and the
 //   page says that too.
 //   One that fills more than a few dozen pixels gives way to a solid model (galaxy.ts), because a
 //   photograph 125 pixels wide has nothing more to show close up.
@@ -30,9 +30,22 @@ export const FAMOUS: readonly (readonly [string, number])[] = [
   ["Whirlpool Galaxy", 0.115], ["Pinwheel Galaxy", 0.22], ["Sombrero Galaxy", 0.09], ["Centaurus A", 0.2],
 ];
 
+/** The spaces between galaxies are some 20 times their size, so from a few million light years true ones would be
+ *  specks. From there on they are drawn this many times wider, and nearer than the first distance as wide as they are. */
+export const SWELL = 4;
+const SWELLS = [1e6, 3.5e6] as const;
+/** How many times too wide a galaxy is drawn that is `off` light years away: the lesser of its own distance and that of what we look at. */
+export function swell(off: number): number {
+  const t = Math.max(0, Math.min(1, Math.log(Math.max(off, 1) / SWELLS[0]) / Math.log(SWELLS[1] / SWELLS[0])));
+  return 1 + (SWELL - 1) * t * t * (3 - 2 * t);
+}
+
+/** Dwarfs without a clear centre are ghosts beside a big galaxy (recipe.ts says how much), but at a tenth they would not be seen at all. */
+const PALE = "0.3";
+
 const VERTEX = `
 in uvec3 aRow; in vec3 aAxis; in vec2 aKind;
-uniform vec3 uEye, uRight, uUp, uAhead, uNorth; uniform vec2 uFocal, uLog, uShift; uniform float uGain, uPixelAngle, uReach, uGrow; uniform int uHero[3]; uniform float uGone[3]; uniform int uOwn[8]; uniform float uWidth[8];
+uniform vec3 uEye, uRight, uUp, uAhead, uNorth; uniform vec2 uFocal, uLog, uShift; uniform float uGain, uPixelAngle, uReach, uAway, uFade, uWide; uniform int uHero[3]; uniform float uGone[3]; uniform int uOwn[8]; uniform float uWidth[8];
 out vec2 vAt; flat out vec3 vCentre, vAxis, vEast, vTop; flat out vec4 vLook; flat out float vRadius, vPhoto, vTurn; flat out int vOwn;
 void main() {
   gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -44,14 +57,15 @@ void main() {
   float radius = 100.0 * pow(10.0, aKind.x / 20.0) * 1.3;
   vOwn = -1;
   for (int i = 0; i < 8; i++) if (uOwn[i] == gl_InstanceID) { vOwn = i; radius = d * tan(uWidth[i]); }
-  radius *= vOwn < 0 ? uGrow : 1.0;
+  float far = max(length(c), 1e-3), off = min(uAway, far), swell = 1.0 + ${(SWELL - 1).toFixed(1)} * smoothstep(${Math.log(SWELLS[0]).toFixed(4)}, ${Math.log(SWELLS[1]).toFixed(4)}, log(off));
+  radius *= vOwn < 0 ? min(max(swell * mix(1.0, sqrt(max(far / 4.4e6, 1.0)), uWide), off / 4.4e6), 24.0) : swell;
   if (c.z < -radius) return;
-  float far = max(length(c), 1e-3);
   float smallest = uPixelAngle * far * 1.2;
   float size = max(radius, smallest);
   float thin = (radius / size) * (radius / size);
   float closeness = min(uReach / far, 4.0);
-  float light = uGain * thin * min(closeness * closeness, 1.0);
+  // Among the nearest galaxies the ones behind them stay almost as bright, as in a long exposure. In wider views they would be a fog.
+  float light = uGain * thin * min(pow(closeness, uFade), 1.0) * (aKind.y == 11.0 ? ${PALE} : 1.0);
   for (int i = 0; i < 3; i++) if (uHero[i] == gl_InstanceID) light *= 1.0 - uGone[i]; // its model takes over (models/show.ts)
   if (light < 0.0012) return;
   vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0 - 1.0;
@@ -163,12 +177,13 @@ export class Discs {
     this.count = rows.length / 3;
   }
 
-  /** `pixelAngle` is the size of one screen pixel in radians; `own` the rows of the famous ones, -1 where not known yet. */
-  draw(v: PointView, reach: number, gain: number, pixelAngle: number, grow: number, typical: WebGLTexture | null, famous: WebGLTexture | null, own: readonly number[], north: Vec3, heroes: readonly { readonly index: number; readonly share: number }[]): void {
+  /** `away` is how far what we look at is; `pixelAngle` the size of one screen pixel in radians; `own` the rows of the famous ones, -1 where not known yet. */
+  draw(v: PointView, reach: number, gain: number, pixelAngle: number, away: number, typical: WebGLTexture | null, famous: WebGLTexture | null, own: readonly number[], north: Vec3, heroes: readonly { readonly index: number; readonly share: number }[]): void {
     if (this.vao === null || typical === null || gain < 1e-4) return;
+    const wide = (swell(away) - 1) / (SWELL - 1);
     this.program.use({
       uEye: v.look.eye, uRight: v.look.right, uUp: v.look.up, uAhead: v.look.ahead, uFocal: v.focal, uShift: v.shift,
-      uLog: this.log, uGain: gain, uPixelAngle: pixelAngle, uReach: reach, uGrow: grow, uNorth: north,
+      uLog: this.log, uGain: gain, uPixelAngle: pixelAngle, uReach: reach, uAway: away, uWide: wide, uFade: 2 - 1.85 * wide * (1 - Math.max(0, Math.min(1, Math.log(away / 1.5e7) / Math.log(7)))), uNorth: north,
       uTypical: bind(this.gl, 0, typical), uFamous: bind(this.gl, 1, famous ?? typical), uOwn: famous === null ? FAMOUS.map(() => -1) : own, uWidth: FAMOUS.map((f) => (f[1] * Math.PI) / 180),
       uHero: [0, 1, 2].map((i) => heroes[i]?.index ?? -1), uGone: [0, 1, 2].map((i) => heroes[i]?.share ?? 0),
     });

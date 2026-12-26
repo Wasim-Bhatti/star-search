@@ -25,7 +25,7 @@ import { length, minus, place, seenFrom, type Vec3 } from "./frame";
 import { Backdrop } from "./gl/backdrop";
 import { HALF_CUT } from "./gl/ball";
 import { Bodies, PLAIN_STYLE, type Ball, type Cut, type Shot, type StarLook } from "./gl/bodies";
-import { Discs, FAMOUS } from "./gl/discs";
+import { Discs, FAMOUS, swell } from "./gl/discs";
 import { DeepField } from "./gl/field";
 import { loadPicture, noiseBlock, plainTexture, type GL } from "./gl/kit";
 import { Lines } from "./gl/lines";
@@ -80,7 +80,7 @@ export const SCENES3 = {
   neighbours: { name: "The nearest stars", dist: 24, pitch: 0.42 },
   sky: { name: "The stars you can see", dist: 900, pitch: 0.5 },
   galaxy: { name: "The Milky Way", dist: 118_000, pitch: 0.85 },
-  group: { name: "Our nearest galaxies", dist: 4.4e6, pitch: 0.3 },
+  group: { name: "Our nearest galaxies", dist: 3.4e6, pitch: 0.55 },
   web: { name: "The cosmic web", dist: 1.5e9, pitch: 0.25 },
   deep: { name: "The deep field", dist: 0, pitch: 0 },
   all: { name: "Everything we can see", dist: 1.35e11, pitch: 0.35 },
@@ -467,7 +467,7 @@ export class Universe {
       this.layers.set(id, rows);
       if (id === "galaxies") {
         this.shapes = await this.space.shapes();
-        this.filled = fillGaps(this.shapes, (i, axis) => Math.abs(dot(axis, unit(this.space.placeOf(rows, i)))));
+        this.filled = fillGaps(this.shapes, (i, axis) => Math.abs(dot(axis, unit(this.space.placeOf(rows, i)))), (i) => length(this.space.placeOf(rows, i)));
         this.discs.set(rows, this.filled);
         this.seats = new Float64Array(rows.length);
         for (let i = 0; i < rows.length / 3; i++) this.seats.set(this.space.placeOf(rows, i), 3 * i);
@@ -600,8 +600,14 @@ export class Universe {
       case "own": return this.own === null ? [0, 0, 0] : [this.own.at[3 * t.index], this.own.at[3 * t.index + 1], this.own.at[3 * t.index + 2]];
       case "nebula": return this.cloud(t.index)?.at ?? [0, 0, 0];
       case "field": return this.field === null ? [0, 0, 0] : fieldPlace(this.field.data, t.index, STRETCH).at;
-      case "scene": return t.id === "galaxy" ? this.space.index.landmarks[0].at : [0, 0, 0];
+      case "scene": return t.id === "galaxy" ? this.space.index.landmarks[0].at : t.id === "group" ? this.between() : [0, 0, 0];
     }
+  }
+
+  /** Half way to the Andromeda Galaxy: near enough the middle of our group of galaxies. */
+  private between(): Vec3 {
+    const other = this.space.index.landmarks.find((m) => m.name === "Andromeda Galaxy");
+    return scaled(other?.at ?? [1, 0, 0], 0.5);
   }
 
   /** The radius of a named galaxy's disc in light years, or null where nobody has measured it. */
@@ -744,7 +750,12 @@ export class Universe {
     const solar = t.kind === "sun" || t.kind === "body" || (t.kind === "scene" && t.id === "solar");
     if (t.kind === "scene") {
       const s = SCENES3[t.id];
-      return { focus, dist: s.dist, yaw: t.id === "galaxy" ? Math.PI : t.id === "group" ? 0.54 : 2.6, pitch: s.pitch, basis: solar ? basisFor(ECLIPTIC_POLE) : GALAXY_UP };
+      if (t.id === "group") {
+        // Square to the line between the two big ones, so that both stand in the picture side by side.
+        const [x, y] = unit(focus);
+        return { focus, dist: s.dist, ...anglesFor([y, -x, s.pitch], GALAXY_UP), basis: GALAXY_UP };
+      }
+      return { focus, dist: s.dist, yaw: t.id === "galaxy" ? Math.PI : 2.6, pitch: s.pitch, basis: solar ? basisFor(ECLIPTIC_POLE) : GALAXY_UP };
     }
     const basis = solar ? basisFor(ECLIPTIC_POLE) : this.isPlanet(t) ? basisFor(orbitOf(this.systemOf(t)!, t.index).up) : GALAXY_UP;
     if (t.kind === "body" || this.isPlanet(t)) {
@@ -1382,8 +1393,14 @@ export class Universe {
     const skyShare = sky === null ? 0 : home * (pilot.standing ? 0.2 : 0.17) * facing;
     if (skyShare > 0 && sky !== null) this.backdrop.drawSky(v, sky, skyShare);
     const milky = (1 - home) * (1 - logStep(Math.max(reach, 1), 2.5e6, 2e7)) * facing;
-    if (milky > 0.001) galactic?.drawGlow(v, finisher.light, milky * mix(0.3, 1.1, logStep(Math.max(reach, 1), 5000, 60_000)), pixelAngle, Math.max(reach, 1));
-    else galactic?.rest();
+    if (milky > 0.001) {
+      // Our own galaxy grows from far off like all the others: an eye that is g times nearer sees it g times wider.
+      const middle = this.space.index.landmarks[0].at;
+      const out = minus(look.eye, middle);
+      const g = swell(Math.min(length(out), reach));
+      const nearer: PointView = g === 1 ? v : { ...v, look: { ...look, eye: plus(middle, scaled(out, 1 / g)) } };
+      galactic?.drawGlow(nearer, finisher.light, milky * mix(0.3, 1.1, logStep(Math.max(reach, 1), 5000, 60_000)), pixelAngle, Math.max(reach / g, 1));
+    } else galactic?.rest();
     const oldest = logStep(Math.max(reach, 1), 6e9, 6e10);
     if (oldest > 0) this.backdrop.drawOldest(v, this.wear("oldest_light") ?? this.dark, this.space.index.oldestLightLy, oldest * 0.3);
 
@@ -1403,15 +1420,13 @@ export class Universe {
     this.points.drawLayer("hot", v, { reach: R, gain: 0.0022 * hot, near: [30, 200], most: 2.4 }, [0.72, 0.84, 1]);
     const clusters = logStep(R, 150, 1500) * (1 - logStep(R, 14_000, 70_000));
     this.points.drawLayer("clusters", v, { reach: R, gain: 0.35 * clusters, most: 5 }, [0.75, 0.9, 1]);
-    this.points.drawLayer("globulars", v, { reach: R, gain: 0.12 * logStep(R, 1500, 9000) * crowd(150_000, 1.2), most: 3.4 }, [1, 0.84, 0.62]);
+    this.points.drawLayer("globulars", v, { reach: R, gain: 0.12 * logStep(R, 1500, 9000) * crowd(150_000, 1.2) * (1 - logStep(R, 8e5, 2e6)), most: 3.4 }, [1, 0.84, 0.62]);
     // Beside or inside another galaxy its neighbours stay in the sky. They used to go out with it.
     const abroad = logStep(Math.max(eyeFar, 1), 3e5, 1e6);
     const near = Math.max(logStep(R, 6e4, 6e5), 0.6 * abroad) * (1 - logStep(R, 1.5e8, 6e8));
     if (near > 0) {
-      // The spaces between galaxies are some 20 times their size, so true ones would be specks.
-      const grow = Math.max(1, Math.min(24, R / 4.4e6));
       const famous = this.wear("famous");
-      this.discs.draw(v, Math.max(R, 3e6 * abroad), near * 1.5, pixelAngle, grow, this.wear("galaxies"), famous, this.famousRows(), NORTH, this.show.heroes.map((h) => ({ index: h.model.index, share: h.share })));
+      this.discs.draw(v, Math.max(R, 3e6 * abroad), near * 1.5, pixelAngle, R, this.wear("galaxies"), famous, this.famousRows(), NORTH, this.show.heroes.map((h) => ({ index: h.model.index, share: h.share })));
     }
     const from = (at: Vec3): Vec3 => pilot.from(at);
     this.show.drawGalaxies(v, finisher.light, from, reach, pixelAngle, this.pictures.get("famous") ?? null, NORTH);
@@ -1891,15 +1906,16 @@ export class Universe {
       for (let i = 0; i < this.seats.length / 3; i++) {
         const far = Math.hypot(this.seats[3 * i] - eye[0], this.seats[3 * i + 1] - eye[1], this.seats[3 * i + 2] - eye[2]);
         // The widest galaxy listed has a radius of 316,000 light years.
-        if (far * 26 > 3.2e5 * perRadian || i === mine?.index) continue;
-        const big = (100 * 10 ** (this.filled[5 * i + 3] / 20)) / far;
+        const wide = swell(Math.min(far, reach));
+        if (far * 26 > 3.2e5 * wide * perRadian || i === mine?.index) continue;
+        const big = (wide * 100 * 10 ** (this.filled[5 * i + 3] / 20)) / far;
         if (big * perRadian > 26) best.push({ i, big });
       }
-      best.sort((a, b) => b.big - a.big).slice(0, 2).forEach((b) => models.push(this.modelOf(b.i)!));
+      best.sort((a, b) => b.big - a.big).slice(0, 3 - models.length).forEach((b) => models.push(this.modelOf(b.i)!));
     }
     const cluster = this.clusterOf(this.target);
     if (cluster !== null) clusters.push(cluster);
-    this.show.choose(models, clusters, (at) => pilot.from(at), perRadian);
+    this.show.choose(models, clusters, (at) => pilot.from(at), perRadian, reach);
     // Among worlds or beside a star the others stay away: Gaia's picture of the sky has them already.
     this.clouds?.choose(this.target.kind === "nebula" ? this.target.index : -1, reach > 1 && !pilot.standing, eye, perRadian);
   }

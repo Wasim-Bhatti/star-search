@@ -111,6 +111,12 @@ Between the stars and between the galaxies the page knows how crowded the place 
 
 In the cosmic web the galaxies take their colour from that: blue where they are alone, violet for the usual, gold in a crowd, grey where nobody can say. Slanted lines cover the sky no survey has looked at. The colours are ours; the key on the page says so. `showAround(true)` also fills the voids with blue.
 
+## How wide galaxies are drawn
+
+The spaces between galaxies are some 20 times their size, so from a few million light years true ones are specks. From 3.5 million light years on, the galaxies are drawn 4 times wider than they are, our own included. Those far behind them grow with their distance, up to 24 times. The nearer you come, the less, and within a million light years each is as wide as it is measured (`swell` in `gl/discs.ts`). Their places are never moved.
+
+A galaxy near us without a listed size is drawn as a dwarf. The lists hold nearly all galaxies that look wider than 2 minutes of arc, so a giant that nobody noticed is not a fair guess. Until 2026-12-26 five such rows stood beside the Andromeda Galaxy as big spirals.
+
 ## Stars that change
 
 Come near a star whose light goes up and down, and a strip under it shows the measured curve with a line at the moment you see. Drag the line, or hold it still. The strip says what happens, how long it really takes and what is drawn. It appears only where the catalogue gives a type we have a picture for and TESS saw a change large enough (`LEAST` in `living.ts`). "Reduce motion" holds it still from the start.

@@ -15,7 +15,7 @@ import { writeStarColour } from "../../data/derive";
 import { basisFor, cross, dot, scaled, unit, type Look } from "../camera";
 import { length, type Vec3 } from "../frame";
 import type { GalaxyShot } from "../gl/galaxy";
-import { FAMOUS } from "../gl/discs";
+import { FAMOUS, swell } from "../gl/discs";
 import { fence } from "../gl/fence";
 import { plainTexture, type GL, type Target } from "../gl/kit";
 import type { PointLayers, PointView } from "../gl/points";
@@ -27,20 +27,26 @@ import type { Solid } from "./solid";
 const SHAPE_BYTES = 5;
 /** For a galaxy whose size nobody has listed: a common one. */
 export const USUAL_RADIUS = 30_000;
+/** But no wider than this from here, as a share of its distance: 2 minutes of arc from edge to edge. The lists of
+ *  galaxies hold nearly all that look wider, so one near us without a listed size is a dwarf and not a giant nobody noticed. */
+const UNNOTICED = Math.PI / 180 / 60;
+const DWARF = 5_000;
 const [FAINT, FULL] = [26, 60];
 const fade = (x: number, a: number, b: number): number => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
 
-/** The shapes with every gap filled by a fair guess, so that no galaxy is left undrawn. `slim` says how squashed one looks. */
-export function fillGaps(shapes: Int8Array, slim: (index: number, axis: Vec3) => number): Int8Array {
+/** The shapes with every gap filled by a fair guess, so that no galaxy is left undrawn. `slim` says how squashed one looks, `off` how far it is. */
+export function fillGaps(shapes: Int8Array, slim: (index: number, axis: Vec3) => number, off: (index: number) => number): Int8Array {
   const out = shapes.slice();
   for (let i = 0; i < out.length / SHAPE_BYTES; i++) {
     const at = i * SHAPE_BYTES;
     const dice = (n: number) => chance(`g${i}`, n);
     if (out[at + 3] <= 0) {
-      out[at + 3] = Math.round(20 * Math.log10(USUAL_RADIUS / 100));
+      const wide = Math.max(150, Math.min(USUAL_RADIUS, off(i) * UNNOTICED));
+      out[at + 3] = Math.round(20 * Math.log10(wide / 100));
+      if (wide < DWARF && out[at + 4] <= 0) out[at + 4] = dice(13) < 0.5 ? 11 : 50; // old and round, or young and ragged, as dwarfs are
       const z = 2 * dice(11) - 1;
       const [s, a] = [Math.sqrt(1 - z * z), 2 * Math.PI * dice(12)];
       out.set([s * Math.cos(a), s * Math.sin(a), z].map((x) => Math.round(x * 127)), at);
@@ -72,7 +78,8 @@ export type Cluster = { readonly id: string; readonly at: Vec3; readonly halfLy:
 export type Hole = { readonly at: Vec3; readonly suns: number; readonly fed: number; /** It stands in a disc that reaches far beyond what gl/hole.ts draws. */ readonly wide?: boolean; readonly axis: Vec3; readonly seed: number };
 /** Where the eye is, seen from a place: exact even when both are far from home. */
 export type EyeFrom = (at: Vec3) => Vec3;
-export type Hero = { readonly model: GalaxyModel; readonly share: number };
+/** `radiusLy` is how wide it is drawn, which is more than it is from far off (swell). */
+export type Hero = { readonly model: GalaxyModel; readonly share: number; readonly radiusLy: number };
 
 export class Show {
   heroes: readonly Hero[] = [];
@@ -130,10 +137,14 @@ export class Show {
     return m;
   }
 
-  /** `perRadian` is how many pixels of the page one radian covers. */
-  choose(models: readonly GalaxyModel[], clusters: readonly Cluster[], from: EyeFrom, perRadian: number): void {
+  /** `perRadian` is how many pixels of the page one radian covers, `away` how far what we look at is. */
+  choose(models: readonly GalaxyModel[], clusters: readonly Cluster[], from: EyeFrom, perRadian: number, away: number): void {
     if (models.length > 0) this.fetch();
-    this.heroes = this.solid === null ? [] : models.map((model) => ({ model, share: fade((model.radiusLy / length(from(model.at))) * perRadian, FAINT, FULL) })).filter((h) => h.share > 0).slice(0, 3);
+    this.heroes = this.solid === null ? [] : models.map((model) => {
+      const far = length(from(model.at));
+      const radiusLy = model.radiusLy * swell(Math.min(far, away));
+      return { model, radiusLy, share: fade((radiusLy / far) * perRadian, FAINT, FULL) };
+    }).filter((h) => h.share > 0).slice(0, 3);
     this.clusters = clusters.slice(0, 2);
   }
 
@@ -144,9 +155,9 @@ export class Show {
     if (this.heroes.length === 0) return solid.slow.rest();
     const shots = this.heroes.map((h) => this.shotOf(h, v, from(h.model.at), reach, pixelAngle, famous !== null, north));
     // How far the eye may move before what it saw has shifted: a share of the way to the galaxy, or inside one of the way to its nearest gas.
-    const near = Math.min(...this.heroes.map((h, i) => h.model.radiusLy * Math.max(0.02, length(shots[i].from) - 0.9)));
+    const near = Math.min(...this.heroes.map((h, i) => h.radiusLy * Math.max(0.02, length(shots[i].from) - 0.9)));
     // Beside the black hole in its heart a galaxy is an even glow all round, and a few pixels say all there is to say.
-    const deep = reach < 0.004 * this.heroes[0].model.radiusLy;
+    const deep = reach < 0.004 * this.heroes[0].radiusLy;
     solid.slow.draw(into, v, this.heroes.map((h) => h.model.index).join(), small ? 0.75 : 1, deep ? 0.18 : small ? 0.4 : 0.5, near, 1, (nudge, shake, w, h) => {
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -162,18 +173,18 @@ export class Show {
     for (const s of shots) solid.galaxies.drawStars(s, reach / s.radiusLy);
   }
 
-  private shotOf({ model: m, share }: Hero, v: PointView, eye: Vec3, reach: number, pixelAngle: number, pictured: boolean, north: Vec3): GalaxyShot {
+  private shotOf({ model: m, share, radiusLy }: Hero, v: PointView, eye: Vec3, reach: number, pixelAngle: number, pictured: boolean, north: Vec3): GalaxyShot {
     const [x, y, z] = basisFor(m.axis);
     const own = (a: Vec3): Vec3 => [dot(a, x), dot(a, y), dot(a, z)];
     const { look } = v;
     const dir = unit(m.at);
     // A dwarf is a ghost beside a big galaxy. The eye gets used to its light only when nothing else fills the view.
-    const pale = m.recipe.pale + (1 - m.recipe.pale) * fade(-reach / m.radiusLy, -6, -3.2);
+    const pale = m.recipe.pale + (1 - m.recipe.pale) * fade(-reach / radiusLy, -6, -3.2);
     const up = unit([north[0] - dir[0] * dot(north, dir), north[1] - dir[1] * dot(north, dir), north[2] - dir[2] * dot(north, dir)]);
     return {
-      recipe: m.recipe, seed: m.seed, radiusLy: m.radiusLy, from: scaled(own(eye), 1 / m.radiusLy), right: own(look.right), up: own(look.up), ahead: own(look.ahead),
+      recipe: m.recipe, seed: m.seed, radiusLy, from: scaled(own(eye), 1 / radiusLy), right: own(look.right), up: own(look.up), ahead: own(look.ahead),
       focal: v.focal, shift: v.shift, pixelAngle, pixel: v.pixel,
-      share: share * pale * squint(m.recipe, reach / m.radiusLy), starShare: share * pale,
+      share: share * pale * squint(m.recipe, reach / radiusLy), starShare: share * pale,
       own: m.own < 0 || !pictured ? null : { index: m.own, wide: (length(m.at) * Math.tan((FAMOUS[m.own][1] * Math.PI) / 180)) / m.radiusLy, east: own(unit(cross(north, dir))), north: own(up), tilt: Math.max(0.12, Math.abs(dot(m.axis, dir))) },
     };
   }
