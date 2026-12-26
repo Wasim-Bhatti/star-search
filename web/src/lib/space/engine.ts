@@ -1321,7 +1321,7 @@ export class Universe {
         }
         if (twice || sameTarget(this.asKnown(best.target), this.picked)) return this.go(this.picked ?? best.target);
         // Things nearly as close to the finger as the best one: ask which was meant.
-        const close = found.filter((n) => n.score < best.score + (touch ? 10 : 5)).slice(0, 5).map((n) => n.target);
+        const close = found.filter((n) => n.score < best.score + (touch ? 10 : 5)).map((n) => n.target).filter((t, i) => i === 0 || t.kind !== "point").slice(0, 5); // nobody can choose between things without names
         this.pick(best.target, close.length > 1 ? close : []);
       },
       key: (name, down, shift) => {
@@ -2031,7 +2031,11 @@ export class Universe {
     // A void has no edge of its own. This one is where the list puts it, and dashed so that it reads as drawn.
     if (this.target.kind === "void") drawEdge(paper, this.placeOf(this.target), this.spread(this.target), 1 - this.quiet.share);
     if (pilot.travelling) return;
-    if (this.hover !== null && !sameTarget(this.hover.target, this.picked)) ring(this.hover.target, false);
+    if (this.hover !== null && !sameTarget(this.hover.target, this.picked)) {
+      // Two names on one spot cannot be read. The picked one keeps its own, and the pointer's gets only its ring.
+      const [a, b] = [this.hover.at, this.picked === null ? null : this.placeOf(this.picked)].map((at) => (at === null ? null : onPaper(paper, at)));
+      ring(this.hover.target, false, b === null || Math.abs(a!.y - b.y) > 40 || Math.abs(a!.x - b.x) > 240);
+    }
     // From far off, a ring keeps showing what is locked.
     if (this.picked === null && this.locked.kind !== "scene" && !pilot.loose && !pilot.standing && !pilot.travelling && (Math.max(this.radiusOf(this.locked), this.shadowOf(this.locked), this.locked.kind === "nebula" || this.locked.kind === "void" ? this.spread(this.locked) : 0) / pilot.pose.dist) * f * (this.height / 2) < 5) ring(this.locked, true, false); // its name is there already
     if (this.picked !== null) {
