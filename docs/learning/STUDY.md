@@ -744,6 +744,20 @@ The ranking is fixed (brightness, name, row) and the placement has no randomness
 The arrays the buffers were filled from, so they can be uploaded again.
 </details>
 
+### Few samples, and still the right answer
+
+**In one line.** To add up something along a line you may look at a few places only, as long as each place counts for the stretch it stands for, and the places move a little every time.
+
+**Picture it.** You want to know how much rain falls along a road, but have 12 buckets and not 200. Put more buckets where it usually rains, and let each count for its own stretch: long stretches count more. Move all of them a little each day. One day's sum is rough, and the mean over many days is exact. As a formula: the integral of f(t) dt equals the mean of f(t(s)) times t'(s), with one random s in each of n equal parts. The slope t'(s) is the length of the stretch.
+
+**Here.** `web/src/lib/space/gl/galaxy.ts`. The gas of a galaxy is a thin sheet, but we took 44 even steps through a box much thicker than that, so most of them met nothing. Now 12 to 22 steps crowd where the gas is. Measured in software drawing on Andromeda: a third of the time or less, the same grain in a single picture, and a mean within 0.1% of the sum with 200 steps. The old steps were off by up to 5% on other galaxies, because each sample counted for the stretch before it and not for its own.
+
+**Check yourself.** Why must a sample in a crowded stretch count for less than one in a sparse stretch?
+
+<details><summary>Answer</summary>
+Because crowded samples stand for short stretches. If all counted the same, the crowded part would be counted too often and the sum would come out too high there.
+</details>
+
 ### Still to add, as we reach them
 
 - API Gateway: the front door with an address
@@ -779,6 +793,7 @@ Questions that are not answered yet. Move each one into an entry when it is.
 | 2026-12-26 | Entries added with the renderer: "Keeping the last picture", "Loading only the stars you could see", "Leave out what nobody would see", "Empty, or not looked at" | Not yet reviewed |
 | 2026-12-25 | Entries added with CORE C13: "Forward modelling: guess, work out, compare", "Try, and wait longer after each failure" | Not yet reviewed |
 | 2026-12-26 | Entries added with CORE C14: "A tree of balls", "A little in each picture, the mouse first" | Not yet reviewed |
+| 2026-12-26 | Entry added with the galaxies: "Few samples, and still the right answer" | Not yet reviewed |
 
 ## Entry template
 

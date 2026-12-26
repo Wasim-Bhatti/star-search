@@ -81,21 +81,32 @@ void main() {
     return;
   }
   vec3 light = vec3(0.0), through = vec3(1.0);
-  float H = uThick * 6.0, dusty = 0.0, dustAt = 0.0;
+  // A photograph's light keeps to the disc. A model has old stars far above it.
+  float H = uThick * (uOwn >= 0.0 ? 3.2 : 6.0), dusty = 0.0, dustAt = 0.0;
   // The part of the line inside the flat box that holds the disc.
   float a = (-H - uFrom.z) / d.z, b = (H - uFrom.z) / d.z;
   if (abs(d.z) < 1e-5) { a = -1e3; b = 1e3; }
   float s0 = max(t0, min(a, b)), s1 = min(t1, max(a, b));
-  const int STEPS = 44;
-  bool within = s0 < 1e-4;
   if (s1 > s0) {
-    float before = s0;
-    for (int i = 0; i < STEPS; i++) {
-      float s = (float(i) + uShake + fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))))) / float(STEPS + 1);
-      s = min(s, 1.0);
-      float t = s0 + (s1 - s0) * (within ? s * s * s : s), dt = t - before;
-      before = t;
-      if (dt <= 0.0) continue;
+    // One sample in each of so many equal parts of the walk, at a place in its part that differs from pixel to pixel and from
+    // picture to picture. The parts are short where the gas is: near the eye when it is in the disc, and else round the middle
+    // of the disc. Each sample counts for the length its part has there (the slope of t), so the mean over many pictures is
+    // the true sum, however few samples each takes.
+    bool within = s0 < 1e-4;
+    float crossing = abs(d.z) < 1e-5 ? -1.0 : -uFrom.z / d.z, wholeWay = s1 - s0;
+    bool across = !within && crossing > s0 && crossing < s1;
+    int steps = across ? (uOwn >= 0.0 ? 12 : 16) : (uOwn >= 0.0 ? 18 : 22);
+    float jitter = fract(uShake + fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))));
+    for (int i = 0; i < steps; i++) {
+      float s = (float(i) + jitter) / float(steps), t, dt;
+      if (across) {
+        float x = 2.0 * s - 1.0, side = x < 0.0 ? crossing - s0 : s1 - crossing;
+        t = crossing + side * x * (0.25 + 0.75 * x * x);
+        dt = 2.0 * side * (0.25 + 2.25 * x * x) / float(steps);
+      } else {
+        t = s0 + wholeWay * (within ? s * s * s : s);
+        dt = wholeWay * (within ? 3.0 * s * s : 1.0) / float(steps);
+      }
       vec3 p = uFrom + d * t;
       float edge = uBent > 0.0 ? smoothstep(1.42, 0.95, length(p.xy)) : 1.0; // where the walk ends, whatever is pulled out to there
       if (uOwn < 0.0) p.xy = pulled(p.xy);
@@ -105,7 +116,15 @@ void main() {
         light += through * old * vec3(1.0, 1.06, 1.18) * exp(-r / 0.30) * smoothstep(1.42, 0.95, r) * edge * exp(-z / uThick) / uThick * 0.13 * (1.0 - uBulge * 0.6) * dt;
         continue;
       }
-      float wide = max(uPixelAngle * t, within ? dt * 0.12 : 0.0);
+      float wide = max(uPixelAngle * t, within ? dt * 0.05 : 0.0);
+      vec3 shown = vec3(0.0);
+      // Its own photograph spread through the disc, with only what is finer than its pixels added.
+      if (uOwn >= 0.0) shown = photo(p, wide) * exp(-z / (uThick * 0.6)) / (1.2 * uThick) * uTilt * max(0.0, 1.0 + 1.5 * fbmFine(vec3(p.xy, p.z * 1.6) * 70.0 + uSeed, 6, wide * 70.0)) * 0.95;
+      bool clear = z > uThick * 1.3; // too high for dust
+      if (uOwn >= 0.0 && clear) {
+        light += through * shown * dt;
+        continue;
+      }
       vec4 n = noise4(vec3(p.xy * 2.6, uSeed * 31.0));
       float wander = (n.x - 0.5) * mix(0.5, 1.5, uBroken) + (n.y - 0.5) * 0.25;
       vec2 arm = armsAt(p.xy, wander);
@@ -120,11 +139,8 @@ void main() {
       float core = uBar > 0.0 ? smoothstep(uBar * 0.55, uBar * 1.2, r) : smoothstep(uBulgeWide * 0.5, uBulgeWide * 2.4, r);
       float clump = max(0.0, 0.62 + 1.25 * fine + 0.7 * feather);
       float sheet = exp(-z / (uThick * 0.4)) / uThick;
-      vec3 glow;
-      if (uOwn >= 0.0) {
-        // Its own photograph spread through the disc, with only what is finer than its pixels added.
-        glow = photo(p, wide) * exp(-z / (uThick * 0.6)) / (1.2 * uThick) * uTilt * max(0.0, 1.0 + 1.5 * fbmFine(vec3(p.xy, p.z * 1.6) * 70.0 + uSeed, 6, wide * 70.0)) * 0.95;
-      } else {
+      vec3 glow = shown;
+      if (uOwn < 0.0) {
         float dim = 1.0 - uBulge * 0.6;
         glow = old * vec3(1.0, 1.06, 1.18) * fall * exp(-z / uThick) / uThick * 0.15 * dim * (0.6 + 0.5 * strength);
         glow += vec3(0.30, 0.52, 1.0) * fall * sheet * strength * clump * clump * core * uGas * 0.95;
@@ -140,12 +156,13 @@ void main() {
           arm.y = max(arm.y, exp(-pow(abs(w.x) / uBar, 6.0)) * smoothstep(uBar * 0.10, 0.0, abs(abs(w.y) - uBar * 0.09)) * step(0.0, w.x * w.y));
         }
       }
-      float cloud = max(0.0, 0.42 + 1.9 * ridges(vec3(p.xy * 11.0, p.z * 14.0) + uSeed * 3.0, 3) - 1.45 + 0.9 * fine + 0.5 * feather);
+      float cloud = max(0.0, 0.42 + 1.9 * (clear ? 0.0 : ridges(vec3(p.xy * 11.0, p.z * 14.0) + uSeed * 3.0, 3)) - 1.45 + 0.9 * fine + 0.5 * feather);
       float dust = (arm.y * 1.5 + 0.34 + 0.3 * strength) * cloud * exp(-z / (uThick * 0.32)) / uThick * smoothstep(1.15, 0.7, r) * smoothstep(0.0, uBulgeWide * 1.6 + 0.02, r) * uDust * 1.9;
       if (uOwn >= 0.0) dust *= 0.28; // the photograph has its dust already
-      light += through * glow * dt;
+      vec3 left = exp(-dust * dt * vec3(0.62, 0.95, 1.4));
+      light += through * (0.5 + 0.5 * left) * glow * dt; // the light of a part comes through half of its dust
       dusty += dust * dt; dustAt += dust * dt * t;
-      through *= exp(-dust * dt * vec3(0.62, 0.95, 1.4));
+      through *= left;
     }
   }
   // The ball in the middle: what is on our side of the dust is clear, and what is behind it is dimmed.
