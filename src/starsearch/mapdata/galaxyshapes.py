@@ -13,6 +13,10 @@ Approach and trade-offs:
     one point in 500. A width that no galaxy has is a sign of that, and such a pair is dropped.
     Where the long side has no direction we know how flat a galaxy looks and not which way, so
     it is left out, unless it looks round. A point may have no match: then nothing is said.
+
+    Some of these points are galaxies we also have by name (``galaxies.bin``), often at another
+    distance, since one was judged from the redshift and the other measured. Drawn twice, one
+    galaxy would stand in two places. So the named one gets the shape and the point stays a point.
 """
 
 from __future__ import annotations
@@ -33,6 +37,8 @@ NEAR_ARCSEC = 20.0
 WIDEST_LY = 250_000.0
 #: The log of long over short side below which the direction of the long side hardly matters.
 ROUND = 0.06
+#: A point this close to a named galaxy is taken for the same one.
+SAME_ARCSEC = 40.0
 COLUMNS = "PGC,_GLON,_GLAT,RAJ2000,DEJ2000,MType,logD25,logR25,PA"
 #: Whose shape: the row in ``cosmos.bin``, and the galaxy's number in HyperLEDA.
 WHO = np.dtype([("row", "<u4"), ("pgc", "<u4")])
@@ -76,6 +82,13 @@ def matched(cosmos: np.ndarray, leda: list[dict[str, str]]) -> tuple[np.ndarray,
     return np.array(who, WHO), np.array(shape, np.int8).reshape(-1, 5)
 
 
+def not_named(cosmos: np.ndarray, named: np.ndarray) -> np.ndarray:
+    """Which points of the deep map are not one of the named galaxies."""
+    sky = cKDTree(space.direction(*space.decode(named)[:2]))
+    apart = sky.query(space.direction(*space.decode(cosmos)[:2]))[0]
+    return np.degrees(apart) * 3600 > SAME_ARCSEC
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--space", type=Path, default=Path("web/public/data/space"))
@@ -89,9 +102,21 @@ def main(argv: list[str] | None = None) -> int:
     leda = keeper(a.cache)("leda_all", lambda: vizier.query(ask, get)[0], ask)
     if len(leda) < 900_000:
         raise ValueError(f"HyperLEDA came with {len(leda):,} galaxies, not some 940,000")
-    who, shape = matched(np.fromfile(a.space / "cosmos.bin", "<u2").reshape(-1, 3), leda)
+    named, cosmos = (
+        np.fromfile(a.space / f, "<u2").reshape(-1, 3) for f in ("galaxies.bin", "cosmos.bin")
+    )
+    who, shape = matched(cosmos, leda)
+    ours = not_named(cosmos[who["row"]], named)
+    who, shape = who[ours], shape[ours]
     who.tofile(a.space / "cosmos-who.bin")
     shape.tofile(a.space / "cosmos-shapes.bin")
+    # Named galaxies that space.py found no width for: it asks only for those over 21 seconds.
+    have = np.fromfile(a.space / "shapes.bin", np.int8).reshape(-1, 5)
+    gaps = np.flatnonzero(have[:, 3] == 0)
+    filled, found = matched(named[gaps], leda)
+    have[gaps[filled["row"]]] = found
+    have.tofile(a.space / "shapes.bin")
+    print(f"{len(found):,} named galaxies got a shape; {(have[:, 3] > 0).sum():,} have one now")
     kinds = np.bincount(shape[:, 4] // 10, minlength=6)
     print(f"{len(who):,} shapes, {(who.nbytes + shape.nbytes) // 1024} kB; kinds {kinds.tolist()}")
     return 0

@@ -57,9 +57,18 @@ def test_the_places_of_hyperleda_are_read():
     assert galaxyshapes.degrees("-00 30 00", False) == -0.5
 
 
+def test_no_galaxy_stands_in_two_places():
+    """A galaxy that we have by name must not get a second body at the point of the deep map."""
+    named, cosmos = (
+        np.fromfile(SPACE / f, "<u2").reshape(-1, 3) for f in ("galaxies.bin", "cosmos.bin")
+    )
+    assert galaxyshapes.not_named(cosmos[WHO["row"]], named).all()
+    assert not galaxyshapes.not_named(named[:5], named).any()
+
+
 def test_what_ships_fits_together():
     points = (SPACE / "cosmos.bin").stat().st_size // 6
-    assert len(WHO) == len(SHAPES) > 90_000
+    assert len(WHO) == len(SHAPES) > 75_000
     assert WHO["row"].max() < points and (np.diff(WHO["row"].astype(int)) > 0).all()
     assert len(np.unique(WHO["pgc"])) == len(WHO)
 
