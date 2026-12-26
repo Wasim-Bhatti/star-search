@@ -208,6 +208,7 @@ nothing else changed.
 | 139 | `src/starsearch/data/galaxylists.py` | PLUMBING | 2026-12-26 | Its header | | A number with 20 digits does not fit in a float |
 | 140 | `src/starsearch/mapdata/galaxylist.py` and `tests/test_galaxylist.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [galaxy-cubes.md](../data/sources/galaxy-cubes.md) | | Joining lists that overlap: when two rows are one thing, and whose word counts. Measuring how far off a survey is by what it shares with another |
 | 141 | `src/starsearch/mapdata/galaxytiles.py` and `tests/test_galaxytiles.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; the same page | | Filling gaps by borrowing whole examples instead of averages, and saying so in a flag |
+| 142 | `src/starsearch/mapdata/dustnear.py` and `tests/test_dustnear.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [dust-near.md](../data/sources/dust-near.md) | | Cutting a block into bricks, so that empty space costs nothing, and joining two maps without a seam |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -286,6 +287,8 @@ above.
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-26** `dustnear.py` and its test, new: SUPPORTING. Proposed by Claude; Wasim to confirm
+  or raise.
 - **2026-12-26** `density.py` counts anew from the cubes, each part of the sky by the survey that
   looked at it, so the south is known too. Worth learning: a survey's own habits can pass for
   empty space, and a test for drift with distance shows it.
