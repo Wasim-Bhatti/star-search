@@ -127,6 +127,8 @@ The spaces between galaxies are some 20 times their size, so from a few million 
 
 A galaxy near us without a listed size is drawn as a dwarf. The lists hold nearly all galaxies that look wider than 2 minutes of arc, so a giant that nobody noticed is not a fair guess. Until 2026-12-26 five such rows stood beside the Andromeda Galaxy as big spirals.
 
+78,244 galaxies of the cosmic web have a measured width and tilt as well ([`../../data/sources/galaxy-shapes.md`](../../data/sources/galaxy-shapes.md)). As you fly up to one, its point becomes a disc and then a model, and you can stop there. Its address holds its number in the PGC catalogue (`#pgc-41618`), which stays when our files are made anew. The files are fetched once you are a million light years from home. All other galaxies of the web stay points, however near you come, because nobody has told us what they look like.
+
 ## Stars that change
 
 Come near a star whose light goes up and down, and a strip under it shows the measured curve with a line at the moment you see. Drag the line, or hold it still. The strip says what happens, how long it really takes and what is drawn. It appears only where the catalogue gives a type we have a picture for and TESS saw a change large enough (`LEAST` in `living.ts`). "Reduce motion" holds it still from the start.

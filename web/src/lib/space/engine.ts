@@ -431,7 +431,7 @@ export class Universe {
     const log = [space.index.logMin, space.index.logMax] as const;
     this.finisher = new Finisher(gl);
     this.points = new PointLayers(gl, log);
-    this.discs = new Discs(gl, log);
+    this.discs = new Discs(gl);
     const noise = noiseBlock(gl);
     this.backdrop = new Backdrop(gl);
     this.small = Math.min(screen.width, screen.height) < 700;
@@ -485,7 +485,7 @@ export class Universe {
     for (let i = 0; i < rows.length / 3; i++) this.seats.set(this.space.placeOf(rows, i), 3 * i);
     this.shapes = shapes;
     this.filled = fillGaps(shapes, (i, axis) => Math.abs(dot(axis, unit(this.seatOf(i)))), (i) => length(this.seatOf(i)));
-    this.discs.set(rows, this.filled);
+    this.discs.set(this.seats, this.filled);
   }
   private seatOf = (row: number): Vec3 => [this.seats[3 * row], this.seats[3 * row + 1], this.seats[3 * row + 2]];
   /** The web's galaxies with a measured shape: which row each PGC number has among the seats. Empty until somebody goes among the galaxies. */
