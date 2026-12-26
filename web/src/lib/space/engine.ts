@@ -2244,7 +2244,7 @@ export class Universe {
     }
     if (R > 60 && !this.pilot.standing)
       this.space.index.landmarks.forEach((m, i) => {
-        if ((t.kind === "mark" && t.index === i) || (t.kind === "deep" && t.layer === "galaxies" && this.galaxyAt(i) === t.index)) return;
+        if ((t.kind === "mark" && t.index === i) || (t.kind === "deep" && t.layer === "galaxies" && this.galaxyAt(i) === t.index) || (t.kind === "far" && this.nameOf(t) === m.name)) return;
         const far = length(minus(m.at, look.eye));
         const right = m.ly < 3e4 ? R < 6e4 && R > m.ly * 0.12 : m.ly < 1e6 ? R > 3e4 && R < 3e6 : R > m.ly * 0.04 && R < m.ly * 14;
         if ((right || (i === 0 && R > 2000 && R < 3e5)) && far < R * 6) out.push({ text: m.name, at: m.at, strong: false, offset: 0, dot: true });
