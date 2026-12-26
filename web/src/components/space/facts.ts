@@ -73,7 +73,7 @@ export function starCard(name: string, n: StarNumbers, ly: number, planets: numb
   };
 }
 
-export function planetCard(p: Planet, warmth: number, orbitAu: number, starName: string): Card {
+export function planetCard(p: Planet, warmth: number, orbitAu: number, starName: string, found = "Found"): Card {
   const size = p.radiusEarth ?? 2;
   const { words } = impression(p.name, size, warmth);
   const year = p.periodD === null ? null : p.periodD < 2 ? `${about(p.periodD * 24)} hours` : p.periodD < 700 ? `${about(p.periodD)} days` : `${about(p.periodD / 365.25)} of our years`;
@@ -84,7 +84,7 @@ export function planetCard(p: Planet, warmth: number, orbitAu: number, starName:
       p.radiusEarth !== null ? `It is about ${about(p.radiusEarth)} times as wide as the Earth.` : "Nobody has measured its width.",
       ...(year !== null ? [`Its year lasts about ${year}. It is about ${about(orbitAu)} times as far from its star as we are from the Sun.`] : []),
       `Without any air to warm it, it would be about ${about(warmth - 273.15)} °C.`,
-      ...(p.year !== null ? [`Found in ${Math.round(p.year)}.`] : []),
+      ...(p.year !== null ? [`${found} in ${Math.round(p.year)}.`] : []),
     ],
     honest: "Artist's impression. Its size and orbit are measured or worked out. Its face is invented, because nobody has a picture of it, and so are the tilt of its orbit and where it is on it today.",
   };

@@ -1610,6 +1610,76 @@
    "says": "It is the nearest great crowd to us.",
    "rests_on": "source",
    "evidence": "The Virgo Cluster is the nearest big cluster of galaxies, about 54 million light years away."
+  },
+  {
+   "says": "Four planets and a crowded star, from a year of 26 hours to one like ours.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/space/shipped.test.ts, \"say true things of the far planets on the way\""
+  },
+  {
+   "says": "HD 209458 b, a giant close to its star.",
+   "rests_on": "source",
+   "evidence": "Bonomo and others 2017, A&A 602, A107: 15 times as wide as the Earth, 0.047 of our distance from the Sun."
+  },
+  {
+   "says": "In 1999 it was the first planet that anybody saw pass in front of another sun.",
+   "rests_on": "source",
+   "evidence": "Charbonneau and others 2000, ApJ 529, L45, and Henry and others 2000, ApJ 529, L41: seen in September and November 1999."
+  },
+  {
+   "says": "The star grew a little dimmer, as it still does every three and a half days.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/space/shipped.test.ts, \"say true things of the far planets on the way\""
+  },
+  {
+   "says": "WASP-12 b.",
+   "rests_on": "design",
+   "evidence": "The name of the stop."
+  },
+  {
+   "says": "It is so near its star that a year lasts 26 hours.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/space/shipped.test.ts, \"say true things of the far planets on the way\""
+  },
+  {
+   "says": "Kepler-90, a star with eight known planets, as many as the Sun has.",
+   "rests_on": "source",
+   "evidence": "Shallue and Vanderburg 2018, AJ 155, 94, found the eighth."
+  },
+  {
+   "says": "All of them would fit between the Sun and the Earth.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/space/shipped.test.ts, \"say true things of the far planets on the way\". The eighth is nearer to the star than the outermost."
+  },
+  {
+   "says": "Kepler-186 f.",
+   "rests_on": "design",
+   "evidence": "The name of the stop."
+  },
+  {
+   "says": "Kepler-452 b.",
+   "rests_on": "design",
+   "evidence": "The name of the stop."
+  },
+  {
+   "says": "It gets less than half the light we get.",
+   "rests_on": "test",
+   "evidence": "web/src/lib/space/shipped.test.ts, \"say true things of the far planets on the way\""
+  },
+  {
+   "says": "Its star is much like ours, and its year lasts 385 days.",
+   "rests_on": "source",
+   "evidence": "Berger and others 2020: 5,900 K, where the Sun has 5,772; the year is tested in shipped.test.ts."
+  },
+  {
+   "says": "Nobody knows what the ground is made of, or if there is any air.",
+   "rests_on": "source",
+   "evidence": "Its weight has not been measured, and no telescope has seen its light."
+  },
+  {
+   "says": "Nobody has seen the face of any of these worlds.",
+   "rests_on": "source",
+   "evidence": "All were found by the dimming of their star. None shows a disc in any telescope."
   }
  ]
 }

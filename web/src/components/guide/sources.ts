@@ -20,6 +20,7 @@ import type { Entry } from "../../lib/guide/articles";
 import { PAIR_COLUMNS, pairOf } from "../../lib/guide/pairs";
 import { deepRow, numbersOf, SHINES, type World } from "../../lib/guide/subject";
 
+const ORBIT = "Name and orbit: ";
 const line = (what: string, value: string, from: string, ...refs: readonly RefId[]): Cited => ({ what, value, from, refs });
 const about = (x: number, figures = 2): string => (x >= 1e6 ? formatLy(Number(x.toPrecision(figures))) : Number(x.toPrecision(figures)).toLocaleString("en-GB"));
 const lightYears = (ly: number): string => `about ${about(ly, 3)} light years`;
@@ -108,18 +109,16 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
   if (t.kind === "host" || t.kind === "world") {
     const host = u.hosts[t.kind === "host" ? t.index : t.host];
     if (host === undefined) return [];
-    // why all the papers on each line: the list says which papers a planet comes from, and first the one of its size, but not which gave its year.
-    const cite = (all: readonly string[], ...rows: readonly (readonly [string, number | null, string, boolean?])[]): Cited[] =>
-      all.length === 0 ? [] : rows.flatMap(([what, value, unit, size]) => {
-        const from = size === true ? all[0] : all.join("; ");
-        return value === null ? [] : [line(what, `${about(value, 3)} ${unit}`, from, ...refsFor(from))];
-      });
+    // The first paper is the one of the size. Others say in front what they gave: "Name and orbit: …".
+    const cite = (from: string | undefined, ...rows: readonly (readonly [string, number | null, string])[]): Cited[] =>
+      from === undefined ? [] : rows.flatMap(([what, value, unit]) => (value === null ? [] : [line(what, `${about(value, 3)} ${unit}`, from, ...refsFor(from))]));
     if (t.kind === "host") return [
       line("How far away", lightYears(host.ly), host.gaia === null ? "Gaia DR3, from its parallax" : `Gaia DR3 ${host.gaia}, from its parallax`, "gaia3"),
-      ...cite(host.from, ["Width", host.radius, "times the Sun's", true], ["Weight", host.mass, "times the Sun's"], ["Surface", host.heat, "K"]),
+      ...cite(host.from[0], ["Width", host.radius, "times the Sun's"], ["Weight", host.mass, "times the Sun's"], ["Surface", host.heat, "K"]),
     ];
     const p = host.planets[t.index];
-    return cite(p.from, ["Width", p.radiusEarth, "times the Earth's", true], ["Weight", p.massEarth, "times the Earth's"], ["Its year", p.periodD, "days"], ["From its star", p.au, "times the Earth's distance from the Sun"]);
+    const orbit = p.from.find((f) => f.startsWith(ORBIT))?.slice(ORBIT.length) ?? p.from[0];
+    return [...cite(p.from[0], ["Width", p.radiusEarth, "times the Earth's"], ["Weight", p.massEarth, "times the Earth's"]), ...cite(orbit, ["Its year", p.periodD, "days"]), ...cite(p.from[0], ["From its star", p.au, "times the Earth's distance from the Sun"])];
   }
   if (t.kind === "void") {
     const v = u.voids[t.index];

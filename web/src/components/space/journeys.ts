@@ -97,6 +97,21 @@ export const JOURNEYS: readonly Journey[] = [
     end: "You cannot see any of them. Each was found by what it does to the things around it.",
   },
   {
+    id: "worlds",
+    name: "Worlds of other suns",
+    line: "Four planets and a crowded star, from a year of 26 hours to one like ours.",
+    aura: [150, 220, 214],
+    shape: [[6, 28], [26, 10], [48, 24], [72, 8], [94, 22]],
+    stops: [
+      { to: { kind: "world", host: 85, index: 0 }, say: "HD 209458 b, a giant close to its star. In 1999 it was the first planet that anybody saw pass in front of another sun. The star grew a little dimmer, as it still does every three and a half days." },
+      { to: { kind: "world", host: 142, index: 0 }, say: "WASP-12 b. It is so near its star that a year lasts 26 hours. The star pulls it out of round, and slowly takes its gas." },
+      { to: { kind: "host", index: 359 }, say: "Kepler-90, a star with eight known planets, as many as the Sun has. All of them would fit between the Sun and the Earth. Our map has seven." },
+      { to: { kind: "world", host: 470, index: 4 }, say: "Kepler-186 f. It is not much wider than the Earth, and its sun is small and red. It gets less than half the light we get. With enough air, there could be seas." },
+      { to: { kind: "world", host: 1578, index: 0 }, say: "Kepler-452 b. Its star is much like ours, and its year lasts 385 days. Nobody knows what the ground is made of, or if there is any air." },
+    ],
+    end: "Nobody has seen the face of any of these worlds. We drew them from their size and their warmth. The stars, the sizes and the years are real.",
+  },
+  {
     id: "empty",
     name: "Full and empty",
     line: "A crowd of galaxies, two great voids, and the pattern they make.",

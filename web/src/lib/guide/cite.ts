@@ -103,6 +103,10 @@ const NAMED: readonly (readonly [RegExp, readonly RefId[]])[] = [
   [/\(JSDC\b/, ["jsdc"]],
   [/^TIC\b/, ["tic"]],
   [/Ballesteros/, ["blackbody"]],
+  [/^Berger and others 2020/, ["keplerSizes"]], // planets of far stars, as systems.json names its sources
+  [/^Bonomo/, ["giants"]],
+  [/^Rowe/, ["keplerMany"]],
+  [/^Morton/, ["keplerSure"]],
   [/^Tully and others 2019/, ["localVoid"]], // the voids, as voids.json names its sources
   [/^Kirshner/, ["bootes"]],
   [/^Kopylov/, ["giantVoid"]],
