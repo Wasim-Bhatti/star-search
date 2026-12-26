@@ -101,9 +101,9 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
     if (n === null) return { title: "A star that Gaia measured", what: "Looking up where it is…", lines: [], honest: "" };
     const heat = n.kelvin > 9000 ? "A hot, blue-white star" : n.kelvin > 6500 ? "A white star, hotter than the Sun" : n.kelvin > 5000 ? "A yellow star, much like the Sun" : "An orange star, cooler than the Sun";
     return {
-      title: u.nameOf(t), what: n.measured ? `${heat}.` : "A star whose colour is not in our list.",
-      lines: [`About ${formatLy(Number(length(u.placeOf(t)).toPrecision(2)))} light years from the Sun.`],
-      honest: "Gaia measured where it is, how bright and what colour. Its size is a guess from those two, and its surface is drawn as such stars look.",
+      title: "One of Gaia's stars", what: n.measured ? `${heat}.` : "A star whose colour is not in our list.",
+      lines: [`About ${formatLy(Number(length(u.placeOf(t)).toPrecision(2)))} light years from the Sun.`, ...(/\d/.test(u.nameOf(t)) ? [`Astronomers write it as ${u.nameOf(t)}.`] : [])],
+      honest: "The Gaia spacecraft measured where it is, how bright and what colour. Its size is a guess from those two, and its surface is drawn as such stars look.",
     };
   }
   if (t.kind === "nebula") return cloudCard(u.cloud(t.index));

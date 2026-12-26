@@ -79,6 +79,7 @@ function Story({ world: w, target, title, page }: Props & { page: GuidePage | nu
           <figcaption><a href={versionOf(article)} target="_blank" rel="noopener noreferrer">Wikipedia, {article.title}</a>, as it was on {DAY.format(new Date(page!.read))}. Licence CC BY-SA 4.0.{/light[- ]year|\bMly\b|parsec/.test(article.says) ? " It may go by other measurements than our map does." : ""}</figcaption>
         </figure>
       ) : null}
+      {target.kind === "far" ? <p className="guide__line">Gaia, a European spacecraft, measured nearly two billion stars like this from 2014 to 2025. Most of them have a number and no story yet.</p> : null}
       {page !== null && article === null ? <p className="guide__small">We found no encyclopedia article about it. Most things on this map have none.</p> : null}
     </>
   );
