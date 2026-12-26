@@ -89,19 +89,23 @@ def not_named(cosmos: np.ndarray, named: np.ndarray) -> np.ndarray:
     return np.degrees(apart) * 3600 > SAME_ARCSEC
 
 
+def ask_leda(ask: dict[str, str]) -> list[dict[str, str]]:
+    def get(url: str) -> bytes:
+        return fetch(url, timeout=600, retries=1, max_bytes=200_000_000)[1]
+
+    leda = vizier.query(ask, get)[0]
+    if len(leda) < 900_000:
+        raise ValueError(f"HyperLEDA came with {len(leda):,} galaxies, not some 940,000")
+    return leda
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--space", type=Path, default=Path("web/public/data/space"))
     p.add_argument("--cache", type=Path, required=True)
     a = p.parse_args(argv)
     ask = {"-source": "VII/237/pgc", "-out": COLUMNS, "-out.max": "unlimited", "logD25": ">-9"}
-
-    def get(url: str) -> bytes:
-        return fetch(url, timeout=600, retries=1, max_bytes=200_000_000)[1]
-
-    leda = keeper(a.cache)("leda_all", lambda: vizier.query(ask, get)[0], ask)
-    if len(leda) < 900_000:
-        raise ValueError(f"HyperLEDA came with {len(leda):,} galaxies, not some 940,000")
+    leda = keeper(a.cache)("leda_all", lambda: ask_leda(ask), ask)
     named, cosmos = (
         np.fromfile(a.space / f, "<u2").reshape(-1, 3) for f in ("galaxies.bin", "cosmos.bin")
     )

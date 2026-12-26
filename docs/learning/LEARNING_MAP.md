@@ -205,6 +205,9 @@ nothing else changed.
 | 136 | `src/starsearch/mapdata/nasaplanets.py` and `tests/test_nasaplanets.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [far-planets.md](../data/sources/far-planets.md) | | Joining two lists that disagree, and deciding which one wins for which number; telling a measurement from a rule of thumb; the usual light of a star from its weight |
 | 137 | `src/starsearch/mapdata/galaxyfaces.py` and `tests/test_galaxyfaces.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [galaxy-shapes.md](../data/sources/galaxy-shapes.md) | | When to believe what a trained program says: checking it against known answers, and keeping its doubt beside each answer; a step that can be run twice |
 | 138 | `src/starsearch/data/datalab.py` | PLUMBING | 2026-12-26 | Its header | | An error that comes with "200 OK" |
+| 139 | `src/starsearch/data/galaxylists.py` | PLUMBING | 2026-12-26 | Its header | | A number with 20 digits does not fit in a float |
+| 140 | `src/starsearch/mapdata/galaxylist.py` and `tests/test_galaxylist.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [galaxy-cubes.md](../data/sources/galaxy-cubes.md) | | Joining lists that overlap: when two rows are one thing, and whose word counts. Measuring how far off a survey is by what it shares with another |
+| 141 | `src/starsearch/mapdata/galaxytiles.py` and `tests/test_galaxytiles.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; the same page | | Filling gaps by borrowing whole examples instead of averages, and saying so in a flag |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -283,6 +286,9 @@ above.
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-26** `galaxylist.py`, `galaxytiles.py` and their tests, new: SUPPORTING (they decide
+  which galaxies there are and how far). `galaxylists.py`, new: PLUMBING, it only asks and reads.
+  Proposed by Claude; Wasim to confirm or raise.
 - **2026-12-26** `galaxyfaces.py` and its test, new: SUPPORTING (they decide what kind a galaxy is drawn
   as, and when a program's judgement counts). `datalab.py`, new: PLUMBING. Proposed; Wasim to confirm
   or raise.
