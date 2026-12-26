@@ -547,6 +547,11 @@
    "evidence": "The cosmos layer that space.json describes holds 499,706 galaxies."
   },
   {
+   "says": "Only its place is measured, so a common galaxy is drawn here.",
+   "rests_on": "design",
+   "evidence": "seatFor in web/src/lib/space/engine.ts gives such a point a size and type by lot (fillGaps in models/show.ts)."
+  },
+  {
    "says": "A quasar can outshine all the stars of the galaxy around it.",
    "rests_on": "source",
    "evidence": "NASA's page on Hubble and quasars, science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-quasars: 100 to 1,000 times as much light as an entire galaxy, read 26 December 2026. Fainter ones exist, so the card says can."

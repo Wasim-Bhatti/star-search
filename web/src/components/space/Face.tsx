@@ -165,6 +165,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
     const timer = setTimeout(() => setLost(false), 4000);
     return () => clearTimeout(timer);
   }, [missed]);
+  useEffect(() => setLost(false), [picked, target]);
   const near = report?.heart === "near" && picked === null;
   const [pairs, setPairs] = useState(false);
   useEffect(() => {

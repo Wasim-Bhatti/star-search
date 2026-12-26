@@ -58,8 +58,9 @@ export function SearchBox({ load, onChoose, beyond }: Props) {
   }, [load]);
 
   const known = open && entries !== null ? find(entries, text) : [];
-  const more = open && known.length === 0 ? (beyond?.(text) ?? null) : null;
-  const results = more === null || more === "wait" ? known : [more];
+  // why first: "PGC 14993" is a whole number, and must not lead to PGC 149937, whose name begins with it.
+  const more = open ? (beyond?.(text) ?? null) : null;
+  const results = more === null ? known : more === "wait" ? [] : [more, ...known.filter((e) => e.label !== more.label)].slice(0, 8);
   const take = (e: Entry | undefined) => {
     if (e === undefined) return;
     setText("");
