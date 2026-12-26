@@ -26,7 +26,7 @@
 //   photograph 125 pixels wide has nothing more to show close up.
 import type { Vec3 } from "../frame";
 import type { Finder } from "../pointing";
-import { grow, walk, type Tree } from "../tree";
+import { grow, nearestIn, walk, type Tree } from "../tree";
 import { bind, Program, type GL } from "./kit";
 import type { PointView } from "./points";
 
@@ -173,17 +173,44 @@ void main() {
   o = vec4(c * vLook.x, 1.0);
 }`;
 
+/** All that is worked out once for a set of galaxies, so that it can be done beside the page (growing.worker.ts). */
+export type Arranged = {
+  /** Three numbers a galaxy, in light years. */
+  readonly at: Float64Array<ArrayBuffer>;
+  readonly radii: Float64Array;
+  /** 1, or less for the pale ones. */
+  readonly bright: Float32Array;
+  readonly tree: Tree;
+  /** The texture: the galaxies in the tree's order. */
+  readonly words: Uint32Array;
+};
+/** `shapes` holds five numbers a galaxy: its axis, its size and its kind. `row` is the number of the first. */
+export function arrange(at: Float64Array<ArrayBuffer>, shapes: Int8Array, row = 0): Arranged {
+  const n = at.length / 3;
+  const radii = Float64Array.from({ length: n }, (_, i) => 100 * 10 ** (Math.max(0, shapes[5 * i + 3]) / 20));
+  const bright = Float32Array.from({ length: n }, (_, i) => (shapes[5 * i + 4] === 11 ? Number(PALE) : 1));
+  const tree = grow(at, (i) => radii[i]);
+  const words = new Uint32Array(Math.ceil(n / ACROSS) * ACROSS * WORDS);
+  const places = new Float32Array(words.buffer);
+  tree.order.forEach((i, k) => {
+    const from = k * WORDS;
+    places.set(at.subarray(3 * i, 3 * i + 3), from);
+    const [x, y, z, size, kind] = shapes.subarray(5 * i, 5 * i + 5);
+    words[from + 3] = (x + 128) | ((y + 128) << 8) | ((z + 128) << 16) | (Math.max(0, size) << 24);
+    [words[from + 4], words[from + 5]] = [Math.max(0, kind), row + i];
+  });
+  return { at, radii, bright, tree, words };
+}
+const NONE = arrange(new Float64Array(0), new Int8Array(0));
+
 export class Discs {
   private readonly gl: GL;
   private readonly program: Program;
   private readonly vao: WebGLVertexArrayObject;
-  private readonly all: WebGLTexture;
+  private all: WebGLTexture;
   private first: WebGLUniformLocation | null = null;
-  private tree: Tree = grow([], () => 0);
-  private at: Float64Array = new Float64Array(0);
-  private radii = new Float64Array(0);
-  /** 1, or less for the pale ones. */
-  private bright = new Float32Array(0);
+  /** The galaxies of the lists, and behind them the few that were given a shape because somebody went there. */
+  private lots: readonly [Arranged, Arranged] = [NONE, NONE];
   /** How the last picture was exposed; null when it had no galaxies. */
   private shown: { readonly reach: number; readonly gain: number; readonly pixelAngle: number; readonly away: number; readonly fade: number } | null = null;
   /** How many the last picture asked the card for, in how many stretches. For measuring. */
@@ -197,27 +224,50 @@ export class Discs {
     this.all = gl.createTexture();
   }
 
-  /** `at` holds three numbers a galaxy, in light years; `shapes` five: its axis, its size and its kind. */
-  set(at: Float64Array, shapes: Int8Array): void {
+  /** The guests start in a line of the texture of their own, so that one more changes one line. */
+  private get guestLine(): number {
+    return this.lots[0].words.length / WORDS / ACROSS;
+  }
+  set(lot: Arranged): void {
     const { gl } = this;
-    const n = at.length / 3;
-    this.at = at;
-    this.radii = Float64Array.from({ length: n }, (_, i) => 100 * 10 ** (Math.max(0, shapes[5 * i + 3]) / 20));
-    this.bright = Float32Array.from({ length: n }, (_, i) => (shapes[5 * i + 4] === 11 ? Number(PALE) : 1));
-    this.tree = grow(at, (i) => this.radii[i]);
-    const rows = Math.ceil(n / ACROSS);
-    const words = new Uint32Array(rows * ACROSS * WORDS);
-    const places = new Float32Array(words.buffer);
-    this.tree.order.forEach((i, k) => {
-      const from = k * WORDS;
-      places.set(at.subarray(3 * i, 3 * i + 3), from);
-      const [x, y, z, size, kind] = shapes.subarray(5 * i, 5 * i + 5);
-      words[from + 3] = (x + 128) | ((y + 128) << 8) | ((z + 128) << 16) | (Math.max(0, size) << 24);
-      [words[from + 4], words[from + 5]] = [Math.max(0, kind), i];
-    });
+    this.lots = [lot, NONE];
+    gl.deleteTexture(this.all);
+    this.all = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, this.all);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32UI, 2 * ACROSS, rows, 0, gl.RGBA_INTEGER, gl.UNSIGNED_INT, words);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32UI, 2 * ACROSS, this.guestLine + 1);
+    if (lot.words.length > 0) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 2 * ACROSS, this.guestLine, gl.RGBA_INTEGER, gl.UNSIGNED_INT, lot.words);
     for (const side of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, side, gl.NEAREST);
+  }
+  /** Gives those that somebody went to a shape: all of them so far, at most as many as fit in a line. */
+  setGuests(at: Float64Array<ArrayBuffer>, shapes: Int8Array): void {
+    const { gl } = this;
+    const guests = arrange(at.subarray(0, 3 * ACROSS), shapes, this.lots[0].radii.length);
+    this.lots = [this.lots[0], guests];
+    gl.bindTexture(gl.TEXTURE_2D, this.all);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, this.guestLine, 2 * ACROSS, 1, gl.RGBA_INTEGER, gl.UNSIGNED_INT, guests.words);
+  }
+  /** How far the nearest is, in light years. */
+  nearest(eye: Vec3): number {
+    return this.lots.reduce((best, lot) => nearestIn(lot.tree, lot.at, eye, best), Infinity);
+  }
+  /** Names those that look wider than `least` (radius against distance), drawn as wide as they are when we look at something `away` light years off. */
+  wide(eye: Vec3, least: number, away: number, each: (i: number, share: number) => void): void {
+    let first = 0;
+    for (const { tree, at, radii } of this.lots) {
+      const from = first;
+      walk(tree, eye, (x, y, z, round, most) => {
+        const far = Math.hypot(x, y, z);
+        return most * swell(Math.min(far + round, away)) > least * (far - round);
+      }, (a, b) => {
+        for (let k = a; k < b; k++) {
+          const i = tree.order[k];
+          const far = Math.hypot(at[3 * i] - eye[0], at[3 * i + 1] - eye[1], at[3 * i + 2] - eye[2]);
+          const share = (swell(Math.min(far, away)) * radii[i]) / far;
+          if (share > least) each(from + i, share);
+        }
+      });
+      first += radii.length;
+    }
   }
 
   /** The most light that a galaxy no wider than `radius` can send from somewhere between `near` and `far` light years. The same sums as in the shader. */
@@ -230,15 +280,23 @@ export class Discs {
   /** Offers those in the last picture that the pointer could mean (pointing.ts). */
   offer<T>(finder: Finder<T>, eye: Vec3, make: (i: number) => T): void {
     if (this.shown === null) return;
-    const { at, radii, shown: { away } } = this;
-    finder.through(this.tree, (x, y, z, round, most) => {
+    const { away } = this.shown;
+    let first = 0;
+    for (const lot of this.lots) {
+      const from = first;
+      this.offerLot(lot, finder, eye, away, (i) => make(from + i));
+      first += lot.radii.length;
+    }
+  }
+  private offerLot<T>({ tree, at, radii, bright }: Arranged, finder: Finder<T>, eye: Vec3, away: number, make: (i: number) => T): void {
+    finder.through(tree, (x, y, z, round, most) => {
       const far = Math.hypot(x, y, z);
       return finder.meets(x, y, z, round, most * widened(far + round, away)) && this.light(most, Math.max(far - round, 1), far + round) >= SEEN;
     }, (i) => {
       const [x, y, z] = [at[3 * i] - eye[0], at[3 * i + 1] - eye[1], at[3 * i + 2] - eye[2]];
       const far = Math.max(Math.hypot(x, y, z), 1);
       const radius = radii[i] * widened(far, away);
-      if (finder.meets(x, y, z, 0, radius) && this.light(radii[i], far, far) * this.bright[i] >= SEEN) finder.offer([at[3 * i], at[3 * i + 1], at[3 * i + 2]], radius, 0, () => make(i));
+      if (finder.meets(x, y, z, 0, radius) && this.light(radii[i], far, far) * bright[i] >= SEEN) finder.offer([at[3 * i], at[3 * i + 1], at[3 * i + 2]], radius, 0, () => make(i));
     });
   }
   /** Says that this picture has none. */
@@ -250,7 +308,7 @@ export class Discs {
   draw(v: PointView, reach: number, gain: number, pixelAngle: number, away: number, typical: WebGLTexture | null, famous: WebGLTexture | null, own: readonly number[], north: Vec3, heroes: readonly { readonly index: number; readonly share: number }[]): void {
     this.drawn = this.stretches = 0;
     this.shown = null;
-    if (this.tree.order.length === 0 || typical === null || gain < 1e-4) return;
+    if (this.lots[0].tree.order.length === 0 || typical === null || gain < 1e-4) return;
     const { gl } = this;
     const wide = (swell(away) - 1) / (SWELL - 1);
     const fade = 2 - 1.85 * wide * (1 - Math.max(0, Math.min(1, Math.log(away / 1.5e7) / Math.log(7))));
@@ -275,18 +333,22 @@ export class Discs {
     const cone = Math.hypot((1 + Math.abs(v.shift[0])) / v.focal[0], (1 + Math.abs(v.shift[1])) / v.focal[1]);
     const slant = Math.hypot(1, cone);
     let [start, end] = [0, 0];
-    walk(this.tree, v.look.eye, (x, y, z, round, most) => {
+    const may = (x: number, y: number, z: number, round: number, most: number): boolean => {
       const deep = x * ax + y * ay + z * az;
       const far = Math.sqrt(x * x + y * y + z * z);
       const room = (round + most * ROOM * widened(far + round, away)) * slant;
       return deep > -room && far * far - deep * deep <= ((deep > 0 ? deep * cone : 0) + room) ** 2 && this.light(most, Math.max(far - round, 1), far + round) >= LEAST;
-    }, (from, to) => {
-      if (from - end > GAP) {
-        send(start, end);
-        start = from;
-      }
-      end = to;
-    });
+    };
+    for (const [i, { tree }] of this.lots.entries()) {
+      const line = i * this.guestLine * ACROSS;
+      walk(tree, v.look.eye, may, (from, to) => {
+        if (line + from - end > GAP) {
+          send(start, end);
+          start = line + from;
+        }
+        end = line + to;
+      });
+    }
     send(start, end);
     gl.bindVertexArray(null);
   }

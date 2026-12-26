@@ -14,6 +14,7 @@
 //   The same trick by distance alone (thinning out far cubes) would drop bright far stars and keep faint
 //   near ones, which is the wrong way round for a sky.
 import { DataError, type Source } from "../data";
+import { dimsOf } from "./dust";
 import { place, type Vec3 } from "./frame";
 import { sunsOf } from "./starlook";
 import { grow, type Tree } from "./tree";
@@ -71,20 +72,32 @@ export function parseTiles(json: unknown): TileIndex {
 const magOf = (byte: number): number => TILES.brightest + (byte / 255) * TILES.span;
 export const heatOf = (byte: number): number | null => (byte === 0 ? null : TILES.coolest * (TILES.hottest / TILES.coolest) ** (byte / 255));
 
+const placeIn = (rows: Uint16Array, i: number): Vec3 =>
+  place(((rows[4 * i] + 0.5) / 65536) * 360, (rows[4 * i + 1] / 65535) * 180 - 90, 10 ** (TILES.logMin + (rows[4 * i + 2] / 65535) * (TILES.logMax - TILES.logMin)));
+/** What is worked out for each cube, beside the page (growing.worker.ts): the places in light years, three numbers each; the same stars in a tree by their light, for
+ *  pointing and for finding the nearest, and how much dust lies before each, seen from the Sun, or null when the map of it is not here. */
+export type Prepared = { readonly at: Float32Array; readonly tree: Tree; readonly dims: Uint8Array | null };
+export function prepare(file: ArrayBuffer, dust: Uint8Array | null): Prepared {
+  const [rows, bytes, at] = [new Uint16Array(file), new Uint8Array(file), new Float32Array((file.byteLength / TILES.bytes) * 3)];
+  for (let i = 0; i < at.length / 3; i++) at.set(placeIn(rows, i), 3 * i);
+  return { at, tree: grow(at, (i) => sunsOf(magOf(bytes[8 * i + 6]))), dims: dust === null ? null : dimsOf(dust, at) };
+}
+
 /** One cube's stars, as they came. */
 export class Tile {
   readonly node: Node;
   readonly rows: Uint16Array;
   readonly bytes: Uint8Array;
-  /** Three numbers for each star, for pointing at them; made when first needed. */
-  private at: Float32Array | null = null;
-  private grown: Tree | null = null;
+  readonly places: Float32Array;
+  readonly tree: Tree;
+  readonly dims: Uint8Array | null;
 
-  constructor(node: Node, file: ArrayBuffer) {
+  constructor(node: Node, file: ArrayBuffer, prepared: Prepared) {
     if (file.byteLength !== node.count * TILES.bytes) throw new DataError(`tiles/${node.key}.bin`, "truncated", `${file.byteLength} bytes, expected ${node.count * TILES.bytes}`);
     this.node = node;
     this.rows = new Uint16Array(file);
     this.bytes = new Uint8Array(file);
+    [this.places, this.tree, this.dims] = [prepared.at, prepared.tree, prepared.dims];
   }
   mag(i: number): number {
     return magOf(this.bytes[8 * i + 6]);
@@ -93,19 +106,7 @@ export class Tile {
     return heatOf(this.bytes[8 * i + 7]);
   }
   place(i: number): Vec3 {
-    const { rows } = this;
-    return place(((rows[4 * i] + 0.5) / 65536) * 360, (rows[4 * i + 1] / 65535) * 180 - 90, 10 ** (TILES.logMin + (rows[4 * i + 2] / 65535) * (TILES.logMax - TILES.logMin)));
-  }
-  get places(): Float32Array {
-    if (this.at === null) {
-      this.at = new Float32Array(3 * this.node.count);
-      for (let i = 0; i < this.node.count; i++) this.at.set(this.place(i), 3 * i);
-    }
-    return this.at;
-  }
-  /** The same stars in a tree by their light, for pointing and for finding the nearest; made when first needed. */
-  get tree(): Tree {
-    return (this.grown ??= grow(this.places, (i) => sunsOf(this.mag(i))));
+    return placeIn(this.rows, i);
   }
   /** How many of its stars, from the front, are at least this bright (absolute magnitude). Cost: the logarithm of their number. */
   upTo(M: number): number {
@@ -118,30 +119,37 @@ export class Tile {
     return lo;
   }
   /**
-   * Writes the numbers of the stars that an eye can see that sees down to `limit`, each plus `first`, into `out` from place
-   * `at` on, and gives the place after the last. They stay right until the eye has moved by `slack`. Cost: one look at each
-   * star that is bright enough for the nearest corner. It is no slower than drawing one star in a hundred for nothing.
+   * Which stars an eye can see that sees down to `limit`. They lie brightest first: the front ones are seen even from the
+   * cube's farthest corner and the last ones from none, so that only those between are looked at one by one. Gives how many
+   * from the front are `sure`, and how many `more` it wrote into `out`, as their numbers plus `first`. Both stay right until the
+   * eye has moved by `slack`.
    */
-  sift(eye: Vec3, limit: number, slack: number, out: Uint32Array, at: number, first: number): number {
+  sift(eye: Vec3, limit: number, slack: number, out: Uint32Array, first: number): { readonly sure: number; readonly more: number } {
     const n = this.upTo(faintest(limit, gapTo(this.node, eye) - slack));
+    const sure = this.upTo(faintest(limit, 1.001 * farTo(this.node, eye) - slack)); // a hair farther, for the rounding of the places
     const { bytes, places } = this;
     // How far off a star can be seen depends on its brightness alone, and that has only 256 steps.
     const [x, y, z] = eye;
-    let [byte, far] = [-1, 0];
-    for (let i = 0; i < n; i++) {
+    let [byte, far, more] = [-1, 0, 0];
+    for (let i = sure; i < n; i++) {
       if (bytes[8 * i + 6] !== byte) {
         byte = bytes[8 * i + 6];
         far = (32.6156 * 10 ** ((limit - magOf(byte)) / 5) + slack) ** 2;
       }
-      if ((places[3 * i] - x) ** 2 + (places[3 * i + 1] - y) ** 2 + (places[3 * i + 2] - z) ** 2 <= far) out[at++] = first + i;
+      if ((places[3 * i] - x) ** 2 + (places[3 * i + 1] - y) ** 2 + (places[3 * i + 2] - z) ** 2 <= far) out[more++] = first + i;
     }
-    return at;
+    return { sure, more };
   }
 }
 
 /** The shortest way from the eye to a cube; 0 inside it. */
 export function gapTo(n: Node, eye: Vec3): number {
   const d = (i: 0 | 1 | 2): number => Math.max(0, Math.abs(eye[i] - n.middle[i]) - n.half);
+  return Math.hypot(d(0), d(1), d(2));
+}
+/** The way from the eye to a cube's farthest corner. */
+export function farTo(n: Node, eye: Vec3): number {
+  const d = (i: 0 | 1 | 2): number => Math.abs(eye[i] - n.middle[i]) + n.half;
   return Math.hypot(d(0), d(1), d(2));
 }
 /** The faintest true brightness (as an absolute magnitude) that can be seen at this distance by an eye that sees down to `limit`. */
@@ -169,21 +177,23 @@ export class Shelf {
   readonly index: TileIndex;
   readonly held = new Map<string, Tile>();
   private readonly source: Source;
+  private readonly prepare: (file: ArrayBuffer) => Promise<Prepared>;
   private readonly coming = new Set<string>();
   private readonly failed = new Map<string, number>();
   private readonly room: number;
   private readonly onTile: (t: Tile | null, gone: string | null) => void;
   private list: Want[] = [];
 
-  /** `room` is how many cubes fit. `onTile` hears of each that came, and of each that had to go. */
-  constructor(index: TileIndex, source: Source, room: number, onTile: (t: Tile | null, gone: string | null) => void) {
+  /** `room` is how many cubes fit. `prepare` works out the rest of each, and may take its time. `onTile` hears of each that came, and of each that had to go. */
+  constructor(index: TileIndex, source: Source, room: number, prepare: (file: ArrayBuffer) => Promise<Prepared>, onTile: (t: Tile | null, gone: string | null) => void) {
     this.index = index;
     this.source = source;
+    this.prepare = prepare;
     this.room = room;
     this.onTile = onTile;
   }
-  static async open(source: Source, room: number, onTile: (t: Tile | null, gone: string | null) => void): Promise<Shelf> {
-    return new Shelf(parseTiles(await source.json(FILE, 2e6)), source, room, onTile);
+  static async open(source: Source, room: number, prepare: (file: ArrayBuffer) => Promise<Prepared>, onTile: (t: Tile | null, gone: string | null) => void): Promise<Shelf> {
+    return new Shelf(parseTiles(await source.json(FILE, 2e6)), source, room, prepare, onTile);
   }
   get busy(): boolean {
     return this.coming.size > 0;
@@ -213,7 +223,8 @@ export class Shelf {
   private async fetch(node: Node): Promise<void> {
     this.coming.add(node.key);
     try {
-      const tile = new Tile(node, await this.source.bytes(`tiles/${node.key}.bin`, node.count * TILES.bytes));
+      const file = await this.source.bytes(`tiles/${node.key}.bin`, node.count * TILES.bytes);
+      const tile = new Tile(node, file, await this.prepare(file));
       if (this.held.size >= this.room) this.letGo();
       this.held.set(node.key, tile);
       this.onTile(tile, null);

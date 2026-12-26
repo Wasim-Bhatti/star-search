@@ -14,7 +14,8 @@ import type { Vec3 } from "../frame";
 import { KM_PER_LY } from "../worlds";
 import { BEND } from "../gl/hole";
 import { galaxyRecipe, guessType, holeRadiusLy } from "./recipe";
-import { fillGaps, squint } from "./show";
+import { fillGaps } from "./gaps";
+import { squint } from "./show";
 
 const even = (n: number): number => (n * 0.618034) % 1;
 
