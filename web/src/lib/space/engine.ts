@@ -1466,7 +1466,7 @@ export class Universe {
   /** Fewer pixels when the device cannot keep up, and all of them again when it can. */
   private pace(ms: number, now: number): void {
     // why the wait: the first seconds are spent loading, and each change needs time to show.
-    if (now - this.settledAt >= 1500 && this.sharpness.after(ms, now)) this.resize(this.width, this.height);
+    if (now - this.settledAt >= 1500 && this.sharpness.after(ms, now, this.cost)) this.resize(this.width, this.height);
   }
 
   private closeUp(): boolean {

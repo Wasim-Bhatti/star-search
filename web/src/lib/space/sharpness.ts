@@ -11,6 +11,10 @@
 //   high, and we wait twice as long before the next try. A slow patch (one heavy nebula, a video call
 //   that ended) is thus forgotten in seconds, and a slow device is not teased for ever.
 const LATE_MS = 27; // longer than one picture at 60 a second, shorter than two
+/** Longer than this is a tab that slept or something loading, unless the drawing itself took most of it. */
+const PAUSE_MS = 200;
+/** A very slow picture counts as this many late ones at most, or a device with three a second would wait seven seconds for each step. */
+const MOST_AT_ONCE = 5;
 const LOWEST = 0.5;
 const STEP = 0.82;
 const FIRST_WAIT_MS = 4000;
@@ -24,11 +28,12 @@ export class Sharpness {
   private wait = FIRST_WAIT_MS;
   private raisedAt = -Infinity;
 
-  /** Takes in how long one picture took. True when `share` changed. Cost: a few sums. */
-  after(ms: number, now: number): boolean {
-    if (ms > 200) return false; // a tab that slept, or something loading: says nothing about drawing
+  /** Takes in how long it was from one picture to the next, and how much of that the drawing took. True when `share` changed. Cost: a few sums. */
+  after(ms: number, now: number, drawing = 0): boolean {
+    if (ms > PAUSE_MS && drawing < ms / 2) return false;
     const isLate = ms > LATE_MS;
-    this.late = this.late * 0.93 + (isLate ? 0.07 : 0);
+    const kept = 0.93 ** Math.max(1, Math.min(MOST_AT_ONCE, ms / (2 * LATE_MS)));
+    this.late = this.late * kept + (isLate ? 1 - kept : 0);
     this.smooth = isLate ? 0 : this.smooth + ms;
     if (this.late > 0.8 && this.share > LOWEST) {
       if (now - this.raisedAt < 2 * FIRST_WAIT_MS) this.wait = Math.min(LONGEST_WAIT_MS, this.wait * 2);
