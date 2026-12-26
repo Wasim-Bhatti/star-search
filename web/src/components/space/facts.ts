@@ -10,7 +10,7 @@
 //   convincing picture of something nobody has seen is the easiest way for this page to
 //   mislead.
 import { widthSeen, type Planet } from "../../lib/data";
-import type { SceneId } from "../../lib/space/engine";
+import type { ImaginedStar, SceneId } from "../../lib/space/engine";
 import { formatLy } from "../../lib/render";
 import { FAMOUS } from "../../lib/space/gl/discs";
 import type { RefId } from "../../lib/guide/cite";
@@ -220,6 +220,23 @@ export function famousQuasarCard(q: FamousQuasar, card: Card): Card {
   const suns = q.hole === null ? [] : [`Its black hole weighs ${q.hole.to !== null ? `between ${formatLy(q.hole.suns)} and ${formatLy(q.hole.to)}` : `${q.hole.how === "measured" ? "about" : "perhaps"} ${formatLy(q.hole.suns)}`} times as much as the Sun.${q.hole.doubt === "" ? "" : ` ${q.hole.doubt}`}`];
   const jet = q.blazar ? ["It is a blazar: a quasar with a beam that points almost straight at us."] : [];
   return { title: q.name, what: `${q.what}.`, lines: [q.story, ...jet, ...suns, ...plain], honest: q.hole === null ? card.honest : card.honest.replace(", and the black hole has a usual weight", "").replace(" The galaxy around it", ` ${HOW_WEIGHED[q.hole.how]} The galaxy around it`) };
+}
+
+/** A star that no list has. The first thing the card says is that we made it up. */
+export function inventedStarCard(s: ImaginedStar): Card {
+  const home = / (Galaxy|Cloud)$/.test(s.homeName) ? `the ${s.homeName}` : s.homeName || "this galaxy";
+  const sort = s.hue === "blue" ? "a hot, young, blue star" : s.hue === "white" ? (s.mag < 3 ? "a white star, brighter than the Sun" : "a star much like the Sun") : s.mag < 3 ? "an old, swollen, orange star" : "a small, cool, reddish star";
+  const middle = Math.hypot(...s.at) * s.home.radiusLy;
+  const where = s.home.recipe.arms === 0 || Math.hypot(...s.at) < s.home.recipe.bulgeWide * 1.5 ? "" : s.arm > 0.5 ? ", in one of its arms" : ", between its arms";
+  return {
+    title: "An imagined star", what: `It stands for the billions of stars in ${home} that nobody has listed.`,
+    lines: [
+      `It is about ${lightYears(middle)} from the middle of ${home}${where}.`,
+      `We made it ${sort}, because stars like that live in such places.`,
+      "Telescopes see this galaxy's light, but for most of its stars they cannot tell one from the next.",
+    ],
+    honest: "This star is invented. Its place, light and colour come from rolls of dice. What is known of the galaxy weights the dice: its shape, its arms and its young stars. How common each sort of star is, we counted round the Sun. It stands in the same spot on every visit.",
+  };
 }
 
 /** A galaxy or quasar without a name. What nobody measured is drawn like that of a galaxy as bright and of the same colour, and the card says which parts those are. */

@@ -68,6 +68,7 @@ export function auraOf(t: Target, u: Universe, near: boolean): Rgb {
     case "body": return WORLDS[t.name] ?? FAINT;
     case "star": return legible(starRgb(u.starNumbers(t.row).kelvin));
     case "far": return legible(starRgb(u.farNumbers(t)?.kelvin ?? 5772));
+    case "invented": return legible(starRgb(u.inventedStar(t)?.kelvin ?? 5772));
     case "host": return legible(starRgb(u.systemOf(t)?.numbers.kelvin ?? 5772));
     case "planet": case "world": {
       const system = u.systemOf(t);

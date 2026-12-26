@@ -42,7 +42,7 @@ Since 2026-12-26. The picture is the page; what lies over it keeps to the edges.
 
 **Voids.** 809 of them can be visited (`#void-1`). The 23 with a name are in the search; the others say on their card that they are only a number in a list. The card says how many galaxies are left in them, counted on our own map ([`../../data/sources/voids.md`](../../data/sources/voids.md)). The journey "Full and empty" goes from a crowd through two of them.
 
-**Planets of far stars.** `#host-12` is a star with planets that is not in our own list of stars, `#host-12-0` its first planet. Each number on their cards names its paper.
+**Planets of far stars.** `#host-12` is a star with planets that is not in our own list of stars, `#host-12-0` its first planet. Each number on their cards names its paper. A star with planets opens with their orbits round it, seen slantwise from above; a planet more than 40 times as far out as the innermost one is left for those who back away. A planet too small to see has a ring with a spot of the colour we give it, and answers a tap. Among the near stars a fine ring stands round every star with known planets, and fades beyond about 100 light years, where the rings would lie over each other.
 
 **Sound.** Off until somebody turns it on, in the menu or on a journey. It is made on the spot from three numbers (`voice.ts`): farther from home is lower, blue is brighter than red, and each bell is a neighbour, so a void falls nearly still. The menu says that space is silent.
 
@@ -181,6 +181,8 @@ Whatever can be seen can be pointed at: the search under the pointer uses the ex
 `#measure` in the address opens a page that visits eleven places, turns, moves the mouse, and says as text how long the pictures took. It starts when you press, takes about a minute and a half, and sends nothing (`measure.ts`).
 
 Four other galaxies have real stars as well. As you come near Andromeda, Triangulum or a Magellanic Cloud, the stars that we invent for every galaxy make way for those that Gaia saw there, and each can be tapped and visited. Its card says whose distance it has, since that is seldom measured for a single star. Twenty carry their name and a story, Hubble's star V1 among them; three of those give no light now, and the page shows only their place. An address holds Gaia's number and the way to its cube (`#m33-NUMBER-WAY`), or for a famous one its number or name alone (`#lmc-r136a1`).
+
+**Inside any galaxy there is somewhere to go.** All other stars in other galaxies are invented, since no telescope can list them, and since 2026-12-26 each that is drawn can be tapped and visited as well (`models/invented.ts`). Dice place them, weighted by what is known of the galaxy: its shape, arms and young stars. Each stands in the same spot on every visit, and its address says which galaxy and which roll of the dice (`#invented-9951-8-67-8-m3`). The card is titled "An imagined star" and says that we made it up. They stand about as close together as stars do round the Sun, and closer in a galaxy's heart. A galaxy that fills the view is the scene: a tap there means what lies in it. Its light then crosses the sky as a band, as the Milky Way does here, and the faint far galaxies behind it are left out. None of this depends on what is picked, so a tap never changes the light.
 
 A long trip is a jump: turn, one straight dash with the stars drawn out into lines, and a stop. How fast it may go at each moment is worked out from what is near (`jump.ts`, CORE C10), so it takes a few seconds whether you go to the Moon or to a quasar.
 

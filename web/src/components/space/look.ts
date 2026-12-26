@@ -18,7 +18,7 @@ import { bodyNamed, bodyPlace, EARTH_RADIUS_LY, KM_PER_LY, orbitLy } from "../..
 import { orbitOf, warmthOf } from "../../lib/space/systems";
 import { LY_PER_AU } from "../../lib/space/planets";
 import { cloudCard } from "./cloudcard";
-import { bodyCard, FAR_HOMES, famousQuasarCard, farStarCard, fieldCard, galaxyCard, insideCard, planetCard, farGalaxyCard, SCENE_WORDS, starCard, SUN_CARD, type Card, clusterCard, holeCard, sleeperCard } from "./facts";
+import { bodyCard, FAR_HOMES, famousQuasarCard, farStarCard, fieldCard, galaxyCard, insideCard, inventedStarCard, planetCard, farGalaxyCard, SCENE_WORDS, starCard, SUN_CARD, type Card, clusterCard, holeCard, sleeperCard } from "./facts";
 import type { Stop } from "./journeys";
 
 export type Ready = { readonly universe: Universe; readonly stars: Catalogue; readonly space: Space; readonly planets: Planets | null; readonly source: Source };
@@ -107,6 +107,10 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
     if (g === null) return { title: u.nameOf(t), what: "Looking up where it is…", lines: [], honest: "" };
     const [card, famous] = [farGalaxyCard(u.nameOf(t), g, u.faceOf(t)), u.quasarOf(t)];
     return famous === null ? card : famousQuasarCard(famous, card);
+  }
+  if (t.kind === "invented") {
+    const s = u.inventedStar(t);
+    return s === null ? { title: u.nameOf(t), what: "Looking up where it is…", lines: [], honest: "" } : inventedStarCard(s);
   }
   if (t.kind === "far" && t.in !== undefined) {
     const f = u.farStarFacts(t);

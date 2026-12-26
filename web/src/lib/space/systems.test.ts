@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { length } from "./frame";
 import { LY_PER_AU } from "./planets";
 import { widthOf } from "./worlds";
-import { hostNumbers, orbitOf, parseHosts, systemOfHost, warmthOf } from "./systems";
+import { hostNumbers, openingOrbit, orbitOf, parseHosts, systemOfHost, warmthOf } from "./systems";
 
 const planet = { name: "Made-up b", periodD: 365.25, radiusEarth: 1, massEarth: 1, au: null, warmK: null, method: "Transit", year: 2020 };
 const host = { name: "Made-up", l: 40, b: 10, ly: 900, M: 4.83, heat: 5772, key: "r07", row: 12, mass: 1, radius: null, planets: [planet] };
@@ -75,5 +75,20 @@ describe("the list the site ships", async () => {
         expect(warmthOf(s, i), p.name).toBeLessThan(10_000); // the hottest go round the bare, burning heart of a star
       });
     }
+  });
+  it("opens every star wide enough for its innermost world, and for all of them unless one is far outside the rest", () => {
+    let whole = 0;
+    for (const h of hosts) {
+      const s = systemOfHost(h);
+      const known = s.planets.flatMap((p, i) => (p.periodD === null && p.au == null ? [] : [orbitOf(s, i).orbit]));
+      const shown = openingOrbit(s);
+      if (known.length === 0) expect(shown).toBeNull();
+      else {
+        expect(shown!.orbit, h.name).toBeGreaterThanOrEqual(Math.min(...known));
+        expect(shown!.orbit / Math.min(...known), h.name).toBeLessThanOrEqual(40);
+        if (shown!.orbit === Math.max(...known)) whole++;
+      }
+    }
+    expect(whole / hosts.length).toBeGreaterThan(0.95);
   });
 });

@@ -107,6 +107,12 @@ export function orbitOf(s: System, index: number): Orbit {
     radiusLy: widthOf(p) * EARTH_RADIUS_LY, orbit, up,
   };
 }
+/** The orbit that the first view of a star is made for, so that its worlds are in the picture: the widest, but none over 40 times the innermost,
+ * since the inner ones would shrink to a dot. Null where no world has a known orbit. */
+export function openingOrbit(s: System): Orbit | null {
+  const orbits = s.planets.flatMap((p, i) => (p.periodD === null && p.au == null ? [] : [orbitOf(s, i)])).sort((a, b) => a.orbit - b.orbit);
+  return orbits.filter((o) => o.orbit <= 40 * orbits[0].orbit).at(-1) ?? null;
+}
 /** A planet's warmth in kelvin: from the list, or from its star's light and its distance. */
 export function warmthOf(s: System, index: number): number {
   return s.planets[index].kelvin ?? (278 * s.numbers.lightSuns ** 0.25) / Math.sqrt(orbitOf(s, index).orbit / LY_PER_AU);

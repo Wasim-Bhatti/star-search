@@ -240,7 +240,7 @@ export class FarStars {
   /** Where one stands, in light years from the Sun; null until its cube is here. */
   place(t: FarStar): Vec3 | null {
     const s = this.sets.get(t.in);
-    const at = t.key === OWN ? s?.own[t.row]?.at : this.tile(t)?.place(t.row);
+    const at = this.tile(t)?.place(t.row) ?? (t.key === OWN ? s?.own[t.row]?.at : undefined); // where it is drawn, which for a famous one is its own place rounded to a light year
     return s === undefined || at === undefined ? null : plus(s.origin, at);
   }
   /** Fetches what a visit needs. False when there is no such star. */
@@ -259,7 +259,7 @@ export class FarStars {
   famous(): readonly { readonly star: FarStar; readonly name: string; readonly at: Vec3 }[] {
     return this.named.flatMap((n) => {
       const s = this.sets.get(n.in);
-      return s === undefined || s.shown === null || length(s.shown.eye) > (n.name === FIRST ? 12 : 4) * GALAXIES[n.in].radius ? [] : [{ star: this.starOf(n), name: n.name, at: plus(s.origin, n.at) }];
+      return s === undefined || s.shown === null || length(s.shown.eye) > (n.name === FIRST ? 12 : 4) * GALAXIES[n.in].radius ? [] : [{ star: this.starOf(n), name: n.name, at: this.place(this.starOf(n)) ?? plus(s.origin, n.at) }];
     });
   }
   /** Finds a star by Gaia's number, with the cube to look in, or by its name. Null when it is not on our map. */

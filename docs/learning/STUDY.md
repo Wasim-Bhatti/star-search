@@ -772,6 +772,20 @@ Because crowded samples stand for short stretches. If all counted the same, the 
 The fourth root of 10,000 is 10, so the disc of the heavy one is 10 times cooler.
 </details>
 
+### A world from dice
+
+**In one line.** A place made of random numbers that come out the same each time, because the only thing they depend on is the place itself. Nothing is stored.
+
+**Picture it.** A dice that knows its table. Throw it on the third table from the left and it shows a five, today and next year. Then you need no list of what every table shows: you walk up to one and throw.
+
+**Here.** `models/invented.ts`. Space in another galaxy is cut into cubes. The numbers of a cube go into `dice`, and out come four numbers: three for where in the cube the star stands, one for whether there is a star at all. The graphics card does this for 13,824 cubes of each size in every picture, and the page does it again for the few cubes that lie under the pointer. Both get the same star, so what is drawn can be picked, although no list of it exists. It works because the dice use whole numbers only, which the card and the page add and multiply alike. With fractions the two would differ in the last digit, and a star would be here for one and gone for the other.
+
+**Check yourself.** Why does the size of the cube go into the dice too, and not only its place?
+
+<details><summary>Answer</summary>
+Cube number (3, 1, 2) exists in every size. Without the size the big cubes and the small ones would all throw the same, and their stars would stand in the same pattern, once large and once small.
+</details>
+
 ### Still to add, as we reach them
 
 - API Gateway: the front door with an address
@@ -809,6 +823,7 @@ Questions that are not answered yet. Move each one into an entry when it is.
 | 2026-12-26 | Entries added with CORE C14: "A tree of balls", "A little in each picture, the mouse first" | Not yet reviewed |
 | 2026-12-26 | Entry added with the galaxies: "Few samples, and still the right answer" | Not yet reviewed |
 | 2026-12-26 | Entry added with the discs of quasars: "Why a heavier hole has a cooler disc" | Not yet reviewed |
+| 2026-12-26 | Entry added with the stars of other galaxies: "A world from dice" | Not yet reviewed |
 
 ## Entry template
 

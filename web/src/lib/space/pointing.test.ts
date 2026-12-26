@@ -89,6 +89,20 @@ describe("what is under the pointer", () => {
     expect(finder.found.map((f) => f.target)).toEqual(["small", "wide"]);
   });
 
+  it("means what is in a thing that fills the picture, and the thing itself where nothing else is", () => {
+    // Inside another galaxy every click used to mean the whole galaxy: none of its stars could be picked.
+    const star: Vec3 = [3, 2, 1];
+    const { x, y } = drawn(star);
+    const find = (off: number, radius: number): string => {
+      const finder = new Finder<string>(sheet, x + off, y, 20, (a, b) => a === b);
+      finder.offer([0, 0, 0], radius, 0, () => "galaxy");
+      finder.offer(star, 0, 4, () => "star");
+      return finder.found[0].target;
+    };
+    for (const radius of [45, 80, 400]) expect([0, 6, 12].map((off) => find(off, radius)), `${radius}`).toEqual(["star", "star", "star"]);
+    expect(find(60, 80)).toBe("galaxy");
+  });
+
   it("names a thing once, and works out only a dozen", () => {
     const finder = new Finder<string>(sheet, 800, 450, 1e4, (a, b) => a === b);
     let made = 0;
