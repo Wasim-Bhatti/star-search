@@ -96,6 +96,8 @@ export type Cited = { readonly what: string; readonly value: string; readonly fr
 /** Each reference once, in the order the lines need them. */
 export const listOf = (lines: readonly Cited[]): RefId[] => [...new Set(lines.flatMap((l) => l.refs))];
 
+/** The paper behind a link that a data file gives. Null where we have none, so a page can still show the link's own name. */
+export const paperAt = (url: string): RefId | null => (Object.keys(REFS) as RefId[]).find((id) => REFS[id].url === url) ?? null;
 export const linkOf = (r: Ref): string => (r.doi !== undefined ? `https://doi.org/${r.doi}` : (r.url ?? ""));
 export const written = (r: Ref): string => `${r.authors} (${r.year}). ${r.title}. ${r.where}. ${linkOf(r)}`;
 

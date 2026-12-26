@@ -11,7 +11,7 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Report, Target } from "../space/engine";
 import { foundWords, guidePage, knownThings, parseKnown, parseShard, shardOf, versionOf } from "./articles";
-import { asText, bibtex, linkOf, listOf, loadRefs, REFS, refsFor, written, type RefId } from "./cite";
+import { asText, bibtex, linkOf, listOf, loadRefs, paperAt, REFS, refsFor, written, type RefId } from "./cite";
 import { findOne, kindHere, KINDS } from "./kinds";
 import { EMPTY, readLogbook, writeLogbook } from "./logbook";
 import { doneNow, MISSIONS, sunToMoon } from "./missions";
@@ -22,9 +22,11 @@ import { apart, nextQuestion, TOPICS } from "./quiz";
 import { CLOUD_AID, inSky, keyOf, SHINES, WORLD_AID } from "./subject";
 import { cityOf, clockAt, guessSpot, moonFace, parseZones, tonight, whereWords } from "./tonight";
 import type { Card } from "../../components/space/facts";
+import { abroadLines } from "../../components/guide/sources";
+import { parseNamed } from "../space/farnames";
 import { parseClouds } from "../space/models/clouds";
 import { BODIES } from "../space/worlds";
-import { cloudEntries } from "./nicknames";
+import { abroadEntries, cloudEntries } from "./nicknames";
 import { pairCard } from "./pairs";
 import { readJson, shippedWorld, sourceOf } from "./world.testing";
 
@@ -71,6 +73,21 @@ describe("articles", () => {
 });
 
 describe("references", () => {
+  it("stand behind every story of a star in another galaxy", () => {
+    const stories = parseNamed(readJson("space/far-stars/named.json"));
+    expect(stories.length).toBeGreaterThan(10);
+    for (const s of stories) for (const url of s.sources) expect(paperAt(url), url).not.toBeNull();
+    expect(paperAt("https://example.org/")).toBeNull();
+    const facts = { home: "m31", ly: 2.4e6, mag: -5, kelvin: 4800, depth: "disc", story: null, gaia: "123", g: 19, off: null } as const;
+    const lone = abroadLines(facts);
+    expect(lone.find((l) => l.what === "Its galaxy")).toEqual({ what: "Its galaxy", value: "very likely the Andromeda Galaxy", from: "Gaia DR4's lists of the stars of near galaxies", refs: ["farStars"] });
+    expect(lone.find((l) => l.what === "How far away")?.refs).toEqual(["flows"]);
+    const v1 = abroadLines({ ...facts, story: stories.find((s) => s.name === "Hubble's star V1")! });
+    expect(v1[0]).toMatchObject({ what: "Its story", from: "Templeton, M. and others 2011", refs: ["hubbleV1"] });
+    expect(v1.find((l) => l.what === "Its galaxy")?.refs).toEqual(["hubbleV1"]); // Gaia's lists leave it out
+    expect(abroadLines({ ...facts, home: "smc", depth: "beat", off: 6 })[0]).toMatchObject({ value: "about 2.4 million light years, give or take 6%", refs: ["farStars"] });
+    expect(abroadLines({ ...facts, mag: null, kelvin: null, g: null, gaia: null }).map((l) => l.what)).toEqual(["How far away", "Its galaxy", "The Earth at that time"]);
+  });
   it("stand behind every source the catalogue names", () => {
     for (const column of ["dist_source", "teff_source", "radius_source", "lum_source"] as const)
       for (const label of w.stars.categories(column)) if (label !== "unknown" && label !== "no parallax error given") expect(refsFor(label), label).not.toEqual([]);
@@ -297,6 +314,18 @@ describe("nebulae in the search", () => {
   });
   it("say what they are and how far", () => {
     expect(all[0]).toMatchObject({ target: { kind: "nebula", index: 0 }, note: "glowing cloud, 1,300 light years" });
+  });
+});
+
+describe("famous stars of other galaxies in the search", () => {
+  const all = abroadEntries(parseNamed(readJson("space/far-stars/named.json")), w.space.index.landmarks);
+  it("are found by every name they go by, and lead to their own address", () => {
+    for (const [question, name] of [["hubble's star", "Hubble's star V1"], ["S Dor", "S Doradus"], ["supernova 1987a", "Sanduleak -69 202"], ["r136a1", "R136a1"]]) expect(find(all, question)[0]?.label, question).toBe(name);
+    expect(find(all, "r136a1")[0]).toMatchObject({ target: { kind: "listed", list: "lmc", number: "r136a1" }, note: "star, in the Large Magellanic Cloud" });
+    expect(find(all, "supernova 1987a")[0].note).toBe("a star that is gone, in the Large Magellanic Cloud");
+  });
+  it("are left out where the map has the place as a landmark", () => {
+    expect(all.some((e) => w.space.index.landmarks.some((m) => m.name === e.label))).toBe(false);
   });
 });
 

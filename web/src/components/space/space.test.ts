@@ -113,10 +113,18 @@ describe("the words", () => {
     expect(beating.honest).not.toContain("not known");
     expect(farStarCard({ ...LONE, home: "smc", depth: "lot" }, 2026).honest).toContain("like that of the beating stars beside it");
   });
+  it("tell for the hottest that eyes miss most of their light, and that a galaxy with measured stars has some", () => {
+    expect(farStarCard({ ...LONE, kelvin: 46_000 }, 2026).lines.join()).toContain("Most of its light is ultraviolet");
+    expect(farStarCard(LONE, 2026).lines.join()).not.toContain("ultraviolet");
+    expect(galaxyCard("Andromeda Galaxy", 3, 7e4, 2.4e6).honest).toContain("Its brightest stars are real");
+    expect(galaxyCard("Messier 81", 3, 7e4, 1.2e7).honest).toContain("Its single stars are not in our data");
+  });
   it("tell a far star's story, and claim no light for one that is gone", () => {
     const gone = farStarCard({ ...LONE, home: "lmc", ly: 1.6e5, mag: null, kelvin: null, story: { name: "V", what: "A star that exploded", story: "It is gone." } }, 2026);
     expect([gone.title, gone.what, gone.lines[0], gone.lines[1]]).toEqual(["V", "A star that exploded.", "It is gone.", "It is in the Large Magellanic Cloud."]);
-    expect(gone.lines.join() + gone.honest).not.toMatch(/Suns|°C|colour|in front/);
+    expect(gone.lines[2]).toBe("Its galaxy is about 160,000 light years away. So what we saw there happened about 160,000 years ago: its light took that long to reach us.");
+    expect(gone.honest).toContain("only marks the place");
+    expect(gone.lines.join() + gone.honest).not.toMatch(/Suns|°C|colour|in front|pattern|you see/);
   });
   it("turn a true brightness into Suns", () => {
     expect([4.65, -21, -22.5, -26.7, -29.6].map(sunsOf)).toEqual(["1", "18 billion", "72 billion", "3.5 trillion", "50 trillion"]);

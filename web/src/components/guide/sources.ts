@@ -12,14 +12,15 @@ import { fetchSource, type Planet } from "../../lib/data";
 import { DEEP_BASE, loadDeepSky } from "../../lib/deep";
 import type { DeepLayer } from "../../lib/deep/deep";
 import { formatLy } from "../../lib/render";
-import { earthThen, sunsOf } from "../space/facts";
+import { earthThen, FAR_HOMES, sunsOf } from "../space/facts";
 import { lightTook } from "../../lib/space/field";
+import type { FarFacts } from "../../lib/space/farstars";
 import type { GalaxyFacts } from "../../lib/space/galaxies";
 import type { Target } from "../../lib/space/engine";
 import { length } from "../../lib/space/frame";
 import { QUESTIONS, type Face, type Question } from "../../lib/space/models/faces";
 import { bodyNamed } from "../../lib/space/worlds";
-import { refsFor, type Cited, type RefId } from "../../lib/guide/cite";
+import { paperAt, REFS, refsFor, type Cited, type RefId } from "../../lib/guide/cite";
 import type { Entry } from "../../lib/guide/articles";
 import { GALAXIES } from "../../lib/guide/kinds";
 import type { Who } from "../../lib/space/galaxytiles";
@@ -96,6 +97,8 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
     const lines = [["ly", "How far away", `${lightYears(c.ly)}, give or take ${Math.max(1, Math.round(c.off * 100))}%`], ["long", "Width", wide], ["age", "Age", `about ${about(c.age ?? NaN)} years`], ["kelvin", "Its hottest star", `about ${about(c.kelvin ?? NaN, 3)} K`], ["shell", "Kind of shell", c.shell === "F" ? "filled by the wind of a dead star" : c.shell === "C" ? "a shell with a dead star's wind in it" : "a hollow shell"]] as const;
     return lines.flatMap(([field, what, value]) => (c.from.has(field) ? [line(what, value, c.from.get(field)!, ...refsFor(c.from.get(field)!))] : []));
   }
+  const abroad = u.farStarFacts(t);
+  if (abroad !== null) return abroadLines(abroad);
   if (t.kind === "far") {
     if (t.in !== undefined) return [];
     const [n, more] = [u.farNumbers(t), await u.farAbout(t)];
@@ -143,6 +146,25 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
   return deepLines(t, w, await newcomers());
 }
 const STRETCHED = "from how far its light has been stretched. We turned that into a distance with Planck's numbers for the universe";
+/** A star of another galaxy. Its story rests on a paper of its own, and its distance most often on that of its galaxy. */
+export function abroadLines(f: FarFacts): Cited[] {
+  const papers = f.story?.sources.flatMap((url) => paperAt(url) ?? []) ?? [];
+  const told = papers.map((id) => `${REFS[id].authors.replace(/, et al\.$/, " and others")} ${REFS[id].year}`).join("; ");
+  const gaia = f.gaia === null ? "Gaia DR4" : `Gaia DR4 ${f.gaia}`;
+  return [
+    ...(f.story === null ? [] : [line("Its story", f.story.what, told, ...papers)]),
+    f.depth === "beat"
+      ? line("How far away", `${lightYears(f.ly)}${f.off === null ? "" : `, give or take ${Math.max(1, f.off)}%`}`, `Worked out by us from its beat, in ${gaia}: the slower the beat, the brighter the star`, "farStars")
+      : line("How far away", `${lightYears(f.ly)}, like its galaxy`, `Cosmicflows-4 for the galaxy. ${f.depth === "lot" ? "We picked a depth in it like that of the beating stars beside it" : "We put the star in the galaxy's disc"}`, "flows"),
+    // why: Gaia's lists leave out some of the most famous stars, Hubble's V1 among them, so for those the paper itself is named.
+    f.story === null ? line("Its galaxy", `very likely ${FAR_HOMES[f.home].name}`, "Gaia DR4's lists of the stars of near galaxies", "farStars") : line("Its galaxy", FAR_HOMES[f.home].name, told, ...papers),
+    ...(f.g === null ? [] : [line("Brightness", `magnitude ${f.g.toFixed(1)} in Gaia's broad band`, gaia, "farStars")]),
+    ...(f.kelvin === null ? [] : [f.story?.spectrum === true
+      ? line("Surface", `about ${about(f.kelvin, 2)} K`, `From the lines in its spectrum: ${told}`, ...papers)
+      : line("Surface", `about ${about(f.kelvin, 2)} K`, `Worked out by us from its colour in ${gaia}. Dust can make it look cooler than it is`, "farStars")]),
+    ...thenLine(f.ly),
+  ];
+}
 /** The surveys that measured the far galaxies, by their short names in our files. */
 const SURVEYS: Readonly<Record<string, readonly [string, ...RefId[]]>> = {
   desi: ["The Dark Energy Spectroscopic Instrument (DESI), Data Release 1", "desi"], sdss: ["The Sloan Digital Sky Survey, Data Release 18", "sdss"], "2mrs": ["The 2MASS Redshift Survey", "twomrs"],

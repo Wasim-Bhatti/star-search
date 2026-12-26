@@ -166,7 +166,9 @@ export function galaxyCard(name: string, code: number, radiusLy: number | null, 
             ? "Its place, size and type are measured. It is drawn much brighter than your eyes would see it."
           : face.kindBy === "program"
             ? "Its place, size and tilt are measured. A computer program judged its type from a photograph. What you see is a model built from all that."
-          : "Its place, size, type and tilt are measured. What you see is a model built from those numbers."}${code === 1 || code === 6 || radiusLy === null || face.nearSide ? "" : " Which edge is nearer to us is not known, so we picked one."} Its single stars are not in our data, so every star and cloud you meet inside it is drawn, not observed. In wide views galaxies are drawn up to 24 times too big, so that you can see them.`,
+          : "Its place, size, type and tilt are measured. What you see is a model built from those numbers."}${code === 1 || code === 6 || radiusLy === null || face.nearSide ? "" : " Which edge is nearer to us is not known, so we picked one."}${Object.values(FAR_HOMES).some((h) => h.name === `the ${name}`)
+      ? " Its brightest stars are real: Gaia measured them one by one. All other stars and clouds in it are drawn, not observed."
+      : " Its single stars are not in our data, so every star and cloud you meet inside it is drawn, not observed."} In wide views galaxies are drawn up to 24 times too big, so that you can see them.`,
   };
 }
 
@@ -188,6 +190,8 @@ export type FarStar = {
   readonly depth: "beat" | "lot" | "disc";
   readonly story: FarStory | null;
 };
+/** From this heat on, in kelvin, about three quarters of a glowing body's light and more is ultraviolet (Planck's law, below 400 nanometres). */
+const HOT = 15_000;
 /** A single star of another galaxy. Its distance is the part that is seldom measured, so the card always says whose it is. */
 export function farStarCard(s: FarStar, year: number): Card {
   const { name, ours } = FAR_HOMES[s.home];
@@ -197,15 +201,15 @@ export function farStarCard(s: FarStar, year: number): Card {
     what: s.story !== null ? `${s.story.what}.` : beats ? "A star that beats: it swells and shrinks, again and again." : "A single star in another galaxy.",
     lines: [
       ...(s.story === null ? [] : [s.story.story, `It is in ${name}.`]),
-      beats ? `It is about ${lightYears(s.ly)} away. Its own beat tells us that.` : `Its galaxy is about ${lightYears(s.ly)} away. ${lightLeft(s.ly, year)}`,
+      beats ? `It is about ${lightYears(s.ly)} away. Its own beat tells us that.` : `Its galaxy is about ${lightYears(s.ly)} away. ${s.mag === null ? `So what we saw there happened about ${about(lightTook(s.ly))} years ago: its light took that long to reach us.` : lightLeft(s.ly, year)}`,
       ...thenLine(s.ly),
-      ...(s.mag === null ? [] : [`We see it shine like about ${about(sunsToTheEye(s.mag))} Suns.`]),
+      ...(s.mag === null ? [] : [`We see it shine like about ${about(sunsToTheEye(s.mag))} Suns.${(s.kelvin ?? 0) > HOT ? " Most of its light is ultraviolet, which our eyes cannot see." : ""}`]),
       ...(s.kelvin === null ? [] : [`${s.story?.spectrum ? "By the lines in its spectrum" : "By its colour"}, its surface is about ${about(s.kelvin - 273.15)} °C.`]),
       ...(s.story === null ? ["Only the brightest stars of its galaxy are on our map. The Sun would be too faint to see from there."] : []),
     ],
     honest: `${s.mag === null ? "Its direction is measured." : "Its direction, light and colour are measured."} ${beats
       ? "Its distance is worked out from its beat."
-      : `How deep in its galaxy it stands is not known, so we ${s.depth === "lot" ? "picked a depth like that of the beating stars beside it" : "put it in the galaxy's disc"}.`}${s.mag === null ? "" : " Dust in front can make a star look fainter and cooler than it is."}${s.story === null ? ` It is very likely in that galaxy: of 100 such stars, ${ours} may be stars of our own galaxy that stand in front.` : ""} The pattern on its surface is drawn.`,
+      : `How deep in its galaxy it stands is not known, so we ${s.depth === "lot" ? "picked a depth like that of the beating stars beside it" : "put it in the galaxy's disc"}.`}${s.mag === null ? "" : " Dust in front can make a star look fainter and cooler than it is."}${s.story === null ? ` It is very likely in that galaxy: of 100 such stars, ${ours} may be stars of our own galaxy that stand in front.` : ""} ${s.mag === null ? "There is no light there that we could draw, so the map only marks the place." : "The pattern on its surface is drawn."}`,
   };
 }
 

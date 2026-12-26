@@ -75,6 +75,24 @@ test("a nebula is found by its number, tells its story, and names its papers", a
   expect(errors).toEqual([]);
 });
 
+test("a famous star of another galaxy is found by its short name, tells its story, and names its paper", async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors = await open(page, "#body-Earth", "Earth");
+  await more(page);
+  await expect(tab(page, "Story")).toBeVisible({ timeout: 40_000 });
+  await page.getByRole("combobox").first().fill("S Dor");
+  await page.getByRole("option", { name: /S Doradus/ }).first().click({ timeout: 20_000 });
+  await expect(page.getByRole("heading", { name: "S Doradus", exact: true })).toBeVisible({ timeout: 40_000 });
+  await expect(page).toHaveURL(/#lmc-\d+$/);
+  await more(page);
+  const card = page.locator(".space__card");
+  await expect(card).toContainText("It is in the Large Magellanic Cloud.");
+  await tab(page, "Sources").click();
+  await expect(card.getByRole("link", { name: /luminous blue variable R71/ })).toHaveAttribute("href", "https://doi.org/10.1051/0004-6361/201731829");
+  await readable(page, ".space__card");
+  expect(errors).toEqual([]);
+});
+
 test("a black hole that feeds has its story, its place in the sky and its own papers", async ({ page }) => {
   test.setTimeout(180_000);
   await open(page, "#mark-47", "Cygnus X-1");

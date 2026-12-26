@@ -16,7 +16,7 @@ import { fetchSource } from "../../lib/data";
 import type { DeepSky } from "../../lib/deep";
 import { formatLy } from "../../lib/render";
 import { length } from "../../lib/space/frame";
-import { loadCloudEntries, withNicknames } from "../../lib/guide/nicknames";
+import { loadAbroad, loadCloudEntries, withNicknames } from "../../lib/guide/nicknames";
 import { PAIR_COLUMNS, pairCard } from "../../lib/guide/pairs";
 import { buildEntries, hostEntries, voidEntries, keysFor, type Entry } from "../../lib/search";
 import type { Stories } from "../../lib/space/stories";
@@ -133,8 +133,9 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
     const wholes = (Object.keys(SCENES3) as SceneId[]).map((id): Entry => ({ target: { kind: "scene", id }, label: SCENES3[id].name, note: "a wide view", keys: keysFor(SCENES3[id].name, SCENES3[id].name.replace(/^(The|Our) /, ""), id === "deep" ? "Hubble Ultra Deep Field" : ""), rank: 0 }));
     const entries = [sun, ...worlds, ...await buildEntries(ready.stars, deep, ready.planets), ...holes, ...wholes, ...hostEntries(ready.universe.hosts), ...voidEntries(ready.universe.voids)];
     if (guide === null) return entries;
-    const clouds = await loadCloudEntries(fetchSource(SPACE_BASE)).catch(() => []); // the rest can be found without them
-    const all = [...entries, ...clouds];
+    const space = fetchSource(SPACE_BASE);
+    const more = await Promise.all([loadCloudEntries(space), loadAbroad(space, landmarks)].map((list) => list.catch(() => []))); // the rest can be found without them
+    const all = [...entries, ...more.flat()];
     return guide.knownThings(guide.guideSource).then((known) => withNicknames(all, known, { stars: ready.stars, deepNames }), () => all);
   }, [ready, deep, deepNames, guide]);
   /** A galaxy by its number in the PGC catalogue: 463,752 of them, looked up when somebody asks for one. */

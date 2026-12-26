@@ -1,12 +1,14 @@
 // Study tier: PLUMBING
 //
-// Adds to the search what the guide knows: the nebulae, and the names people really use. "Black Eye
+// Adds to the search what the guide knows: the nebulae, the famous stars of other galaxies, and the names people really use. "Black Eye
 // Galaxy" finds Messier 64, and "Epsilon Eridani" its star. The names come from Wikipedia's titles
 // and OpenNGC, by way of `guide.py`.
 import type { Source } from "../data";
 import { formatLy } from "../render";
 import { keysFor, type Entry } from "../search";
 import { CLOUDS_FILE, parseClouds, type CloudList } from "../space/models/clouds";
+import { FAR_HOMES } from "../../components/space/facts";
+import { codeOf, FAMOUS, parseNamed, type Named } from "../space/farnames";
 import type { Known } from "./articles";
 import type { World } from "./subject";
 
@@ -21,6 +23,14 @@ export function cloudEntries({ famous, list }: CloudList): Entry[] {
   });
 }
 export const loadCloudEntries = async (space: Source): Promise<Entry[]> => cloudEntries(parseClouds(await space.json(CLOUDS_FILE, 1_500_000)));
+
+type Landmarks = readonly { readonly name: string }[];
+/** The famous stars of other galaxies. One that the map has as a landmark too, such as a black hole's star, is left to that. */
+export const abroadEntries = (named: readonly Named[], landmarks: Landmarks): Entry[] =>
+  named.filter((n) => !landmarks.some((m) => m.name === n.name)).map((n) => ({
+    target: { kind: "listed", list: n.in, number: codeOf(n) }, label: n.name, note: `${n.gone === null ? "star" : "a star that is gone"}, in ${FAR_HOMES[n.in].name}`, keys: keysFor(n.name, n.also), rank: 10,
+  }));
+export const loadAbroad = async (space: Source, landmarks: Landmarks): Promise<Entry[]> => abroadEntries(parseNamed(await space.json(FAMOUS, 100_000)), landmarks);
 
 export function withNicknames(entries: readonly Entry[], known: readonly Known[], w: Pick<World, "stars" | "deepNames">): Entry[] {
   const by = new Map(known.map((k) => [k.key, k]));

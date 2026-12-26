@@ -1757,6 +1757,16 @@
    "evidence": "The credit the atlas asks for, word for word."
   },
   {
+   "says": "Its brightest stars are real: Gaia measured them one by one.",
+   "rests_on": "source",
+   "evidence": "The Gaia Collaboration's lists of member stars (Jiménez-Arranz and others 2026, arXiv 2612.04025), as told in docs/data/sources/far-stars.md."
+  },
+  {
+   "says": "All other stars and clouds in it are drawn, not observed.",
+   "rests_on": "design",
+   "evidence": "The models of web/src/lib/space/models draw them; the measured stars come from web/public/data/space/far-stars."
+  },
+  {
    "says": "Only the brightest stars of its galaxy are on our map.",
    "rests_on": "source",
    "evidence": "The faintest stars in the files, told in docs/data/sources/far-stars.md: Gaia sees no star like the Sun at that distance."
