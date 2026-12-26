@@ -140,13 +140,19 @@ def smooth_sample(z: np.ndarray, keep: int, bins: int = 60) -> np.ndarray:
 
 
 def disc_normal(ra_deg, dec_deg, pa_deg, log_r25) -> np.ndarray:
-    """Which way each disc's axis points, in galactic x, y, z.
+    """Which way each disc's axis points, in galactic x, y, z, from how squashed it looks.
 
     ``pa_deg`` is the long axis on the sky, from north towards east; ``log_r25`` is the log of
     long over short axis."""
-    ra, dec, pa = (np.radians(np.asarray(x, float)) for x in (ra_deg, dec_deg, pa_deg))
     q = 10.0 ** -np.abs(np.asarray(log_r25, float))
     cos_i = np.sqrt(np.clip((q**2 - DISC_THICKNESS**2) / (1 - DISC_THICKNESS**2), 0.0, 1.0))
+    return disc_axis(ra_deg, dec_deg, pa_deg, cos_i)
+
+
+def disc_axis(ra_deg, dec_deg, pa_deg, cos_i) -> np.ndarray:
+    """The axis on the side we see. The edge at ``pa_deg`` less 90 degrees is the nearer one."""
+    ra, dec, pa = (np.radians(np.asarray(x, float)) for x in (ra_deg, dec_deg, pa_deg))
+    cos_i = np.asarray(cos_i, float)
     sin_i = np.sqrt(1.0 - cos_i**2)
     away = np.stack([np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.sin(dec)], -1)
     north = np.stack([-np.sin(dec) * np.cos(ra), -np.sin(dec) * np.sin(ra), np.cos(dec)], -1)

@@ -4,6 +4,7 @@
  "credits": [
   "Sizes, tilts and kinds of galaxies: Siena Galaxy Atlas 2020, Moustakas and others 2023, ApJS 269, 3, through NOIRLab's Astro Data Lab. The Siena Galaxy Atlas was made possible by funding support from the U.S. Department of Energy, Office of Science, Office of High Energy Physics under Award Number DE-SC0020086 and from the National Science Foundation under grant AST-1616414.",
   "Its pictures: DESI Legacy Imaging Surveys, https://www.legacysurvey.org/acknowledgment/",
+  "Tilts of Andromeda, Triangulum and the Large Magellanic Cloud: Gaia Data Release 4 (Gaia Collaboration, Jimenez-Arranz and others 2026, arXiv 2612.04025).",
   "Arms, bars, bulges and mergers: judged from those pictures by the program Zoobot, trained on the answers of Galaxy Zoo's volunteers (Walmsley and others 2023, MNRAS 526, 4768)."
  ],
  "bytes": [
@@ -56,6 +57,7 @@
   "kind_from_atlas": 2,
   "kind_judged": 4,
   "width_from_atlas": 8,
-  "tilt_from_atlas": 16
+  "tilt_from_atlas": 16,
+  "near_side_known": 32
  }
 }

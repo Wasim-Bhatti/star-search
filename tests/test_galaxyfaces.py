@@ -9,6 +9,7 @@ Approach and trade-offs:
 """
 
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -84,6 +85,45 @@ def test_famous_galaxies_look_as_in_the_textbooks(name, l, b, want):  # noqa: E7
     assert np.degrees(np.arccos(near.max())) < 0.01, name
     f = NAMED[near.argmax()]
     assert {q: int(f[q]) for q in want} == want, name
+
+
+@pytest.mark.parametrize(
+    ("name", "turns", "recedes"), [("Andromeda", 1, 37), ("Triangulum", -1, 211)]
+)
+def test_the_nearer_side_agrees_with_how_a_galaxy_turns(name, turns, recedes):
+    """Seen turning from north to east (1) or to west (-1), one end of the long side must move
+    away from us. A disc that is the mirror image of the truth has the other end do so."""
+    ra, dec, tilt, near = faces.KNOWN_DISCS[name]
+    axis = shipped_axis(ra, dec)
+    away, north = space.disc_axis(ra, dec, 0, -1), space.disc_axis(ra, dec, -90, 0)
+    east = space.disc_axis(ra, dec, 0, 0)
+    # The axis faces us, so going round it by the right hand is from north to east.
+    end = np.cos(np.radians(recedes)) * north + np.sin(np.radians(recedes)) * east
+    assert turns * np.cross(axis, end) @ away > 0.5
+    assert np.degrees(np.arccos(-axis @ away)) == pytest.approx(tilt, abs=0.5)
+    side = np.degrees(np.arctan2(-axis @ east, -axis @ north)) % 360
+    assert side == pytest.approx(near, abs=0.5)
+
+
+def test_the_large_clouds_north_east_is_nearer():
+    ra, dec, tilt, near = faces.KNOWN_DISCS["Large Magellanic Cloud"]
+    want = space.disc_axis(ra, dec, near + 90, np.cos(np.radians(tilt)))
+    assert np.degrees(np.arccos(min(1, shipped_axis(ra, dec) @ want))) < 0.5 and 0 < near < 90
+    assert (NAMED["flags"] & faces.SIDE_KNOWN > 0).sum() == len(faces.KNOWN_DISCS)
+
+
+def shipped_axis(ra, dec):
+    rows = np.fromfile(SPACE / "galaxies.bin", "<u2").reshape(-1, 3)
+    at = space.direction(*space.in_our_axes(np.array([[ra, dec, 0]]))[0, :2])
+    axis = SHAPES[(space.direction(*space.decode(rows)[:2]) @ at).argmax(), :3] / 127
+    return axis / np.linalg.norm(axis)
+
+
+def test_the_example_in_the_specification_is_a_galaxy_we_have():
+    text = (SPACE.parents[3] / "docs/product/specs/space.md").read_text("utf-8")
+    ours = np.fromfile(SPACE / "cosmos-who.bin", galaxyshapes.WHO)["pgc"]
+    examples = re.findall(r"#pgc-(\d+)", text)
+    assert examples and all(int(n) in ours for n in examples)
 
 
 def test_the_files_go_together():
