@@ -20,7 +20,7 @@ export const LIMIT_BYTES = 200_000;
 export const LATER = [
   { name: "What lies over the picture", files: /^src\/components\/space\/Face\./, limit: 75_000 },
   { name: "The guide", files: /^src\/components\/guide\//, limit: 40_000 },
-  { name: "Deeper space", files: /^src\/lib\/space\/(?:galactic|crowding|feeding|gl\/web|models\/(?:solid|clouds))\./, limit: 40_000 },
+  { name: "Deeper space", files: /^src\/lib\/space\/(?:galactic|galaxies|galaxytiles|crowding|feeding|gl\/web|models\/(?:solid|clouds))\./, limit: 40_000 },
   { name: "Three.js, with WebGPU", files: /^src\/lib\/space\/three\//, limit: 260_000 },
 ];
 

@@ -15,7 +15,7 @@ import { KM_PER_LY } from "../worlds";
 import { BEND } from "../gl/hole";
 import { galaxyRecipe, guessType, holeRadiusLy } from "./recipe";
 import { fillGaps } from "./gaps";
-import { nextHeroes, squint, type GalaxyModel, type Hero } from "./show";
+import { heartOf, nextHeroes, outshines, squint, type GalaxyModel, type Hero } from "./show";
 import { drawnWidth } from "../gl/discs";
 
 const even = (n: number): number => (n * 0.618034) % 1;
@@ -128,6 +128,25 @@ describe("how wide a galaxy is drawn", () => {
     }
     expect(drawnWidth(999_999, 999_999)).toBe(1);
     expect(drawnWidth(5e7, 1e5), "from beside a galaxy all are as wide as they are").toBe(1);
+  });
+});
+
+describe("the heart of a quasar", () => {
+  it("outshines its galaxy by as much as was measured", () => {
+    expect(outshines(2.5e10, 50_000)).toBeCloseTo(1, 9);
+    expect(outshines(10 ** (0.4 * (4.65 + 26.4)), 90_000)).toBeCloseTo(32, -1); // absolute magnitude -26.4, a common one
+    expect(outshines(0, 50_000)).toBe(0);
+  });
+  it("is drawn brighter and leaves less of its galaxy the more it sends, and changes nothing where there is none", () => {
+    expect(heartOf(0)).toEqual({ light: 0, round: 1 });
+    let last = heartOf(0);
+    for (const times of [0.5, 2, 7, 30, 200, 5000]) {
+      const now = heartOf(times);
+      expect(now.light).toBeGreaterThan(last.light - 1e-9);
+      expect(now.round).toBeLessThanOrEqual(last.round);
+      expect(now.round).toBeGreaterThanOrEqual(0.1);
+      last = now;
+    }
   });
 });
 

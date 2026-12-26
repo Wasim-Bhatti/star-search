@@ -16,7 +16,7 @@ import numpy as np
 import pytest
 
 from starsearch.mapdata import galaxyfaces as faces
-from starsearch.mapdata import galaxyshapes, space
+from starsearch.mapdata import galaxyshapes, galaxytiles, space
 
 SPACE = Path(__file__).parent.parent / "web/public/data/space"
 NAMED = np.fromfile(SPACE / "faces.bin", faces.FACE)
@@ -121,7 +121,9 @@ def shipped_axis(ra, dec):
 
 def test_the_example_in_the_specification_is_a_galaxy_we_have():
     text = (SPACE.parents[3] / "docs/product/specs/space.md").read_text("utf-8")
-    ours = np.fromfile(SPACE / "cosmos-who.bin", galaxyshapes.WHO)["pgc"]
+    ours = np.concatenate(
+        [np.fromfile(f, galaxytiles.WAY)["pgc"] for f in (SPACE / "galaxies/pgc").glob("*.bin")]
+    )
     examples = re.findall(r"#pgc-(\d+)", text)
     assert examples and all(int(n) in ours for n in examples)
 

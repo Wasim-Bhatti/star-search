@@ -12,6 +12,9 @@ import { fetchSource, type Planet } from "../../lib/data";
 import { DEEP_BASE, loadDeepSky } from "../../lib/deep";
 import type { DeepLayer } from "../../lib/deep/deep";
 import { formatLy } from "../../lib/render";
+import { earthThen, sunsOf } from "../space/facts";
+import { lightTook } from "../../lib/space/field";
+import type { GalaxyFacts } from "../../lib/space/galaxies";
 import type { Target } from "../../lib/space/engine";
 import { length } from "../../lib/space/frame";
 import { QUESTIONS, type Face, type Question } from "../../lib/space/models/faces";
@@ -19,6 +22,7 @@ import { bodyNamed } from "../../lib/space/worlds";
 import { refsFor, type Cited, type RefId } from "../../lib/guide/cite";
 import type { Entry } from "../../lib/guide/articles";
 import { GALAXIES } from "../../lib/guide/kinds";
+import type { Who } from "../../lib/space/galaxytiles";
 import { PAIR_COLUMNS, pairOf } from "../../lib/guide/pairs";
 import { deepRow, numbersOf, SHINES, type World } from "../../lib/guide/subject";
 
@@ -130,17 +134,28 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
       ...(v.crowd === null ? [] : [line("Galaxies in it", `${Math.round(v.crowd * 100)}% of the usual number for its size`, "Our own count on this map, inside it and in a shell round it")]),
     ];
   }
-  if (t.kind === "pgc") {
-    const g = u.outerFacts(t.pgc);
-    return g === null ? [] : [webLine(g.ly), ...shapeLines(g.radiusLy, g.kind, u.faceOf(t))];
+  if (t.kind === "galaxy") {
+    const g = u.galaxyFacts(t);
+    return g === null || g.who === null ? [] : [surveyLine(g.ly, g.who), ...lightLine(g), ...thenLine(g.ly), ...(g.quasar ? [] : shapeLines(g.guessed.size ? null : g.radiusLy, g.guessed.kind ? 0 : g.kind, u.faceOf(t)))];
   }
-  if (t.kind === "point") return [t.layer === "quasars" ? line("How far away", lightYears(length(u.placeOf(t))), `The Sloan Digital Sky Survey, ${STRETCHED}`, "sdss") : webLine(length(u.placeOf(t)))];
-  if (t.kind === "scene" || t.kind === "own") return [];
+  if (t.kind === "scene" || t.kind === "own" || t.kind === "listed") return [];
   return deepLines(t, w, await newcomers());
 }
 const STRETCHED = "from how far its light has been stretched. We turned that into a distance with Planck's numbers for the universe";
-/** The three surveys behind the cosmic web. Our file does not keep which of them a galaxy came from. */
-const webLine = (ly: number): Cited => line("How far away", lightYears(ly), `One of three surveys (SDSS, DESI or 2MRS), ${STRETCHED}`, "sdss", "desi", "twomrs");
+/** The surveys that measured the far galaxies, by their short names in our files. */
+const SURVEYS: Readonly<Record<string, readonly [string, ...RefId[]]>> = {
+  desi: ["The Dark Energy Spectroscopic Instrument (DESI), Data Release 1", "desi"], sdss: ["The Sloan Digital Sky Survey, Data Release 18", "sdss"], "2mrs": ["The 2MASS Redshift Survey", "twomrs"],
+  gama: ["The GAMA survey", "gama"], "6df": ["The 6dF Galaxy Survey", "sixdf"], "2df": ["The 2dF Galaxy Redshift Survey", "twodf"],
+  milliquas: ["The Million Quasars catalogue", "milliquas"], quaia: ["Quaia, from Gaia and unWISE", "quaia"], hizoa: ["HIZOA, a search by radio behind the Milky Way", "hizoa"],
+};
+function surveyLine(ly: number, who: Who): Cited {
+  const [name, ...refs] = SURVEYS[who.by] ?? ["A survey of galaxies"];
+  const off = who.off === null ? ". It may be a quarter off, or more" : who.off >= 0.03 ? `. It may be ${Math.round(100 * who.off)}% off` : "";
+  return line("How far away", lightYears(ly), `${name}, ${STRETCHED}${off}`, ...refs);
+}
+/** How bright it is, and how that becomes a number of Suns. */
+const lightLine = (g: GalaxyFacts): Cited[] => (g.guessed.brightness ? [] : [line("True brightness", `about ${sunsOf(g.mag)} Suns: absolute magnitude ${g.mag.toFixed(1).replace("-", "−")} in red light`, "Worked out by us from its brightness in our sky and its distance. The Sun's own from Willmer 2018", "sunLight")]);
+const thenLine = (ly: number): Cited[] => { const then = earthThen(ly); return then === null ? [] : [line("The Earth at that time", `its light took about ${about(lightTook(ly))} years`, then.by, then.ref)]; };
 /** Galaxies from this row on come from another list, and that list measured their width in another way. */
 let asked: Promise<DeepLayer["added"]> | null = null;
 const newcomers = (): Promise<DeepLayer["added"]> => (asked ??= loadDeepSky(fetchSource(DEEP_BASE)).then((d) => d.index.layers.get("galaxies")?.added).catch((e: unknown) => { asked = null; throw e; }));
@@ -166,7 +181,7 @@ function deepLines(t: Target & { kind: "deep" | "mark" }, w: World, added: DeepL
   }
   const list = mark?.source ?? (added !== undefined && t.index >= added.from ? added.source : "Cosmicflows-4");
   const far = line("How far away", lightYears(ly), list, ...refsFor(list));
-  if (t.kind === "mark") return [far, ...holeLine];
+  if (t.kind === "mark") return [far, ...(u.galaxyRow(t.index) === null ? [] : thenLine(ly)), ...holeLine];
   const [radius, type] = [u.galaxyRadius(t.index), u.galaxyType(t.index)];
   if (type === 6) return [
     far,
@@ -174,7 +189,7 @@ function deepLines(t: Target & { kind: "deep" | "mark" }, w: World, added: DeepL
     line("Type", "dwarf, round and faint", list, ...refsFor(list)),
   ];
   return [
-    far,
+    far, ...thenLine(ly),
     ...shapeLines(radius, type, u.faceOf(t)),
     ...holeLine,
   ];
@@ -184,7 +199,7 @@ function shapeLines(radius: number | null, type: number, face: Face): Cited[] {
   const program = "Judged from its photograph by the program Zoobot";
   const said = (q: Question, what: string): Cited[] => {
     const a = face[q];
-    return a === undefined ? [] : [line(what, QUESTIONS[q][a.answer - 1], `${program}, which expects ${a.sure} of 100 people to agree`, "zoobot")];
+    return a === undefined ? [] : [line(what, QUESTIONS[q][a.answer - 1], a.sure === undefined ? `${program}, which expects more than half of people to agree` : `${program}, which expects ${a.sure} of 100 people to agree`, "zoobot")];
   };
   const atlas = ["The Siena Galaxy Atlas", "siena"] as const;
   const by: readonly [string, RefId] = face.kindBy === "program" ? [program, "zoobot"] as const : face.kindBy === "atlas" ? atlas : ["HyperLEDA, or the RC3 catalogue (de Vaucouleurs and others 1991) where that has none", "leda"] as const;

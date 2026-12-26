@@ -166,10 +166,12 @@ def decode(rows: np.ndarray) -> dict[str, np.ndarray]:
     }
 
 
-def tree(places: np.ndarray, magnitude: np.ndarray, room: int = ROOM) -> dict[str, np.ndarray]:
+def tree(
+    places: np.ndarray, magnitude: np.ndarray, room: int = ROOM, half: float = HALF
+) -> dict[str, np.ndarray]:
     """Which stars go in which cube. A cube's name is ``r`` and then, for each step down, which
     eighth: 1 for the far half in x, 2 in y, 4 in z, added up. A cube comes after its parent."""
-    if len(places) and np.abs(places).max() >= HALF:
+    if len(places) and np.abs(places).max() >= half:
         raise ValueError("a star lies outside the biggest cube")
     cubes: dict[str, np.ndarray] = {}
     waiting = [("r", np.argsort(magnitude, kind="stable"), np.zeros(3))]
@@ -183,7 +185,7 @@ def tree(places: np.ndarray, magnitude: np.ndarray, room: int = ROOM) -> dict[st
             continue
         far = places[rest] >= middle
         eighth = far @ np.array([1, 2, 4])
-        step = HALF / 2 ** (depth + 1)
+        step = half / 2 ** (depth + 1)
         for k in np.unique(eighth):
             side = np.where([k & 1, k & 2, k & 4], step, -step)
             waiting.append((f"{name}{k}", rest[eighth == k], middle + side))

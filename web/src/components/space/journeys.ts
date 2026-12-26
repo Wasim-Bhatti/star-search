@@ -30,7 +30,7 @@ export const JOURNEYS: readonly Journey[] = [
       { to: { mark: "Pleiades" }, say: "The Seven Sisters: a family of stars, born together, still close to each other." },
       { to: { kind: "scene", id: "galaxy" }, say: "The Milky Way. Nobody has ever seen it from here. This is a model, built from the arms that radio telescopes have traced." },
       { to: { mark: "Andromeda Galaxy" }, say: "The nearest big galaxy. You can see it from Earth with your own eyes, on a dark autumn night." },
-      { to: { kind: "scene", id: "web" }, say: "Every point is a galaxy. They gather in walls and threads with great empty spaces between. The straight dark edges are where the three surveys we use stop." },
+      { to: { kind: "scene", id: "web" }, say: "Every point is a galaxy. They gather in walls and threads with great empty spaces between. The straight dark edges are where the surveys we use stop." },
       { to: { kind: "scene", id: "all" }, say: "The oldest light, all round us. It set out when the universe was new and hot, before there were any stars." },
     ],
     end: "You have gone from home to the oldest light there is. Everybody you have ever met comes from the first of those eight stops.",

@@ -14,6 +14,7 @@ import { JOURNEYS } from "../../components/space/journeys";
 import { SCENE_WORDS } from "../../components/space/facts";
 import { dot, unit } from "./camera";
 import { length, magnitudeAt, minus, place, seenFrom, SUN_ABSOLUTE_MAG, type Vec3 } from "./frame";
+import { parseGalaxies } from "./galaxytiles";
 import { loadSpace, parseSpaceIndex, type SpaceIndex } from "./universe";
 import { parseHosts } from "./systems";
 import { parseVoids } from "./voids";
@@ -63,9 +64,10 @@ describe("the shipped 3D files", () => {
     expect(m31.ly / 1e6).toBeLessThan(2.65);
     expect((await space.shapes()).length).toBe((galaxies.length / 3) * 5);
   });
-  it("hold half a million galaxies", () => {
-    expect(SCENE_WORDS.web.what).toContain("Half a million");
-    expect(index.counts.get("cosmos")! / 500_000).toBeCloseTo(1, 1);
+  it("hold one and a half million galaxies", () => {
+    expect(SCENE_WORDS.web.what).toContain("One and a half million");
+    const cubes = parseGalaxies(json("space/galaxies/galaxies.json")).nodes.filter((n) => n.key.startsWith("r"));
+    expect(cubes.reduce((sum, n) => sum + n.count, 0) / 1_500_000).toBeCloseTo(1, 1);
   });
   it("have every stop of every journey", () => {
     for (const j of JOURNEYS)

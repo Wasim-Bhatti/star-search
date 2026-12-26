@@ -103,7 +103,7 @@ export function SpaceApp() {
   }, []);
 
   const target = report?.target ?? null;
-  const code = ready === null || target === null ? "" : toCode(target, ready.stars);
+  const code = ready === null || target === null ? "" : toCode(target, ready.stars, (t) => ready.universe.listed(t));
   useEffect(() => {
     if (code === "") return;
     const timer = setTimeout(() => {

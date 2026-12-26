@@ -537,19 +537,19 @@
    "evidence": "The same factor is one up to a million light years from the eye (`drawnWidth` in web/src/lib/space/gl/discs.ts)."
   },
   {
-   "says": "Half a million galaxies, in walls and threads.",
+   "says": "One and a half million galaxies, in walls and threads.",
    "rests_on": "test",
    "evidence": "web/src/lib/space/shipped.test.ts checks the count in the shipped file."
   },
   {
-   "says": "One of half a million galaxies on this map.",
-   "rests_on": "our count",
-   "evidence": "The cosmos layer that space.json describes holds 499,706 galaxies."
+   "says": "Every star and cloud you meet inside it is drawn, not observed.",
+   "rests_on": "design",
+   "evidence": "No layer in web/public/data/space holds stars of another galaxy; web/src/lib/space/gl/galaxy.ts makes them from a hash."
   },
   {
-   "says": "Only its place is measured, so a common galaxy is drawn here.",
-   "rests_on": "design",
-   "evidence": "seatFor in web/src/lib/space/engine.ts gives such a point a size and type by lot (fillGaps in models/show.ts)."
+   "says": "It set out in the age when the first animals came to be, down in the sea.",
+   "rests_on": "source",
+   "evidence": "Smithsonian National Museum of Natural History, Early Life on Earth: DNA says animals evolved around 800 million years ago, and fossils of soft sea animals are common from about 580 million years ago. Said for light that took 580 to 850 million years."
   },
   {
    "says": "A quasar can outshine all the stars of the galaxy around it.",
@@ -604,7 +604,7 @@
   {
    "says": "Every point is a galaxy.",
    "rests_on": "design",
-   "evidence": "The layer holds only objects classed as galaxies by 2MRS, SDSS or DESI."
+   "evidence": "The cubes of galaxies hold only objects that their survey classed as galaxies; quasars have cubes of their own (docs/data/sources/galaxy-cubes.md)."
   },
   {
    "says": "They gather in walls and threads with great empty spaces between.",

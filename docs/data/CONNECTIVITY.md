@@ -24,6 +24,12 @@ All anonymous and read-only, one at a time, by `python -m starsearch.mapdata.mea
 | VizieR, Harvard mirror | `J/AJ/160/108/table1`, `J/AJ/159/280/table2`, `J/A+A/602/A107`, `J/ApJ/784/45/table3`, `J/ApJ/822/86/table6`, `J/AJ/155/48/table1`, `J/ApJS/210/20/table1`; and `I/355/gaiadr3` with lists of 20 places by POST ([sources/far-planets.md](sources/far-planets.md)) | 200 on 2026-12-26. About two seconds a place, so 1,600 stars took a quarter of an hour with three lists at once. VizieR's query service (`tapvizier`) cut the line twice |
 | NASA Exoplanet Archive | `pscomppars`, 30 columns ([sources/far-planets.md](sources/far-planets.md)) | 200 on 2026-12-26: 6,488 planets, 7 MB in 2 s |
 | Astro Data Lab (NOIRLab), TAP | `sga2020.ellipse` and `sga2020.zoobot`, whole ([sources/galaxy-shapes.md](sources/galaxy-shapes.md)) | 200 on 2026-12-26: 383,620 rows each, in 20 s to 2 minutes. Two of the first tries came back with status 200 and an XML page that says the service is busy |
+| DESI, files | `data.desi.lbl.gov/public/dr1/.../LSScats/v1.5/`: `BGS_BRIGHT` and `QSO` clustering, north and south ([sources/galaxy-cubes.md](sources/galaxy-cubes.md)) | 200 on 2026-12-26: 590 MB in about 3 minutes. The files of the red galaxies and the quasars say nothing about brightness |
+| SDSS SkyServer DR18, SQL | `SpecPhoto` in 18 slices of redshift | 200: 2,610,769 galaxies in 63 s and 749,223 quasars in 19 s |
+| Zenodo, files | record `10658339`, `mean_and_std_healpix.fits` ([sources/dust-near.md](sources/dust-near.md)) | 200 on 2026-12-26: 3.3 GB in 12 minutes |
+| NASA HEASARC, TAP | `milliquas`: quasars and blazars brighter than 17.5 | 200: 7,196 rows. It takes `FORMAT=text/plain` or VOTable, and answers "unsupported" with status 200 to csv |
+| Astro Data Lab (NOIRLab), TAP | `gaia_dr3.gaia_source`, 90 places in one question | 200 in 15 to 40 s each, by POST: with GET the address is too long and it answers 400. A quarter of an hour in all when busy |
+| VizieR, Harvard mirror | `VII/259/6dfgs`, `VII/250/2dfgrs`, `J/MNRAS/474/3875/gamadr3`, `J/MNRAS/452/2087/tiling`, `J/ApJ/964/69/quaiag200`, `J/ApJS/245/6/table1`, `J/AJ/151/52/table2` | 200. For ten minutes and again an hour later its database was down ("Can't connect to ReferenceDirectory"), still with status 200 and no rows. `galaxylists.table` refuses that |
 | Mamajek's own page, `www.pas.rochester.edu` | the table of temperatures | Refused by this workspace's network. The published table is at VizieR, J/ApJS/208/9 |
 
 ## 2026-12-14, later: TIC joins, TESS coverage, fixtures

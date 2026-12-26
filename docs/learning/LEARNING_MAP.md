@@ -195,7 +195,7 @@ nothing else changed.
 | 123 | `web/src/lib/space/gl/web.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Glow, hollows and the hatched veil of the unknown |
 | 124 | `web/src/lib/space/systems.ts` and `systems.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | A planet's place from the length of its year, and what is not known about its orbit |
 | 125 | `web/src/lib/space/voids.ts` and `voids.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [voids.md](../data/sources/voids.md) | | Which empty room a place is in, and why two of the balls in the list are wrong about us |
-| 126 | `web/src/lib/space/outer.ts` and `outer.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Two lists that work as one, and a link that outlives the file it points into |
+| 126 | `web/src/lib/space/galaxytiles.ts` and `galaxytiles.test.ts` (in place of `outer.ts`) | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [galaxy-cubes.md](../data/sources/galaxy-cubes.md) | | A link that outlives the files it points into; a number too long for JavaScript; what comes from an address is compared and never made into a file's name |
 | 127 | `web/src/lib/space/models/faces.ts` and `faces.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [galaxy-shapes.md](../data/sources/galaxy-shapes.md) | | Answers that carry how sure they are, and a model that guesses only the rest |
 | 128 | `web/src/lib/space/tree.ts`: C14, `grow` and `walk`, and `tree.test.ts` (PLUMBING) | CORE | 2026-12-26 | [Walkthrough C14](walkthroughs/2026-12-26-tree.md); STUDY: "A tree of balls" | | Ruling out a crowd with one question, so that a million things answer within one picture |
 | 129 | `web/src/lib/space/pointing.ts` and `pointing.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; STUDY: "A tree of balls" | | What can be seen can be meant: keeping the best dozen without making an object for each of a million |
@@ -208,9 +208,14 @@ nothing else changed.
 | 136 | `src/starsearch/mapdata/nasaplanets.py` and `tests/test_nasaplanets.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [far-planets.md](../data/sources/far-planets.md) | | Joining two lists that disagree, and deciding which one wins for which number; telling a measurement from a rule of thumb; the usual light of a star from its weight |
 | 137 | `src/starsearch/mapdata/galaxyfaces.py` and `tests/test_galaxyfaces.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [galaxy-shapes.md](../data/sources/galaxy-shapes.md) | | When to believe what a trained program says: checking it against known answers, and keeping its doubt beside each answer; a step that can be run twice |
 | 138 | `src/starsearch/data/datalab.py` | PLUMBING | 2026-12-26 | Its header | | An error that comes with "200 OK" |
-| 139 | `web/src/lib/space/models/gaps.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Filling in the size and tilt that nobody measured, always the same way, and marking it as a guess |
-| 140 | `web/src/lib/space/measure.ts` and `measure.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; STUDY: "A little in each picture, the mouse first" | | Timing a card that works later than the page; why the slowest in twenty says more than the average |
-| 141 | `web/src/lib/space/gl/crowd.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; STUDY: "A little in each picture, the mouse first" | | Drawing only the front of a sorted list, and doing the rest of the sorting a slice at a time |
+| 139 | `src/starsearch/data/galaxylists.py` | PLUMBING | 2026-12-26 | Its header | | A number with 20 digits does not fit in a float |
+| 140 | `src/starsearch/mapdata/galaxylist.py` and `tests/test_galaxylist.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [galaxy-cubes.md](../data/sources/galaxy-cubes.md) | | Joining lists that overlap: when two rows are one thing, and whose word counts. Measuring how far off a survey is by what it shares with another |
+| 141 | `src/starsearch/mapdata/galaxytiles.py` and `tests/test_galaxytiles.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; the same page | | Filling gaps by borrowing whole examples instead of averages, and saying so in a flag |
+| 142 | `web/src/lib/space/models/gaps.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Filling in the size and tilt that nobody measured, always the same way, and marking it as a guess |
+| 143 | `web/src/lib/space/measure.ts` and `measure.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; STUDY: "A little in each picture, the mouse first" | | Timing a card that works later than the page; why the slowest in twenty says more than the average |
+| 144 | `web/src/lib/space/gl/crowd.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; STUDY: "A little in each picture, the mouse first" | | Drawing only the front of a sorted list, and doing the rest of the sorting a slice at a time |
+| 145 | `web/src/lib/space/galaxies.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Fetching how a thing looks only when it would be more than a point; one number for each of a million things without a list |
+| 146 | `src/starsearch/mapdata/dustnear.py` and `tests/test_dustnear.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [dust-near.md](../data/sources/dust-near.md) | | Cutting a block into bricks, so that empty space costs nothing, and joining two maps without a seam |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -289,6 +294,14 @@ above.
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-26** `dustnear.py` and its test, new: SUPPORTING. Proposed by Claude; Wasim to confirm
+  or raise.
+- **2026-12-26** `density.py` counts anew from the cubes, each part of the sky by the survey that
+  looked at it, so the south is known too. Worth learning: a survey's own habits can pass for
+  empty space, and a test for drift with distance shows it.
+- **2026-12-26** `galaxylist.py`, `galaxytiles.py` and their tests, new: SUPPORTING (they decide
+  which galaxies there are and how far). `galaxylists.py`, new: PLUMBING, it only asks and reads.
+  Proposed by Claude; Wasim to confirm or raise.
 - **2026-12-26** `galaxyfaces.py` and its test, new: SUPPORTING (they decide what kind a galaxy is drawn
   as, and when a program's judgement counts). `datalab.py`, new: PLUMBING. Proposed; Wasim to confirm
   or raise.
