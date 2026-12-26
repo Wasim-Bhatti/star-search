@@ -47,7 +47,7 @@ void main() { o = vec4(texture(uFrom, vUv).rgb * uShare, 0.0); }`;
 /** How many samples a still view gathers for each pixel before it stops, and how many it may lean on while it turns. */
 const [STILL, TURNING] = [22, 9];
 /** How many pictures a still view goes on getting better for; only a few where each takes longer than `LONG` milliseconds. */
-const [ENOUGH, FEW, LONG] = [48, 8, 150];
+const [ENOUGH, FEW, LONG] = [48, 14, 150];
 /** The least share of its usual width that a sample is drawn at when pictures come late. */
 const LEAST_EFFORT = 0.45;
 /** The golden ratio's relatives: they spread any number of samples evenly over a square. */

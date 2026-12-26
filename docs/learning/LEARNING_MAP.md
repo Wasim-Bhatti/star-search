@@ -186,6 +186,12 @@ nothing else changed.
 | 115 | `web/src/lib/guide/events.ts` and `experience.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Why a meteor shower comes back at an angle of the Earth's orbit and not at a date |
 | 116 | `web/src/components/space/voice.ts`, `sound.ts` and `voice.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Sound made from measured numbers with the browser's own audio parts |
 | 117 | `web/src/components/space/crowd.ts` and `crowd.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Empty, usual and never looked at: three things that all look black |
+| 118 | `src/starsearch/mapdata/dust.py`, `web/src/lib/space/dust.ts` and `tests/test_dust.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [dust.md](../data/sources/dust.md) | | Packing numbers that differ a thousandfold into one byte; adding up dust along a line |
+| 119 | `src/starsearch/mapdata/density.py`, `web/src/lib/space/crowding.ts`, `tests/test_density.py` and `crowding.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [density.md](../data/sources/density.md); STUDY: "Empty, or not looked at" | | How to tell a void from the edge of a survey |
+| 120 | `web/src/lib/space/startiles.ts` and `startiles.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; STUDY: "Loading only the stars you could see" | | An octree, and why a dark box may be skipped whole |
+| 121 | `web/src/lib/space/gl/steady.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; STUDY: "Keeping the last picture" | | A sharp turning picture for a sixth of the work |
+| 122 | `web/src/lib/space/gl/milky.ts`, `gl/baked.ts` and `galactic.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | The Milky Way as a body one flies through: which part is measured and which is a guess; working out once what never changes |
+| 123 | `web/src/lib/space/gl/web.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Glow, hollows and the hatched veil of the unknown |
 
 Planned modules get a row when the package that writes them starts.
 

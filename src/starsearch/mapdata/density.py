@@ -3,28 +3,28 @@
 Study tier: SUPPORTING
 
 Approach and trade-offs:
-    A map of galaxies thins out with distance because faint ones drop out of sight, and stops at the
-    edges of what a survey looked at. Drawn as it is, both look like empty space. So here the galaxies
-    in each place are divided by how many the survey should have found there if they were spread
-    evenly. Three in ten of what was expected is a void; none where none was expected is not a fact
-    about space at all, and is kept apart as "not looked at".
+    A map of galaxies thins out with distance because faint ones drop out of sight, and stops at
+    the edges of what a survey looked at. Drawn as it is, both look like empty space. So here
+    the galaxies in each place are divided by how many the survey should have found there if
+    they were spread evenly. Three in ten of what was expected is a void; none where none was
+    expected is not a fact about space at all, and is kept apart as "not looked at".
 
     What was expected comes from the surveys themselves. How many are seen at each distance is
-    fitted with the usual smooth curve for a survey with a limit in brightness, d^a * exp(-(d/b)^c), so
-    that no single wall or void is taken for the survey's doing. How well each patch of sky was
-    looked at is the number of its galaxies beside the usual patch's.
+    fitted with the usual smooth curve for a survey with a limit in brightness, d^a *
+    exp(-(d/b)^c), so that no single wall or void is taken for the survey's doing. How well each
+    patch of sky was looked at is the number of its galaxies beside the usual patch's.
 
-    A cube with one galaxy expected and none found says nothing. So both numbers are gathered over a
-    round neighbourhood, just wide enough for ``ENOUGH`` to be expected, and never wider than four
-    cubes: beyond that a place counts as not looked at. The answer is drawn a little towards "usual",
-    by ``PRIOR`` galaxies, or a small sample would shout.
+    A cube with one galaxy expected and none found says nothing. So both numbers are gathered
+    over a round neighbourhood, just wide enough for ``ENOUGH`` to be expected, and never wider
+    than four cubes: beyond that a place counts as not looked at. The answer is drawn a little
+    towards "usual", by ``PRIOR`` galaxies, or a small sample would shout.
 
-    Two blocks: a fine one near us from the 2MASS Redshift Survey, which saw the whole sky but for the
-    band our own galaxy hides, and a coarse one to 2.7 billion light years from the galaxies drawn in
-    the view (SDSS, DESI and 2MRS), which covers a third of it.
+    Two blocks: a fine one near us from the 2MASS Redshift Survey, which saw the whole sky but
+    for the band our own galaxy hides, and a coarse one to 2.7 billion light years from the
+    galaxies drawn in the view (SDSS, DESI and 2MRS), which covers a third of it.
 
-    What is wrong with it: distances come from redshifts, so a cluster is stretched along our line of
-    sight; and galaxies are not all there is. Dark matter follows them, but more evenly.
+    What is wrong with it: distances come from redshifts, so a cluster is stretched along our
+    line of sight; and galaxies are not all there is. Dark matter follows them, but more evenly.
 
 Command line::
 
@@ -45,7 +45,10 @@ from scipy.optimize import minimize
 from starsearch.data import vizier
 from starsearch.mapdata import deep, space
 
-CREDIT = "How crowded with galaxies space is: worked out here from Huchra et al. 2012 (2MRS), SDSS and DESI."
+CREDIT = (
+    "How crowded with galaxies space is: worked out here from "
+    "Huchra et al. 2012 (2MRS), SDSS and DESI."
+)
 CUBES = 128
 #: Half the side of each block, in millions of light years.
 NEAR, FAR = 660.0, 2720.0
@@ -53,12 +56,14 @@ NEAR, FAR = 660.0, 2720.0
 WIDTHS = (0.8, 1.2, 1.8, 2.7, 4.0)
 ENOUGH = 5.0
 PRIOR = 1.0
-#: A byte of ratio: 0 to 255 for a thirtieth to thirty times the usual, along its logarithm, in steps of
-#: ``COARSE``: 11% each, which is finer than the counts are good for and presses to half the size.
+#: A byte of ratio: 0 to 255 for a thirtieth to thirty times the usual, along its logarithm, in
+#: steps of ``COARSE``: 11% each, which is finer than the counts are good for and presses to half
+#: the size.
 LEAST, MOST, COARSE = 1 / 30, 30.0, 4
 #: Patches of sky, all of one size: so many round and so many up. About 2 by 2 degrees.
 ROUND, UP = 180, 90
-#: The Local Group's motion against the Sun's: km/s and towards which l, b (Karachentsev & Makarov 1996).
+#: The Local Group's motion against the Sun's: km/s and towards which l, b
+#: (Karachentsev & Makarov 1996).
 GROUP_MOTION = (316.0, 93.0, -4.0)
 
 
@@ -70,13 +75,13 @@ def patches(l_deg, b_deg) -> np.ndarray:
 
 
 def even_out(sky: np.ndarray, width: float) -> np.ndarray:
-    """A picture of the sky, blurred. Round the poles this is rough, which a bell of 2 patches hides."""
+    """A picture of the sky, blurred. Rough round the poles, which a bell of 2 patches hides."""
     return gaussian_filter(sky.reshape(UP, ROUND), width, mode=("nearest", "wrap")).ravel()
 
 
 def usual(mly: np.ndarray, weight: float, nearest: float, farthest: float):
-    """How many galaxies a survey finds in a cube of a million light years a side, by distance, if they
-    are spread evenly. ``weight`` is the share of the whole sky it looked at.
+    """How many galaxies a survey finds in a cube of a million light years a side, by distance,
+    if they are spread evenly. ``weight`` is the share of the whole sky it looked at.
 
     The curve is the likeliest one of its form (a Poisson process), given where the galaxies are."""
     mly = mly[(mly > nearest) & (mly < farthest)]
@@ -91,14 +96,18 @@ def usual(mly: np.ndarray, weight: float, nearest: float, farthest: float):
 
     best = minimize(unlikely, [-0.5, np.log(farthest / 2), 0.5], method="Nelder-Mead").x
     whole = np.trapezoid(shape(grid, best) * 4 * np.pi * weight * grid**2, grid)
-    return lambda d: len(mly) / whole * shape(np.clip(d, nearest, None), best) * (d < farthest * 1.02)
+    return lambda d: (
+        len(mly) / whole * shape(np.clip(d, nearest, None), best) * (d < farthest * 1.02)
+    )
 
 
 def middles(half: float) -> np.ndarray:
     return (np.arange(CUBES) + 0.5) / CUBES * 2 * half - half
 
 
-def crowding(places: np.ndarray, expected: np.ndarray, half: float) -> tuple[np.ndarray, np.ndarray]:
+def crowding(
+    places: np.ndarray, expected: np.ndarray, half: float
+) -> tuple[np.ndarray, np.ndarray]:
     """For each cube: galaxies beside the usual number, and how far to trust it (0 to 1)."""
     found = np.histogramdd(places, bins=CUBES, range=[(-half, half)] * 3)[0].astype(np.float32)
     ratio = np.ones_like(found)
@@ -116,10 +125,12 @@ def crowding(places: np.ndarray, expected: np.ndarray, half: float) -> tuple[np.
 
 
 def near_block(table: list[dict[str, str]]) -> tuple[np.ndarray, np.ndarray]:
-    rows = np.array([[float(r["GLON"]), float(r["GLAT"]), float(r["cz"])] for r in table if r["cz"]])
+    rows = np.array(
+        [[float(r["GLON"]), float(r["GLAT"]), float(r["cz"])] for r in table if r["cz"]]
+    )
     l_deg, b_deg, cz = rows.T
-    # Close to us everything streams along with us, so distances come out better against our own group
-    # of galaxies; far off, against the oldest light.
+    # Close to us everything streams along with us, so distances come out better against our own
+    # group of galaxies; far off, against the oldest light.
     speed, apex_l, apex_b = GROUP_MOTION
     group = cz + speed * (space.direction(l_deg, b_deg) @ space.direction(apex_l, apex_b))
     rest = space.without_our_motion(l_deg, b_deg, cz / space.SPEED_OF_LIGHT) * space.SPEED_OF_LIGHT
@@ -135,7 +146,9 @@ def near_block(table: list[dict[str, str]]) -> tuple[np.ndarray, np.ndarray]:
     # The survey left out the band of the Milky Way: 5 degrees each side, 8 towards its middle.
     band = np.where(np.abs(lon) < 30, 8.0, 5.0)
     looked = 1 - (np.sin(np.radians(5.0)) * 5 / 6 + np.sin(np.radians(8.0)) / 6)
-    expected = usual(mly, looked, 20.0, NEAR * 1.5)(d) * (2 * NEAR / CUBES) ** 3 * (np.abs(lat) > band)
+    expected = (
+        usual(mly, looked, 20.0, NEAR * 1.5)(d) * (2 * NEAR / CUBES) ** 3 * (np.abs(lat) > band)
+    )
     return crowding(places, expected.astype(np.float32), NEAR)
 
 
@@ -149,7 +162,8 @@ def far_block(cosmos: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     seen = rough > 0.4 * np.median(rough[rough > 3])
     # why divided by the same for the patches themselves: at an edge half the neighbours are empty.
     smooth = even_out(count * seen, 1.2) / np.maximum(even_out(seen.astype(float), 1.2), 1e-3)
-    # Surveys that go deeper show more far galaxies for each near one. Patches alike in that share a curve.
+    # Surveys that go deeper show more far galaxies for each near one. Patches alike in that
+    # share a curve.
     deep_ = even_out(np.bincount(sky[mly > 1700], minlength=size).astype(float), 2.5)
     mid = even_out(np.bincount(sky[(mly > 500) & (mly < 1500)], minlength=size).astype(float), 2.5)
     depth = np.where(seen, deep_ / np.maximum(mid, 1e-3), np.nan)
@@ -211,7 +225,11 @@ def main() -> None:
     np.savez_compressed(args.cache / "density.npz", near=near, far=far)
     for name, block in (("near", near), ("far", far)):
         known = block[1] > 0.5
-        print(name, f"known {known.mean():.0%}, ratio 5/50/95%:", np.percentile(block[0][known], [5, 50, 95]).round(2))
+        print(
+            name,
+            f"known {known.mean():.0%}, ratio 5/50/95%:",
+            np.percentile(block[0][known], [5, 50, 95]).round(2),
+        )
     print("density.bin", (args.space / "density.bin").stat().st_size)
 
 

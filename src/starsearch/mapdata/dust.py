@@ -79,7 +79,9 @@ def decode(packed: np.ndarray) -> np.ndarray:
     return (packed / 255.0) ** 2 * MOST
 
 
-def magnitudes(packed: np.ndarray, l_deg: float, b_deg: float, pc: float, steps: int = 400) -> float:
+def magnitudes(
+    packed: np.ndarray, l_deg: float, b_deg: float, pc: float, steps: int = 400
+) -> float:
     """How much dimmer dust makes a star at this place, as seen from the Sun. Used by the tests."""
     lon, lat = math.radians(l_deg), math.radians(b_deg)
     way = np.array([math.cos(lat) * math.cos(lon), math.cos(lat) * math.sin(lon), math.sin(lat)])

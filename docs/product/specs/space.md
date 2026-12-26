@@ -9,12 +9,14 @@ One eye that you steer freely: round a planet, a star or a galaxy, or out until 
 ## Rules
 
 1. **Places are measured.** A star whose distance nobody knows is not in the 3D view. It is on the flat map's outer ring.
-2. **One law for brightness.** Light falls with the square of distance, and the exposure is set for how far away the thing you look at is. Close to a galaxy, a cluster or a black hole the exposure is set by the light really in view, as an eye does by squinting. Layers are not switched on by hand, with three exceptions written down in `engine.ts`: Gaia's picture of the sky gives way to the model of the Milky Way, named galaxies give way to the survey points, and hot stars fade before our choice of them can look like a burst round the Sun.
+2. **One law for brightness.** Light falls with the square of distance, and the exposure is set for how far away the thing you look at is. Close to a galaxy, a cluster or a black hole the exposure is set by the light really in view, as an eye does by squinting. Layers are not switched on by hand, with three exceptions written down in `engine.ts`: Gaia's picture of the sky gives way to the model of the Milky Way, named galaxies give way to the survey points, and the layer of hot stars fades where Gaia's stars come in pieces, or before our choice of them can look like a burst round the Sun.
 3. **Every card ends with what is measured and what is drawn.** A test holds this.
 4. **Fixed sentences are listed as claims** (`docs/quality/claims.json`). Sentences that can be counted are tested as numbers (`shipped.test.ts`).
 5. **An impression looks like one.** Planets of other stars say "Artist's impression" on their card. A galaxy that wears another galaxy's photograph says "borrowed".
 6. **One thing is always locked.** The view circles it, and zooming goes straight at it and back out along the same line, wherever the pointer is. The pointer lights up what is under it. A tap locks that instead: the view turns to it and the eye stays where it is. "Fly there", or a second tap, takes you to it. Close to a world or star a tap only picks, so a slip never costs you what you were looking at. Sliding the view or flying by hand lets go, and a button (or F) takes hold again. With a whole scene in view and nothing locked, a zoom holds still whatever is under the pointer. Where several things lie under one finger, a short list asks which.
 7. **3D first.** The flat map is one press away (2D) and keeps the star you were looking at. Old links to stars on the flat map still work.
+
+8. **Empty is told apart from unknown.** Black space has two reasons: nothing is there, or nobody has looked. The view never lets one pass for the other. See "Voids".
 
 ## The page
 
@@ -54,8 +56,10 @@ Since 2026-12-26. The picture is the page; what lies over it keeps to the edges.
 | The Earth | ground, clouds of 20 March 2026, city lights; the blue of the air from how air scatters light | city lights are much brighter than they would look |
 | Insides | the borders of the layers ([`../../data/INTERIORS.md`](../../data/INTERIORS.md)) | their colours; thin layers are drawn thicker, and the card says by how much |
 | Planets of other stars | size, distance from their star | the face, the tilt of the orbit, where on it they are today |
+| Gaia's stars, in pieces | place, brightness; heat from the colour | nothing, but for stars whose colour nobody measured, which are white. Dust makes far ones look a little cooler than they are |
 | Sky glow near the Sun | Gaia's colour map | its strength |
-| Milky Way from outside | the arms on our side, the bar's size and angle, the disc's thickness | the far side, the clouds |
+| Milky Way, from inside and outside | the arms on our side, the bar's size and angle, the disc's thickness; the dust within 9,800 light years of us ([`../../data/sources/dust.md`](../../data/sources/dust.md)) | the far side, the dust there, every clump |
+| Voids and crowds | how many galaxies there are beside the usual number, and where no survey has looked ([`../../data/sources/density.md`](../../data/sources/density.md)) | the glow, which stands for a number of galaxies and not for light; the colours |
 | Eight famous galaxies | place, size, tilt, their own photographs | which edge is nearer |
 | Other named galaxies (29,000) | place, size, tilt, type | the face: from far off a photograph of another galaxy of the same type, from near a model |
 | 56 dwarf galaxies near us, and some thirty more we had | place, size, type | which stars; they are drawn much brighter than an eye would see them |
@@ -87,13 +91,25 @@ A photograph has only as much detail as it was taken with. So what you come near
 | | where green-blue gives way to red | the heat of its star: oxygen needs one hotter than about 35,000 degrees |
 | | build: hollow, shell, waist | its kind; seven famous ones by hand (`clouds.ts`) |
 
-Rules: a measured number is never overwritten by a guess. The card says which is which. A model appears when the thing is over 26 pixels wide and has replaced its picture by 60, whatever was clicked. While you move it is drawn roughly; when you stop it sharpens (`patient.ts`). The black hole bends light by Einstein's equations for one that does not spin. A hole that feeds well has a thin, sharp disc, a starving one a thick haze. Behind the holes near us, Gaia's picture of the sky is bent; the single stars in it are invented.
+Rules: a measured number is never overwritten by a guess. The card says which is which. A model appears when the thing is over 26 pixels wide and has replaced its picture by 60, whatever was clicked. While you move it is drawn from fewer pixels and joined with the picture before (`steady.ts`), or roughly for a black hole (`patient.ts`); when you stop it sharpens. The black hole bends light by Einstein's equations for one that does not spin. A hole that feeds well has a thin, sharp disc, a starving one a thick haze. Behind the holes near us, Gaia's picture of the sky is bent; the single stars in it are invented.
 
 "Go to its black hole" on a galaxy's card takes you to its middle. A galaxy known to have none offers none.
 
 A black hole that feeds on a star shows both: the star pulled into a drop, a stream or a wind, and the disc. The disc is one picture from its rim, millions of kilometres out, down to the hole: `gl/pair.ts` draws the outer part and `gl/hole.ts` the part where light bends, and the colours go by what is in view.
 
 Beside a sleeping black hole the star moves as the clock runs, on the orbit Gaia measured. The view opens above the plane of the orbit, or half of them would look like a line.
+
+## Stars in pieces
+
+The stars of `stars/` are in memory from the start. Gaia's others come in cubes (`startiles.ts`): the largest holds the truly brightest stars, and each of its eight parts the next brightest there. So near the Sun we fetch small cubes full of faint stars, and from far off only the few large ones, since a faint star cannot be seen from there. A cube is asked for when its brightest star could be seen from where the eye is, and only its bright part is drawn. At most 300 cubes stay in the graphics card's memory, 90 on a phone. Those that add least to the view make way first.
+
+Each star is dimmed by the dust between it and the eye, not between it and us. A tap on any of them locks it, and a flight there shows a ball of its heat and size.
+
+## Voids
+
+Between the stars and between the galaxies the page knows how crowded the place is where the eye is (`Report.around`): beside the Sun's surroundings for stars, by a smooth law, and beside the usual number for galaxies, by counting. Under 0.35 of the usual is a void, over 3 a crowd.
+
+In the cosmic web the galaxies take their colour from that: blue where they are alone, violet for the usual, gold in a crowd, grey where nobody can say. Slanted lines cover the sky no survey has looked at. The colours are ours; the key on the page says so. `showAround(true)` also fills the voids with blue.
 
 ## Stars that change
 
@@ -165,7 +181,7 @@ This is the first step towards an engine for other people's data. The parts stan
 
 ## Data
 
-`python -m starsearch.mapdata.space` (stars, galaxies, web), `python -m starsearch.mapdata.pictures` (worlds, sky), `python -m starsearch.mapdata.galaxyphotos`, `python -m starsearch.mapdata.deepfield`, `python -m starsearch.mapdata.measured` (weights, widths, ages and black holes), `python -m starsearch.mapdata.guide` (articles, nicknames, borders). About 45 MB together, fetched one file at a time when you come near. See their docstrings and [`../../data/MAP_DATA.md`](../../data/MAP_DATA.md).
+`python -m starsearch.mapdata.space` (stars, galaxies, web), `python -m starsearch.mapdata.pictures` (worlds, sky), `python -m starsearch.mapdata.galaxyphotos`, `python -m starsearch.mapdata.deepfield`, `python -m starsearch.mapdata.measured` (weights, widths, ages and black holes), `python -m starsearch.mapdata.guide` (articles, nicknames, borders), `python -m starsearch.mapdata.dust`, `python -m starsearch.mapdata.density`, `python -m starsearch.mapdata.startiles` (Gaia's stars in pieces). About 50 MB together, before the full set of Gaia's stars, fetched one file at a time when you come near. See their docstrings and [`../../data/MAP_DATA.md`](../../data/MAP_DATA.md).
 
 ## Not built yet
 
