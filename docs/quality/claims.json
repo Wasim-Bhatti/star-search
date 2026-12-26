@@ -487,9 +487,14 @@
    "evidence": "Abell 1656, with over a thousand members known."
   },
   {
-   "says": "Two million stars, each at its measured distance. Every star you can see with your own eyes is here, if its distance is known.",
+   "says": "Two million stars, each at its measured distance.",
    "rests_on": "test",
-   "evidence": "tests/test_truth.py counts the naked-eye stars against the Bright Star Catalogue; the 3D view draws every star with a distance. The tiles hold 2,146,518 of Gaia's stars (docs/data/sources/star-tiles.md), and tests/test_startiles.py checks how they are cut."
+   "evidence": "The tiles hold 2,146,518 of Gaia's stars (docs/data/sources/star-tiles.md). tests/test_startiles.py checks how they are cut."
+  },
+  {
+   "says": "Every star you can see with your own eyes is here, if its distance is known.",
+   "rests_on": "test",
+   "evidence": "tests/test_truth.py counts the naked-eye stars against the Bright Star Catalogue; the 3D view draws every star with a distance."
   },
   {
    "says": "They thin out with distance only because faint, far stars are not in our list.",
