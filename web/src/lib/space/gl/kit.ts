@@ -12,7 +12,7 @@ export const HEAT = `vec3 heat(float t) { return t < 1.0 ? mix(vec3(0.42, 0.045,
 /**
  * A shader pair. Making one only asks the graphics driver for it, and most drivers then build it beside
  * everything else. Any question about it (did it work? where is this uniform?) makes the page stand still
- * until it is built, so those wait for its first use.
+ * until it is built, so those wait for its first use. `built` says when that no longer makes anybody wait.
  */
 export class Program {
   private readonly gl: GL;
@@ -32,6 +32,7 @@ export class Program {
       return s;
     });
     gl.linkProgram(handle);
+    building.set(handle, gl);
     this.made = handle;
     this.parts = parts;
   }
@@ -44,6 +45,7 @@ export class Program {
   private finish(parts: readonly WebGLShader[]): void {
     const { gl, made: handle } = this;
     this.parts = null;
+    building.delete(handle);
     if (!gl.getProgramParameter(handle, gl.LINK_STATUS))
       throw new Error(`a shader failed: ${parts.map((s) => gl.getShaderInfoLog(s)).join(" ")} ${gl.getProgramInfoLog(handle)}`);
     for (const s of parts) gl.deleteShader(s);
@@ -74,6 +76,19 @@ export class Program {
     else if (u.type === gl.FLOAT_VEC3) gl.uniform3fv(u.loc, v);
     else gl.uniform2fv(u.loc, v);
   }
+}
+
+const building = new Map<WebGLProgram, GL>();
+/**
+ * Waits until the driver has built every program asked for so far, without making the page stand still. What comes into a
+ * running picture waits for this before it is first drawn. A driver that cannot be asked builds it at first use, as ever.
+ */
+export async function built(gl: GL): Promise<void> {
+  const asking = gl.getExtension("KHR_parallel_shader_compile");
+  if (asking === null) return;
+  const mine = [...building].flatMap(([handle, of]) => (of === gl ? [handle] : []));
+  // A lost context answers null for ever, so only a plain "not yet" is waited for.
+  while (mine.some((handle) => building.has(handle) && gl.getProgramParameter(handle, asking.COMPLETION_STATUS_KHR) === false)) await new Promise((r) => setTimeout(r, 30));
 }
 
 /** One triangle that covers the screen, with no buffer at all. */

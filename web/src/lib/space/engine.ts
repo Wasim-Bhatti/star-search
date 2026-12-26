@@ -28,7 +28,7 @@ import { HALF_CUT } from "./gl/ball";
 import { Bodies, PLAIN_STYLE, type Ball, type Cut, type Shot, type StarLook } from "./gl/bodies";
 import { Discs, DOTTED, FAMOUS, drawnWidth } from "./gl/discs";
 import { DeepField } from "./gl/field";
-import { loadPicture, noiseBlock, plainTexture, type GL } from "./gl/kit";
+import { built, loadPicture, noiseBlock, plainTexture, type GL } from "./gl/kit";
 import { Lines } from "./gl/lines";
 import { MOST_DRESSED, MOST_POWER, PointLayers, powerOf, USUAL, type Exposure, type PointView } from "./gl/points";
 import { Finisher } from "./gl/post";
@@ -313,7 +313,9 @@ export class Universe {
     if (this.source === null) return;
     const [{ loadCrowding, crowdingAt }, { Web }] = await Promise.all([import("./crowding"), import("./gl/web")]);
     const crowding = await loadCrowding(this.source);
-    this.web = new Web(this.gl, this.bodies.noise, crowding);
+    const web = new Web(this.gl, this.bodies.noise, crowding);
+    await built(this.gl);
+    this.web = web;
     this.crowdedAt = (p) => crowdingAt(crowding, p);
     this.wakeSoon();
     const { loadVoids, voidAt } = await import("./voids");
@@ -362,7 +364,9 @@ export class Universe {
     if (this.source === null || this.asked) return;
     this.asked = true;
     const { Clouds } = await import("./models/clouds");
-    this.clouds = await Clouds.bring(this.gl, this.bodies.noise, this.small, this.source);
+    const clouds = await Clouds.bring(this.gl, this.bodies.noise, this.small, this.source);
+    await built(this.gl);
+    this.clouds = clouds;
     this.points.setFamily("clouds", ...this.clouds.points());
     if (this.target.kind === "nebula") this.go(this.target); // a link asked for one before the list was here
     this.labelled = this.built = 0;
@@ -551,9 +555,11 @@ export class Universe {
     if (this.source === null) throw new Error("nobody said where the files are");
     const [{ Galaxies }, { loadGalaxies }, named] = await Promise.all([import("./galaxies"), import("./galaxytiles"), this.space.layer("galaxies")]);
     const { logMin, logMax } = this.space.index;
-    this.galaxies = new Galaxies(this.gl, this.source, this.helper, await loadGalaxies(this.source), this.discs, named, [logMin, logMax], this.discRoom, this.small, () => this.wakeSoon(5));
+    const galaxies = new Galaxies(this.gl, this.source, this.helper, await loadGalaxies(this.source), this.discs, named, [logMin, logMax], this.discRoom, this.small, () => this.wakeSoon(5));
+    await built(this.gl);
+    this.galaxies = galaxies;
     this.wake();
-    return this.galaxies;
+    return galaxies;
   }
   /** For how many cubes the galaxies can be more than points. */
   private get discRoom(): number {

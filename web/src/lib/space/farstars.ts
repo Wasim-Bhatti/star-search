@@ -18,7 +18,7 @@ import { length, minus, type Vec3 } from "./frame";
 import { adaptIn, type Adapted } from "./galactic";
 import { BOXED, Crowd, Follower, inCubes, LEAST_SEEN, limitFor } from "./gl/crowd";
 import { drawnWidth } from "./gl/discs";
-import { Program, type GL } from "./gl/kit";
+import { built, Program, type GL } from "./gl/kit";
 import { DOT, USUAL, type Dressed, type Exposure, type PointView } from "./gl/points";
 import type { Helper } from "./helper";
 import type { Finder } from "./pointing";
@@ -161,6 +161,7 @@ export class FarStars {
         console.warn(`the stars of ${galaxy} are not here`, e);
       }
     }));
+    await built(gl);
     return all;
   }
 

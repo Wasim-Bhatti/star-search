@@ -18,7 +18,7 @@ import { length, type Vec3 } from "../frame";
 import type { GalaxyShot } from "../gl/galaxy";
 import { FAMOUS, drawnWidth } from "../gl/discs";
 import { fence } from "../gl/fence";
-import { plainTexture, type GL, type Target } from "../gl/kit";
+import { built, plainTexture, type GL, type Target } from "../gl/kit";
 import type { PointLayers, PointView } from "../gl/points";
 import { chance } from "../worlds";
 import type { Face } from "./faces";
@@ -106,8 +106,10 @@ export class Show {
   fetch(): void {
     if (this.asked) return;
     this.asked = true;
-    import("./solid").then(({ makeSolid }) => {
-      this.solid = makeSolid(this.gl, this.noise);
+    import("./solid").then(async ({ makeSolid }) => {
+      const solid = makeSolid(this.gl, this.noise);
+      await built(this.gl);
+      this.solid = solid;
       this.onReady();
     }, (e: unknown) => {
       this.asked = false; // a lost connection can be tried again
