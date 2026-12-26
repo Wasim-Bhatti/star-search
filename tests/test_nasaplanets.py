@@ -139,11 +139,23 @@ def test_a_star_nobody_saw_gets_the_light_of_its_weight():
     assert len(join([*known, dark | {"st_mass": "0.03"}])["hosts"]) == 30
 
 
+def test_a_dead_star_is_not_drawn_as_a_living_one():
+    beat = row("PSR X b", hostname="PSR X", gaia_dr3_id="", sy_vmag="", sy_gaiamag="", st_teff="")
+    (h,) = join([beat | {"discoverymethod": "Pulsar Timing", "st_mass": "1.4"}])["hosts"]
+    assert (h["dead"], h["guess"]) == ("pulsar", ["M", "heat"]) and h["M"] > 20
+    by_name = {h["name"]: h for h in HOSTS}
+    assert by_name["PSR B1257+12"]["dead"] == "pulsar"
+    # 1.19 Suns and a thousand times fainter than ours: right for a white dwarf.
+    ember = by_name["UCAC4 328-061594"]
+    assert (ember["dead"], ember["heat"], ember["radius"]) == ("white dwarf", 21650, 0.0064)
+
+
 def test_everything_that_ships_can_be_drawn_and_traced():
     assert len(PLANETS) > 5000
     last = len(FILE["sources"])
     for h in HOSTS:
-        assert h["planets"] and -12 < h["M"] < 20 and 1 < h["ly"] < 1e5
+        pulsar = h.get("dead") == "pulsar" and h["M"] == nasaplanets.PULSAR_M
+        assert h["planets"] and (pulsar or -12 < h["M"] < 20) and 1 < h["ly"] < 1e5
         assert all(0 <= n < last for r in [h, *h["planets"]] for n in r["from"])
         assert h["from"] and all(p["from"] and p["year"] for p in h["planets"])
 
