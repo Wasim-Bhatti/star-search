@@ -526,6 +526,14 @@ body:has(.space) {
   flex-direction: column-reverse; /* home at the bottom, everything at the top */
   translate: 0 -50%;
 }
+/* A shade for the words to stand on, where the picture is full of stars. */
+.rail::before {
+  position: absolute;
+  inset: -2.5rem calc(-1 * var(--gutter)) -2.5rem -3rem;
+  background: radial-gradient(100% 50% at 100% 50%, rgb(0 0 0 / 72%), rgb(0 0 0 / 50%) 55%, transparent);
+  content: "";
+  pointer-events: none;
+}
 .rail button {
   position: relative;
   display: flex;
@@ -583,6 +591,14 @@ body:has(.space) {
   background: var(--aura);
   translate: 50% 50%;
   pointer-events: none;
+}
+
+/* Names in the picture make room for the names on the rail. */
+@media (min-width: 700px) {
+  .space:has(.rail) .space__names {
+    mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) right center / 8.5rem 23rem no-repeat;
+    mask-composite: exclude;
+  }
 }
 
 /* The foot: the clock, the way on, and where you are. */
@@ -895,6 +911,9 @@ body:has(.space) {
     padding: 0 0.25rem;
     background: var(--veil);
     translate: none;
+  }
+  .rail::before {
+    display: none;
   }
   .rail button {
     flex: 1 1 0;
