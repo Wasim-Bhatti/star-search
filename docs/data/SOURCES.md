@@ -45,6 +45,7 @@ checks. What the sky map needs from the data is in [MAP_DATA.md](MAP_DATA.md).
 | [gcvs.md](sources/gcvs.md) | General Catalogue of Variable Stars | Leave out (reached through VSX and SIMBAD) |
 | [rubin.md](sources/rubin.md) | Vera C. Rubin Observatory | Leave out until public |
 | [wikipedia.md](sources/wikipedia.md) | Wikipedia, for the facts on the cards | In use since 2026-12-25 |
+| [guide.md](sources/guide.md) | Openings of articles (Wikipedia, Wikidata), nicknames (OpenNGC), borders of the constellations, places of time zones | In use since 2026-12-25 |
 | [nebulae.md](sources/nebulae.md) | Clouds of glowing gas, remnants of supernovas, dying stars (ten lists) | File ready since 2026-12-25; the model that draws them is being built |
 | [neighbours.md](sources/neighbours.md) | The small galaxies near us, and names for 7,600 others | In use since 2026-12-25 |
 | [feeding.md](sources/feeding.md) | Black holes that pull gas from a star, such as Cygnus X-1 | On the map since 2026-12-25 |

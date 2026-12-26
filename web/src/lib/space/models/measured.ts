@@ -32,6 +32,7 @@ export type Feeds = {
   /** Another name, or "". */ readonly also: string; /** How far its orbit is tilted, in degrees: 0 is seen from above. */ readonly tilt: number;
   /** It eats from the star's wind, and not from a stream. */ readonly wind: boolean;
   /** Who weighed it, and who says how far it is. */ readonly weighed: string; readonly placed: string;
+  /** Who timed the orbit, and where the star's heat and width are from. */ readonly timed: string; readonly heat: string; readonly width: string;
 };
 export type Weighed = { readonly suns: number; readonly off: number; readonly by: string };
 /** 0 where nobody has measured it. `age` is a power of ten. */
@@ -85,7 +86,7 @@ export function parseFeeding(json: unknown): Sleeper[] {
     const from = record(r.from);
     const who = (k: string): string => sources[real(from[k], 0, sources.length - 1)] ?? fail("a source is not in the list");
     const also = r.also === "" ? "" : words(r.also, 40);
-    return { ...hole, feeds: { also, tilt: real(r.tilt, 0, 90), wind: hole.weight > WINDY, weighed: who("suns"), placed: who("ly") } };
+    return { ...hole, feeds: { also, tilt: real(r.tilt, 0, 90), wind: hole.weight > WINDY, weighed: who("suns"), placed: who("ly"), timed: who("days"), heat: who("kelvin"), width: who("wide") } };
   });
 }
 

@@ -14,7 +14,7 @@
 // On a narrow screen, while the sheet is open, Tab stays inside it.
 import { MatchSection, type Alike } from "../matches";
 import { PlanetSection } from "./PlanetSection";
-import { type RefObject, useEffect, useId, useMemo, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Catalogue, Source } from "../../lib/data";
 import { portraitStar } from "../../lib/portrait";
 import type { LightCurve } from "../../lib/lightcurve";
@@ -41,6 +41,8 @@ export type StarPanelProps = {
   onCompare: () => void;
   /** Where focus goes on close when nothing in particular had it (the map). */
   returnFocus: RefObject<HTMLElement | null>;
+  /** More about the star, from whoever shows the panel: it stands under the figures. */
+  children?: ReactNode;
 };
 
 type Size = "peek" | "half" | "full";
@@ -119,7 +121,7 @@ function numbersLine(i: FigureInput): string {
   return parts.join(" · ");
 }
 
-export function StarPanel({ stars, source, row, onClose, alike, onAlike, onChoose, onCompare, returnFocus }: StarPanelProps) {
+export function StarPanel({ stars, source, row, onClose, alike, onAlike, onChoose, onCompare, returnFocus, children }: StarPanelProps) {
   const open = row >= 0;
   const nameId = useId();
   const root = useRef<HTMLElement>(null);
@@ -316,6 +318,7 @@ export function StarPanel({ stars, source, row, onClose, alike, onAlike, onChoos
                 <a href="/how-accurate">How accurate are these?</a>
               </p>
             </section>
+            {children}
             <section className="star-panel__section star-panel__actions" aria-label="What you can do with this star">
               {input.hasLightCurve ? (
                 <MatchSection

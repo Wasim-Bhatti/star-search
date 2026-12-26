@@ -37,7 +37,7 @@ table. Data sources are chosen in `docs/data/SOURCES.md`, not here.
 
 ## Changed on 2026-12-24, on Wasim's word
 
-React 19 in place of Preact, Tailwind 4 and Radix (the shadcn/ui way; Radix left again on 2026-12-25 until a menu or dialog needs it) for new parts, and Three.js on WebGPU for the worlds. Everything below about Preact and 150 kB is how it stood before, and why.
+React 19 in place of Preact, Tailwind 4 and Radix (the shadcn/ui way; since 2026-12-25 only its tabs, `@radix-ui/react-tabs`, fetched with the guide) for new parts, and Three.js on WebGPU for the worlds. Everything below about Preact and 150 kB is how it stood before, and why.
 
 | What | Weight (gzip 9) | Limit |
 |---|---|---|

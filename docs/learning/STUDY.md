@@ -179,6 +179,34 @@ Below and to the right: 227 degrees is 47 past 180 (straight down) on the way to
 x = +6.3 light years, y = +5.8 light years downward.
 </details>
 
+### Why the stars rise four minutes earlier each day
+
+**In one line.** The Earth turns once against the stars in 23 hours 56 minutes, not in 24 hours.
+
+**Picture it.** Walk round a lamp while you spin. To face the lamp again you must turn a little more than a full turn, because you have moved. The Sun is the lamp, and a day is measured by it. The stars are so far away that one full turn is enough.
+
+**Here.** `sky.ts` finds where a star stands from two things: its fixed place among the stars, and how far the Earth has turned against them (sidereal time). Four minutes a day add up to two hours a month, which is why each thing has its season in the evening.
+
+**Check yourself.** A star is highest at midnight today. When is it highest a month from now?
+
+<details><summary>Answer</summary>
+About 22:00. Thirty days times four minutes is two hours earlier.
+</details>
+
+### Magnitudes, and why a big galaxy is hard to see
+
+**In one line.** Five magnitudes fainter means a hundred times less light, and a galaxy's light is spread over an area.
+
+**Picture it.** A spoon of butter on a cracker is thick. The same spoon on a whole loaf can hardly be seen. A star is the cracker and a galaxy is the loaf.
+
+**Here.** A star of magnitude 6 can be seen by eye on a dark night. The Triangulum Galaxy has about the same total and most people never see it. So `sky.ts` asks more of things that are wide than of stars before it says "with your own eyes".
+
+**Check yourself.** How much fainter is a star of magnitude 11 than one of magnitude 1?
+
+<details><summary>Answer</summary>
+Ten magnitudes are two steps of five: 100 times 100, so 10,000 times.
+</details>
+
 ---
 
 ## Algorithms
@@ -663,6 +691,7 @@ Questions that are not answered yet. Move each one into an entry when it is.
 | 2026-12-14 | Entries added with F1: "Parallax, and how sure a distance is", "Galactic longitude, and the Around us map", "Columns of typed arrays, not a list of objects", "Check input at the boundary" | Not yet reviewed |
 | 2026-12-16 | Entries added with CORE C3: "Removing drift: divide by a rolling median", "The window decides what is drift", "Never across a gap" | Not yet reviewed |
 | 2026-12-25 | Entries added with CORE C12: "Random numbers that follow a law", "Adding light along a line of sight", "Why a black hole shows its far side" | Not yet reviewed |
+| 2026-12-25 | Entries added with the guide: "Why the stars rise four minutes earlier each day", "Magnitudes, and why a big galaxy is hard to see" | Not yet reviewed |
 | 2026-12-25 | Entries added with CORE C13: "Forward modelling: guess, work out, compare", "Try, and wait longer after each failure" | Not yet reviewed |
 
 ## Entry template

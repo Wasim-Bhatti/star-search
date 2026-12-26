@@ -1,6 +1,6 @@
 # The 3D view (the front page, `/`)
 
-What it does, how it decides, and what is not there yet. Built 2026-12-24; made the front page, with free steering, insides, the deep field and visitors' own tables, the same day. Galaxies, clusters and black holes as solid models, facts with sources, the first new catalogues (black holes near us, measured weights and widths), stars that change, and clouds of gas, 2026-12-25. The flat map is at `/map`.
+What it does, how it decides, and what is not there yet. Built 2026-12-24; made the front page, with free steering, insides, the deep field and visitors' own tables, the same day. Galaxies, clusters and black holes as solid models, facts with sources, the first new catalogues (black holes near us, measured weights and widths), stars that change, clouds of gas, and the guide with its logbook, 2026-12-25. The flat map is at `/map`.
 
 ## In one paragraph
 
@@ -74,9 +74,39 @@ Beside a sleeping black hole the star moves as the clock runs, on the orbit Gaia
 
 Come near a star whose light goes up and down, and a strip under it shows the measured curve with a line at the moment you see. Drag the line, or hold it still. The strip says what happens, how long it really takes and what is drawn. It appears only where the catalogue gives a type we have a picture for and TESS saw a change large enough (`LEAST` in `living.ts`). "Reduce motion" holds it still from the start.
 
+A star listed as a pair says so on its card: two stars, how long a round takes, and whether one hides the other from here (`pairs.ts`, 270 stars). The width in our table was worked out as if there were one, so the card leaves it out. "Perhaps" stands where the Variable Star Index doubts the type.
+
 ## Facts
 
-59 well-known things carry 160 facts, each with the Wikipedia article, the date it was read, and the sentence it rests on ([`../../data/sources/wikipedia.md`](../../data/sources/wikipedia.md)). "Next wonder" takes you to one you have not seen, and the card counts those you have found, in this browser only. Everything else says how it ranks among the things on our own map, when it stands out.
+73 well-known things carry 194 facts, each with the Wikipedia article, the date it was read, and the sentence it rests on ([`../../data/sources/wikipedia.md`](../../data/sources/wikipedia.md)). "Next wonder" takes you to one you have not seen, and the card counts those you have found, in this browser only. Everything else says how it ranks among the things on our own map, when it stands out.
+
+## The guide
+
+Every card has four parts, and Science mode has the last three under its figures. All of it is fetched after the first picture.
+
+| Part | What it says | How it is known |
+|---|---|---|
+| Story | The wonder, if it is one, and the opening of its Wikipedia article in quotation marks, with who found it and when | [`../../data/sources/guide.md`](../../data/sources/guide.md) |
+| In your sky | Its constellation, the months it is up in the evening, what you need to see it, and when and where it stands tonight | Worked out in `sky.ts`, held to Astropy by `sky.test.ts` |
+| Nearby | The things nearest to it in space, each one press away | The places on the map |
+| Sources | Each number with its paper. Copy the lot as text or as BibTeX | `cite.ts` |
+
+Nebulae have all four parts too, and the search finds them by every name they go by (M42, NGC 1976, Orion Nebula). So do the 20 black holes that feed on a star; 16 of those have an article. Beside them "Nearby" lists other black holes, because our list of stars has nothing near them.
+
+**Tonight** (bottom of the page) lists the worlds, clusters, galaxies, six nebulae and the bright stars that are up in the coming night, over your own place. The place is guessed from the device's time zone, so nobody is asked where they are. It can be changed to any city of the list or to two numbers. It stays in the browser.
+
+**Logbook** (bottom of the page) holds the game. The reward is something to know. There are no points and no clock.
+
+- *Missions:* thirteen things to find or do, from the star next door to an eclipse. A mission is done when you are there, however you got there. What there is to learn comes then, with its source.
+- *Field guide:* 27 kinds of things. A kind counts as seen when its measured numbers say so. "Show me" takes you to one.
+- *Which one?* Two things and one question. It is asked only when the measurements leave no doubt: the two must differ by half, and by three times their joint error.
+
+**Rules**
+
+1. A quotation is word for word and links to the exact version it was read in.
+2. A star whose width was guessed never counts for a mission, a kind or a question.
+3. A place in the sky is good to half a degree, and to about a degree for the Moon. Times are given to ten minutes and say so.
+4. What a visitor has done stays in their browser (`star-search-logbook`, `star-search-place`).
 
 ## Steering
 
@@ -110,7 +140,7 @@ This is the first step towards an engine for other people's data. The parts stan
 
 ## Data
 
-`python -m starsearch.mapdata.space` (stars, galaxies, web), `python -m starsearch.mapdata.pictures` (worlds, sky), `python -m starsearch.mapdata.galaxyphotos`, `python -m starsearch.mapdata.deepfield`, `python -m starsearch.mapdata.measured` (weights, widths, ages and black holes). About 45 MB together, fetched one file at a time when you come near. See their docstrings and [`../../data/MAP_DATA.md`](../../data/MAP_DATA.md).
+`python -m starsearch.mapdata.space` (stars, galaxies, web), `python -m starsearch.mapdata.pictures` (worlds, sky), `python -m starsearch.mapdata.galaxyphotos`, `python -m starsearch.mapdata.deepfield`, `python -m starsearch.mapdata.measured` (weights, widths, ages and black holes), `python -m starsearch.mapdata.guide` (articles, nicknames, borders). About 45 MB together, fetched one file at a time when you come near. See their docstrings and [`../../data/MAP_DATA.md`](../../data/MAP_DATA.md).
 
 ## Not built yet
 

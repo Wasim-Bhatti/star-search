@@ -22,7 +22,9 @@
 export type Target =
   | { readonly kind: "star"; readonly row: number }
   | { readonly kind: "deep"; readonly layer: "clusters" | "globulars" | "galaxies"; readonly index: number }
-  | { readonly kind: "landmark"; readonly index: number };
+  | { readonly kind: "landmark"; readonly index: number }
+  /** Only the 3D view has these. */
+  | { readonly kind: "nebula"; readonly index: number };
 export type Entry = {
   readonly target: Target;
   /** What the list shows. */

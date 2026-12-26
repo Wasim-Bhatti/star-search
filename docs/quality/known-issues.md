@@ -6,7 +6,7 @@ What is wrong, unfinished or unproven. Each has a plan or a named owner.
 
 | Issue | Effect | Plan |
 |---|---|---|
-| CORE C1 to C13 are unreviewed | Nothing built on them may reach `main` | Wasim's review |
+| CORE C1 to C13 are unreviewed | They are on `main` since 2026-12-26, at his request, and he has not studied them yet | Wasim's review |
 | 16% of our periods for steady stars differ from the published ones, and nobody has looked at which side is right | The page says so in "About the data" | Look at the 63 by hand |
 | Eclipsing pairs with two like dips come out at half their orbit (28% of the pairs we checked). Against TESS's own list of pairs, 67 of 112 match | Said on "How it works"; "How accurate is it?" calls it not good enough yet | More sectors, or the colour of each dip. Changes C4, which is CORE |
 | About eight companions of near stars have only an infrared brightness and are not on the map: GJ 10065 B, 11048, 11871 B, 11906 B, 12178 B, 12528 B, 12586, 11006 | Small gaps between 33 and 82 light years | A brightness in visible light from another list |
@@ -30,12 +30,15 @@ What is wrong, unfinished or unproven. Each has a plan or a named owner.
 | Galaxy, cluster, black hole, pair and cloud models have been seen only on a graphics card made of software, where a sharp picture takes seconds | Their speed on a real one is unknown. They draw fewer pixels while you move | Wasim's PC and phone first |
 | A famous galaxy seen from near is a model of its type and not a portrait: Andromeda's own dust rings are not in it | Said on its card. The change from photograph to model can be seen | Handles set by hand for the famous ones, from published studies |
 | How dusty a type of galaxy is, and how well a black hole is fed, were set by eye | The look and not a number on a card | Published averages |
-| The facts were written and checked by an agent. A test holds the numbers to the quotations, not the meaning | A fact could twist its source | Wasim or another person reads the 160 once |
+| The facts were written and checked by an agent. A test holds the numbers to the quotations, not the meaning | A fact could twist its source | Wasim or another person reads the 194 once |
 | DSS2 photographs (Andromeda, Triangulum, the Magellanic Clouds, Centaurus A) are free for non-commercial use only | None while the site stays non-commercial, as decided | Other photographs, or permission, before anything is sold |
 | The 20 feeding black holes are always drawn as in a feast, though most are resting on most days | Said on the card | A daily list of which one is awake, such as MAXI's or Swift's |
 | For most of the 26 sleeping black holes near us, nobody can tell the orbit from its mirror image, front to back | Said on the card. For 18 of them the speed of the star was not measured | Speeds, when somebody publishes them |
 | Gaia's fourth release makes Gaia BH1 8.7 Suns; its discovery paper said 9.62. BH2 agrees and BH3 is 5% lighter | We show Gaia's newest number for all 26, so that they can be compared | None: a later paper may settle it |
-| All JavaScript the 3D page can load is at 98% of its 200 kB. What it needs to begin is 170 kB of that | One or two more features fit | Measure what is needed to begin and what comes later apart, each with its own limit. That changes the rule, so it is Wasim's word |
+| The quotations from Wikipedia were chosen by a program: the first sentences that fit. Nobody has read them all | Some are dry, and a few give a number that differs from ours. The card marks them as quotations | Read the hundred best known. Or let a cheap language model pick a better sentence, checked word for word against the article; that costs money, so it is Wasim's choice |
+| "Tonight" knows nothing of hills, houses, clouds or city lights, and bends no light near the horizon | Said under the list. Times are good to ten minutes | A choice of how dark your sky is |
+| The place for "Tonight" is the city that names the time zone, which can be far away in a large country | Times can be off by an hour or so until you change it | None: asking the device for its place would need a permission |
+| All JavaScript the 3D page can load is at 99% of its 200 kB. What it needs to begin is 170 kB of that | The next feature will not fit | Measure what is needed to begin and what comes later apart, each with its own limit. That changes the rule, so it is Wasim's word |
 | The pictures add about 40 MB to the repository | Slower first clone; visitors fetch only what they come near | Move them to storage if they grow. That would cost money, so it is Wasim's choice |
 | Clouds in the 3D view's Milky Way are invented, and its far side is a guess | Said on its card | None: nobody can see it |
 | Galaxies within a crowd are stretched into streaks that point at us | Said on the card | Would mean guessing their motion. Left as measured |

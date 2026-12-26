@@ -4,7 +4,7 @@ The order of work. A plan's own "Resume here" says exactly where it stopped. Wha
 
 ## Where we are
 
-On `phase-2`, 2026-12-24: what the map shows is now checked against other people's measurements ([`../quality/accuracy.md`](../quality/accuracy.md)). The map runs on the real catalogues from the nearest star to the oldest light; search, filters, links and downloads work; every star TESS has watched is measured; "Find stars like this" gives real matches. 3D is the front page, and the flat map is at `/map`. **Twelve CORE changes (C1 to C12, 389 lines) await Wasim's review**, so nothing reaches `main` until he has read them.
+On `main` since 2026-12-26: what the map shows is now checked against other people's measurements ([`../quality/accuracy.md`](../quality/accuracy.md)). The map runs on the real catalogues from the nearest star to the oldest light; search, filters, links and downloads work; every star TESS has watched is measured; "Find stars like this" gives real matches. 3D is the front page, and the flat map is at `/map`. **Thirteen CORE changes (C1 to C13, 487 lines) await Wasim's review.** They went to `main` before it, at his request.
 
 To carry on from another computer: check out `phase-2` and follow the README. The site's data is in the repository, so the map runs at once; only new measurements need the downloads (README, "Remake the data"). The first job is to try the new front page on a real computer and a real phone. Not started: drawing round a group of stars, comparing stars side by side, `f8` and `f9`.
 
@@ -14,7 +14,7 @@ The plan from here on is [`../plans/active/platform.md`](../plans/active/platfor
 
 | Order | Plan | What | State |
 |---|---|---|---|
-| 1 | Wasim's review | CORE C1 to C12: [`../learning/LEARNING_MAP.md`](../learning/LEARNING_MAP.md) | waiting for him |
+| 1 | Wasim's review | CORE C1 to C13: [`../learning/LEARNING_MAP.md`](../learning/LEARNING_MAP.md) | waiting for him |
 | 2 | [`../quality/release-checklist.md`](../quality/release-checklist.md), "Putting a version in front of people" | A public beta address, once Wasim has chosen the address and said go | next |
 | 3 | [`../quality/release-checklist.md`](../quality/release-checklist.md) | The preview on real phones, Safari and Firefox, and with a screen reader | next |
 | 4 | [`f8-keyboard-and-screen-readers`](../plans/active/f8-keyboard-and-screen-readers.md) | A list view of the stars for screen readers | not started. Arrow keys and Enter work |
@@ -48,6 +48,7 @@ Each was verified by the orchestrator before its commit.
 
 | What | Commit |
 |---|---|
+| The guide: a story, your sky, neighbours and papers on every card; tonight's list; a logbook with missions, a field guide and a game | 2026-12-25 |
 | The 3D view as the front page: worlds that match photographs, free steering and hyperdrive, picking, a look inside 18 worlds, the Sun and other stars, the Hubble Ultra Deep Field in 3D, photographs of real galaxies, visitors' own tables | 2026-12-24 |
 | The 3D view, first version: everything in its true place, any star as the centre, the sky from there, star surfaces, 17 worlds, half a million galaxies, the oldest light, three journeys, Explore and Science | 2026-12-24 |
 | Accuracy: 72 stars added that were missing, realistic errors for every distance, a margin on every width and brightness, SDSS joined to DESI, modern globular distances, checks against outside measurements, a public page of the results | 2026-12-24 |

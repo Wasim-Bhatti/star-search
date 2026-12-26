@@ -372,6 +372,7 @@ body:has(.space) {
   }
   .space__card {
     bottom: 8.5rem;
+    max-height: calc(100% - 13.5rem);
   }
   .space__journeys {
     bottom: 8.5rem;
@@ -421,6 +422,9 @@ body:has(.space) {
   border-color: var(--text);
   color: #1b1810;
 }
+.space__modes {
+  flex: none; /* the search gives way first */
+}
 .space__modes button,
 .space__steps button,
 .space__worlds button {
@@ -448,6 +452,13 @@ body:has(.space) {
 }
 @media (min-width: 900px) {
   .space[data-panel="open"] .space__foot {
+    flex-wrap: wrap;
+  }
+  .space[data-panel="open"] .space__where {
+    flex: 1 1 100%;
+  }
+  .space[data-panel="open"] .space__tools {
+    justify-content: flex-start;
     flex-wrap: wrap;
   }
   .space[data-panel="open"] .space__steps {
@@ -614,10 +625,17 @@ body:has(.space) {
   .space__acts .pill {
     flex: none;
   }
-  .space__tools .pill {
-    padding-inline: 0.875rem;
+  /* why so tight: five buttons and two words share 358 pixels, and letters are wider on some systems. */
+  .space__tools {
+    gap: 0.25rem;
   }
-  .space__tools .pill:has(.icon):not([popovertarget]) span {
+  .space .space__tools .pill {
+    justify-content: center;
+    min-width: 2.75rem;
+    padding-inline: 0.5625rem;
+    gap: 0.25rem;
+  }
+  .space__tools .pill:not([popovertarget="tonight"], [popovertarget="logbook"]) span {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -646,5 +664,46 @@ body:has(.space) {
   .space:has([aria-label="Time"]) .space__card {
     bottom: 14rem;
     max-height: 36%;
+  }
+}
+/* The two panels that open from the bar at the bottom. */
+.space__panel {
+  inset: auto var(--gutter) 5rem auto;
+  width: min(26rem, calc(100vw - 2 * var(--gutter)));
+  max-height: calc(100dvh - var(--bar-h) - 6rem);
+  box-sizing: border-box;
+  margin: 0;
+  overflow-y: auto;
+  padding: 1.125rem 1.25rem;
+  border: var(--hairline) solid var(--line);
+  border-radius: 0.875rem;
+  background: var(--ground);
+  color: var(--text);
+}
+.space__panel h2 {
+  margin: 0;
+  font: 500 1.375rem / 1.2 var(--font-serif);
+}
+@media (max-width: 1099px) {
+  .space__panel {
+    bottom: 8.5rem;
+    max-height: calc(100dvh - var(--bar-h) - 9rem);
+  }
+}
+@media (max-width: 599px) {
+  .space__panel {
+    inset: auto 0.5rem 0.5rem;
+    width: auto;
+    max-height: 78dvh;
+  }
+}
+/* The narrowest phones have no room for a word on any of these buttons. */
+@media (max-width: 389px) {
+  .space .space__tools .pill span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

@@ -39,6 +39,43 @@ export const JOURNEYS: readonly Journey[] = [
     ],
   },
   {
+    id: "clouds",
+    name: "From cloud to cloud",
+    line: "How stars are born, and what they leave behind.",
+    stops: [
+      { to: { kind: "nebula", index: 0 }, say: "The Orion Nebula. Stars are being born in here now, and the hottest of the young ones make the gas glow." },
+      { to: { mark: "Pleiades" }, say: "Later the gas is gone, and a family of stars is left. Now each of them burns its fuel, the heavy ones fastest." },
+      { to: { kind: "nebula", index: 38 }, say: "The Helix Nebula. A star like the Sun ends quietly: it blows its outer layers away, and what is left in the middle cools for ever." },
+      { to: { kind: "nebula", index: 26 }, say: "The Crab Nebula. A heavy star ends in an explosion. People in China saw the light of this one arrive in the year 1054." },
+      { to: { kind: "nebula", index: 28 }, say: "The Veil Nebula, about 21,000 years after another explosion. The gas has spread out and grown thin. One day it will be part of new stars." },
+      { to: { mark: "Gaia BH3" }, say: "Some heavy stars leave a black hole. This one weighs about 31 Suns, and all you can see is the star that goes round it." },
+    ],
+  },
+  {
+    id: "pairs",
+    name: "Two stars in one",
+    line: "Five points of light, and none of them is a single star.",
+    stops: [
+      { to: { hip: 14576 }, say: "Algol. Every 2.87 days a cooler star passes in front of a hotter one, and for some hours Algol fades. You can see that with your own eyes." },
+      { to: { hip: 65474 }, say: "Spica. Two hot, heavy stars, so near each other that one round takes four days. Each pulls the other out of shape." },
+      { to: { hip: 24608 }, say: "Capella. Two giants, each about ten times as wide as the Sun, one as warm as it and one a little cooler. They take 104 days to go round." },
+      { to: { hip: 93174 }, say: "Epsilon Coronae Australis. These two touch each other. One round takes 14 hours." },
+      { to: { mark: "Gaia BH1" }, say: "Here one of the two is a black hole. It is dark. Astronomers found it because the star beside it goes round something that they could not see." },
+    ],
+  },
+  {
+    id: "dark",
+    name: "What black holes eat",
+    line: "Five of them, from one that sleeps to one that weighs millions of Suns.",
+    stops: [
+      { to: { mark: "Gaia BH1" }, say: "This one sleeps. Next to nothing falls in, so it is dark. Only the star that goes round it gives it away." },
+      { to: { mark: "A0620-00" }, say: "Here the star is so near that one round takes less than 8 hours. The hole pulls it into the shape of a drop, and gas spills over at the tip." },
+      { to: { mark: "V404 Cygni" }, say: "This hole rests for decades. All that time gas piles up round it. Then much of it falls in at once, as it last did in 2015, and it can outshine all else in X-rays." },
+      { to: { mark: "Cygnus X-1" }, say: "The first thing in the sky that most astronomers agreed is a black hole. Its star blows off a strong wind, and the hole catches part of it. It has shone in X-rays ever since it was found in 1964." },
+      { to: { mark: "Centre of the Milky Way" }, say: "The middle of our galaxy. The hole here weighs about 4.3 million Suns, and eats very little. Press \"Go to its black hole\" to see it from near." },
+    ],
+  },
+  {
     id: "elsewhere",
     name: "Other people's skies",
     line: "Stand somewhere else and look back.",
