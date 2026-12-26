@@ -22,7 +22,7 @@ import { holeRadiusLy } from "../../lib/space/models/recipe";
 import type { Feeds, Sleeper } from "../../lib/space/models/measured";
 import { LY_PER_AU } from "../../lib/space/planets";
 import { impression, KM_PER_LY, type Body, widthOf } from "../../lib/space/worlds";
-import { kindOf, KIND_WORDS, type StarNumbers } from "../../lib/space/starlook";
+import { kindOf, KIND_WORDS, sunsOf as sunsToTheEye, type StarNumbers } from "../../lib/space/starlook";
 
 export type Card = { readonly title: string; readonly what: string; readonly lines: readonly string[]; readonly honest: string };
 
@@ -125,10 +125,13 @@ export const EARTH_THEN: readonly (readonly [from: number, words: string, by: st
   [7e6, "When it set out, the big dinosaurs were gone, and there were no people yet.", "The Natural History Museum: dinosaurs lived until 66 million years ago, and people like us for at least 300,000 years", "dinosaurs"],
   [1e6, "When it set out, there were no people like us yet.", "The Natural History Museum: people like us have lived for at least 300,000 years", "firstPeople"],
 ];
-/** The same for something `ly` light years away. Null for light so young that nothing on Earth has changed enough to tell. */
+/** Light of this age set out while people like us lived. Between this and the last line above, nobody knows whether they did. */
+const PEOPLE = { from: 1e4, to: 3e5 } as const;
+export const PEOPLE_THEN = [PEOPLE.from, "When it set out, people like us already lived on Earth.", "The Natural History Museum: people like us have lived for at least 300,000 years", "firstPeople"] as const;
+/** The same for something `ly` light years away. Null where there is nothing sure to tell. */
 export function earthThen(ly: number): { readonly words: string; readonly by: string; readonly ref: RefId } | null {
   const took = lightTook(ly);
-  const [, words, by, ref] = EARTH_THEN.find(([from]) => took >= from) ?? [];
+  const [, words, by, ref] = took >= PEOPLE.from && took < PEOPLE.to ? PEOPLE_THEN : EARTH_THEN.find(([from]) => took >= from) ?? [];
   return words === undefined ? null : { words, by: by!, ref: ref! };
 }
 const thenLine = (ly: number): readonly string[] => { const then = earthThen(ly); return then === null ? [] : [then.words]; };
@@ -164,6 +167,45 @@ export function galaxyCard(name: string, code: number, radiusLy: number | null, 
           : face.kindBy === "program"
             ? "Its place, size and tilt are measured. A computer program judged its type from a photograph. What you see is a model built from all that."
           : "Its place, size, type and tilt are measured. What you see is a model built from those numbers."}${code === 1 || code === 6 || radiusLy === null || face.nearSide ? "" : " Which edge is nearer to us is not known, so we picked one."} Its single stars are not in our data, so every star and cloud you meet inside it is drawn, not observed. In wide views galaxies are drawn up to 24 times too big, so that you can see them.`,
+  };
+}
+
+/** The galaxies whose single stars we have, and how many in 100 of those may be stars of our own galaxy in front (Gaia Collaboration, Jiménez-Arranz and others 2026). */
+export const FAR_HOMES = {
+  m31: { name: "the Andromeda Galaxy", ours: "up to 15" },
+  m33: { name: "the Triangulum Galaxy", ours: "up to 18" },
+  lmc: { name: "the Large Magellanic Cloud", ours: "about 2" },
+  smc: { name: "the Small Magellanic Cloud", ours: "about 2" },
+} as const;
+export type FarStory = { readonly name: string; readonly what: string; readonly story: string };
+export type FarStar = {
+  readonly home: keyof typeof FAR_HOMES;
+  readonly ly: number;
+  /** Absolute magnitude to the eye, with the dust in front not taken out. Null for a star that nobody can see now. */
+  readonly mag: number | null;
+  readonly kelvin: number | null;
+  /** Whose distance it has: its own, from its beat; one drawn by lot from such stars beside it; or that of its galaxy's disc. */
+  readonly depth: "beat" | "lot" | "disc";
+  readonly story: FarStory | null;
+};
+/** A single star of another galaxy. Its distance is the part that is seldom measured, so the card always says whose it is. */
+export function farStarCard(s: FarStar, year: number): Card {
+  const { name, ours } = FAR_HOMES[s.home];
+  const beats = s.depth === "beat";
+  return {
+    title: s.story?.name ?? `A star in ${name}`,
+    what: s.story !== null ? `${s.story.what}.` : beats ? "A star that beats: it swells and shrinks, again and again." : "A single star in another galaxy.",
+    lines: [
+      ...(s.story === null ? [] : [s.story.story, `It is in ${name}.`]),
+      beats ? `It is about ${lightYears(s.ly)} away. Its own beat tells us that.` : `Its galaxy is about ${lightYears(s.ly)} away. ${lightLeft(s.ly, year)}`,
+      ...thenLine(s.ly),
+      ...(s.mag === null ? [] : [`We see it shine like about ${about(sunsToTheEye(s.mag))} Suns.`]),
+      ...(s.kelvin === null ? [] : [`By its colour, its surface is about ${about(s.kelvin - 273.15)} °C.`]),
+      ...(s.story === null ? ["Only the brightest stars of its galaxy are on our map. The Sun would be too faint to see from there."] : []),
+    ],
+    honest: `${s.mag === null ? "Its direction is measured." : "Its direction, light and colour are measured."} ${beats
+      ? "Its distance is worked out from its beat."
+      : `How deep in its galaxy it stands is not known, so we ${s.depth === "lot" ? "picked a depth like that of the beating stars beside it" : "put it in the galaxy's disc"}.`}${s.mag === null ? "" : " Dust in front can make a star look fainter and cooler than it is."}${s.story === null ? ` It is very likely in that galaxy: of 100 such stars, ${ours} may be stars of our own galaxy that stand in front.` : ""} The pattern on its surface is drawn.`,
   };
 }
 

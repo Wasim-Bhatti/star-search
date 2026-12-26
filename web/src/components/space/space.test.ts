@@ -7,9 +7,10 @@ import { decodeCatalogue, parsePlanets, type Planet } from "../../lib/data";
 import { impression } from "../../lib/space/worlds";
 import { NO_FACE } from "../../lib/space/models/faces";
 import { fromCode, toCode } from "./address";
-import { earthThen, faceWords, farGalaxyCard, galaxyCard, lightLeft, lightWords, planetCard, starCard, sunsOf, widthWords } from "./facts";
+import { earthThen, faceWords, farGalaxyCard, farStarCard, type FarStar, galaxyCard, lightLeft, lightWords, planetCard, starCard, sunsOf, widthWords } from "./facts";
 
 const FAR = { key: "r1", row: 0, ly: 2.7e9, quasar: false, mag: -22, kelvin: 5000, radiusLy: 5e4, kind: 3, guessed: { size: true, tilt: true, kind: true, colour: false, brightness: false }, rough: false, who: null } as const;
+const LONE: FarStar = { home: "m31", ly: 2.46e6, mag: -5, kelvin: 8000, depth: "disc", story: null };
 const at = (p: string) => `public/data/map/${p}`;
 const names = ["glon_deg", "glat_deg", "dist_pc", "dist_class", "mag", "teff_k", "star_id"] as const;
 const stars = decodeCatalogue(JSON.parse(readFileSync(at("stars/columns.json"), "utf8")), Object.fromEntries(names.map((n) => [n, new Uint8Array(readFileSync(at(`stars/${n}.bin`))).buffer])));
@@ -93,9 +94,29 @@ describe("the words", () => {
   });
   it("say what the Earth was like when a galaxy's light set out", () => {
     const said = [1.6e5, 2.5e6, 3e7, 1.5e8, 4e8, 7e8, 2e9, 4.5e9, 6e9, 2e10].map((ly) => earthThen(ly)?.words ?? "");
-    const age = ["", "no people like us", "big dinosaurs were gone", "dinosaurs lived", "no dinosaurs yet", "first animals", "no animals yet", "Earth was young", "no Earth yet", "no Earth yet"];
+    const age = ["people like us already lived", "no people like us", "big dinosaurs were gone", "dinosaurs lived", "no dinosaurs yet", "first animals", "no animals yet", "Earth was young", "no Earth yet", "no Earth yet"];
     said.forEach((s, i) => expect(s).toContain(age[i]));
     expect(galaxyCard("M", 3, 7e4, 1.5e8).lines[1]).toBe("When it set out, dinosaurs lived on Earth.");
+  });
+  it("keep quiet about the time when nobody knows whether people like us lived", () => {
+    expect([100, 5e5].map(earthThen)).toEqual([null, null]);
+  });
+  it("say for a star of another galaxy whose distance it has", () => {
+    const lone = farStarCard(LONE, 2026);
+    expect(lone.title).toBe("A star in the Andromeda Galaxy");
+    expect(lone.lines[0]).toMatch(/^Its galaxy is about 2\.5 million light years away\./);
+    expect(lone.lines).toContain("We see it shine like about 8,600 Suns.");
+    expect(lone.honest).toContain("put it in the galaxy's disc");
+    expect(lone.honest).toContain("up to 15 may be stars of our own galaxy");
+    const beating = farStarCard({ ...LONE, home: "smc", ly: 2.05e5, depth: "beat" }, 2026);
+    expect(beating.lines.slice(0, 2)).toEqual(["It is about 210,000 light years away. Its own beat tells us that.", "When it set out, people like us already lived on Earth."]);
+    expect(beating.honest).not.toContain("not known");
+    expect(farStarCard({ ...LONE, home: "smc", depth: "lot" }, 2026).honest).toContain("like that of the beating stars beside it");
+  });
+  it("tell a far star's story, and claim no light for one that is gone", () => {
+    const gone = farStarCard({ ...LONE, home: "lmc", ly: 1.6e5, mag: null, kelvin: null, story: { name: "V", what: "A star that exploded", story: "It is gone." } }, 2026);
+    expect([gone.title, gone.what, gone.lines[0], gone.lines[1]]).toEqual(["V", "A star that exploded.", "It is gone.", "It is in the Large Magellanic Cloud."]);
+    expect(gone.lines.join() + gone.honest).not.toMatch(/Suns|°C|colour|in front/);
   });
   it("turn a true brightness into Suns", () => {
     expect([4.65, -21, -22.5, -26.7, -29.6].map(sunsOf)).toEqual(["1", "18 billion", "72 billion", "3.5 trillion", "50 trillion"]);

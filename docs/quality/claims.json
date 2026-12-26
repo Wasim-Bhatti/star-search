@@ -1757,6 +1757,26 @@
    "evidence": "The credit the atlas asks for, word for word."
   },
   {
+   "says": "Only the brightest stars of its galaxy are on our map.",
+   "rests_on": "source",
+   "evidence": "The faintest stars in the files, told in docs/data/sources/far-stars.md: Gaia sees no star like the Sun at that distance."
+  },
+  {
+   "says": "It is very likely in that galaxy: of 100 such stars, up to 15 may be stars of our own galaxy that stand in front.",
+   "rests_on": "source",
+   "evidence": "The Gaia Collaboration's paper on its lists of member stars (Jiménez-Arranz and others 2026, arXiv 2612.04025), as told in docs/data/sources/far-stars.md."
+  },
+  {
+   "says": "It is very likely in that galaxy: of 100 such stars, up to 18 may be stars of our own galaxy that stand in front.",
+   "rests_on": "source",
+   "evidence": "The Gaia Collaboration's paper on its lists of member stars (Jiménez-Arranz and others 2026, arXiv 2612.04025), as told in docs/data/sources/far-stars.md."
+  },
+  {
+   "says": "It is very likely in that galaxy: of 100 such stars, about 2 may be stars of our own galaxy that stand in front.",
+   "rests_on": "source",
+   "evidence": "The Gaia Collaboration's paper on its lists of member stars (Jiménez-Arranz and others 2026, arXiv 2612.04025), as told in docs/data/sources/far-stars.md."
+  },
+  {
    "says": "Walmsley and others (2023), Monthly Notices of the Royal Astronomical Society 526, 4768.",
    "rests_on": "source",
    "evidence": "The credits in faces.json."
