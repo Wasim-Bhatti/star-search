@@ -97,6 +97,7 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
     return lines.flatMap(([field, what, value]) => (c.from.has(field) ? [line(what, value, c.from.get(field)!, ...refsFor(c.from.get(field)!))] : []));
   }
   if (t.kind === "far") {
+    if (t.in !== undefined) return [];
     const [n, more] = [u.farNumbers(t), await u.farAbout(t)];
     if (n === null || more === null) return [];
     return [

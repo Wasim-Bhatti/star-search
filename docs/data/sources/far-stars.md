@@ -1,6 +1,6 @@
 # Stars of four other galaxies
 
-Fetched 2026-12-26 from ESA's archive (Gaia DR4). Built by `python -m starsearch.mapdata.galaxystars --cache DIR` into `web/public/data/space/far-stars/` (9.7 MB, 20 seconds once everything is downloaded). For the page to read next.
+Fetched 2026-12-26 from ESA's archive (Gaia DR4). Built by `python -m starsearch.mapdata.galaxystars --cache DIR` into `web/public/data/space/far-stars/` (9.7 MB, 20 seconds once everything is downloaded). The page reads it through `web/src/lib/space/farstars.ts`.
 
 | Galaxy | Folder | Stars | Faintest | Whose distance |
 |---|---|---|---|---|

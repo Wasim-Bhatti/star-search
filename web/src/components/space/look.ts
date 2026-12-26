@@ -17,7 +17,7 @@ import { bodyNamed, bodyPlace, EARTH_RADIUS_LY, KM_PER_LY, orbitLy } from "../..
 import { orbitOf, warmthOf } from "../../lib/space/systems";
 import { LY_PER_AU } from "../../lib/space/planets";
 import { cloudCard } from "./cloudcard";
-import { bodyCard, fieldCard, galaxyCard, insideCard, planetCard, farGalaxyCard, SCENE_WORDS, starCard, SUN_CARD, type Card, clusterCard, holeCard, sleeperCard } from "./facts";
+import { bodyCard, FAR_HOMES, farStarCard, fieldCard, galaxyCard, insideCard, planetCard, farGalaxyCard, SCENE_WORDS, starCard, SUN_CARD, type Card, clusterCard, holeCard, sleeperCard } from "./facts";
 import type { Stop } from "./journeys";
 
 export type Ready = { readonly universe: Universe; readonly stars: Catalogue; readonly space: Space; readonly planets: Planets | null; readonly source: Source };
@@ -97,10 +97,14 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
     if (t.layer === "galaxies") return galaxyCard(name, u.galaxyType(t.index), u.galaxyRadius(t.index), ly, u.faceOf(t));
     return clusterCard(name, t.layer === "globulars", ly, u.clusterNumbers(t.layer, t.index));
   }
-  if (t.kind === "listed") return { title: u.nameOf(t), what: u.lookUp(t) === null ? "This number is not on our map. We have galaxies whose distance somebody has measured, and not yet all of those." : "Looking up where it is…", lines: [], honest: "" };
+  if (t.kind === "listed") return { title: u.nameOf(t), what: u.lookUp(t) === null ? Object.hasOwn(FAR_HOMES, t.list) ? "This star is not on our map. In other galaxies we have only the brightest stars." : "This number is not on our map. We have galaxies whose distance somebody has measured, and not yet all of those." : "Looking up where it is…", lines: [], honest: "" };
   if (t.kind === "galaxy") {
     const g = u.galaxyFacts(t);
     return g === null ? { title: u.nameOf(t), what: "Looking up where it is…", lines: [], honest: "" } : farGalaxyCard(u.nameOf(t), g, u.faceOf(t));
+  }
+  if (t.kind === "far" && t.in !== undefined) {
+    const f = u.farStarFacts(t);
+    return f === null ? { title: u.nameOf(t), what: "Looking up what it is…", lines: [], honest: "" } : farStarCard(f, year);
   }
   if (t.kind === "far") {
     const n = u.farNumbers(t);

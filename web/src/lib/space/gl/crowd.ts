@@ -24,6 +24,11 @@ import { bind, block, bytesTexture, Program, type GL } from "./kit";
 import { DUSTY } from "./milky";
 import { DOT, LAW, common, type Dressed, type Exposure, type PointView } from "./points";
 
+/** The dress of cubes whose places are given inside each: none. */
+export const BOXED = "void dress(vec3 at, inout vec3 colour, inout float power) {}";
+/** The least light worth a point under the usual law: a star with less is a fourteenth of white on the screen. */
+export const LEAST_SEEN = 2e-3;
+
 /**
  * The shader for the things of such cubes. `unit` is the absolute magnitude that has a power of 1. `dress` may change the
  * colour and the light of each by where it is: void dress(vec3 at, inout vec3 colour, inout float power).
@@ -32,13 +37,13 @@ export const inCubes = (pack: Packing, unit: number, dress: string): string => `
 layout(location = 0) in uvec3 aRow; layout(location = 1) in uvec2 aLook; layout(location = 2) in float aDim;
 ${LAW}
 ${dress}
-uniform sampler2D uHeat; uniform int uSkip;
+uniform sampler2D uHeat; uniform int uSkip; uniform vec4 uBox; // the way from the eye to the cube's middle, and half its edge
 void main() {
   if (gl_VertexID == uSkip) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
-  float l = (float(aRow.x) + 0.5) * 9.587379924285257e-5;
+  ${pack.boxed ? "vec3 at = uBox.xyz + (vec3(aRow) / 32767.5 - 1.0) * uBox.w;" : `float l = (float(aRow.x) + 0.5) * 9.587379924285257e-5;
   float b = float(aRow.y) * 4.793763e-5 - 1.5707963267948966;
   float d = pow(10.0, ${pack.logMin.toFixed(1)} + float(aRow.z) / 65535.0 * ${(pack.logMax - pack.logMin).toFixed(1)});
-  vec3 at = d * vec3(cos(b) * cos(l), cos(b) * sin(l), sin(b));
+  vec3 at = d * vec3(cos(b) * cos(l), cos(b) * sin(l), sin(b));`}
   float power = pow(10.0, -0.4 * (${pack.brightest.toFixed(1)} + float(aLook.x) / 255.0 * ${pack.span.toFixed(1)} - ${unit.toFixed(2)}));
   vec3 colour = texelFetch(uHeat, ivec2(int(aLook.y), 0), 0).rgb;
   dress(at, colour, power);
@@ -212,6 +217,8 @@ export class Crowd {
     this.bindAll();
     for (const { slot, tile, sure, more } of this.slots.values()) {
       if (sure + more === 0 || !inSight(tile.node.middle, tile.node.half, v)) continue;
+      const { middle, half } = tile.node, { eye } = v.look;
+      program.set("uBox", [middle[0] - eye[0], middle[1] - eye[1], middle[2] - eye[2], half]);
       if (sure > 0) gl.drawArrays(gl.POINTS, slot * TILES.most, sure);
       if (more > 0) gl.drawElements(gl.POINTS, more, gl.UNSIGNED_INT, 4 * slot * TILES.most);
       this.drawn += sure + more;
@@ -256,7 +263,7 @@ export class Follower {
       const [x, y, z] = [middle[0] - eye[0], middle[1] - eye[1], middle[2] - eye[2]];
       // Most cubes are not under the pointer, and what is in them needs no tree.
       if (!finder.meets(x, y, z, half * Math.sqrt(3), 0) || !finder.shows(exposure, powerOf(top) * (more.most ?? 1), Math.max(0, Math.hypot(x, y, z) - half * Math.sqrt(3)))) continue;
-      finder.points({ tree: tile.tree, at: tile.places, light: (i) => powerOf(tile.mag(i)), exposure, ...more }, (row) => make(row, tile));
+      finder.points({ eye, tree: tile.tree, at: tile.places, light: (i) => powerOf(tile.mag(i)), exposure, ...more }, (row) => make(row, tile));
     }
   }
   /** The nearest that we hold, in light years; Infinity when none is held. */

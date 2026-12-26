@@ -93,6 +93,11 @@ export function readings(t: Target, u: Universe, stars: Catalogue, days: number,
     }
     case "far": {
       const n = u.farNumbers(t);
+      const elsewhere = u.farStarFacts(t); // its distance is seldom its own there
+      if (elsewhere !== null) return [
+        ...(n === null ? [] : [wide(n.radiusSuns, 1, "Sun", "guessed", against(n.radiusSuns, "Sun", "Suns"))]), light(elsewhere.ly, elsewhere.depth === "beat" ? "worked out" : "measured roughly"),
+        ...(elsewhere.kelvin === null ? [] : [heat("Surface", elsewhere.kelvin, "worked out")]),
+      ];
       if (n === null) return [];
       return [
         wide(n.radiusSuns, 1, "Sun", "guessed", against(n.radiusSuns, "Sun", "Suns")), light(length(u.placeOf(t)), "measured"),

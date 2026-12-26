@@ -10,7 +10,8 @@
 //   a count, so they are rounded and called "about".
 import { formatLy } from "../../lib/render";
 import { CROWD, VOID } from "../../lib/space/crowding";
-import type { Around } from "../../lib/space/engine";
+import type { Around, FarGalaxy } from "../../lib/space/engine";
+import { FAR_HOMES } from "./facts";
 
 const times = (x: number): string => (x >= 10 ? String(Number(x.toPrecision(1))) : x.toFixed(x < 2 ? 1 : 0));
 /** "1 in 20". */
@@ -19,6 +20,7 @@ const oneIn = (x: number): string => `1 in ${Number((1 / x).toPrecision(1)).toLo
 export function crowdWords(a: Around): string | null {
   if (a.scale === "system") return null; // beside a star, the star is the news
   if (!a.known) return "Too few galaxies are measured here to say how crowded it is.";
+  if (a.scale === "far stars") return `In ${FAR_HOMES[a.name as FarGalaxy].name}. ${a.nearestLy === null ? "" : `The nearest star on our map is ${formatLy(a.nearestLy)} light years off. `}Most stars here are too faint for us to see.`; // so nobody can count them
   if (a.ratio === null) return null;
   const near = a.nearestLy === null ? "" : ` The nearest ${a.scale === "stars" ? "star" : "galaxy"} on our map is ${formatLy(a.nearestLy)} light years off.`;
   if (a.scale === "galaxies") {

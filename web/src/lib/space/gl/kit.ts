@@ -58,18 +58,21 @@ export class Program {
   use(values: Record<string, Value>): void {
     const gl = this.gl;
     gl.useProgram(this.handle);
-    for (const [name, v] of Object.entries(values)) {
-      const u = this.where.get(name);
-      if (u === undefined) continue; // the compiler drops what a shader does not use
-      if (typeof v === "object" && "unit" in v) gl.uniform1i(u.loc, v.unit);
-      else if (typeof v === "number") (u.type === gl.INT || u.type === gl.BOOL ? gl.uniform1i : gl.uniform1f).call(gl, u.loc, v);
-      else if (u.type === gl.INT) gl.uniform1iv(u.loc, v);
-      else if (u.type === gl.FLOAT_MAT3) gl.uniformMatrix3fv(u.loc, false, v);
-      else if (u.type === gl.FLOAT) gl.uniform1fv(u.loc, v);
-      else if (u.type === gl.FLOAT_VEC4) gl.uniform4fv(u.loc, v);
-      else if (u.type === gl.FLOAT_VEC3) gl.uniform3fv(u.loc, v);
-      else gl.uniform2fv(u.loc, v);
-    }
+    for (const name in values) this.set(name, values[name]);
+  }
+  /** Changes one value of the program in use. */
+  set(name: string, v: Value): void {
+    const { gl } = this;
+    const u = this.where.get(name);
+    if (u === undefined) return; // the compiler drops what a shader does not use
+    if (typeof v === "object" && "unit" in v) gl.uniform1i(u.loc, v.unit);
+    else if (typeof v === "number") (u.type === gl.INT || u.type === gl.BOOL ? gl.uniform1i : gl.uniform1f).call(gl, u.loc, v);
+    else if (u.type === gl.INT) gl.uniform1iv(u.loc, v);
+    else if (u.type === gl.FLOAT_MAT3) gl.uniformMatrix3fv(u.loc, false, v);
+    else if (u.type === gl.FLOAT) gl.uniform1fv(u.loc, v);
+    else if (u.type === gl.FLOAT_VEC4) gl.uniform4fv(u.loc, v);
+    else if (u.type === gl.FLOAT_VEC3) gl.uniform3fv(u.loc, v);
+    else gl.uniform2fv(u.loc, v);
   }
 }
 

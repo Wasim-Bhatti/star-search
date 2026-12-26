@@ -86,6 +86,8 @@ export class Show {
   private asked = false;
   /** Called when they have come, so that the picture is drawn again. */
   onReady: () => void = () => undefined;
+  /** Where the brightest stars of a galaxy are real ones (farstars.ts): how far apart those stand, in light years. Null for all other galaxies. */
+  apart: (at: Vec3) => number | null = () => null;
   private readonly noise: WebGLTexture;
   private readonly points: PointLayers;
   private readonly small: boolean;
@@ -190,7 +192,7 @@ export class Show {
       recipe: m.recipe, seed: m.seed, radiusLy, from: scaled(own(eye), 1 / radiusLy), right: own(look.right), up: own(look.up), ahead: own(look.ahead),
       focal: v.focal, shift: v.shift, pixelAngle, pixel: v.pixel,
       share: share * pale * heart.round * squint(m.recipe, reach / radiusLy), starShare: share * pale * heart.round,
-      heart: share * heart.light * fade(Math.log10(length(eye)), -1.5, 0.3),
+      apart: this.apart(m.at), heart: share * heart.light * fade(Math.log10(length(eye)), -1.5, 0.3),
       own: m.own < 0 || !pictured ? null : { index: m.own, wide: (length(m.at) * Math.tan((FAMOUS[m.own][1] * Math.PI) / 180)) / m.radiusLy, east: own(unit(cross(north, dir))), north: own(up), tilt: Math.max(0.12, Math.abs(dot(m.axis, dir))) },
     };
   }

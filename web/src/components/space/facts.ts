@@ -177,7 +177,7 @@ export const FAR_HOMES = {
   lmc: { name: "the Large Magellanic Cloud", ours: "about 2" },
   smc: { name: "the Small Magellanic Cloud", ours: "about 2" },
 } as const;
-export type FarStory = { readonly name: string; readonly what: string; readonly story: string };
+export type FarStory = { readonly name: string; readonly what: string; readonly story: string; /** Its heat comes from its spectrum and not from its colour. */ readonly spectrum?: boolean };
 export type FarStar = {
   readonly home: keyof typeof FAR_HOMES;
   readonly ly: number;
@@ -200,7 +200,7 @@ export function farStarCard(s: FarStar, year: number): Card {
       beats ? `It is about ${lightYears(s.ly)} away. Its own beat tells us that.` : `Its galaxy is about ${lightYears(s.ly)} away. ${lightLeft(s.ly, year)}`,
       ...thenLine(s.ly),
       ...(s.mag === null ? [] : [`We see it shine like about ${about(sunsToTheEye(s.mag))} Suns.`]),
-      ...(s.kelvin === null ? [] : [`By its colour, its surface is about ${about(s.kelvin - 273.15)} °C.`]),
+      ...(s.kelvin === null ? [] : [`${s.story?.spectrum ? "By the lines in its spectrum" : "By its colour"}, its surface is about ${about(s.kelvin - 273.15)} °C.`]),
       ...(s.story === null ? ["Only the brightest stars of its galaxy are on our map. The Sun would be too faint to see from there."] : []),
     ],
     honest: `${s.mag === null ? "Its direction is measured." : "Its direction, light and colour are measured."} ${beats

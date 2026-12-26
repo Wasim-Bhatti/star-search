@@ -5,7 +5,7 @@
 // fixed list, whole numbers of at most nine digits, and only things that are really there.
 import type { Catalogue, Planets } from "../../lib/data";
 import type { Listed } from "../../lib/space/galaxytiles";
-import { SCENES3, type NamedLayer3, type SceneId, type Target } from "../../lib/space/engine";
+import { FAR_GALAXIES, SCENES3, type NamedLayer3, type SceneId, type Target } from "../../lib/space/engine";
 import { bodyNamed } from "../../lib/space/worlds";
 
 /** The surveys that number the far galaxies, by the short names in our files. */
@@ -18,7 +18,11 @@ export function toCode(t: Target, stars: Catalogue, listed: (t: Target) => Liste
     case "sun": return "sun";
     case "body": return `body-${t.name}`;
     case "star": return `star-${stars.column("star_id")[t.row]}`;
-    case "far": return `far-${t.key}-${t.row}`;
+    case "far": {
+      if (t.in === undefined) return `far-${t.key}-${t.row}`;
+      const known = listed(t); // Gaia's number and not its row, for the reason given below
+      return known === null ? "scene-group" : code(known);
+    }
     case "host": return `host-${t.index}`;
     case "world": return `host-${t.host}-${t.index}`;
     case "planet": return `star-${stars.column("star_id")[t.row]}-${t.index}`;
@@ -45,6 +49,11 @@ export function fromCode(code: string, stars: Catalogue, marks: number, planets:
   if (kind === "scene" && Object.hasOwn(SCENES3, a ?? "")) return { kind: "scene", id: a as SceneId };
   if (kind === "nebula" && n >= 0 && n < 5000) return { kind: "nebula", index: n }; // the list comes later, and then says no to what is not in it
   if (kind === "void" && n >= 0 && n < 5000) return { kind: "void", index: n }; // the same
+  if ((FAR_GALAXIES as readonly string[]).includes(kind)) {
+    // A star of another galaxy: Gaia's number and the way to its cube, or for a famous one its number or its name alone. All of it is only compared with our lists.
+    if (/^[1-9]\d{0,19}$/.test(a ?? "") && /^r[0-7]{0,12}$/.test(b ?? "")) return { kind: "listed", list: kind, number: a, way: b };
+    return /^[a-z0-9]{2,40}$/.test(a ?? "") && b === undefined ? { kind: "listed", list: kind, number: a } : null;
+  }
   if (SURVEYS.includes(kind) && /^[1-9]\d{0,19}$/.test(a ?? "")) {
     // why text: these numbers can be longer than a JavaScript number holds. The way is only compared with our own list of cubes, never made into the name of a file.
     if (kind === "pgc") return { kind: "listed", list: kind, number: a };

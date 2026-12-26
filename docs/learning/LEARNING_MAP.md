@@ -219,6 +219,7 @@ nothing else changed.
 | 147 | `src/starsearch/mapdata/galaxystars.py` and `tests/test_galaxystars.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [far-stars.md](../data/sources/far-stars.md) | | Where a line of sight meets a leaning disc; how a beating star tells its distance; when a survey's edge would pass for the shape of a galaxy |
 | 148 | `src/starsearch/data/farstars.py`, `src/starsearch/mapdata/farnames.py` | PLUMBING | 2026-12-26 | Their headers | | Cutting a question so that a busy archive answers it |
 | 149 | `web/src/lib/space/finedust.ts` and `finedust.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [dust-near.md](../data/sources/dust-near.md) | | Laying a finer map over a wide one so that no edge shows; why a plain block can beat a table of bricks |
+| 150 | `web/src/lib/space/farstars.ts` and `farstars.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [far-stars.md](../data/sources/far-stars.md) | | Why the eye is taken from the middle of the far galaxy before anything goes to the graphics card (32-bit numbers and 2.4 million light years); how a link can outlive a rebuild of the files |
 
 Planned modules get a row when the package that writes them starts.
 

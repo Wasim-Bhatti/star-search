@@ -75,6 +75,7 @@ Since 2026-12-26. The picture is the page; what lies over it keeps to the edges.
 | 26 sleeping black holes near us | place, mass, and the orbit of the star beside each | the star's size and colour, worked out from its light. For most, the orbit could be the mirror image, front to back |
 | 20 black holes that feed on a star, Cygnus X-1 first | place, mass, tilt and length of the orbit; the star's weight, heat and width | the disc and the falling gas, always as in a feast; which way the orbit is turned on the sky, and where the star is on it today |
 | The deep field (8,456 pieces) | each galaxy's shape and colours (Hubble's own picture), and its distance: from lines in its light for 152, judged from its colours for the rest | everything is stretched 1,900 times sideways, or the field would be a thread too thin to see |
+| Single stars of Andromeda, Triangulum and both Magellanic Clouds (484,000), in cubes ([`../../data/sources/far-stars.md`](../../data/sources/far-stars.md)) | direction, brightness, colour; for 4,109 beating stars of the Small Cloud the distance too | how deep in its galaxy each other star stands; its size and surface. Fainter stars between them are invented, never brighter ones |
 | Galaxies of the cosmic web (1.5 million) and quasars (173,000), in cubes ([`../../data/sources/galaxy-cubes.md`](../../data/sources/galaxy-cubes.md)) | place, from the redshift; brightness; colour. For about a third size and tilt, for one in seven the type | the rest, borrowed from a galaxy like it and marked on the card. The colours of the web stand for crowds and not for light |
 | The oldest light | Planck's map | its colours |
 
@@ -178,6 +179,8 @@ Drag or arrow keys turn; wheel, pinch, plus and minus zoom on what is locked; a 
 Whatever can be seen can be pointed at: the search under the pointer uses the exposure of the picture on the screen (`pointing.ts`, and `tree.ts`, CORE C14). The mouse is looked at once for each picture, before any other work, and pointing draws only names and rings again.
 
 `#measure` in the address opens a page that visits eleven places, turns, moves the mouse, and says as text how long the pictures took. It starts when you press, takes about a minute and a half, and sends nothing (`measure.ts`).
+
+Four other galaxies have real stars as well. As you come near Andromeda, Triangulum or a Magellanic Cloud, the stars that we invent for every galaxy make way for those that Gaia saw there, and each can be tapped and visited. Its card says whose distance it has, since that is seldom measured for a single star. Twenty carry their name and a story, Hubble's star V1 among them; three of those give no light now, and the page shows only their place. An address holds Gaia's number and the way to its cube (`#m33-NUMBER-WAY`), or for a famous one its number or name alone (`#lmc-r136a1`).
 
 A long trip is a jump: turn, one straight dash with the stars drawn out into lines, and a stop. How fast it may go at each moment is worked out from what is near (`jump.ts`, CORE C10), so it takes a few seconds whether you go to the Moon or to a quasar.
 

@@ -14,7 +14,7 @@ import { dimming, dustAt, loadDust, TAPS } from "./dust";
 import { bringFine } from "./finedust";
 import { length, type Vec3 } from "./frame";
 import { MILKY_WAY } from "./gl/backdrop";
-import { Crowd, Dusty, Follower, inSight, limitFor } from "./gl/crowd";
+import { Crowd, Dusty, Follower, inSight, LEAST_SEEN, limitFor } from "./gl/crowd";
 import type { GL, Target } from "./gl/kit";
 import { Milky } from "./gl/milky";
 import { USUAL, type Exposure, type PointView } from "./gl/points";
@@ -26,8 +26,6 @@ import { faintest, Shelf, type About, type Tile } from "./startiles";
 
 /** A star of the tiles: which cube, and which one in it. */
 export type FarRow = { readonly key: string; readonly row: number };
-/** The least light worth a point under the usual law: a star with less is a fourteenth of white on the screen. */
-const LEAST = 2e-3;
 /** How many pixels of the page the smallest star lights fully, all in all. */
 const DOT_SIZE = 3.5;
 /** The most the power of the law goes up before a crowd. */
@@ -59,6 +57,26 @@ export function adaptTo(steps: ArrayLike<number>, most: number): Adapted {
   if (lit(USUAL, 0) <= most) return { power: USUAL, dim: 0 };
   if (lit(STEEP, 0) <= most) return { power: least(USUAL, STEEP, (x) => lit(x, 0) <= most), dim: 0 };
   return { power: STEEP, dim: least(0, BRIGHTER, (x) => lit(STEEP, x) <= most) };
+}
+/** The same for the stars of a shelf in this picture. */
+export function adaptIn(shelf: Shelf, v: PointView, e: Exposure, most: number): Adapted {
+  const { eye } = v.look;
+  const full = limitFor(e, 1, 4.83);
+  // How many stars there are in each step of one magnitude, from some that are brighter than full strength down.
+  const steps = new Float64Array(STEPS);
+  for (const tile of shelf.held.values()) {
+    const { middle, half } = tile.node;
+    if (!inSight(middle, half, v)) continue;
+    // The stars of a cube are taken to be as far as its middle, but not nearer than they are on average when the eye is in it.
+    const ly = Math.max(half, Math.hypot(middle[0] - eye[0], middle[1] - eye[1], middle[2] - eye[2]));
+    let before = 0;
+    for (let i = 0; i < steps.length; i++) {
+      const n = tile.upTo(faintest(full + i - BRIGHTER, ly));
+      steps[i] += n - before;
+      before = n;
+    }
+  }
+  return adaptTo(steps, most);
 }
 /** How many stars there are in a place, counted against the Sun's surroundings: two discs and the bar (Juric and others 2008, ApJ 673, 864). */
 export function starsAgainstHome(p: Vec3): number {
@@ -183,30 +201,14 @@ export class Galactic {
   drawStars(v: PointView, e: Exposure, skip: FarRow | null, ms: number): void {
     if (this.stars === null) return;
     const { eye } = v.look;
-    const limit = limitFor(e, LEAST ** (USUAL / (e.power ?? USUAL)), 4.83);
+    const limit = limitFor(e, LEAST_SEEN ** (USUAL / (e.power ?? USUAL)), 4.83);
     this.late = this.stars.follow(eye, limit, 0.05 * e.reach, ms);
     this.stars.crowd.draw(v, e, this.dusty.dressed(eye), skip);
   }
   /** How the eye adapts to the stars in this picture, if they may light `most` pixels of the page. */
   adapt(v: PointView, e: Exposure, most: number): Adapted {
     if (this.shelf === null) return { power: USUAL, dim: 0 };
-    const { eye } = v.look;
-    const full = limitFor(e, 1, 4.83);
-    // How many stars there are in each step of one magnitude, from some that are brighter than full strength down.
-    const steps = new Float64Array(STEPS);
-    for (const tile of this.shelf.held.values()) {
-      const { middle, half } = tile.node;
-      if (!inSight(middle, half, v)) continue;
-      // The stars of a cube are taken to be as far as its middle, but not nearer than they are on average when the eye is in it.
-      const ly = Math.max(half, Math.hypot(middle[0] - eye[0], middle[1] - eye[1], middle[2] - eye[2]));
-      let before = 0;
-      for (let i = 0; i < steps.length; i++) {
-        const n = tile.upTo(faintest(full + i - BRIGHTER, ly));
-        steps[i] += n - before;
-        before = n;
-      }
-    }
-    return adaptTo(steps, most);
+    return adaptIn(this.shelf, v, e, most);
   }
   get drawn(): number {
     return this.stars?.crowd.drawn ?? 0;

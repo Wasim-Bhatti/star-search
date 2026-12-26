@@ -25,6 +25,7 @@ export type Packing = {
   /** Side of the biggest cube in light years, the Sun in its middle. */ readonly edge: number;
   /** The least and the greatest distance, as powers of ten of light years. */ readonly logMin: number; readonly logMax: number;
   /** The absolute magnitude of byte 0, and how many magnitudes 255 steps are. */ readonly brightest: number; readonly span: number;
+  /** Places are given inside each cube, along its three edges, and count from the middle of the biggest (farstars.ts). Without this they are directions and distances from the Sun. */ readonly boxed?: boolean;
 };
 export const TILES = { folder: "tiles", edge: 65_536, most: 8192, bytes: 8, logMin: 1, logMax: 5, brightest: -10, span: 25, coolest: 2000, hottest: 50_000 } as const;
 const FILE = "tiles.json";
@@ -80,12 +81,14 @@ export const heatOf = (byte: number): number | null => (byte === 0 ? null : TILE
 
 const placeIn = (rows: Uint16Array, i: number, pack: Packing): Vec3 =>
   place(((rows[4 * i] + 0.5) / 65536) * 360, (rows[4 * i + 1] / 65535) * 180 - 90, 10 ** (pack.logMin + (rows[4 * i + 2] / 65535) * (pack.logMax - pack.logMin)));
+/** The box of a cube whose places are given inside it. */
+export type Box = { readonly middle: Vec3; readonly half: number; readonly pack: Packing };
 /** What is worked out for each cube, beside the page (growing.worker.ts): the places in light years, three numbers each; the same stars in a tree by their light, for
  *  pointing and for finding the nearest, and how much dust lies before each, seen from the Sun, or null when the map of it is not here. */
 export type Prepared = { readonly at: Float32Array; readonly tree: Tree; readonly dims: Uint8Array | null };
-export function prepare(file: ArrayBuffer, dust: Uint8Array | null, pack: Packing = TILES): Prepared {
+export function prepare(file: ArrayBuffer, dust: Uint8Array | null, pack: Packing = TILES, box?: Pick<Box, "middle" | "half">): Prepared {
   const [rows, bytes, at] = [new Uint16Array(file), new Uint8Array(file), new Float32Array((file.byteLength / TILES.bytes) * 3)];
-  for (let i = 0; i < at.length / 3; i++) at.set(placeIn(rows, i, pack), 3 * i);
+  for (let i = 0; i < at.length / 3; i++) at.set(box === undefined ? placeIn(rows, i, pack) : box.middle.map((m, k) => m + ((rows[4 * i + k] / 65535) * 2 - 1) * box.half), 3 * i);
   return { at, tree: grow(at, (i) => sunsOf(magOf(bytes[8 * i + 6], pack))), dims: dust === null ? null : dimsOf(dust, at) };
 }
 
@@ -114,7 +117,7 @@ export class Tile {
     return heatOf(this.bytes[8 * i + 7]);
   }
   place(i: number): Vec3 {
-    return placeIn(this.rows, i, this.pack);
+    return this.pack.boxed ? [this.places[3 * i], this.places[3 * i + 1], this.places[3 * i + 2]] : placeIn(this.rows, i, this.pack);
   }
   /** How many of its stars, from the front, are at least this bright (absolute magnitude). Cost: the logarithm of their number. */
   upTo(M: number): number {
@@ -185,7 +188,7 @@ export class Shelf {
   readonly index: TileIndex;
   readonly held = new Map<string, Tile>();
   private readonly source: Source;
-  private readonly prepare: (file: ArrayBuffer) => Promise<Prepared>;
+  private readonly prepare: (file: ArrayBuffer, key: string) => Promise<Prepared>;
   private readonly coming = new Set<string>();
   private readonly failed = new Map<string, number>();
   private readonly room: number;
@@ -193,14 +196,14 @@ export class Shelf {
   private list: Want[] = [];
 
   /** `room` is how many cubes fit. `prepare` works out the rest of each, and may take its time. `onTile` hears of each that came, and of each that had to go. */
-  constructor(index: TileIndex, source: Source, room: number, prepare: (file: ArrayBuffer) => Promise<Prepared>, onTile: (t: Tile | null, gone: string | null) => void) {
+  constructor(index: TileIndex, source: Source, room: number, prepare: (file: ArrayBuffer, key: string) => Promise<Prepared>, onTile: (t: Tile | null, gone: string | null) => void) {
     this.index = index;
     this.source = source;
     this.prepare = prepare;
     this.room = room;
     this.onTile = onTile;
   }
-  static async open(source: Source, room: number, prepare: (file: ArrayBuffer) => Promise<Prepared>, onTile: (t: Tile | null, gone: string | null) => void): Promise<Shelf> {
+  static async open(source: Source, room: number, prepare: (file: ArrayBuffer, key: string) => Promise<Prepared>, onTile: (t: Tile | null, gone: string | null) => void): Promise<Shelf> {
     return new Shelf(parseTiles(await source.json(FILE, 2e6)), source, room, prepare, onTile);
   }
   get busy(): boolean {
@@ -235,7 +238,7 @@ export class Shelf {
     this.coming.add(node.key);
     try {
       const file = await this.source.bytes(`${this.index.pack.folder}/${node.key}.bin`, node.count * TILES.bytes);
-      const tile = new Tile(node, file, await this.prepare(file), this.index.pack);
+      const tile = new Tile(node, file, await this.prepare(file, node.key), this.index.pack);
       if (this.held.size >= this.room) this.letGo();
       this.held.set(node.key, tile);
       this.onTile(tile, null);
@@ -258,16 +261,30 @@ export class Shelf {
     this.onTile(null, worst);
   }
 
+  private async ids(key: string): Promise<ArrayBuffer | null> {
+    // why the list first: `key` can come from an address, and only names that we know become the name of a file.
+    const node = this.index.nodes.find((n) => n.key === key);
+    if (node === undefined) return null;
+    const file = await this.source.bytes(`${this.index.pack.folder}/${key}.ids.bin`, node.count * 12);
+    if (file.byteLength !== node.count * 12) throw new DataError(`${this.index.pack.folder}/${key}.ids.bin`, "truncated", `${file.byteLength} bytes`);
+    return file;
+  }
+  /** Which row of a cube has the star with this number of Gaia's; -1 when none has. */
+  async rowOf(key: string, id: string): Promise<number> {
+    const file = await this.ids(key);
+    if (file === null || BigInt(id) >= 1n << 64n) return -1;
+    const [v, want] = [new DataView(file), BigInt(id)];
+    for (let at = 0; at < file.byteLength; at += 12) if (v.getBigUint64(at, true) === want) return at / 12;
+    return -1;
+  }
   /** What Gaia calls a star, and how sure its distance is. Fetched only when somebody asks. */
   async about(key: string, row: number): Promise<About | null> {
-    const node = this.index.nodes.find((n) => n.key === key);
-    if (node === undefined || !(row >= 0 && row < node.count)) return null;
-    const file = await this.source.bytes(`tiles/${key}.ids.bin`, node.count * 12);
-    if (file.byteLength !== node.count * 12) throw new DataError(`tiles/${key}.ids.bin`, "truncated", `${file.byteLength} bytes`);
+    const file = await this.ids(key);
+    if (file === null || !(row >= 0 && 12 * row < file.byteLength)) return null;
     const v = new DataView(file, 12 * row, 12);
     const flags = v.getUint8(11);
-    return { id: v.getBigUint64(0, true).toString(), mag: v.getUint16(8, true) / 1000, off: v.getUint8(10) / 100, guessed: (flags & 1) > 0, host: (flags & 2) > 0, doubtful: (flags & 4) > 0 };
+    return { id: v.getBigUint64(0, true).toString(), mag: v.getUint16(8, true) / 1000, off: v.getUint8(10) / 100, guessed: (flags & 1) > 0, host: (flags & 2) > 0, doubtful: (flags & 4) > 0, flags };
   }
 }
 /** `id` is text, because it has 19 digits and a JavaScript number holds 15. `off` is the error of the distance, as a share of it. */
-export type About = { readonly id: string; readonly mag: number; readonly off: number; readonly guessed: boolean; readonly host: boolean; readonly doubtful: boolean };
+export type About = { readonly id: string; readonly mag: number; readonly off: number; readonly guessed: boolean; readonly host: boolean; readonly doubtful: boolean; /** All of them, as they stand in the file. */ readonly flags: number };

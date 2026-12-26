@@ -29,6 +29,7 @@ export type Near<T> = { readonly target: T; readonly at: Vec3; readonly score: n
 export type Sheet = { readonly look: Look; readonly focal: number; readonly width: number; readonly height: number; readonly shift: readonly [number, number] };
 /** Things that are drawn as points: where they stand, how bright each is (as the shader has it), and how it is exposed. */
 export type Points = {
+  /** Where the eye is in the axes in which these stand, when they are not the map's own. */ readonly eye?: Vec3;
   readonly tree: Tree; readonly at: ArrayLike<number>; readonly light: (i: number) => number; readonly exposure: Exposure;
   /** What stands before one or dresses it: how much of its light is left. Asked only of those under the pointer. */ readonly left?: (i: number, at: Vec3) => number;
   /** The most that `left` can be. */ readonly most?: number;
@@ -112,8 +113,8 @@ export class Finder<T> {
   }
 
   /** Goes through the part of a tree that the cone meets, and counts. `may` is asked as in `walk`, `each` gets the things that are left. */
-  through(tree: Tree, may: (x: number, y: number, z: number, round: number, most: number) => boolean, each: (i: number) => void): void {
-    walk(tree, this.look.eye, (x, y, z, round, most) => ++this.looked < ENOUGH && may(x, y, z, round, most), (from, to) => {
+  through(tree: Tree, may: (x: number, y: number, z: number, round: number, most: number) => boolean, each: (i: number) => void, eye = this.look.eye): void {
+    walk(tree, eye, (x, y, z, round, most) => ++this.looked < ENOUGH && may(x, y, z, round, most), (from, to) => {
       this.looked += to - from;
       for (let k = from; k < to; k++) each(tree.order[k]);
     });
@@ -128,20 +129,20 @@ export class Finder<T> {
   points(p: Points, make: (i: number) => T): void {
     const { tree, at, light, exposure: e } = p;
     if (!(e.gain > 0)) return;
-    const { eye } = this.look;
+    const here0 = this.look.eye, eye = p.eye ?? here0;
     const least = leastOf(e);
     const full = e.gain * e.reach * e.reach;
     this.through(tree, (x, y, z, round, most) => this.meets(x, y, z, round, 0) && full * most >= least * Math.max(0, Math.sqrt(x * x + y * y + z * z) - round) ** 2, (i) => {
       const [x, y, z] = [at[3 * i] - eye[0], at[3 * i + 1] - eye[1], at[3 * i + 2] - eye[2]];
       const bare = (full * light(i)) / (x * x + y * y + z * z);
       if (bare * (p.most ?? 1) < least || !this.meets(x, y, z, 0, 0)) return;
-      const here: Vec3 = [at[3 * i], at[3 * i + 1], at[3 * i + 2]];
+      const here: Vec3 = p.eye === undefined ? [at[3 * i], at[3 * i + 1], at[3 * i + 2]] : [here0[0] + x, here0[1] + y, here0[2] + z];
       const worth = (light: number): number => (p.bonus ?? 0) + Math.min(WORTH, 4 * Math.log10(1 + 10 * light ** (light < 1 ? (e.power ?? USUAL) : USUAL)));
       // What stands before it takes longest to reckon, so that comes last, and only for one that could be meant.
       if (!this.counts(this.scoreOf(here, 0) - worth(bare * (p.most ?? 1)))) return;
       const seen = bare * (p.left?.(i, here) ?? 1) * (e.near === undefined ? 1 : fade(Math.hypot(x, y, z), e.near));
       if (seen >= least) this.offer(here, 0, worth(seen), () => make(i));
-    });
+    }, eye);
   }
 }
 

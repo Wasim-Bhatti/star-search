@@ -177,7 +177,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
   }, [ready, guide]);
   // What Gaia calls a far star comes with its cube's list of numbers, a moment later than the star.
   const [named, setTold] = useState(0);
-  const farCode = shown?.kind === "far" ? `${shown.key}/${shown.row}` : "";
+  const farCode = shown?.kind === "far" ? `${shown.in ?? ""}/${shown.key}/${shown.row}` : "";
   useEffect(() => {
     if (universe === null || shown?.kind !== "far") return;
     let live = true;

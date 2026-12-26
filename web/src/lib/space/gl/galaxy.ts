@@ -250,6 +250,8 @@ export type GalaxyShot = {
   readonly radiusLy: number;
   /** How bright the feeding hole in its middle looks beside it, as the eye sees it; 0 for all but quasars. */
   readonly heart: number;
+  /** Invent no stars farther apart than this many light years: the brighter ones are real there. Null where all are invented. */
+  readonly apart: number | null;
   /** For a famous one: which photograph, half its width in radii, and east and north there. */
   readonly own: { readonly index: number; readonly wide: number; readonly east: Vec3; readonly north: Vec3; readonly tilt: number } | null;
 };
@@ -312,12 +314,14 @@ export class Galaxies {
     const far = Math.hypot(...g.from);
     const common = { ...this.shape(g), uPixel: g.pixel };
     const salt = Math.floor(g.seed * 1e6);
-    this.stars.use({ ...common, uMode: 0, uGain: g.starShare * 0.012 * Math.min(1, far / 0.3) ** 1.5 * (g.own === null ? 1 : 0.6), uCell: 1 });
-    gl.uniform1ui(gl.getUniformLocation(this.stars.handle, "uSalt"), salt);
-    gl.drawArrays(gl.POINTS, 0, SAMPLE);
+    if (g.apart === null) {
+      this.stars.use({ ...common, uMode: 0, uGain: g.starShare * 0.012 * Math.min(1, far / 0.3) ** 1.5 * (g.own === null ? 1 : 0.6), uCell: 1 });
+      gl.uniform1ui(gl.getUniformLocation(this.stars.handle, "uSalt"), salt);
+      gl.drawArrays(gl.POINTS, 0, SAMPLE);
+    }
     // From the size that fills the view down, but no closer together than stars are even in a crowded
     // middle: some hundredths of a light year. Those last cubes stay, as the sky round the black hole.
-    const top = Math.max(CLOSEST + 1, Math.log2((Math.min(reach, 0.8) / 5) * g.radiusLy));
+    const top = Math.max(CLOSEST + 1, Math.log2(Math.min((Math.min(reach, 0.8) / 5) * g.radiusLy, g.apart ?? Infinity)));
     const bottom = Math.max(CLOSEST, top - SIZES);
     for (let k = Math.ceil(bottom); k <= Math.floor(top); k++) {
       const cell = 2 ** k / g.radiusLy;
