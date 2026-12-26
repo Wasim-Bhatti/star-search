@@ -4,8 +4,10 @@
 //
 // Approach and trade-offs:
 //   One long buffer on the card is cut into equal places, one for each tile. A tile that comes is copied into a
-//   free place and one that goes leaves its place to the next. So all tiles share one state, and drawing
-//   three hundred of them is three hundred short calls with nothing changed in between.
+//   free place and one that goes leaves its place to the next. So all tiles share one state.
+//   Of the stars in them few can be seen from any one place: near the Sun one in five, farther out one in a hundred. So
+//   the processor picks them out now and then (`sift`), with some to spare for the way the eye goes on, and the
+//   card draws from that list. Letting the card look at all of them in every picture is simpler, and took longer than all else.
 //   Dust. A star's brightness in the list is what we see from the Sun, so it carries the dust on our side.
 //   From elsewhere there is other dust before it. How much lies between the Sun and each star is added up
 //   once, when its tile comes; how much lies between it and the eye is added up on the card for every star
@@ -14,7 +16,7 @@
 import { writeStarColour } from "../../data/derive";
 import type { Vec3 } from "../frame";
 import { dimming } from "../dust";
-import { heatOf, TILES, type Tile } from "../startiles";
+import { heatOf, TILES, type Node, type Tile } from "../startiles";
 import { bind, bytesTexture, Program, type GL } from "./kit";
 import { block, DUSTY } from "./milky";
 import { DOT, LAW, common, type Exposure, type PointView } from "./points";
@@ -59,6 +61,12 @@ export class Crowd {
   private readonly free: number[];
   /** The measured dust, and its copy on the card, once they are here. */
   private dust: { readonly map: Uint8Array; readonly texture: WebGLTexture } | null = null;
+  /** The numbers of the stars that can be seen, and which stretch of them belongs to which cube. */
+  private list = new Uint32Array(0);
+  private readonly parts: { readonly node: Node; readonly from: number; readonly count: number }[] = [];
+  private readonly numbers: WebGLBuffer;
+  /** True when a cube has come or gone since the last sifting. */
+  stale = true;
   /** How many stars the last picture had, for measuring. */
   drawn = 0;
 
@@ -77,6 +85,7 @@ export class Crowd {
     };
     this.rows = make(room * TILES.most * TILES.bytes);
     this.dims = make(room * TILES.most);
+    this.numbers = gl.createBuffer();
     this.free = Array.from({ length: room }, (_, i) => room - 1 - i);
   }
 
@@ -99,12 +108,14 @@ export class Crowd {
     this.gl.bufferSubData(this.gl.ARRAY_BUFFER, slot * TILES.most * TILES.bytes, tile.bytes);
     this.slots.set(tile.node.key, { slot, tile });
     this.dim(slot, tile);
+    this.stale = true;
   }
   drop(key: string): void {
     const s = this.slots.get(key);
     if (s === undefined) return;
     this.slots.delete(key);
     this.free.push(s.slot);
+    this.stale = true;
   }
 
   private bindAll(): void {
@@ -123,25 +134,57 @@ export class Crowd {
     column("aRow", this.rows, 3, gl.UNSIGNED_SHORT, true, TILES.bytes, 0);
     column("aLook", this.rows, 2, gl.UNSIGNED_BYTE, true, TILES.bytes, 6);
     column("aDim", this.dims, 1, gl.UNSIGNED_BYTE, false, 1, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.numbers); // the array object remembers it
   }
 
-  /** `front` says how many stars of a tile to draw. `skip` is a star that is drawn as a ball instead. */
-  draw(v: PointView, e: Exposure, front: (t: Tile) => number, skip: { readonly key: string; readonly row: number } | null): void {
+  /** Picks out the stars that can be seen, for a while: until the eye has moved by `slack`. */
+  sift(eye: Vec3, limit: number, slack: number): void {
     const { gl } = this;
-    if (this.slots.size === 0 || e.gain <= 0) return;
+    let most = 0;
+    for (const { tile } of this.slots.values()) most += tile.node.count;
+    if (this.list.length < most) this.list = new Uint32Array(Math.ceil(most * 1.25));
+    this.parts.length = 0;
+    let at = 0;
+    for (const { slot, tile } of this.slots.values()) {
+      const from = at;
+      at = tile.sift(eye, limit, slack, this.list, from, slot * TILES.most);
+      if (at > from) this.parts.push({ node: tile.node, from, count: at - from });
+    }
+    this.bindAll();
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, this.list.subarray(0, at), gl.DYNAMIC_DRAW);
+    gl.bindVertexArray(null);
+    this.stale = false;
+  }
+
+  /** Draws those that `sift` picked. `skip` is a star that is drawn as a ball instead. */
+  draw(v: PointView, e: Exposure, skip: { readonly key: string; readonly row: number } | null): void {
+    const { gl } = this;
+    if (this.parts.length === 0 || e.gain <= 0) return;
+    // At the Sun the two sums of dust are the same, so near it nothing is added up: ten looks into the dust for each star saved.
+    const from = Math.hypot(...v.look.eye);
+    const away = Math.max(0, Math.min(1, (from - 2) / 8));
     const hidden = skip === null ? undefined : this.slots.get(skip.key);
     this.program.use({
-      ...common(v, e), uHeat: bind(gl, 0, this.heat), uKnown: 1, uDusty: this.dust === null ? 0 : 1, uSkip: hidden === undefined ? -1 : hidden.slot * TILES.most + skip!.row,
+      ...common(v, e), uHeat: bind(gl, 0, this.heat), uKnown: 1, uDusty: this.dust === null ? 0 : away, uSkip: hidden === undefined ? -1 : hidden.slot * TILES.most + skip!.row,
       uDust: bind(gl, 1, this.dust?.texture ?? this.none, gl.TEXTURE_3D),
     });
     this.bindAll();
     this.drawn = 0;
-    for (const { slot, tile } of this.slots.values()) {
-      const n = front(tile);
-      if (n === 0) continue;
-      gl.drawArrays(gl.POINTS, slot * TILES.most, n);
-      this.drawn += n;
+    // Neighbours in the list that are both in sight go in one call.
+    let [start, end] = [0, 0];
+    const send = (): void => {
+      if (end > start) gl.drawElements(gl.POINTS, end - start, gl.UNSIGNED_INT, 4 * start);
+      this.drawn += end - start;
+    };
+    for (const p of this.parts) {
+      if (!inSight(p.node.middle, p.node.half, v)) continue;
+      if (p.from !== end) {
+        send();
+        start = p.from;
+      }
+      end = p.from + p.count;
     }
+    send();
     gl.bindVertexArray(null);
   }
 }

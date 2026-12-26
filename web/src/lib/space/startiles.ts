@@ -112,6 +112,26 @@ export class Tile {
     }
     return lo;
   }
+  /**
+   * Writes the numbers of the stars that an eye can see that sees down to `limit`, each plus `first`, into `out` from place
+   * `at` on, and gives the place after the last. They stay right until the eye has moved by `slack`. Cost: one look at each
+   * star that is bright enough for the nearest corner. It is no slower than drawing one star in a hundred for nothing.
+   */
+  sift(eye: Vec3, limit: number, slack: number, out: Uint32Array, at: number, first: number): number {
+    const n = this.upTo(faintest(limit, gapTo(this.node, eye) - slack));
+    const { bytes, places } = this;
+    // How far off a star can be seen depends on its brightness alone, and that has only 256 steps.
+    const [x, y, z] = eye;
+    let [byte, far] = [-1, 0];
+    for (let i = 0; i < n; i++) {
+      if (bytes[8 * i + 6] !== byte) {
+        byte = bytes[8 * i + 6];
+        far = (32.6156 * 10 ** ((limit - magOf(byte)) / 5) + slack) ** 2;
+      }
+      if ((places[3 * i] - x) ** 2 + (places[3 * i + 1] - y) ** 2 + (places[3 * i + 2] - z) ** 2 <= far) out[at++] = first + i;
+    }
+    return at;
+  }
 }
 
 /** The shortest way from the eye to a cube; 0 inside it. */
