@@ -192,6 +192,9 @@ nothing else changed.
 | 121 | `web/src/lib/space/gl/steady.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; STUDY: "Keeping the last picture" | | A sharp turning picture for a sixth of the work |
 | 122 | `web/src/lib/space/gl/milky.ts`, `gl/baked.ts` and `galactic.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | The Milky Way as a body one flies through: which part is measured and which is a guess; working out once what never changes |
 | 123 | `web/src/lib/space/gl/web.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Glow, hollows and the hatched veil of the unknown |
+| 130 | `src/starsearch/mapdata/startiles.py` and `tests/test_startiles.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [star-tiles.md](../data/sources/star-tiles.md) | | An octree: cutting space into cubes that each keep their brightest, so that two million stars load only where they can be seen; matching two lists by moving stars to the same date |
+| 131 | `src/starsearch/mapdata/voids.py` and `tests/test_voids.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [voids.md](../data/sources/voids.md) | | Checking a published list against data of our own, and leaving out what fails; putting old distances on today's scale |
+| 132 | `src/starsearch/data/gaiajobs.py`, `src/starsearch/data/gaiastars.py` | PLUMBING | 2026-12-26 | Their headers | | Asking a busy archive for millions of rows, in slices that are cut in two when they take too long |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -270,6 +273,9 @@ above.
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-26** `startiles.py`, `voids.py` and their tests, new: SUPPORTING (they decide which stars
+  and voids a visitor sees). `gaiajobs.py` and `gaiastars.py`, new: PLUMBING (they ask and keep
+  answers, and change none). Proposed; Wasim to confirm or raise.
 - **2026-12-25** `web/src/lib/space/feeding.ts` and its test, new: SUPPORTING (they decide what a feeding
   black hole looks like). No CORE code. Proposed by the worker; Wasim to confirm or raise.
 - **2026-12-26** The new page: `components/space/` (`Face`, `Card`, `Rail`, `Readings`, `Voyage`, `aura`, `depth`,

@@ -33,6 +33,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
+from astropy import units as u
+from astropy.coordinates import SkyCoord
+from astropy.time import Time
+from scipy.spatial import cKDTree
 
 from starsearch.data import gaiastars, vizier
 from starsearch.mapdata.build import keeper
@@ -52,6 +56,8 @@ LOG_NEAR, LOG_FAR = 1.0, 5.0
 LOG_COOL, LOG_HOT = np.log10(2000.0), np.log10(50000.0)
 STAR = np.dtype([("l", "<u2"), ("b", "<u2"), ("d", "<u2"), ("m", "u1"), ("t", "u1")])
 IDENTITY = np.dtype([("id", "<u8"), ("g", "<u2"), ("err", "u1"), ("flags", "u1")])
+#: When our own list's places are for, and Gaia's; and how far apart a match may be ("").
+OWN_YEAR, GAIA_YEAR, WIDEST = 2000.0, 2016.0, 30.0
 HEAT_GUESSED, HAS_PLANET, MAYBE_TWO = 1, 2, 4
 #: G - V from the colour BP - RP, and the colours it holds for (Gaia DR3 documentation,
 #: tables 5.9 and 5.10; Riello and others 2021). It scatters by 0.03 magnitudes.
@@ -194,34 +200,39 @@ def already_shown(stars: Stars, folder: Path) -> np.ndarray:
     """True for the stars the map has in its own list, which has names and cards for them.
 
     They are matched by place and brightness, because their numbers change from one Gaia
-    release to the next and the brightest have none. A near star moves: up to 10 seconds of
-    arc a year, and the two lists are 16 years apart, so near ones may lie farther off."""
+    release to the next and the brightest have none. Our list says where a star stood in 2000
+    and how it moves, so each is first carried on to 2016, the year of Gaia's places. For a
+    pair, our list may hold the two as one light: then its brightness fits neither, both stay,
+    and a star of the pair is drawn beside our dot, where it belongs."""
 
     def column(name: str) -> np.ndarray:
         return np.fromfile(folder / f"{name}.bin", "<f4").astype(float)
 
-    from scipy.spatial import cKDTree
-
-    own_l, own_b, own_v = column("glon_deg"), column("glat_deg"), column("mag")
+    own_v = column("mag")
     own_ly = column("dist_pc") * LY_PER_PC
-    ok = np.isfinite(own_l + own_b + own_v)
-    own = np.flatnonzero(ok)
+    sky = SkyCoord(
+        column("ra_deg") * u.deg,
+        column("dec_deg") * u.deg,
+        pm_ra_cosdec=np.nan_to_num(column("pm_ra_mas_yr")) * u.mas / u.yr,
+        pm_dec=np.nan_to_num(column("pm_dec_mas_yr")) * u.mas / u.yr,
+        obstime=Time(OWN_YEAR, format="jyear"),
+    )
+    moved = sky.apply_space_motion(new_obstime=Time(GAIA_YEAR, format="jyear")).galactic
+    at, own_at = direction(stars.l, stars.b), direction(moved.l.deg, moved.b.deg)
     v = visual(stars.g, stars.colour)
     found = np.zeros(len(stars), bool)
-    sky = cKDTree(direction(stars.l, stars.b))
-    for i, close in zip(
-        own,
-        sky.query_ball_point(direction(own_l[own], own_b[own]), np.radians(200 / 3600)),
-        strict=True,
-    ):
+    for i, close in enumerate(cKDTree(at).query_ball_point(own_at, np.radians(WIDEST / 3600))):
         if not close:
             continue
         c = np.array(close)
-        off = apart(own_l[i], own_b[i], stars.l[c], stars.b[c]) * 3600
-        near = stars.ly[c] < 130
-        same = np.abs(v[c] - own_v[i]) < np.where(own_v[i] < 4, 1.5, 0.8)
-        like = ~np.isfinite(own_ly[i]) | (np.abs(stars.ly[c] / own_ly[i] - 1) < 0.15) | ~near
-        hit = same & like & (off < np.where(near, 200, 5))
+        off = np.degrees(np.linalg.norm(at[c] - own_at[i], axis=1)) * 3600
+        unlike = np.abs(v[c] - own_v[i])
+        same_place = np.abs(stars.ly[c] / own_ly[i] - 1) < 0.15  # False where ours is unknown
+        # The nearer in the sky, the less alike the light has to be; and a star that Gaia sees
+        # at the same distance may lie farther off, since old motions of near stars are rough.
+        hit = (off < 2) & (unlike < 1.0)
+        hit |= (off < 6) & (unlike < 0.5)
+        hit |= same_place & (unlike < 0.5)
         if hit.any():
             # why only the nearest: two stars of a pair are two stars, and only one is ours.
             found[c[hit][np.argmin(off[hit])]] = True
@@ -316,8 +327,6 @@ def nearby(keep) -> Stars:
         )[0],
         columns,
     )
-    from astropy import units as u
-    from astropy.coordinates import SkyCoord
 
     def number(name: str) -> np.ndarray:
         return np.array([float(r[name]) if r[name].strip() else np.nan for r in rows])
