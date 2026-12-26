@@ -294,10 +294,10 @@ export class Discs {
       });
   }
 
-  /** The most light that a galaxy no wider than `radius` can send from somewhere between `near` and `far` light years. The same sums as in the shader. */
-  private light(radius: number, near: number, far: number): number {
+  /** The most light that a galaxy can send that is drawn no wider than `radius` and is no nearer than `near` light years. The same sums as in the shader. */
+  private light(radius: number, near: number): number {
     const { reach, gain, pixelAngle, away, fade, dots } = this.shown!;
-    const wide = (radius * 1.3 * drawnWidth(far, away)) / (pixelAngle * near * 1.2);
+    const wide = (radius * 1.3) / (pixelAngle * near * 1.2);
     if (dots && wide < SPECK && near > DOTTED[1] * away) return 0;
     const spread = Math.min(1, wide);
     return gain * spread * spread * Math.min(1, Math.min(reach / near, 4) ** fade);
@@ -312,12 +312,13 @@ export class Discs {
   private offerLot<T>({ tree, at, radii, bright }: Arranged, finder: Finder<T>, eye: Vec3, away: number, make: (i: number) => T): void {
     finder.through(tree, (x, y, z, round, most) => {
       const far = Math.hypot(x, y, z);
-      return finder.meets(x, y, z, round, most * drawnWidth(far + round, away)) && this.light(most, Math.max(far - round, 1), far + round) >= SEEN;
+      const radius = most * drawnWidth(far + round, away);
+      return finder.meets(x, y, z, round, radius) && this.light(radius, Math.max(far - round, 1)) >= SEEN;
     }, (i) => {
       const [x, y, z] = [at[3 * i] - eye[0], at[3 * i + 1] - eye[1], at[3 * i + 2] - eye[2]];
       const far = Math.max(Math.hypot(x, y, z), 1);
       const radius = radii[i] * drawnWidth(far, away);
-      if (finder.meets(x, y, z, 0, radius) && this.light(radii[i], far, far) * bright[i] >= SEEN) finder.offer([at[3 * i], at[3 * i + 1], at[3 * i + 2]], radius, 0, () => make(i));
+      if (finder.meets(x, y, z, 0, radius) && this.light(radius, far) * bright[i] >= SEEN) finder.offer([at[3 * i], at[3 * i + 1], at[3 * i + 2]], radius, 0, () => make(i));
     });
   }
   /** Says that this picture has none. */
@@ -356,8 +357,9 @@ export class Discs {
     const may = (x: number, y: number, z: number, round: number, most: number): boolean => {
       const deep = x * ax + y * ay + z * az;
       const far = Math.sqrt(x * x + y * y + z * z);
-      const room = (round + most * ROOM * drawnWidth(far + round, away)) * slant;
-      return deep > -room && far * far - deep * deep <= ((deep > 0 ? deep * cone : 0) + room) ** 2 && this.light(most, Math.max(far - round, 1), far + round) >= LEAST;
+      const radius = most * drawnWidth(far + round, away);
+      const room = (round + radius * ROOM) * slant;
+      return deep > -room && far * far - deep * deep <= ((deep > 0 ? deep * cone : 0) + room) ** 2 && this.light(radius, Math.max(far - round, 1)) >= LEAST;
     };
     for (const { tree, line } of this.lots.values())
       walk(tree, v.look.eye, may, (from, to) => {

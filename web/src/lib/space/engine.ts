@@ -1742,7 +1742,7 @@ export class Universe {
         { exposure: lit.behind, dressed: web?.dressed(0, true, deep), left: (at: Vec3) => web?.left(at, this.crowdedAt(at), 0, deep) ?? 1 },
       ].filter((s) => s.exposure.gain > DARK);
       this.lit.cosmos = shots;
-      const ms = gone === 0 ? Infinity : Math.max(2, 0.1 * this.cost);
+      const ms = gone === 0 ? Infinity : Math.max(1, 0.05 * this.cost); // half of what the stars get: a galaxy at the edge of sight can wait for the next picture
       const late = galaxies.draw("galaxies", v, shots, [1, 0.86, 0.68], ms);
       this.lit.quasars = lit.quasars;
       if ((lit.quasars.gain > DARK && galaxies.draw("quasars", v, [{ exposure: lit.quasars }], [0.68, 0.78, 1], ms)) || late) this.moving = true;
