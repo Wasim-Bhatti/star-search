@@ -33,9 +33,9 @@ const FONT = "Satoshi, system-ui, sans-serif";
 
 function write(ink: CanvasRenderingContext2D, text: string, x: number, y: number, colour: string): void {
   // A dark edge keeps the words readable over a bright star or galaxy.
-  ink.lineWidth = 3.5;
+  ink.lineWidth = 5;
   ink.lineJoin = "round";
-  ink.strokeStyle = "rgba(6, 6, 8, 0.75)";
+  ink.strokeStyle = "rgba(6, 6, 8, 0.85)";
   ink.strokeText(text, x, y + 0.5);
   ink.fillStyle = colour;
   ink.fillText(text, x, y + 0.5);
