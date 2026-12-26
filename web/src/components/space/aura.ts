@@ -77,6 +77,7 @@ export function auraOf(t: Target, u: Universe, near: boolean): Rgb {
     case "nebula": return CLOUDS[u.cloud(t.index)?.kind ?? "hii"];
     case "deep": return t.layer === "globulars" ? OLD : t.layer === "clusters" ? YOUNG : GALAXIES[u.galaxyType(t.index)] ?? FAINT;
     case "pgc": return GALAXIES[u.outerFacts(t.pgc)?.kind ?? 0] ?? FAINT;
+    case "point": return t.layer === "quasars" ? FED : FAINT;
     case "mark": {
       const row = u.clusterRow(t.index);
       if (row !== null) return row.layer === "globulars" ? OLD : YOUNG;

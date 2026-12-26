@@ -47,9 +47,10 @@ describe("the deep field", () => {
     expect((Math.asin(info.ahead[2]) * 180) / Math.PI).toBeCloseTo(-54.4, 0);
   });
   it("knows how long light took", () => {
-    expect(lightTook(info, 0)).toBe(0);
-    expect(lightTook(info, 11.0751e9)).toBeCloseTo(7.9355e9, -8); // redshift 1, Planck 2018
-    expect(lightTook(info, 4e10)).toBeLessThan(13.8e9);
+    expect(lightTook(0)).toBe(0);
+    expect(lightTook(2.5e6) / 2.5e6).toBeCloseTo(1, 3);
+    // The table beside the photograph was worked out by Astropy.
+    info.tookLy.forEach((ly, i) => expect(Math.abs(lightTook(ly) - info.tookYears[i])).toBeLessThan(2e-3 * info.tookYears[i] + 1e5));
   });
   it("refuses a file that is not one", () => {
     for (const bad of [null, {}, { ...json, version: 2 }, { ...json, ahead: [1, 2] }, { ...json, count: "8" }, { ...json, light_took: {} }]) expect(() => parseField(bad)).toThrow();

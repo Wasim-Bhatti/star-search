@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { decodeCatalogue, parsePlanets, type Planet } from "../../lib/data";
 import { impression } from "../../lib/space/worlds";
 import { fromCode, toCode } from "./address";
-import { faceWords, galaxyCard, lightLeft, lightWords, planetCard, starCard, widthWords } from "./facts";
+import { faceWords, galaxyCard, lightLeft, lightWords, planetCard, pointCard, starCard, widthWords } from "./facts";
 
 const at = (p: string) => `public/data/map/${p}`;
 const names = ["glon_deg", "glat_deg", "dist_pc", "dist_class", "mag", "teff_k", "star_id"] as const;
@@ -69,6 +69,11 @@ describe("the words", () => {
     expect(said({ doubt: true })).toContain("Not every astronomer is sure");
     expect(said({ method: "Imaging" })).not.toContain("Without any air");
     expect(said({ method: "Imaging", warmSeen: true })).toContain("Its own glow shows that it is about -43 °C");
+  });
+  it("give the light of a far galaxy fewer years than the galaxy has light years, and the same near us", () => {
+    expect(galaxyCard("M", 3, 7e4, 2.5e6).lines[0]).toBe("It is about 2.5 million light years away, so we see it as it was about 2.5 million years ago.");
+    expect(pointCard(false, 2.7e9).lines[0]).toBe("It is about 2.7 billion light years away today. Its light set out about 2.5 billion years ago, when it was nearer: space has stretched since.");
+    expect(pointCard(true, 2.8e10).lines[0]).toMatch(/28 billion light years away today.*about 13 billion years ago/);
   });
   it("say who judged a galaxy's arms, and only what the program was sure of", () => {
     const sure = 83;

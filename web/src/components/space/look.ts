@@ -17,7 +17,7 @@ import { bodyNamed, bodyPlace, EARTH_RADIUS_LY, KM_PER_LY, orbitLy } from "../..
 import { orbitOf, warmthOf } from "../../lib/space/systems";
 import { LY_PER_AU } from "../../lib/space/planets";
 import { cloudCard } from "./cloudcard";
-import { bodyCard, fieldCard, galaxyCard, insideCard, planetCard, SCENE_WORDS, starCard, SUN_CARD, type Card, clusterCard, holeCard, sleeperCard } from "./facts";
+import { bodyCard, fieldCard, galaxyCard, insideCard, planetCard, pointCard, SCENE_WORDS, starCard, SUN_CARD, type Card, clusterCard, holeCard, sleeperCard } from "./facts";
 import type { Stop } from "./journeys";
 
 export type Ready = { readonly universe: Universe; readonly stars: Catalogue; readonly space: Space; readonly planets: Planets | null; readonly source: Source };
@@ -102,6 +102,7 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
     if (g === null) return { title: `PGC ${t.pgc}`, what: "Looking up where it is…", lines: [], honest: "" };
     return galaxyCard(`PGC ${t.pgc}`, g.kind, g.radiusLy, g.ly, u.faceOf(t));
   }
+  if (t.kind === "point") return pointCard(t.layer === "quasars", length(u.placeOf(t)));
   if (t.kind === "far") {
     const n = u.farNumbers(t);
     if (n === null) return { title: "A star that Gaia measured", what: "Looking up where it is…", lines: [], honest: "" };

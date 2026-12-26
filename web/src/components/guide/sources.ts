@@ -132,11 +132,15 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
   }
   if (t.kind === "pgc") {
     const g = u.outerFacts(t.pgc);
-    return g === null ? [] : shapeLines(g.radiusLy, g.kind, u.faceOf(t));
+    return g === null ? [] : [webLine(g.ly), ...shapeLines(g.radiusLy, g.kind, u.faceOf(t))];
   }
+  if (t.kind === "point") return [t.layer === "quasars" ? line("How far away", lightYears(length(u.placeOf(t))), `The Sloan Digital Sky Survey, ${STRETCHED}`, "sdss") : webLine(length(u.placeOf(t)))];
   if (t.kind === "scene" || t.kind === "own") return [];
   return deepLines(t, w, await newcomers());
 }
+const STRETCHED = "from how far its light has been stretched. We turned that into a distance with Planck's numbers for the universe";
+/** The three surveys behind the cosmic web. Our file does not keep which of them a galaxy came from. */
+const webLine = (ly: number): Cited => line("How far away", lightYears(ly), `One of three surveys (SDSS, DESI or 2MRS), ${STRETCHED}`, "sdss", "desi", "twomrs");
 /** Galaxies from this row on come from another list, and that list measured their width in another way. */
 let asked: Promise<DeepLayer["added"]> | null = null;
 const newcomers = (): Promise<DeepLayer["added"]> => (asked ??= loadDeepSky(fetchSource(DEEP_BASE)).then((d) => d.index.layers.get("galaxies")?.added).catch((e: unknown) => { asked = null; throw e; }));
