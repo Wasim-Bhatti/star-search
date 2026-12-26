@@ -7,9 +7,30 @@ import { decodeCatalogue, parsePlanets, type Planet } from "../../lib/data";
 import { impression } from "../../lib/space/worlds";
 import { NO_FACE } from "../../lib/space/models/faces";
 import { fromCode, toCode } from "./address";
-import { earthThen, faceWords, farGalaxyCard, farStarCard, type FarStar, galaxyCard, lightLeft, lightWords, planetCard, starCard, sunsOf, widthWords } from "./facts";
+import { parseQuasars } from "../../lib/space/quasarstories";
+import { earthThen, faceWords, famousQuasarCard, holeCard, farGalaxyCard, farStarCard, type FarStar, galaxyCard, lightLeft, lightWords, planetCard, starCard, sunsOf, widthWords } from "./facts";
 
 const FAR = { key: "r1", row: 0, ly: 2.7e9, quasar: false, mag: -22, kelvin: 5000, radiusLy: 5e4, kind: 3, guessed: { size: true, tilt: true, kind: true, colour: false, brightness: false }, rough: false, who: null } as const;
+describe("the card of a famous quasar", () => {
+  const quasars = parseQuasars(JSON.parse(readFileSync("public/data/space/famous-quasars.json", "utf8")));
+  const card = (name: string) => famousQuasarCard(quasars.find((q) => q.name === name)!, farGalaxyCard(name, { ...FAR, quasar: true, who: { list: "quaia", number: "1", by: "quaia", off: null, named: null } }, NO_FACE));
+  it("tells its story first and does not say that it has no name", () => {
+    expect(card("3C 273")).toMatchObject({ title: "3C 273", what: "The first quasar anyone understood." });
+    expect(card("3C 273").lines[0]).toMatch(/^It looks like a faint star/);
+    for (const { name } of quasars) expect(card(name).lines.join(" "), name).not.toMatch(/has no name/);
+  });
+  it("says how its black hole was weighed, and who doubts it", () => {
+    expect(card("3C 273").lines.join(" ")).toContain("weighs about 300 million times as much as the Sun");
+    expect(card("TON 618").lines.join(" ")).toContain("weighs perhaps 66 billion times");
+    expect(card("TON 618").honest).toMatch(/Nobody has measured its weight/);
+    expect(card("TON 618").honest).not.toMatch(/usual weight/);
+    expect(card("H1821+643").lines.join(" ")).toContain("between 1.6 billion and 32 billion times");
+    expect(card("OJ 287").lines.join(" ")).toContain("Those who see two black holes there");
+    expect(card("3C 48").honest).toMatch(/usual weight/);
+    const { hole } = quasars.find((q) => q.name === "J0529-4351")!;
+    expect(holeCard("J0529-4351", hole!.suns, null, 0, null, hole).honest).toMatch(/^Its weight is measured, from how fast the gas.*17 billion/);
+  });
+});
 const LONE: FarStar = { home: "m31", ly: 2.46e6, mag: -5, kelvin: 8000, depth: "disc", story: null };
 const at = (p: string) => `public/data/map/${p}`;
 const names = ["glon_deg", "glat_deg", "dist_pc", "dist_class", "mag", "teff_k", "star_id"] as const;

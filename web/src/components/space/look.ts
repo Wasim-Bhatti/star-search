@@ -18,7 +18,7 @@ import { bodyNamed, bodyPlace, EARTH_RADIUS_LY, KM_PER_LY, orbitLy } from "../..
 import { orbitOf, warmthOf } from "../../lib/space/systems";
 import { LY_PER_AU } from "../../lib/space/planets";
 import { cloudCard } from "./cloudcard";
-import { bodyCard, FAR_HOMES, farStarCard, fieldCard, galaxyCard, insideCard, planetCard, farGalaxyCard, SCENE_WORDS, starCard, SUN_CARD, type Card, clusterCard, holeCard, sleeperCard } from "./facts";
+import { bodyCard, FAR_HOMES, famousQuasarCard, farStarCard, fieldCard, galaxyCard, insideCard, planetCard, farGalaxyCard, SCENE_WORDS, starCard, SUN_CARD, type Card, clusterCard, holeCard, sleeperCard } from "./facts";
 import type { Stop } from "./journeys";
 
 export type Ready = { readonly universe: Universe; readonly stars: Catalogue; readonly space: Space; readonly planets: Planets | null; readonly source: Source };
@@ -74,7 +74,7 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
   const sleeper = u.sleeper(t);
   if (sleeper !== null) return sleeperCard(sleeper, near);
   const hole = near ? u.hole(t) : null;
-  if (hole !== null) return holeCard(hole.where, hole.suns, hole.source, hole.off, discHeat(hole));
+  if (hole !== null) return holeCard(hole.where, hole.suns, hole.source, hole.off, discHeat(hole), hole.told);
   const year = new Date().getFullYear();
   if (t.kind === "scene") return { title: SCENES3[t.id].name, what: SCENE_WORDS[t.id].what, lines: [], honest: SCENE_WORDS[t.id].honest };
   if (t.kind === "sun")
@@ -95,13 +95,18 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
     const name = u.nameOf(t) || deepNames?.[t.layer]?.[t.index] || "A galaxy";
     if (!u.has(t.layer)) return { title: name, what: "Looking up where it is…", lines: [], honest: "" };
     const ly = length(u.placeOf(t));
-    if (t.layer === "galaxies") return galaxyCard(name, u.galaxyType(t.index), u.galaxyRadius(t.index), ly, u.faceOf(t));
+    if (t.layer === "galaxies") {
+      const [card, famous] = [galaxyCard(name, u.galaxyType(t.index), u.galaxyRadius(t.index), ly, u.faceOf(t)), u.quasarOf(t)];
+      return famous === null ? card : famousQuasarCard(famous, card);
+    }
     return clusterCard(name, t.layer === "globulars", ly, u.clusterNumbers(t.layer, t.index));
   }
   if (t.kind === "listed") return { title: u.nameOf(t), what: u.lookUp(t) === null ? Object.hasOwn(FAR_HOMES, t.list) ? "This star is not on our map. In other galaxies we have only the brightest stars." : "This number is not on our map. We have galaxies whose distance somebody has measured, and not yet all of those." : "Looking up where it is…", lines: [], honest: "" };
   if (t.kind === "galaxy") {
     const g = u.galaxyFacts(t);
-    return g === null ? { title: u.nameOf(t), what: "Looking up where it is…", lines: [], honest: "" } : farGalaxyCard(u.nameOf(t), g, u.faceOf(t));
+    if (g === null) return { title: u.nameOf(t), what: "Looking up where it is…", lines: [], honest: "" };
+    const [card, famous] = [farGalaxyCard(u.nameOf(t), g, u.faceOf(t)), u.quasarOf(t)];
+    return famous === null ? card : famousQuasarCard(famous, card);
   }
   if (t.kind === "far" && t.in !== undefined) {
     const f = u.farStarFacts(t);

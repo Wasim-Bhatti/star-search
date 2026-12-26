@@ -18,16 +18,17 @@ import { doneNow, MISSIONS, sunToMoon } from "./missions";
 import { apartWords, around, nearest } from "./near";
 import { wonderAt } from "./wonders";
 import { withNicknames } from "./nicknames";
+import { byNumber, parseQuasars } from "../space/quasarstories";
 import { find, keysFor } from "../search";
 import { apart, nextQuestion, TOPICS } from "./quiz";
 import { CLOUD_AID, inSky, keyOf, SHINES, WORLD_AID } from "./subject";
 import { cityOf, clockAt, guessSpot, moonFace, parseZones, tonight, whereWords } from "./tonight";
 import type { Card } from "../../components/space/facts";
-import { abroadLines } from "../../components/guide/sources";
+import { abroadLines, quasarLines } from "../../components/guide/sources";
 import { parseNamed } from "../space/farnames";
 import { parseClouds } from "../space/models/clouds";
 import { BODIES } from "../space/worlds";
-import { abroadEntries, cloudEntries } from "./nicknames";
+import { abroadEntries, cloudEntries, quasarEntries } from "./nicknames";
 import { pairCard } from "./pairs";
 import { readJson, shippedWorld, sourceOf } from "./world.testing";
 
@@ -338,6 +339,33 @@ describe("famous stars of other galaxies in the search", () => {
   });
   it("are left out where the map has the place as a landmark", () => {
     expect(all.some((e) => w.space.index.landmarks.some((m) => m.name === e.label))).toBe(false);
+  });
+});
+
+describe("quasars with a name", () => {
+  const quasars = parseQuasars(readJson("space/famous-quasars.json"));
+  const all = quasarEntries(quasars);
+  it("are found by every name they go by, and lead to their number and their cube", () => {
+    for (const [question, name] of [["3c273", "3C 273"], ["PKS 1226+02", "3C 273"], ["ton 618", "TON 618"], ["double quasar", "Twin Quasar"]]) expect(find(all, question)[0]?.label, question).toBe(name);
+    expect(find(all, "3C 273")[0]).toMatchObject({ target: { kind: "listed", list: "quaia", number: "3700386905605055360", way: expect.stringMatching(/^q[0-7]+$/) }, note: "quasar: the first quasar anyone understood" });
+    expect(find(all, "blazar", 50).length).toBe(quasars.filter((q) => q.blazar).length);
+  });
+  it("can be asked for by the number of either picture of one that we see twice", () => {
+    const by = byNumber(quasars);
+    const twin = quasars.find((q) => q.name === "Twin Quasar")!;
+    expect(twin.listed).toHaveLength(2);
+    for (const l of twin.listed) expect(by.get(`${l.list} ${l.number}`)).toBe(twin);
+  });
+  it("never give a weight without saying how it was found", () => {
+    for (const q of quasars.filter((q) => q.hole !== null)) expect(quasarLines(q)[1].from, q.name).toMatch(/^(Measured from the gas|Worked out from its light)/);
+    expect(quasarLines(quasars.find((q) => q.name === "TON 618")!)[1].value).toBe("perhaps 66 billion Suns");
+    expect(quasarLines(null)).toEqual([]);
+  });
+  it("are refused when the file is not what it should be", () => {
+    const good = readJson("space/famous-quasars.json") as { quasars: object[] };
+    const one = good.quasars[0];
+    for (const broken of [{ ...one, name: 3 }, { ...one, source: ["javascript:alert(1)"] }, { ...one, listed: [] }, { ...one, listed: [{ list: "quaia", number: "1", way: "../x" }] }, { ...one, hole: { suns: 3e8, how: "guessed", source: "https://a.b", to: null, doubt: "", doubt_source: "" } }])
+      expect(() => parseQuasars({ ...good, quasars: [broken] }), JSON.stringify(broken).slice(0, 60)).toThrow();
   });
 });
 

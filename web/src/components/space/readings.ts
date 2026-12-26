@@ -63,10 +63,11 @@ export function readings(t: Target, u: Universe, stars: Catalogue, days: number,
   if (beside !== null || near) {
     const hole = beside ?? u.hole(t);
     if (hole === null) return [];
-    const guess = beside === null && u.hole(t)!.source === null;
+    const told = beside === null ? u.hole(t)!.told : null;
+    const guess = beside === null && u.hole(t)!.source === null && told?.how !== "measured";
     const km = 2 * holeRadiusLy(hole.suns) * KM_PER_LY;
     return [
-      { name: "Weight", value: `${about(hole.suns)} Suns`, sure: guess ? "guessed" : "measured", draw: { kind: "line", at: clamp(Math.log10(hole.suns) / 10.5), heat: false } },
+      { name: "Weight", value: `${about(hole.suns)} Suns`, sure: told?.how === "estimated" ? "worked out" : guess ? "guessed" : "measured", draw: { kind: "line", at: clamp(Math.log10(hole.suns) / 10.5), heat: false } },
       { name: "Width", value: km > 1.4e6 ? against(km / 1.392e6, "Sun", "Suns") : `${about(km)} km`, sure: guess ? "guessed" : "worked out", draw: { kind: "line", at: clamp(Math.log10(km) / 11), heat: false } },
       farOff(beside?.ly ?? length(hole.at)),
     ];

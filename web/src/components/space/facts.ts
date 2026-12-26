@@ -16,6 +16,7 @@ import { FAMOUS } from "../../lib/space/gl/discs";
 import type { RefId } from "../../lib/guide/cite";
 import type { GalaxyFacts } from "../../lib/space/galaxies";
 import { lightTook, type FieldInfo } from "../../lib/space/field";
+import type { FamousQuasar, HoleWeight } from "../../lib/space/quasarstories";
 import type { Interior } from "../../lib/space/interiors";
 import { NO_FACE, type Face } from "../../lib/space/models/faces";
 import { holeRadiusLy } from "../../lib/space/models/recipe";
@@ -213,6 +214,14 @@ export function farStarCard(s: FarStar, year: number): Card {
   };
 }
 
+/** A quasar that people know by name: the card of its kind, with its own story on top. */
+export function famousQuasarCard(q: FamousQuasar, card: Card): Card {
+  const plain = card.lines.filter((l) => !l.startsWith("It has no name"));
+  const suns = q.hole === null ? [] : [`Its black hole weighs ${q.hole.to !== null ? `between ${formatLy(q.hole.suns)} and ${formatLy(q.hole.to)}` : `${q.hole.how === "measured" ? "about" : "perhaps"} ${formatLy(q.hole.suns)}`} times as much as the Sun.${q.hole.doubt === "" ? "" : ` ${q.hole.doubt}`}`];
+  const jet = q.blazar ? ["It is a blazar: a quasar with a beam that points almost straight at us."] : [];
+  return { title: q.name, what: `${q.what}.`, lines: [q.story, ...jet, ...suns, ...plain], honest: q.hole === null ? card.honest : card.honest.replace(", and the black hole has a usual weight", "").replace(" The galaxy around it", ` ${HOW_WEIGHED[q.hole.how]} The galaxy around it`) };
+}
+
 /** A galaxy or quasar without a name. What nobody measured is drawn like that of a galaxy as bright and of the same colour, and the card says which parts those are. */
 export function farGalaxyCard(name: string, g: GalaxyFacts, face: Face): Card {
   const lines = [
@@ -303,7 +312,12 @@ export function sleeperCard(s: Sleeper, near: boolean): Card {
 }
 
 /** A black hole in the middle of a galaxy. `source` says who weighed it; without one its weight is a guess from the galaxy's size. `hot` is the heat of its disc in kelvins (`discKelvin`), null where it has no thin disc. */
-export function holeCard(where: string, suns: number, source: string | null, off = 0, hot: number | null = null): Card {
+const HOW_WEIGHED = {
+  measured: "Its weight is measured, from how fast the gas near it moves and how far out that gas is.",
+  estimated: "Nobody has measured its weight. It is worked out from its light by a rule of thumb, and could be a few times more or less.",
+} as const;
+export function holeCard(where: string, suns: number, source: string | null, off = 0, hot: number | null = null, told: HoleWeight | null = null): Card {
+  const known = source !== null || told?.how === "measured";
   const wide = 2 * holeRadiusLy(suns);
   const au = wide / LY_PER_AU;
   // Neptune's orbit is 60 times as wide as the distance from the Earth to the Sun, and the Sun is 1.39 million km across.
@@ -312,14 +326,16 @@ export function holeCard(where: string, suns: number, source: string | null, off
     title: `The black hole in ${where}`,
     what: "Its pull is so strong that light cannot get out.",
     lines: [
-      `It weighs ${source === null ? "perhaps" : "about"} ${formatLy(Number(suns.toPrecision(2)))} times as much as the Sun.`,
-      `Its edge is ${source === null ? "perhaps" : "about"} ${across}.`,
+      told !== null && told.to !== null
+        ? `It weighs between ${formatLy(told.suns)} and ${formatLy(told.to)} times as much as the Sun. Nobody knows it better yet.`
+        : `It weighs ${known ? "about" : "perhaps"} ${formatLy(Number(suns.toPrecision(2)))} times as much as the Sun.`,
+      `Its edge is ${known ? "about" : "perhaps"} ${across}.`,
       "The dark middle looks 2.6 times as wide as the hole itself, because the hole bends the light that passes it.",
       hot === null
         ? "The glow is hot gas falling in. The side that comes towards you looks brighter."
         : `Gas circles it in a disc before it falls in, at perhaps ${about(hot - 273.15)} °C where it is hottest. That is far hotter than the Sun, so it glows ${hot > 25_000 ? "blue" : "white"}.`,
     ],
-    honest: `${source === null ? "We have no measured weight for this one. We judge it from the size of its galaxy, and it could be ten times more or less." : `Its weight is measured (${source})${off === 0 ? "" : off > 0.5 ? `, and could be ${about(1 + off)} times more or less` : `, to about ${about(off * 100)}%`}.`} The path of the light round it is worked out with Einstein's law for a hole that does not spin. The gas and the stars behind it are drawn.${hot === null ? "" : " The colour of the disc follows from its heat, and that from the weight of the hole and how fast it eats. Nobody has measured how fast, so we take a usual amount."}`,
+    honest: `${told !== null ? `${HOW_WEIGHED[told.how]}${told.doubt === "" ? "" : ` ${told.doubt}`}` : source === null ? "We have no measured weight for this one. We judge it from the size of its galaxy, and it could be ten times more or less." : `Its weight is measured (${source})${off === 0 ? "" : off > 0.5 ? `, and could be ${about(1 + off)} times more or less` : `, to about ${about(off * 100)}%`}.`} The path of the light round it is worked out with Einstein's law for a hole that does not spin. The gas and the stars behind it are drawn.${hot === null ? "" : " The colour of the disc follows from its heat, and that from the weight of the hole and how fast it eats. Nobody has measured how fast, so we take a usual amount."}`,
   };
 }
 

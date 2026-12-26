@@ -15,6 +15,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { DATA_BASE, fetchSource, loadCatalogue, loadPlanets, plainMessage } from "../../lib/data";
 import { DEEP_BASE, loadDeepSky, type DeepSky } from "../../lib/deep";
 import { somebodyStays } from "../../lib/space/stay";
+import { byNumber, loadQuasars } from "../../lib/space/quasarstories";
 import { loadStories, type Stories } from "../../lib/space/stories";
 import { Universe, type Report } from "../../lib/space/engine";
 import { loadField } from "../../lib/space/field";
@@ -95,6 +96,7 @@ export function SpaceApp() {
       askWorlds();
       if (measuring) import("../../lib/space/measure").then((m) => live && m.offerMeasuring(u, canvas.current!), (e: unknown) => console.warn("The measuring page did not load", e));
       import("../guide").then(async (g) => { await g.ready(); if (live) setGuide(() => g); }, (e: unknown) => console.warn("The guide did not load", e)); // the cards work without it
+      loadQuasars(fetchSource(SPACE_BASE)).then((q) => { if (live) { u.quasars = byNumber(q); u.wake(); } }, (e: unknown) => console.warn("The quasars have no names now", e));
       loadStories(fetchSource(SPACE_BASE)).then((s) => { if (live) setStories(s); }, () => undefined); // the cards work without them
       u.picture.then(() => stars.text()).then((t) => { if (live) { u.setText(t); setNames(t); } }, () => undefined);
       u.stays.then(() => loadDeepSky(fetchSource(DEEP_BASE))).then(async (d) => { const n = await d.names(); if (live) { u.deepNames = n; setDeep(d); setDeepNames(n); } }, () => undefined);

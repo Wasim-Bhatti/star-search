@@ -16,7 +16,7 @@ import { fetchSource } from "../../lib/data";
 import type { DeepSky } from "../../lib/deep";
 import { formatLy } from "../../lib/render";
 import { length } from "../../lib/space/frame";
-import { loadAbroad, loadCloudEntries, withNicknames } from "../../lib/guide/nicknames";
+import { loadAbroad, loadCloudEntries, loadQuasarEntries, withNicknames } from "../../lib/guide/nicknames";
 import { PAIR_COLUMNS, pairCard } from "../../lib/guide/pairs";
 import { buildEntries, hostEntries, voidEntries, keysFor, type Entry } from "../../lib/search";
 import type { Stories } from "../../lib/space/stories";
@@ -136,7 +136,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
     const entries = [sun, ...worlds, ...await buildEntries(ready.stars, deep, ready.planets, true), ...holes, ...wholes, ...hostEntries(ready.universe.hosts), ...voidEntries(ready.universe.voids)];
     if (guide === null) return entries;
     const space = fetchSource(SPACE_BASE);
-    const more = await Promise.all([loadCloudEntries(space), loadAbroad(space, landmarks)].map((list) => list.catch(() => []))); // the rest can be found without them
+    const more = await Promise.all([loadCloudEntries(space), loadAbroad(space, landmarks), loadQuasarEntries(space)].map((list) => list.catch(() => []))); // the rest can be found without them
     const all = [...entries, ...more.flat()];
     return guide.knownThings(guide.guideSource).then((known) => withNicknames(all, known, { stars: ready.stars, deepNames }), () => all);
   }, [ready, deep, deepNames, guide]);

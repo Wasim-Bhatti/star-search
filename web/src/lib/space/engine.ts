@@ -45,6 +45,7 @@ import { evenTime } from "./moons";
 import type { drawMeal } from "./feeding";
 import type { FarFacts, FarStar, FarStars } from "./farstars";
 import type { Named } from "./farnames";
+import type { FamousQuasar, HoleWeight } from "./quasarstories";
 import type { Adapted, Galactic } from "./galactic";
 import type { Galaxies, GalaxyFacts } from "./galaxies";
 import type { Listed } from "./galaxytiles";
@@ -578,6 +579,13 @@ export class Universe {
   galaxyFacts(t: Target): GalaxyFacts | null {
     return t.kind === "galaxy" ? (this.galaxies?.facts(t) ?? null) : null;
   }
+  /** The quasars that people know by name, by survey and number (quasarstories.ts). The page brings them after the first picture. */
+  quasars: ReadonlyMap<string, FamousQuasar> = new Map();
+  quasarOf(t: Target): FamousQuasar | null {
+    if (t.kind === "deep") return t.layer === "galaxies" ? (this.quasars.get(this.deepNames?.galaxies?.[t.index]?.toLowerCase() ?? "") ?? null) : null;
+    const who = this.galaxyFacts(t)?.who;
+    return who == null ? null : (this.quasars.get(`${who.list} ${who.number}`) ?? null);
+  }
   /** Its number in a survey, for a link; null before that is here. */
   listed(t: Target): Listed | null {
     return t.kind === "galaxy" ? (this.galaxies?.listed(t) ?? null) : t.kind === "far" && elsewhere(t) ? (this.strangers?.listed(t) ?? null) : null;
@@ -816,7 +824,7 @@ export class Universe {
     return this.layers.has(layer);
   }
   /** What a thing beyond the stars has in its middle, if that is a black hole we can defend. */
-  hole(t: Target): (Hole & { readonly source: string | null; readonly where: string; readonly off?: number }) | null {
+  hole(t: Target): (Hole & { readonly source: string | null; readonly where: string; readonly off?: number; /** How a famous quasar was weighed. */ readonly told?: HoleWeight | null }) | null {
     const s = this.sleeper(t);
     if (s !== null) return { at: s.at, suns: s.suns, fed: s.feeds === null ? 0 : 1, wide: s.feeds !== null, axis: this.sleeperAxis(s), seed: chance(s.name, 1), source: s.feeds?.weighed ?? "Gaia DR4", where: s.name };
     if (t.kind === "mark" && t.index === 0) {
@@ -831,10 +839,11 @@ export class Universe {
     const facts = this.galaxyFacts(t);
     const quasar = facts?.quasar ?? false;
     if (facts?.guessed.kind && !quasar) return null; // what is drawn there is a guess, and a hole in a guess would be one too many
-    const suns = listed?.suns ?? (quasar ? 5e8 : model.recipe.holeSuns);
+    const told = this.quasarOf(t);
+    const suns = told?.hole?.suns ?? listed?.suns ?? (quasar ? 5e8 : model.recipe.holeSuns);
     if (suns === 0) return null;
-    const where = known || this.deepNames?.galaxies?.[model.index] || "this galaxy";
-    return { where: / (Galaxy|Cloud)$/.test(where) ? `the ${where}` : where, at: model.at, suns, fed: quasar ? 1 : model.recipe.fed, axis: model.axis, seed: model.seed, source: listed?.by ?? WEIGHED[known]?.source ?? null, off: listed?.off };
+    const where = told?.name || known || this.deepNames?.galaxies?.[model.index] || "this galaxy";
+    return { where: / (Galaxy|Cloud)$/.test(where) ? `the ${where}` : where, at: model.at, suns, fed: quasar || told !== null ? 1 : model.recipe.fed, axis: model.axis, seed: model.seed, source: told?.hole ? null : (listed?.by ?? WEIGHED[known]?.source ?? null), off: listed?.off, told: told?.hole ?? null };
   }
   /** The black hole that a landmark is, if it is one with a star beside it: asleep, or feeding on that star. */
   sleeper(t: Target): Sleeper | null {
@@ -2378,10 +2387,10 @@ export class Universe {
       case "planet":
       case "world": return this.systemOf(t)?.planets[t.index].name ?? "";
       case "mark": return this.space.index.landmarks[t.index].name;
-      case "deep": return (t.layer === "galaxies" ? this.famous(t.index) : null) ?? this.deepNames?.[t.layer]?.[t.index] ?? "";
+      case "deep": return this.quasarOf(t)?.name ?? (t.layer === "galaxies" ? this.famous(t.index) : null) ?? this.deepNames?.[t.layer]?.[t.index] ?? "";
       case "galaxy": {
         const who = this.galaxyFacts(t)?.who;
-        return who?.list === "pgc" ? `PGC ${who.number}` : t.key.startsWith("q") ? "A quasar" : "A galaxy";
+        return this.quasarOf(t)?.name ?? (who?.list === "pgc" ? `PGC ${who.number}` : t.key.startsWith("q") ? "A quasar" : "A galaxy");
       }
       case "listed": return (FAR_GALAXIES as readonly string[]).includes(t.list) ? `Gaia DR4 ${t.number}` : `${t.list.toUpperCase()} ${t.number}`;
       case "nebula": return this.cloud(t.index)?.name ?? "";

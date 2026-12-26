@@ -15,6 +15,7 @@ import { formatLy } from "../../lib/render";
 import { earthThen, FAR_HOMES, sunsOf } from "../space/facts";
 import { lightTook } from "../../lib/space/field";
 import type { FarFacts } from "../../lib/space/farstars";
+import type { FamousQuasar } from "../../lib/space/quasarstories";
 import type { GalaxyFacts } from "../../lib/space/galaxies";
 import type { Target } from "../../lib/space/engine";
 import { length } from "../../lib/space/frame";
@@ -141,16 +142,16 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
   }
   if (t.kind === "galaxy") {
     const g = u.galaxyFacts(t);
-    return g === null || g.who === null ? [] : [surveyLine(g.ly, g.who), ...lightLine(g), ...thenLine(g.ly), ...(g.quasar ? [] : shapeLines(g.guessed.size ? null : g.radiusLy, g.guessed.kind ? 0 : g.kind, u.faceOf(t)))];
+    return g === null || g.who === null ? [] : [...quasarLines(u.quasarOf(t)), surveyLine(g.ly, g.who), ...lightLine(g), ...thenLine(g.ly), ...(g.quasar ? [] : shapeLines(g.guessed.size ? null : g.radiusLy, g.guessed.kind ? 0 : g.kind, u.faceOf(t)))];
   }
   if (t.kind === "scene" || t.kind === "own" || t.kind === "listed") return [];
-  return deepLines(t, w, await newcomers());
+  return [...quasarLines(u.quasarOf(t)), ...deepLines(t, w, await newcomers())];
 }
 const STRETCHED = "from how far its light has been stretched. We turned that into a distance with Planck's numbers for the universe";
 /** A star of another galaxy. Its story rests on a paper of its own, and its distance most often on that of its galaxy. */
 export function abroadLines(f: FarFacts): Cited[] {
-  const papers = f.story?.sources.flatMap((url) => paperAt(url) ?? []) ?? [];
-  const told = papers.map((id) => `${REFS[id].authors.replace(/, et al\.$/, " and others")} ${REFS[id].year}`).join("; ");
+  const papers = papersAt(...(f.story?.sources ?? []));
+  const told = byName(papers);
   const gaia = f.gaia === null ? "Gaia DR4" : `Gaia DR4 ${f.gaia}`;
   return [
     ...(f.story === null ? [] : [line("Its story", f.story.what, told, ...papers)]),
@@ -164,6 +165,19 @@ export function abroadLines(f: FarFacts): Cited[] {
       ? line("Surface", `about ${about(f.kelvin, 2)} K`, `From the lines in its spectrum: ${told}`, ...papers)
       : line("Surface", `about ${about(f.kelvin, 2)} K`, `Worked out by us from its colour in ${gaia}. Dust can make it look cooler than it is`, "farStars")]),
     ...thenLine(f.ly),
+  ];
+}
+const papersAt = (...urls: readonly string[]): RefId[] => [...new Set(urls.flatMap((url) => paperAt(url) ?? []))];
+const byName = (papers: readonly RefId[]): string => papers.map((id) => `${REFS[id].authors.replace(/, et al\.$/, " and others")} ${REFS[id].year}`).join("; ");
+/** What people tell about a famous quasar, and what its black hole weighs. */
+export function quasarLines(q: FamousQuasar | null): Cited[] {
+  if (q === null) return [];
+  const told = papersAt(...q.sources);
+  const h = q.hole;
+  const weighed = h === null ? [] : papersAt(h.source, h.doubtSource);
+  return [
+    line("Its story", q.what, byName(told), ...told),
+    ...(h === null ? [] : [line("The black hole in its middle", h.to === null ? `${h.how === "measured" ? "about" : "perhaps"} ${about(h.suns)} Suns` : `between ${about(h.suns)} and ${about(h.to)} Suns`, `${h.how === "measured" ? "Measured from the gas that moves near it" : "Worked out from its light, by a rule of thumb"}: ${byName(weighed)}`, ...weighed)]),
   ];
 }
 /** The surveys that measured the far galaxies, by their short names in our files. */
