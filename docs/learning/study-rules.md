@@ -116,7 +116,8 @@ that believes something has been reviewed asks him to fill it in.
   ("Let it be written ahead - but remember, mark the core things I have to review by
   myself at a later date"). CORE code may be written ahead of his review on the
   `phase-2` branch, each change still small and with its walkthrough. **No CORE code is
-  merged to `main` until he has reviewed it.** The earlier limit of two changes or 300
+  merged to `main` until he has reviewed it.** (C1 to C13 went there at his request on
+  2026-12-26 and still await his review.) The earlier limit of two changes or 300
   lines awaiting review no longer applies.
 - **Marked for review.** Every CORE change that he has not yet reviewed is a row in
   `docs/learning/LEARNING_MAP.md` with a "written" date and an empty "reviewed" column,

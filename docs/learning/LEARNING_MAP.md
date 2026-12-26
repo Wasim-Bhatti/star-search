@@ -17,15 +17,16 @@ Created 2026-12-13.
   Since 2026-12-13 (Wasim: "Let it be written ahead - but remember, mark the core things
   I have to review by myself at a later date") CORE code may be written ahead of review
   on `phase-2`, with no limit on the queue, but **none of it merges to `main` until he
-  has reviewed it**. The count below is kept current by every change that adds CORE code.
+  has reviewed it**. (C1 to C13 went to `main` on 2026-12-26 at his request, before his
+  review. They stay in the queue.) The count below is kept current by every change that adds CORE code.
 
-## Waiting for Wasim's review on 2026-12-23
+## Waiting for Wasim's review on 2026-12-26
 
-**CORE: 6 changes, 140 lines of CORE code** (C4, C5 and C6 added 2026-12-23; lines of code in the
+**CORE: 13 changes, 487 lines of CORE code** (C4, C5 and C6 added 2026-12-23, C7 to C13 on 24 and 25 December; lines of code in the
 function bodies, not counting signatures, docstrings, comments or blank lines; 142 lines
 in `rolling_median.py`, 170 in `detrend.py`, 160 in `period.py` and 115 in
-`fingerprint.py` with their docstrings). These must be
-reviewed before any CORE code reaches `main`:
+`fingerprint.py` with their docstrings). They are on
+`main` since 2026-12-26 at his request, and still wait for his review:
 
 | Change | Function | Lines of code | Walkthrough |
 | --- | --- | --- | --- |

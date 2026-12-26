@@ -39,6 +39,8 @@ His decisions in force for Star Search, in his words where he gave them. Every d
 - 2026-12-13. Agents write all of the code, including the algorithms. The code he must study is marked.
 - 2026-12-14. On CORE code written before he has reviewed it: "Let it be written ahead - but remember, mark the core things I have to review by myself at a later date"
   So: CORE code may be written ahead on `phase-2`. None is merged to `main` until he has reviewed it. Only he fills the "reviewed by Wasim" column.
+- 2026-12-26. On what was waiting on `phase-2`, after trying the preview: "I love the preview. I want you to merge the PRs and push it to main."
+  So: everything written up to that day goes to `main`, with CORE C1 to C13 in it, before he has reviewed them. They stay in the review queue. He said nothing about later CORE code, so the rule above still holds for that.
 
 ## Pace and hosting
 
@@ -50,5 +52,5 @@ His decisions in force for Star Search, in his words where he gave them. Every d
 
 ## Waiting for him
 
-1. Review the CORE changes, C1 to C12: [`../learning/LEARNING_MAP.md`](../learning/LEARNING_MAP.md).
+1. Review the CORE changes, C1 to C13: [`../learning/LEARNING_MAP.md`](../learning/LEARNING_MAP.md).
 2. Try the preview on his own devices: [`../quality/release-checklist.md`](../quality/release-checklist.md).

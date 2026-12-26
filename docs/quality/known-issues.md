@@ -6,7 +6,7 @@ What is wrong, unfinished or unproven. Each has a plan or a named owner.
 
 | Issue | Effect | Plan |
 |---|---|---|
-| CORE C1 to C13 are unreviewed | Nothing built on them may reach `main` | Wasim's review |
+| CORE C1 to C13 are unreviewed | They are on `main` since 2026-12-26, at his request, and he has not studied them yet | Wasim's review |
 | 16% of our periods for steady stars differ from the published ones, and nobody has looked at which side is right | The page says so in "About the data" | Look at the 63 by hand |
 | Eclipsing pairs with two like dips come out at half their orbit (28% of the pairs we checked). Against TESS's own list of pairs, 67 of 112 match | Said on "How it works"; "How accurate is it?" calls it not good enough yet | More sectors, or the colour of each dip. Changes C4, which is CORE |
 | About eight companions of near stars have only an infrared brightness and are not on the map: GJ 10065 B, 11048, 11871 B, 11906 B, 12178 B, 12528 B, 12586, 11006 | Small gaps between 33 and 82 light years | A brightness in visible light from another list |

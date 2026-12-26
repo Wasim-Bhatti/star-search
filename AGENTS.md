@@ -18,7 +18,7 @@ Rules only this project has. The whole rule, with the templates, is `docs/learni
   - **PLUMBING:** everything else.
 - **An agent may raise a tier; only Wasim may lower one.** Every change is a dated line in `docs/learning/LEARNING_MAP.md`.
 - **CORE code:** at most about 150 lines a change; tests first, with a slow and obviously correct reference in the tests; a walkthrough in `docs/learning/walkthroughs/` with every change; time and space complexity in the docstring.
-- **CORE code may be written ahead on `phase-2`, and none is merged to `main` until Wasim has reviewed it.** Each unreviewed change is a row in `LEARNING_MAP.md`.
+- **CORE code may be written ahead on `phase-2`, and none is merged to `main` until Wasim has reviewed it.** Each unreviewed change is a row in `LEARNING_MAP.md`. C1 to C13 are the exception: he asked for them on `main` on 2026-12-26, and they still await his review.
 - **Never write in the "reviewed by Wasim" column.** Only he does.
 - **If Wasim says he wants to write a CORE piece himself, do not write it.** Explain, hint, write the tests, review what he wrote.
 - **Algorithms take and return plain Python or NumPy values.** No network or file access inside `algorithms/`.

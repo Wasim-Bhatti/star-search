@@ -20,8 +20,8 @@ On the Vercel preview (behind his Vercel login):
 - [ ] With "reduce motion" on, nothing moves.
 - [ ] With VoiceOver, the map and its controls are named.
 - [ ] In the browser's network panel, the response carries the headers in `web/vercel.json`.
-- [ ] CORE C1 to C12 reviewed, and the "reviewed by Wasim" column filled by him.
-- [ ] He approves the merge to `main`.
+- [ ] CORE C1 to C13 reviewed, and the "reviewed by Wasim" column filled by him.
+- [x] He approves the merge to `main`. 2026-12-26: "I want you to merge the PRs and push it to main."
 
 ## Putting a version in front of people
 
@@ -31,7 +31,7 @@ What went wrong on 2026-12-23: the work was pushed and called done, but the main
 2. With Wasim's word, push `phase-2`. Vercel builds it at the branch address, which only people signed in to his Vercel can open.
 3. Check the address itself, not the build log: `node web/scripts/smoke.mjs https://<branch address> --commit $(git rev-parse HEAD)`. It must say the version just pushed, draw the map, find Algol, load the outer universe and report no error. The branch address needs a "Protection Bypass for Automation" secret, made by Wasim in the project's settings and given as `VERCEL_BYPASS`; without it, open `/version.json` and the map while signed in.
 4. **Decide the address (Wasim).** Read from the project's settings on 2026-12-24: login protection is on for "all except custom domains". So the `vercel.app` address will probably go on asking visitors to sign in, even with a production release. Either add a domain of his own, or change the protection to previews only. The first keeps the setting as it is and is the safer one.
-5. **Release (Wasim's word needed):** in Vercel, open the checked deployment and choose "Promote to Production". Promoting a preview makes a **new build** from the same commit, so the build that goes live is not the one step 3 looked at. Nothing is merged to `main`, so the rule about CORE code stands.
+5. **Release (Wasim's word needed):** in Vercel, open the checked deployment and choose "Promote to Production". Promoting a preview makes a **new build** from the same commit, so the build that goes live is not the one step 3 looked at. A push to `main` also makes a production release by itself: Vercel did so for the first commit there, on 2026-12-13, and that build failed.
 6. Run step 3 against the public address, in a browser that is not signed in to Vercel. `--commit` must match.
 7. To go back: "Instant Rollback" to the last good production release, then step 6 again. The first release has nothing to go back to.
 
