@@ -49,6 +49,8 @@ checks. What the sky map needs from the data is in [MAP_DATA.md](MAP_DATA.md).
 | [nebulae.md](sources/nebulae.md) | Clouds of glowing gas, remnants of supernovas, dying stars (ten lists) | File ready since 2026-12-25; the model that draws them is being built |
 | [neighbours.md](sources/neighbours.md) | The small galaxies near us, and names for 7,600 others | In use since 2026-12-25 |
 | [feeding.md](sources/feeding.md) | Black holes that pull gas from a star, such as Cygnus X-1 | On the map since 2026-12-25 |
+| [star-tiles.md](sources/star-tiles.md) | Two million of Gaia's stars, cut into cubes of space | Files ready since 2026-12-26 |
+| [voids.md](sources/voids.md) | 809 voids between the galaxies | File ready since 2026-12-26 |
 | [next-catalogues.md](sources/next-catalogues.md) | Fifteen open catalogues and four that are locked or worth asking about | Survey of 2026-12-25, in the order to add them. Numbers 2 to 5 are in use |
 
 ## What the matching engine needs
