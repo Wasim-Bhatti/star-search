@@ -58,6 +58,7 @@ export function auraOf(t: Target, u: Universe, near: boolean): Rgb {
     case "sun": return starRgb(5772);
     case "body": return WORLDS[t.name] ?? FAINT;
     case "star": return legible(starRgb(u.starNumbers(t.row).kelvin));
+    case "far": return legible(starRgb(u.farNumbers(t)?.kelvin ?? 5772));
     case "planet": {
       const p = u.planetsOf(t.row)[t.index];
       return legible(impression(p.name, p.radiusEarth ?? 2, u.warmth(t.row, t.index)).style.colourB.map((c) => Math.round(255 * Math.min(1, c) ** (1 / 2.2))) as unknown as Rgb);

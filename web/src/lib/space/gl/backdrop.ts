@@ -24,7 +24,7 @@ void main() {
   vec3 c = textureLod(uSky, vec2(0.5 - l, 0.5 - b), max(lod, 0.0)).rgb;
   // The picture was stretched so that faint gas shows. This undoes most of that.
   float grey = dot(c, vec3(0.3, 0.55, 0.15));
-  c = mix(vec3(grey), c, 0.62);
+  c = mix(vec3(grey), c, 0.44);
   c = pow(max(c - 0.2, 0.0) * 1.25, vec3(2.5));
   o = vec4(c * uShare, 1.0);
 }`;

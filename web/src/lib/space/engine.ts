@@ -41,6 +41,7 @@ import { daysSince2000, LY_PER_AU, orbitPath, PLANET_NAMES } from "./planets";
 import { evenTime } from "./moons";
 import type { drawMeal } from "./feeding";
 import type { Galactic } from "./galactic";
+import type { About } from "./startiles";
 import type { Web } from "./gl/web";
 import type { Life } from "./living";
 import type { Cloud, Clouds } from "./models/clouds";
@@ -59,6 +60,8 @@ export type Target =
   | { readonly kind: "body"; readonly name: string }
   | { readonly kind: "star"; readonly row: number }
   | { readonly kind: "planet"; readonly row: number; readonly index: number }
+  /** A star of the tiles (startiles.ts): which cube, and which one in it. */
+  | { readonly kind: "far"; readonly key: string; readonly row: number }
   | { readonly kind: "deep"; readonly layer: NamedLayer3; readonly index: number }
   | { readonly kind: "mark"; readonly index: number }
   /** A cloud of glowing gas between the stars, by its place in nebulae.json. */
@@ -108,6 +111,8 @@ export type Report = {
   /** The day shown, in days since 2000; how many days pass a second; and whether it is simply now. */
   readonly clock: { readonly days: number; readonly rate: number; readonly live: boolean };
 };
+/** How many CSS pixels are covered at each side of the picture. */
+export type Sides = { readonly top: number; readonly right: number; readonly bottom: number; readonly left: number };
 /** What the space round the eye is like. */
 export type Around = {
   readonly scale: "system" | "stars" | "galaxies";
@@ -161,6 +166,13 @@ function looks3(b: Body): WorldLooks {
   looksOf.set(b.name, l);
   return l;
 }
+
+/** All the light of a star in Suns, from its absolute magnitude: hot and cool stars give much of theirs where eyes see nothing. A fit to the usual correction, within about a fifth from 3,300 to 30,000 kelvin (Reed 1998, JRASC 92, 36). */
+export const allLight = (mag: number, kelvin: number): number => {
+  const x = Math.log10(Math.max(3300, Math.min(50_000, kelvin))) - 4;
+  const unseen = -8.499 * x ** 4 + 13.421 * x ** 3 - 8.131 * x ** 2 - 3.901 * x - 0.438;
+  return 10 ** (-0.4 * (mag + unseen - 4.74));
+};
 
 /** One repeat of a living star takes this long on the screen, whatever it takes in the sky. */
 export const REPEAT_MS = 14_000;
@@ -230,7 +242,10 @@ export class Universe {
   private async bringGalaxy(): Promise<void> {
     if (this.source === null) return;
     const { Galactic } = await import("./galactic");
-    this.galactic = new Galactic(this.gl, this.bodies.noise, this.small, this.source, () => this.wake());
+    this.galactic = new Galactic(this.gl, this.bodies.noise, this.small, this.source, () => {
+      if (this.target.kind === "far" && !this.placed) this.go(this.target); // a link asked for a star before the list of cubes was here
+      this.wake();
+    });
     this.wake();
   }
   /** How crowded with galaxies space is, and its picture (crowding.ts, gl/web.ts). */
@@ -299,8 +314,6 @@ export class Universe {
   }
   /** How far the ball we look at is cut open, and how far it should be. */
   private open = { share: 0, want: 0, push: 0, last: 0 };
-  /** Moves the middle of the view out from under the card. */
-  private shift: readonly [number, number] = [0, 0];
   private width = 1;
   private height = 1;
   private pixel = 1;
@@ -521,11 +534,32 @@ export class Universe {
     };
   }
 
+  /** A star of the tiles: from its brightness and colour alone, so its size is a fair guess. Null until its cube is here. */
+  farNumbers(t: { readonly key: string; readonly row: number }): (StarNumbers & { readonly mag: number; readonly measured: boolean }) | null {
+    const tile = this.galactic?.tile(t.key) ?? null;
+    if (tile === null) return null;
+    const heat = tile.kelvin(t.row);
+    const [mag, kelvin] = [tile.mag(t.row), heat ?? 5500];
+    const lightSuns = allLight(mag, kelvin);
+    return { kelvin, lightSuns, radiusSuns: Math.sqrt(lightSuns) * (5772 / kelvin) ** 2, mag, measured: heat !== null };
+  }
+  /** What Gaia calls a star of the tiles and how sure its distance is; the page asks when it shows a card. */
+  async farAbout(t: { readonly key: string; readonly row: number }): Promise<About | null> {
+    const about = (await this.galactic?.about(t)) ?? null;
+    if (about !== null) this.farNames.set(`${t.key}/${t.row}`, `Gaia DR3 ${about.id}`);
+    this.labelled = 0;
+    this.wake();
+    return about;
+  }
+  /** False while we wait for the place of what was asked for. */
+  private placed = true;
+  private readonly farNames = new Map<string, string>();
   placeOf(t: Target): Vec3 {
     switch (t.kind) {
       case "sun": return [0, 0, 0];
       case "body": return bodyPlace(bodyNamed(t.name)!, this.even);
       case "star": return this.starPlace(t.row);
+      case "far": return this.galactic?.tile(t.key)?.place(t.row) ?? [0, 0, 0];
       case "planet": return this.planetPlace(t.row, t.index).at;
       case "deep": {
         const rows = this.layers.get(t.layer);
@@ -645,6 +679,7 @@ export class Universe {
     if (t.kind === "sun") return SUN_RADIUS_LY;
     if (t.kind === "body") return widestKm(bodyNamed(t.name)!) / KM_PER_LY;
     if (t.kind === "star") return this.lifeOf(t)?.radiusLy ?? this.starNumbers(t.row).radiusSuns * SUN_RADIUS_LY;
+    if (t.kind === "far") return (this.farNumbers(t)?.radiusSuns ?? 1) * SUN_RADIUS_LY;
     if (t.kind === "planet") return this.planetPlace(t.row, t.index).radiusLy;
     if (t.kind === "field" && this.field !== null) return fieldPlace(this.field.data, t.index, STRETCH).radius * 0.7;
     return 0;
@@ -673,7 +708,7 @@ export class Universe {
   }
   /** The least distance from which a thing of this radius fits across the screen: farther off on a phone held upright. */
   private fitting(radius: number): number {
-    return (radius * this.focal() * Math.max(1, this.height / Math.max(1, this.width))) / 0.88;
+    return (radius / Math.tan((this.pilot.fov * Math.PI) / 360) * Math.max(1, this.height / Math.max(1, this.width))) / 0.88;
   }
 
   private closePose(t: Target): Pose {
@@ -694,7 +729,7 @@ export class Universe {
     const plane = this.lifeOf(t)?.basis;
     // A pair is first shown from the Earth's side, where the stars hide each other as they do for us.
     if (plane) return { focus, dist: Math.max(this.radiusOf(t) * 3.7, this.fitting(this.radiusOf(t))), ...anglesFor(scaled(focus, -1), plane), basis: plane };
-    if (t.kind === "star" || t.kind === "sun") return { focus, dist: this.radiusOf(t) * 5, yaw: this.pilot?.pose.yaw ?? 2.6, pitch: 0.2, basis };
+    if (t.kind === "star" || t.kind === "sun" || t.kind === "far") return { focus, dist: this.radiusOf(t) * 5, yaw: this.pilot?.pose.yaw ?? 2.6, pitch: 0.2, basis };
     if (t.kind === "own") return { focus, dist: Math.max(length(focus) * 0.12, 1e-7), yaw: this.pilot?.pose.yaw ?? 2.6, pitch: 0.3, basis };
     // Things beyond the stars are shown from our side, so they look as they do from here.
     const back = anglesFor(scaled(focus, -1), GALAXY_UP);
@@ -730,6 +765,12 @@ export class Universe {
     this.anchor = null;
     this.open = { share: 0, want: 0, push: 0, last: 0 };
     this.pack(t);
+    this.placed = t.kind !== "far" || this.galactic?.tile(t.key) != null;
+    if (t.kind === "far" && !this.placed) {
+      // A link can point at a star whose cube nobody has fetched. `bringGalaxy` comes back here as well.
+      void this.galactic?.shelf?.bring(t.key).then((tile) => tile !== null && t.row < tile.node.count && sameTarget(this.target, t) && this.go(t));
+      return;
+    }
     if (t.kind === "nebula") this.bringClouds().catch((e: unknown) => console.warn(e));
     // why not yet: its place is in a file still on its way, and `bring` calls again when it is there.
     if (t.kind === "nebula" ? this.clouds !== null : t.kind !== "deep" || this.layers.has(t.layer)) this.pilot.fly(this.goalFor(t), performance.now());
@@ -936,17 +977,40 @@ export class Universe {
     this.wake();
   }
 
-  /** Says how many CSS pixels at the right a panel covers, so the view can keep its middle in what is left. */
+  /** Says how many CSS pixels at the right a panel covers, when nothing else lies over the picture. */
   covered(px: number): void {
-    this.panel = px;
+    this.setClear(px > 0 && this.width >= 900 ? { top: 0, right: px, bottom: 0, left: 0 } : null);
+  }
+  /** Says how many CSS pixels at each side are covered. What we look at then sits in the middle of the rest, and fits into it. */
+  setClear(sides: Sides | null): void {
+    this.sides = sides;
     this.centre();
+    if (this.calm) this.clear.now = this.clear.want;
     this.wake();
   }
-  private panel = 0;
-  private centre(): void {
-    if (this.panel > 0 && this.width >= 900) this.shift = [-this.panel / this.width, 0.04];
-    else this.shift = this.width < 700 ? [0, 0.2] : this.width < 1100 ? [0.12, 0.08] : [0.1, 0.04];
+  private sides: Sides | null = null;
+  /** Where the middle of the picture sits (from -1 to 1), and how much smaller everything is drawn to fit what is left: now, and where that is going. */
+  private readonly clear = { now: [0, 0, 1] as Vec3, want: [0, 0, 1] as Vec3 };
+  private get shift(): readonly [number, number] {
+    return [this.clear.now[0], this.clear.now[1]];
   }
+  private centre(): void {
+    const { width: W, height: H, sides: s } = this;
+    if (s === null) this.clear.want = W < 700 ? [0, 0.2, 1] : W < 1100 ? [0.12, 0.08, 1] : [0.1, 0.04, 1];
+    else {
+      // Things are shown to fit the shorter side of the screen, so only what is left of that has to be made up for.
+      const wide = Math.max(W - s.left - s.right, 0.3 * W) / Math.min(W, 1.15 * H);
+      const tall = Math.max(H - s.top - s.bottom, 0.3 * H) / Math.min(H, 1.15 * W);
+      this.clear.want = [(s.left - s.right) / W, (s.bottom - s.top) / H, Math.min(1, wide, tall)];
+    }
+  }
+  /** Leaves out the lines and all names but that of what we look at, so that the picture can speak. */
+  setQuiet(on: boolean): void {
+    this.quiet.want = on ? 1 : 0;
+    this.labelled = 0;
+    this.wake();
+  }
+  private readonly quiet = { share: 0, want: 0 };
 
   /** Zooms, towards what is at `x`, `y` on the screen when that is given. */
   zoom(factor: number, x: number | null = null, y: number | null = null): void {
@@ -1196,9 +1260,19 @@ export class Universe {
     const o = this.open;
     this.flash = Math.max(0, this.flash - gone * 1.6);
     if (this.pilot.travelling && this.pilot.warp > 0) this.flown += gone * (0.35 + 1.1 * this.pilot.warp);
-    const a = this.around;
-    const filling = a.share !== a.want;
-    a.share = a.want > a.share ? Math.min(1, a.share + gone / 0.8) : Math.max(0, a.share - gone / 0.8);
+    let filling = false;
+    for (const a of [this.around, this.quiet]) {
+      filling ||= a.share !== a.want;
+      a.share = a.want > a.share ? Math.min(1, a.share + gone / 0.8) : Math.max(0, a.share - gone / 0.8);
+    }
+    const c = this.clear;
+    if (c.now !== c.want) {
+      filling = true;
+      // The same share of the way that is left in each moment, however long pictures take.
+      const share = 1 - Math.exp(-gone * 7);
+      c.now = c.now.map((x, i) => x + (c.want[i] - x) * share) as unknown as Vec3;
+      if (c.now.every((x, i) => Math.abs(x - c.want[i]) < 5e-4)) c.now = c.want;
+    }
     if (o.share === o.want) return filling || this.flash > 0 || this.inkAlive;
     o.share = o.want > o.share ? Math.min(1, o.share + gone / 0.9) : Math.max(0, o.share - gone / 0.6);
     return true;
@@ -1217,6 +1291,7 @@ export class Universe {
   }
 
   resize(width: number, height: number): void {
+    const other = Math.max(1, width) !== this.width || Math.max(1, height) !== this.height;
     this.width = Math.max(1, width);
     this.height = Math.max(1, height);
     this.pixel = Math.min(devicePixelRatio || 1, 2) * this.sharpness.share;
@@ -1228,6 +1303,7 @@ export class Universe {
     this.ink.setTransform(sharp, 0, 0, sharp, 0, 0);
     this.finisher.resize(this.canvas.width, this.canvas.height);
     this.centre();
+    if (other) this.clear.now = this.clear.want; // a window that changes its size is no moment for a glide
     this.settledAt = performance.now();
     this.labelled = this.built = 0;
     this.wake();
@@ -1236,7 +1312,7 @@ export class Universe {
   // ---- drawing -----------------------------------------------------------------------------
 
   private focal(): number {
-    return 1 / Math.tan((this.pilot.fov * Math.PI) / 360);
+    return this.clear.now[2] / Math.tan((this.pilot.fov * Math.PI) / 360);
   }
 
   /** Draws one picture now. The loop calls this; so do the tests, which have no loop. */
@@ -1276,14 +1352,15 @@ export class Universe {
     const R = Math.max(reach, 12);
     const crowd = (size: number, power: number): number => Math.min(1, (size / R) ** power);
     // Beside a sunlit world, an eye or a camera sees few stars.
-    const travel = (1 + 1.5 * warp) * (this.closeUp() && this.target.kind !== "star" && this.target.kind !== "sun" ? 0.4 : 1);
+    const travel = (1 + 1.5 * warp) * (this.closeUp() && this.target.kind !== "star" && this.target.kind !== "sun" && this.target.kind !== "far" ? 0.4 : 1);
     const starGain = 1.7 * Math.min(1, (12 / R) ** 1.05) * crowd(1500, 1.5);
     const starlight = { reach: R, gain: pilot.standing ? 2.2 : starGain * travel, most: 11 };
     this.points.drawStars(v, starlight, this.hiddenRow());
-    if (eyeFar < 3e5) galactic?.drawStars(v, starlight, null);
+    if (eyeFar < 3e5) galactic?.drawStars(v, starlight, this.target.kind === "far" && this.closeUp() ? this.target : null);
     // Hot stars bright enough to be in our list are mostly near us, so from far off they would look
     // like a burst round the Sun. That is our choice of stars and not the sky, so they fade out first.
-    const hot = logStep(R, 400, 2500) * (1 - logStep(R, 9_000, 40_000));
+    // With the tiles here most of them are drawn already, each in its own colour.
+    const hot = (galactic?.shelf == null ? 1 : 0.35) * logStep(R, 400, 2500) * (1 - logStep(R, 9_000, 40_000));
     this.points.drawLayer("hot", v, { reach: R, gain: 0.0022 * hot, near: [30, 200], most: 2.4 }, [0.72, 0.84, 1]);
     const clusters = logStep(R, 150, 1500) * (1 - logStep(R, 14_000, 70_000));
     this.points.drawLayer("clusters", v, { reach: R, gain: 0.35 * clusters, most: 5 }, [0.75, 0.9, 1]);
@@ -1313,7 +1390,7 @@ export class Universe {
     const far = logStep(R, 1.2e8, 5e8);
     this.points.drawLayer("cosmos", v, { reach: R, gain: 0.0085 * far * crowd(1.6e9, 1.15), most: 2.6 }, [1, 0.86, 0.68], this.web?.dressed(this.around.share));
     // Nearer home the same galaxies are the far background of every view, as in any long exposure.
-    const behind = (1 - far) * Math.max(0.6 * abroad, logStep(R, 1.5e5, 2e6));
+    const behind = (1 - far) * Math.max(0.6 * abroad, logStep(R, 3e4, 3e5));
     if (behind > 0) this.points.drawLayer("cosmos", v, { reach: 2e8, gain: 0.012 * behind, near: [3 * R, 9 * R], most: 1.9 }, [1, 0.86, 0.68], this.web?.dressed(0, 2.6e8 + 2 * eyeFar));
     this.points.drawLayer("quasars", v, { reach: R, gain: 0.012 * logStep(R, 4e9, 3e10) * crowd(2.5e10, 0.8), most: 2.2 }, [0.68, 0.78, 1]);
 
@@ -1383,7 +1460,9 @@ export class Universe {
   }
 
   private drawLines(v: PointView, reach: number, eyeFar: number): void {
-    const solar = logStep(Math.max(reach, 1e-9), 3e-7, 6e-6) * (1 - logStep(Math.max(reach, 1e-9), 4e-3, 5e-2)) * (eyeFar < 0.5 ? 1 : 0);
+    const loud = 1 - this.quiet.share;
+    if (loud <= 0) return;
+    const solar = loud * logStep(Math.max(reach, 1e-9), 3e-7, 6e-6) * (1 - logStep(Math.max(reach, 1e-9), 4e-3, 5e-2)) * (eyeFar < 0.5 ? 1 : 0);
     if (solar > 0.01)
       for (const name of PLANET_NAMES) {
         if (!this.lines.has(name) || Math.abs(this.days - this.orbitsOf) > 3000) this.lines.set(name, orbitPath(name, this.days, 512), [0, 0, 0], LY_PER_AU, true);
@@ -1405,7 +1484,7 @@ export class Universe {
           });
           this.lines.set(id, ring, [0, 0, 0], where.orbit, true);
         }
-        const share = logStep(Math.max(reach, 1e-12), where.orbit * 0.08, where.orbit * 0.6) * (1 - logStep(Math.max(reach, 1e-12), where.orbit * 60, where.orbit * 900));
+        const share = loud * logStep(Math.max(reach, 1e-12), where.orbit * 0.08, where.orbit * 0.6) * (1 - logStep(Math.max(reach, 1e-12), where.orbit * 60, where.orbit * 900));
         this.lines.draw(id, { ...v, look: { ...v.look, eye: minus(v.look.eye, s) } }, [0.09 * share, 0.085 * share, 0.075 * share]);
       });
     }
@@ -1413,19 +1492,19 @@ export class Universe {
     if (s !== null && s.feeds === null) {
       const size = s.au * LY_PER_AU;
       if (!this.lines.has(s.name)) this.lines.set(s.name, Array.from({ length: 256 }, (_, k) => pathAt(s, (k / 128) * Math.PI)), [0, 0, 0], size, true);
-      const share = logStep(Math.max(reach, 1e-12), size * 0.08, size * 0.6) * (1 - logStep(Math.max(reach, 1e-12), size * 60, size * 900));
+      const share = loud * logStep(Math.max(reach, 1e-12), size * 0.08, size * 0.6) * (1 - logStep(Math.max(reach, 1e-12), size * 60, size * 900));
       this.lines.draw(s.name, { ...v, look: { ...v.look, eye: this.pilot.from(s.at) } }, [0.09 * share, 0.085 * share, 0.075 * share]);
     }
     // For the nearest stars, a flat disc with rings every 5 light years and a stalk from it to
     // each star: without something to stand on, the eye cannot tell near from high.
-    const floor = logStep(Math.max(reach, 1e-3), 3, 9) * (1 - logStep(Math.max(reach, 1e-3), 45, 110)) * (this.pilot.standing ? 0 : 1) * (eyeFar < 120 ? 1 : 0);
+    const floor = loud * logStep(Math.max(reach, 1e-3), 3, 9) * (1 - logStep(Math.max(reach, 1e-3), 45, 110)) * (this.pilot.standing ? 0 : 1) * (eyeFar < 120 ? 1 : 0);
     if (floor > 0.01) {
       if (!this.lines.has("floor")) this.makeFloor();
       this.lines.draw("floor", v, [0.030 * floor, 0.036 * floor, 0.046 * floor]);
       this.lines.draw("stalks", v, [0.055 * floor, 0.05 * floor, 0.036 * floor]);
     }
     if (this.figures) {
-      const share = 0.055 * (1 - logStep(Math.max(reach, 1), 900, 9000));
+      const share = loud * 0.055 * (1 - logStep(Math.max(reach, 1), 900, 9000));
       this.lines.draw("figures", v, [share * 0.72, share * 0.86, share]);
     }
   }
@@ -1504,6 +1583,10 @@ export class Universe {
         const { style } = impression(p.name, p.radiusEarth ?? 2, this.warmth(t.row, i));
         add(w.at, w.radiusLy, 1.2, (ball) => this.bodies.drawWorld(s, { ...ball, axes: basisFor(w.up) }, style, style.rings ? { rings: this.wear("rings") } : {}, unit(minus(at, w.at)), soft, 1, null));
       });
+    }
+    if (t.kind === "far") {
+      const numbers = this.farNumbers(t);
+      if (numbers !== null) star(this.placeOf(t), numbers, chance(`${t.key}${t.row}`, 3) * 30, false);
     }
     const beside = this.sleeper(t);
     if (beside?.feeds) this.bringMeal();
@@ -1629,7 +1712,7 @@ export class Universe {
     const { pilot, ink } = this;
     if (now - this.labelled > (this.rate === 0 ? 260 : 0)) { // names go along with worlds that move
       this.labelled = now;
-      this.labels = this.choose(look, f);
+      this.labels = this.choose(look, f).filter((l) => l.strong || this.quiet.want === 0);
     }
     if (now - this.built > 260) {
       this.built = now;
@@ -1820,6 +1903,7 @@ export class Universe {
       case "sun": return "Sun";
       case "body": return t.name;
       case "star": return this.properOf(t.row);
+      case "far": return this.farNames.get(`${t.key}/${t.row}`) ?? "A star that Gaia measured";
       case "planet": return this.planetsOf(t.row)[t.index].name;
       case "mark": return this.space.index.landmarks[t.index].name;
       case "deep": return (t.layer === "galaxies" ? this.famous(t.index) : null) ?? this.deepNames?.[t.layer]?.[t.index] ?? "";
@@ -1890,6 +1974,7 @@ export class Universe {
       const light = (this.power[i] * reach * reach) / (far * far);
       if (light > 0.01) offer(p, { kind: "star", row: i }, Math.min(8, 2 * Math.log10(1 + light * 10)));
     }
+    if (reach > 20 && reach < 6000) this.galactic?.offer(look, reach, (at, light, far) => offer(at, { kind: "far", ...far }, Math.min(7, 2 * Math.log10(1 + light * 10))));
     if (reach > 60) this.space.index.landmarks.forEach((m, i) => reach > m.ly * 0.04 && reach < m.ly * 30 && offer(m.at, { kind: "mark", index: i }, 5));
     if (this.clouds !== null && reach > 60 && reach < 4e4) this.clouds.list.forEach((c, i) => (i < this.clouds!.famous || reach > 600) && offer(c.at, { kind: "nebula", index: i }, i < this.clouds!.famous ? 5 : 0));
     const rows = this.layers.get("galaxies");
