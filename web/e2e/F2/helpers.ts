@@ -51,7 +51,7 @@ export async function fixtureStars() {
 
 /** Leaves only the stars on the map, for tests that measure where a single star was drawn. */
 export async function starsOnly(page: Page): Promise<void> {
-  await page.route("**/data/deep/deep.json", (r) => r.fulfill({ body: "{}", contentType: "application/json" }));
+  await page.route("**/data/deep/deep.json*", (r) => r.fulfill({ body: "{}", contentType: "application/json" }));
 }
 
 export async function openMap(page: Page, width: number, height: number, path = "/map"): Promise<void> {

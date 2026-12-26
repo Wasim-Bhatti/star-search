@@ -138,7 +138,7 @@ test("somebody who types before the page has loaded still gets an answer", async
 test("an answer in the search stays while more names arrive", async ({ page }) => {
   let release = (): void => undefined;
   const held = new Promise<void>((go) => (release = go));
-  await page.route("**/data/guide/papers.json", async (route) => { await held; await route.continue(); }); // the guide, and its nicknames, come late
+  await page.route("**/data/guide/papers.json*", async (route) => { await held; await route.continue(); }); // the guide, and its nicknames, come late
   await page.goto("/");
   await page.getByRole("combobox").fill("Algol");
   const first = page.getByRole("option").first();
@@ -147,7 +147,7 @@ test("an answer in the search stays while more names arrive", async ({ page }) =
     const list = document.querySelector(".answers__list")!;
     new MutationObserver(() => { if (list.children.length === 0) document.body.dataset.gone = "yes"; }).observe(list, { childList: true });
   });
-  const more = page.waitForResponse("**/data/guide/names.json");
+  const more = page.waitForResponse("**/data/guide/names.json*");
   release();
   await more;
   await expect(first).toContainText("Algol");

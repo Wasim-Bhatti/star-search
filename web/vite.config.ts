@@ -5,7 +5,9 @@
 // inline scripts and styles. `version.json` says which commit was built, so that after a push we
 // can see whether the address a visitor opens really shows the new version.
 import { execFileSync } from "node:child_process";
-import { resolve } from "node:path";
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
+import { join, resolve, sep } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
@@ -19,6 +21,28 @@ function commit(): string {
     return execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
   } catch {
     return "unknown"; // a copy of the files with no git history still builds
+  }
+}
+
+/** One fingerprint for each folder under public/data, from the names and contents of its files. See src/lib/data/stamp.ts. */
+export function dataStamps(files: Iterable<[name: string, bytes: Uint8Array]>): Record<string, string> {
+  const folders = new Map<string, string[]>();
+  for (const [name, bytes] of files) {
+    const folder = name.slice(0, Math.max(0, name.indexOf("/")));
+    if (!folder) continue; // a file on its own keeps being asked for
+    const lines = folders.get(folder) ?? folders.set(folder, []).get(folder)!;
+    lines.push(`${name} ${createHash("sha256").update(bytes).digest("hex")}`);
+  }
+  // why sorted: a disk may list the same files in another order
+  return Object.fromEntries([...folders].map(([folder, lines]) => [folder, createHash("sha256").update(lines.sort().join("\n")).digest("hex").slice(0, 12)]));
+}
+
+function* dataFiles(): Generator<[string, Uint8Array]> {
+  const data = join(root, "public", "data");
+  for (const f of readdirSync(data, { recursive: true, withFileTypes: true })) {
+    if (!f.isFile()) continue;
+    const path = join(f.parentPath, f.name);
+    yield [path.slice(data.length + 1).split(sep).join("/"), readFileSync(path)];
   }
 }
 
@@ -42,7 +66,9 @@ const bareShaders: Plugin = {
   },
 };
 
-export default defineConfig({
+export default defineConfig(({ command, isPreview }) => ({
+  // why only a build: in development the files may change under a running page
+  define: command === "build" && !isPreview && !process.env.VITEST ? { __DATA_STAMPS__: JSON.stringify(dataStamps(dataFiles())) } : {},
   plugins: [react(), tailwindcss(), version, bareShaders],
   build: {
     outDir: "dist",
@@ -61,4 +87,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

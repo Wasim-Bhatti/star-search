@@ -74,11 +74,11 @@ test("a star whose light does not repeat says there is nothing to compare", asyn
 
 test("if the list cannot be loaded, it says so and can be asked again", async ({ page }) => {
   await openMap(page, 1440, 900);
-  await page.route("**/data/map/matches.json", (r) => r.abort());
+  await page.route("**/data/map/matches.json*", (r) => r.abort());
   await open(page, "Algol");
   await page.getByRole("button", LIKE).click();
   await expect(page.locator(".star-panel__like")).toContainText("could not be loaded");
-  await page.unroute("**/data/map/matches.json");
+  await page.unroute("**/data/map/matches.json*");
   await page.getByRole("button", LIKE).click();
   await expect(page.locator(".alike__star")).toHaveCount(10);
 });

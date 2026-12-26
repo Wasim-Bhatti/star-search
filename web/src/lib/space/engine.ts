@@ -21,6 +21,7 @@
 import { formatLy } from "../render";
 import type { Catalogue, Planet, Planets, Source } from "../data";
 import { writeStarColour } from "../data/derive";
+import { stamped } from "../data/stamp";
 import { cross, anglesFor, basisFor, dot, GALAXY_UP, lookOf, plus, project, scaled, unit, type Basis, type Look, type Pose } from "./camera";
 import { length, minus, place, seenFrom, type Vec3 } from "./frame";
 import { Backdrop } from "./gl/backdrop";
@@ -669,7 +670,7 @@ export class Universe {
     const have = this.pictures.get(name);
     if (have !== undefined) return have;
     this.pictures.set(name, null);
-    loadPicture(this.gl, `/data/pictures/${name}.webp`).then(
+    loadPicture(this.gl, stamped(`/data/pictures/${name}.webp`)).then(
       (t) => {
         this.pictures.set(name, t);
         this.wake();

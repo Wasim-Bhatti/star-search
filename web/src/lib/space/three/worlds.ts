@@ -19,6 +19,7 @@ import {
   WebGPURenderer, type UniformNode,
 } from "three/webgpu";
 import { attribute, float, positionGeometry, texture, uniform, uv, vec2, vec3, vec4, wgsl, wgslFn } from "three/tsl";
+import { stamped } from "../../data/stamp";
 import type { Vec3 } from "../frame";
 import { EDGE, GROUND, HELPERS } from "./shade";
 
@@ -75,7 +76,7 @@ function patch(across: number, i: number, j: number, flat: number): BufferGeomet
 }
 
 async function picture(path: string, wrap: boolean): Promise<Texture> {
-  const res = await fetch(`/data/pictures/${path}.webp`, { credentials: "same-origin", redirect: "error" });
+  const res = await fetch(stamped(`/data/pictures/${path}.webp`), { credentials: "same-origin", redirect: "error" });
   if (!res.ok) throw new Error(`${path}: the server answered ${res.status}`);
   const t = new Texture(await createImageBitmap(await res.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" }));
   t.colorSpace = NoColorSpace; // the shader turns screen colours into light itself

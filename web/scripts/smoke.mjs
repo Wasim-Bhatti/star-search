@@ -71,7 +71,7 @@ try {
   check(true, "search finds Algol and opens it");
   await page.keyboard.press("Escape");
 
-  const arrived = page.waitForResponse((r) => r.url().endsWith("/data/deep/web.bin"), { timeout: 60_000 });
+  const arrived = page.waitForResponse((r) => new URL(r.url()).pathname === "/data/deep/web.bin", { timeout: 60_000 });
   arrived.catch(() => undefined);
   const outward = page.getByRole("button", { name: /travel outward/i });
   for (let i = 0; i < 12 && (await outward.isEnabled().catch(() => false)); i++) {

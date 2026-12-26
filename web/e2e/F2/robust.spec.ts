@@ -96,7 +96,7 @@ test("without WebGL2 the map is a Canvas 2D still frame, in the same places, wit
 test("a damaged star file gives the plain message and draws nothing", async ({ page }) => {
   const w = await watch(page);
   const mag = Buffer.from(await (await page.request.get("/fixtures/map/stars/mag.bin")).body());
-  await page.route("**/data/map/stars/mag.bin", (r) => r.fulfill({ body: mag.subarray(0, mag.length - 4), contentType: "application/octet-stream" }));
+  await page.route("**/data/map/stars/mag.bin*", (r) => r.fulfill({ body: mag.subarray(0, mag.length - 4), contentType: "application/octet-stream" }));
   await page.goto("/map");
   const alert = page.getByRole("alert");
   await expect(alert).toBeVisible();
@@ -113,7 +113,7 @@ test("a damaged star file gives the plain message and draws nothing", async ({ p
 
 test("a missing names file leaves the map working, without labels", async ({ page }) => {
   const w = await watch(page);
-  await page.route("**/data/map/stars/text.json", (r) => r.fulfill({ body: "{ not json", contentType: "application/json" }));
+  await page.route("**/data/map/stars/text.json*", (r) => r.fulfill({ body: "{ not json", contentType: "application/json" }));
   await openMap(page, 1440, 900);
   await travelTo(page, 120);
   expect(await page.locator(".label:not(.is-off)").count()).toBe(0);

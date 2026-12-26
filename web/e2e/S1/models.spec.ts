@@ -119,7 +119,7 @@ test("a weighed black hole names who weighed it", async ({ page }) => {
 
 test("a famous galaxy near us wears its own photograph when a link opens there", async ({ page }) => {
   // Until 2026-12-26 the photograph was asked for only from farther out than the Large Cloud, which then stood there in an invented shape.
-  const picture = page.waitForResponse((r) => r.url().endsWith("/data/pictures/famous.webp"), { timeout: 60_000 });
+  const picture = page.waitForResponse((r) => new URL(r.url()).pathname === "/data/pictures/famous.webp", { timeout: 60_000 });
   await open(page, "#mark-8", "Large Magellanic Cloud");
   expect((await picture).ok()).toBe(true);
 });
