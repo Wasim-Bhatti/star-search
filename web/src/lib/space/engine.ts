@@ -743,6 +743,7 @@ export class Universe {
     const listed = Object.hasOwn(WEIGHED, known) ? undefined : this.space.measured.galaxies.get(model.index);
     // A quasar is a big hole at its meal. Nobody has weighed most of them, so it gets a usual weight for one: some hundreds of millions of Suns.
     const quasar = t.kind === "point" && t.layer === "quasars";
+    if (t.kind === "point" && !quasar) return null; // the galaxy drawn there is a guess, and a hole in a guess would be one too many
     const suns = listed?.suns ?? (quasar ? 5e8 : model.recipe.holeSuns);
     if (suns === 0) return null;
     const where = known || this.deepNames?.galaxies?.[model.index] || "this galaxy";

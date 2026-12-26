@@ -97,10 +97,10 @@ export function planetCard(p: Planet, warmth: number, orbitAu: number, starName:
 /** A galaxy or a quasar of the cosmic web of which our lists know the place and nothing else. */
 export function pointCard(quasar: boolean, ly: number): Card {
   return quasar
-    ? { title: "A quasar", what: "The bright heart of a far galaxy, where a giant black hole is feeding.", lines: [wayBack(ly), "A quasar can outshine all the stars of the galaxy around it. The name of this one is not in our list."],
-        honest: "Its place is measured. The galaxy around it is drawn as a common one, and the black hole has a usual weight." }
-    : { title: "A galaxy", what: "One of half a million galaxies on this map. Its name is not in our list.", lines: [wayBack(ly)],
-        honest: "Only its place is measured. When you come close, you see a common galaxy with a likely size and shape, not a picture of this one." };
+    ? { title: "A quasar", what: "The bright heart of a far galaxy, where a giant black hole is feeding. Only its place is measured. The rest is drawn.", lines: [wayBack(ly), "A quasar can outshine all the stars of the galaxy around it. The name of this one is not in our list."],
+        honest: "The galaxy around it is drawn as a common one, and the black hole has a usual weight." }
+    : { title: "A galaxy", what: "One of half a million galaxies on this map. Only its place is measured, so a common galaxy is drawn here.", lines: [wayBack(ly), "Its name is not in our list."],
+        honest: "Its size, shape and tilt are a likely guess, not a picture of this one." };
 }
 
 const GALAXY_KINDS = ["a galaxy", "a round (elliptical) galaxy", "a lens-shaped galaxy", "a spiral galaxy", "a barred spiral galaxy", "a galaxy with no clear shape", "a dwarf galaxy: round, very faint and with few stars"] as const;
