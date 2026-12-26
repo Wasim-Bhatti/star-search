@@ -44,6 +44,8 @@ void show(vec3 at, vec3 colour, float power) {
   gl_PointSize = size * 1.6 * uPixel;
   vColour = vec4(colour * colour * min(seen, 1.0 + 0.35 * seen) , 1.0);
 }`;
+/** How wide the ring round a star with planets is, in pixels of the page. */
+const RING_WIDE = 17;
 const STAR = `
 in vec3 aAt; in vec4 aColour; in float aPower; in float aShow;
 ${LAW}
@@ -100,6 +102,25 @@ void main() {
   float r2 = dot(p, p);
   if (r2 > 1.0) discard;
   o = vec4(vColour.rgb * exp(-4.5 * r2) * 1.6, 1.0);
+}`;
+
+/** A fine ring round a point, of one size wherever it stands: it says something about a star, and is not light. */
+const RING = `
+in vec3 aAt;
+uniform vec3 uEye, uRight, uUp, uAhead; uniform vec2 uFocal, uShift; uniform float uPixel, uFar, uShare;
+out float vShare;
+void main() {
+  vec3 v = aAt - uEye, s = vec3(dot(v, uRight), dot(v, uUp), dot(v, uAhead));
+  float d = length(v);
+  vShare = uShare * (1.0 - smoothstep(0.5, 1.0, d / uFar)) * smoothstep(0.02, 0.05, d / uFar);
+  gl_Position = s.z > 0.0 && vShare > 0.01 ? vec4(s.xy * uFocal + uShift * s.z, 0.0, s.z) : vec4(2.0, 2.0, 2.0, 1.0);
+  gl_PointSize = ${RING_WIDE}.0 * uPixel;
+}`;
+const HOOP = `
+in float vShare; out vec4 o; uniform float uPixel;
+void main() {
+  float off = abs(length(gl_PointCoord - 0.5) * ${RING_WIDE}.0 - ${(RING_WIDE / 2 - 1.5).toFixed(1)});
+  o = vec4(vec3(0.62, 0.50, 0.30) * vShare * smoothstep(0.55 + 0.5 / uPixel, 0.55 - 0.5 / uPixel, off), 1.0);
 }`;
 
 export type PointView = { look: Look; focal: readonly [number, number]; pixel: number; /** Where the middle of the view sits on the screen, from -1 to 1 across and up. */ shift: readonly [number, number] };
@@ -179,6 +200,24 @@ export class PointLayers {
     this.star.use({ ...common(v, e), uSkip: skip });
     this.gl.bindVertexArray(this.stars.vao);
     this.gl.drawArrays(this.gl.POINTS, 0, this.stars.count);
+  }
+
+  private rings: { readonly program: Program; readonly vao: WebGLVertexArrayObject; readonly count: number } | null = null;
+  /** The stars that have planets. */
+  setRings(at: Float32Array): void {
+    const program = new Program(this.gl, RING, HOOP);
+    const vao = this.gl.createVertexArray();
+    this.gl.bindVertexArray(vao);
+    this.column(program, "aAt", at, 3, this.gl.FLOAT, "float");
+    this.gl.bindVertexArray(null);
+    this.rings = { program, vao, count: at.length / 3 };
+  }
+  /** Those up to `far` light years off get a ring, and fade out before that. */
+  drawRings(v: PointView, far: number, share: number): void {
+    if (this.rings === null || share <= 0.01) return;
+    this.rings.program.use({ uEye: v.look.eye, uRight: v.look.right, uUp: v.look.up, uAhead: v.look.ahead, uFocal: v.focal, uShift: v.shift, uPixel: v.pixel, uFar: far, uShare: share });
+    this.gl.bindVertexArray(this.rings.vao);
+    this.gl.drawArrays(this.gl.POINTS, 0, this.rings.count);
   }
 
   /** Star clusters built one star at a time; the oldest is let go when there are more than a few. */

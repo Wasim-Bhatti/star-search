@@ -42,7 +42,7 @@ Since 2026-12-26. The picture is the page; what lies over it keeps to the edges.
 
 **Voids.** 809 of them can be visited (`#void-1`). The 23 with a name are in the search; the others say on their card that they are only a number in a list. The card says how many galaxies are left in them, counted on our own map ([`../../data/sources/voids.md`](../../data/sources/voids.md)). The journey "Full and empty" goes from a crowd through two of them.
 
-**Planets of far stars.** `#host-12` is a star with planets that is not in our own list of stars, `#host-12-0` its first planet. Each number on their cards names its paper.
+**Planets of far stars.** `#host-12` is a star with planets that is not in our own list of stars, `#host-12-0` its first planet. Each number on their cards names its paper. A star with planets opens with their orbits round it, seen slantwise from above; a planet more than 40 times as far out as the innermost one is left for those who back away. A planet too small to see has a ring with a spot of the colour we give it, and answers a tap. Among the near stars a fine ring stands round every star with known planets, and fades beyond about 100 light years, where the rings would lie over each other.
 
 **Sound.** Off until somebody turns it on, in the menu or on a journey. It is made on the spot from three numbers (`voice.ts`): farther from home is lower, blue is brighter than red, and each bell is a neighbour, so a void falls nearly still. The menu says that space is silent.
 

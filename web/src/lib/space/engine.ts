@@ -54,7 +54,7 @@ import type { Life } from "./living";
 import type { Cloud, Clouds } from "./models/clouds";
 import type { WorldLooks, Worlds3, WorldShot } from "./three/worlds";
 import { allLight, kindOf, massGuess, starLook, sunsOf, type StarNumbers } from "./starlook";
-import { loadHosts, orbitOf, systemOfHost, warmthOf, type Host, type System } from "./systems";
+import { loadHosts, openingOrbit, orbitOf, systemOfHost, warmthOf, type Host, type System } from "./systems";
 import { starSort, type Cube, type Invented } from "./models/invented";
 import { holeRadiusLy, WEIGHED } from "./models/recipe";
 import { pathAt, starBeside, starsIn, type Sleeper } from "./models/measured";
@@ -315,6 +315,9 @@ export class Universe {
     const [at, light] = [new Float32Array(this.alone.flatMap((h) => this.hosts[h].at)), new Float32Array(this.alone.map((h) => sunsOf(this.hosts[h].mag)))];
     this.points.setFamily("hosts", at, colour, light);
     void this.plant("hosts", at, light);
+    const ids = this.stars.column("star_id");
+    const near = Array.from(ids, (_, row) => row).filter((row) => this.power[row] > 0 && this.planetsOf(row).length > 0);
+    this.points.setRings(new Float32Array([...near.flatMap((row) => this.starPlace(row)), ...this.hosts.flatMap((h) => h.at)]));
     const { target } = this;
     if (target.kind === "host" || target.kind === "world" || target.kind === "far") this.go(target);
     this.wakeSoon();
@@ -1000,6 +1003,10 @@ export class Universe {
     const plane = this.lifeOf(t)?.basis;
     // A pair is first shown from the Earth's side, where the stars hide each other as they do for us.
     if (plane) return { focus, dist: Math.max(this.radiusOf(t) * 3.7, this.fitting(this.radiusOf(t))), ...anglesFor(scaled(focus, -1), plane), basis: plane };
+    const worlds = t.kind === "star" || t.kind === "host" ? this.systemOf(t) : null;
+    const wide = worlds === null ? null : openingOrbit(worlds);
+    // Slantwise from above, so that nobody takes a star with planets for a bare one.
+    if (wide !== null) return { focus, dist: Math.max(this.radiusOf(t) * 5, this.fitting(wide.orbit * 0.85)), yaw: this.pilot?.pose.yaw ?? 2.6, pitch: 0.6, basis: basisFor(wide.up) };
     if (this.storyOf(t)?.dark) return { focus, dist: 60, yaw: this.pilot?.pose.yaw ?? 2.6, pitch: 0.2, basis }; // nothing is there to see, so the place is shown among its neighbours
     if (t.kind === "star" || t.kind === "sun" || t.kind === "far" || t.kind === "invented" || t.kind === "host") return { focus, dist: this.radiusOf(t) * 5, yaw: this.pilot?.pose.yaw ?? 2.6, pitch: 0.2, basis };
     if (t.kind === "own") return { focus, dist: Math.max(length(focus) * 0.12, 1e-7), yaw: this.pilot?.pose.yaw ?? 2.6, pitch: 0.3, basis };
@@ -1794,6 +1801,8 @@ export class Universe {
       galactic.drawStars(v, starlight, this.closeUp() || this.target.kind === "world" ? this.tileRow(this.target) : null, gone === 0 ? Infinity : Math.max(2, 0.1 * this.cost));
       if (galactic.late) this.moving = true;
     }
+    // A fine ring round every star with planets, among the near stars, where one can tell them apart.
+    if (!pilot.standing) this.points.drawRings(v, 1.6 * R, 0.6 * logStep(Math.max(reach, 1e-3), 0.3, 2) * (1 - logStep(R, 40, 150)) * (1 - 0.7 * warp) * (1 - this.quiet.share));
     // Hot stars bright enough to be in our list are mostly near us, so from far off they would look
     // like a burst round the Sun. That is our choice of stars and not the sky, so they fade out first.
     // With the tiles here most of them are drawn already, each in its own colour.
@@ -1958,7 +1967,7 @@ export class Universe {
           this.lines.set(id, ring, [0, 0, 0], where.orbit, true);
         }
         const share = loud * logStep(Math.max(reach, 1e-12), where.orbit * 0.08, where.orbit * 0.6) * (1 - logStep(Math.max(reach, 1e-12), where.orbit * 60, where.orbit * 900));
-        this.lines.draw(id, { ...v, look: { ...v.look, eye: minus(v.look.eye, s) } }, [0.09 * share, 0.085 * share, 0.075 * share]);
+        this.lines.draw(id, { ...v, look: { ...v.look, eye: minus(v.look.eye, s) } }, [0.2 * share, 0.18 * share, 0.15 * share]);
       });
     }
     const s = this.sleeper(t);
@@ -2266,7 +2275,12 @@ export class Universe {
         if (this.isPlanet(t) && t.index === i) return;
         const w = orbitOf(system, i);
         const star = t.kind === "star" || t.kind === "planet" ? this.properOf(t.row) : system.id;
-        if ((w.orbit / Math.max(reach, w.orbit * 0.2)) * f > 0.05) out.push({ text: p.name.replace(star, "").trim() || p.name, at: plus(system.at, w.from), strong: false, offset: 0, dot: true });
+        if (!((w.orbit / Math.max(reach, w.orbit * 0.2)) * f > 0.05)) return;
+        const at = plus(system.at, w.from);
+        // Most are far under a pixel from where their orbits fit the view, so a spot of their colour stands for them.
+        const tiny = (w.radiusLy / length(minus(at, look.eye))) * f * (this.height / 2) < 2.5;
+        const { style } = impression(p.name, widthOf(p), warmthOf(system, i));
+        out.push({ text: p.name.replace(star, "").trim() || p.name, at, strong: false, offset: 0, dot: true, fill: tiny ? `rgb(${style.colourB.map((c) => Math.round(255 * (c / Math.max(...style.colourB)) ** (1 / 1.6))).join(" ")})` : undefined });
       });
     const s = this.sleeper(t);
     if (s !== null && reach < s.au * LY_PER_AU * 60 && reach > s.au * LY_PER_AU * 0.3) out.push({ text: "Its star", at: plus(s.at, starBeside(s, this.days)), strong: false, offset: 0, dot: true });

@@ -165,3 +165,15 @@ test("a link to an invented star opens beside it, and its card says first that w
   await expect(page).toHaveURL(/#invented-9951-8-67-8-m3$/);
   await expect.poll(() => seen(page), { timeout: 60_000 }).toBeGreaterThan(25_000);
 });
+
+test("a star with planets opens with its planets in the picture, and each answers a tap", async ({ page }) => {
+  // Until 2026-12-26 the first view stood five widths off the star, inside the orbit of its nearest planet, so that people met a bare star.
+  await page.setViewportSize({ width: 1000, height: 640 });
+  // The names are painted on the picture, so the marks are tapped where they stand in it at this size.
+  for (const [planet, x, y] of [["h", 831, 307], ["e", 670, 376]] as const) {
+    await open(page, "#host-359", "Kepler-90");
+    await page.mouse.click(x, y);
+    await expect(page.getByRole("heading", { name: `Kepler-90 ${planet}`, exact: true })).toBeVisible({ timeout: 20_000 });
+    await page.goto("about:blank");
+  }
+});
