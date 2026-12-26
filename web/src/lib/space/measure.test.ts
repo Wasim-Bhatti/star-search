@@ -5,7 +5,7 @@
 // Approach and trade-offs:
 //   The rest of the page needs a browser and is tried there (e2e/S1/space.spec.ts). Times cannot be tested; how they are summed up can.
 import { expect, it } from "vitest";
-import { share, spread, Stopwatch } from "./measure";
+import { count, share, spread, Stopwatch } from "./measure";
 
 it("says what most pictures took and what the slowest did, in whatever order they came", () => {
   const list = [...Array(99).fill(16), 250];
@@ -40,4 +40,16 @@ it("times one part of each picture on the card, and gives every part its turn", 
     expect(new Set(watch.card.get(stage))).toEqual(new Set([took]));
   }
   expect(watch.whole.length).toBe(31);
+});
+
+it("counts what is sent to the card, and of a long list only the box that is taken from it", () => {
+  // Until 2026-12-26 each of 1,137 blocks of dust counted as the whole file it came from: 12 MB for each picture where 0.3 were sent.
+  const gl = { drawArrays: () => undefined, drawElements: () => undefined, drawArraysInstanced: () => undefined, bufferData: () => undefined, bufferSubData: () => undefined, texSubImage2D: () => undefined, texSubImage3D: () => undefined };
+  const seen = count(gl as unknown as WebGL2RenderingContext);
+  const call = gl as unknown as Record<string, (...args: unknown[]) => void>;
+  call.texSubImage3D(0, 0, 0, 0, 0, 32, 32, 32, 0, 0, new Uint8Array(32 ** 3 * 70), 32 ** 3 * 5);
+  expect(seen.bytes).toBe(32 ** 3);
+  call.bufferSubData(0, 0, new Uint32Array(10));
+  call.drawArrays(0, 0, 3);
+  expect([seen.bytes, seen.calls]).toEqual([32 ** 3 + 40, 1]);
 });

@@ -103,7 +103,7 @@ export class Stopwatch {
 const add = (to: Map<string, number[]>, name: string, x: number): void => void (to.get(name)?.push(x) ?? to.set(name, [x]));
 
 /** Counts the calls to the card and the bytes sent to it, by standing in front of the functions that do it. */
-function count(gl: WebGL2RenderingContext): { calls: number; bytes: number; readonly stop: () => void } {
+export function count(gl: WebGL2RenderingContext): { calls: number; bytes: number; readonly stop: () => void } {
   const seen = { calls: 0, bytes: 0, stop: () => names.forEach((name) => delete (gl as unknown as Record<string, unknown>)[name]) };
   const names = ["drawArrays", "drawElements", "drawArraysInstanced", "bufferData", "bufferSubData", "texSubImage2D", "texSubImage3D"] as const;
   for (const name of names) {
@@ -112,7 +112,9 @@ function count(gl: WebGL2RenderingContext): { calls: number; bytes: number; read
       configurable: true,
       value: (...args: unknown[]) => {
         if (name.startsWith("draw")) seen.calls++;
-        for (const a of args) if (ArrayBuffer.isView(a)) seen.bytes += a.byteLength;
+        // A block of dust is cut from one long list, of which only its own box goes to the card, one byte for each place in it.
+        const box = name === "texSubImage3D" ? Number(args[5]) * Number(args[6]) * Number(args[7]) : Infinity;
+        for (const a of args) if (ArrayBuffer.isView(a)) seen.bytes += Math.min(a.byteLength, box);
         real.apply(gl, args);
       },
     });
