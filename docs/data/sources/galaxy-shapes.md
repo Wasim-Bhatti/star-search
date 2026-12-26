@@ -3,22 +3,20 @@
 Fetched 2026-12-26. How wide a galaxy is, how it leans, what kind it is, and what its arms and bar look like. Built in this order into `web/public/data/space/`:
 
 1. `python -m starsearch.mapdata.space` writes `shapes.bin` for the galaxies we have by name.
-2. `python -m starsearch.mapdata.galaxyshapes --cache DIR` adds HyperLEDA's sizes for those and for points of the deep map.
+2. `python -m starsearch.mapdata.galaxyshapes --cache DIR` adds HyperLEDA's sizes where the first step found none.
 3. `python -m starsearch.mapdata.galaxyfaces --cache DIR` adds the Siena Galaxy Atlas and the program Zoobot.
 
 | Galaxies | How many | With a measured size and tilt | With a kind |
 |---|---|---|---|
 | By name (`galaxies.bin`) | 55,933 | 45,944 (29,106 before) | 34,201 (14,245 before) |
-| Points of the deep map (`cosmos.bin`) | 499,706 | 96,375 (none before) | 57,213 |
+
+The 1.4 million galaxies without a name get their shapes from the same two lists by the same rules, but in cubes: `python -m starsearch.mapdata.galaxytiles` puts them into its `.look` files ([galaxy-cubes.md](galaxy-cubes.md)). Until 26 December 2026 they were files of their own (`cosmos.bin` and three beside it), which the page no longer reads and which are gone.
 
 ## The files
-
-Row by row, the files of one line are about the same galaxies.
 
 | File | Per galaxy |
 |---|---|
 | `shapes.bin`, `faces.bin` | as many rows as `galaxies.bin` |
-| `cosmos-who.bin`, `cosmos-shapes.bin`, `cosmos-faces.bin` | `who` has 8 bytes: u32 row in `cosmos.bin`, u32 PGC number (its name in HyperLEDA: "PGC 13179"; 0 where it has none) |
 
 A shape is 5 bytes: axis x, y, z, radius, kind. A face is 11 bytes: flags, then for each of five questions the answer and how sure it is. `faces.json` says what each number means and holds the credits.
 
@@ -38,7 +36,7 @@ A shape is 5 bytes: axis x, y, z, radius, kind. A face is 11 bytes: flags, then 
 - **Siena Galaxy Atlas 2020** ([paper](https://ui.adsabs.harvard.edu/abs/2023ApJS..269....3M/abstract), [Data Lab](https://datalab.noirlab.edu/sga.php)): the same for 383,620 large ones, measured anew on sharper pictures. Where it has a galaxy, its tilt is used. Its widths only fill gaps. They reach farther out, 1.6 times as far in the middle, so they are divided by that. It also lists kinds, which it took from a newer HyperLEDA.
 - **Zoobot** (table `sga2020.zoobot`): a program that learned from the volunteers of Galaxy Zoo. It says what share of people would give each answer. The Data Lab's page names no paper for this table; the program's own is [Walmsley and others 2023](https://ui.adsabs.harvard.edu/abs/2023MNRAS.526.4768W/abstract).
 
-**Who said which kind.** A kind in HyperLEDA's old list stays. Flag 2 marks a kind from the atlas's table (19,357 by name, 41,056 points). Flag 4 marks one that the program judged (450 and 4,355), and a card should say "a program judged this from a photograph".
+**Who said which kind.** A kind in HyperLEDA's old list stays. Flag 2 marks a kind from the atlas's table (19,357 of those with a name). Flag 4 marks one that the program judged (450 of them), and a card should say "a program judged this from a photograph".
 
 ## How far to trust the program
 
@@ -52,9 +50,8 @@ A shape is 5 bytes: axis x, y, z, radius, kind. A face is 11 bytes: flags, then 
 
 - **A match farther than 20 seconds of arc.** That is about the step in which our file stores a place. A wrong galaxy lies so close by chance about once in 500.
 - **A flat galaxy whose long side has no direction in the list.** We would have to make up which way it leans.
-- **A radius over 250,000 light years.** Hardly any galaxy is that wide, so it is a sign of a wrong match.
+- **A radius over 250,000 light years.** Hardly any galaxy is that wide, so it is a sign of a wrong match. One slipped through among those with a name: PGC 1162170, at 316,000, since the first step has no such limit.
 - **The farther of two points on one galaxy.**
-- **A point within 40 seconds of arc of a galaxy we have by name.** Most are that same galaxy at another distance, because one distance was judged from the redshift and the other measured. With a shape on both it would stand in space twice. The named one has the shape; the point stays a point.
 
 ## How sure
 
@@ -72,7 +69,6 @@ A shape is 5 bytes: axis x, y, z, radius, kind. A face is 11 bytes: flags, then 
 Tilts and long sides are those of [Gaia Collaboration, Jiménez-Arranz and others 2026](https://arxiv.org/abs/2612.04025). We read them off the places that Gaia DR4 gives for stars in the disc (`x_prime`, `y_prime` in `gaiadr4.m31_m33_members` and `lmc_smc_members`). Speeds of nebulae: [Merrett 2006](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/MNRAS/369/120) and [Ciardullo 2004](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJ/614/167).
 
 **A trap:** the plane behind Gaia's `x_prime` and `y_prime` has the south-east of Triangulum nearer. Both measurements above contradict that, so we use its tilt and not its near side. Whoever places Gaia's stars in our Triangulum must cross their lines of sight with our disc and not copy those two columns.
-- Four in five points of the deep map still have no shape: they are too far and too small for both lists.
 
 ## Terms
 

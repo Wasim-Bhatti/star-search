@@ -21,6 +21,8 @@ The build counts the galaxies of our map inside each void and in a shell around 
 - the Hercules Void. It is real, but long and bent, and a ball in its place takes in the Hercules supercluster;
 - the near ones in Taurus, Vela, Aquarius, and Cetus with Sculptor and Pisces.
 
+Checked again the same day against the fuller list of galaxies in cubes, which came later: 801 of the 809 still pass, and the middle one holds 0.23 of what surrounds it. Eight from the survey list would now fail by a little (voids 574, 625, 701, 757, 906, 977, 992 and 1121). They are still in the file, because the address of a void is its place in the list and taking some out would move the others. Whoever builds it again should first give voids an address by name.
+
 ## How sure
 
 - **A void has no edge.** Its radius is that of a ball with the same room inside. Another method gives another number.

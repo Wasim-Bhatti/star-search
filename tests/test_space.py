@@ -1,4 +1,4 @@
-"""Tests for the files behind the 3D view (``mapdata/space.py`` and ``data/surveys.py``).
+"""Tests for the files behind the 3D view (``mapdata/space.py``).
 
 Study tier: SUPPORTING
 
@@ -16,7 +16,6 @@ import pytest
 from astropy import units as u
 from astropy.coordinates import SkyCoord
 
-from starsearch.data import surveys
 from starsearch.mapdata import space
 from starsearch.mapdata.pictures import filled, unseen
 
@@ -57,20 +56,6 @@ def test_our_motion_changes_the_near_sky_by_the_known_amount():
     assert fixed == pytest.approx(1610, abs=15)
 
 
-def test_thinning_is_smooth_and_keeps_the_nearest():
-    z = np.random.default_rng(3).power(3, 800_000) * 0.2
-    kept = space.smooth_sample(z, 200_000)
-    assert kept.sum() == pytest.approx(200_000, rel=0.02)
-    assert kept[z < 0.03].mean() > 0.95
-    # Past the first, unthinned part, the number kept must not jump from one slice to the
-    # next: a jump would draw a circle
-    # round us. (Each slice holds some 12,000, so chance alone moves it by about 1 percent.)
-    count = np.histogram(z[kept], bins=np.arange(0.07, 0.2, 0.01))[0]
-    assert np.abs(np.diff(count) / count[1:]).max() < 0.05
-    assert np.array_equal(kept, space.smooth_sample(z, 200_000))
-    assert space.smooth_sample(z, 10**6).all()
-
-
 def test_a_disc_tilts_the_way_its_shape_says():
     # Seen face-on, the axis points at us; exactly edge-on, across the line of sight.
     away = SkyCoord(40 * u.deg, 20 * u.deg).galactic.cartesian.xyz.value
@@ -95,14 +80,6 @@ def test_the_stage_of_a_spiral():
     want = {"Sa": 1, "Sab": 2, "Sb": 3, "SBbc": 4, "Sc": 5, "SBcd": 6, "SABd": 7, "S": 4}
     assert {t: space.stage_of(t, "") for t in want} == want
     assert space.stage_of("", ".SAS4..") == 4
-
-
-def test_the_question_to_sdss_holds_numbers_only():
-    assert "z+%3E+0.1+and+z+%3C%3D+0.2" in surveys.sdss_url("GALAXY", 0.1, 0.2)
-    with pytest.raises(ValueError):
-        surveys.sdss_url("GALAXY' or 1=1 --", 0, 1)
-    with pytest.raises(ValueError):
-        surveys.sdss_url("GALAXY", "0; drop table x", 1)
 
 
 def test_unphotographed_ground_becomes_plain():
@@ -147,13 +124,6 @@ class TestBuilt:
         away = space.direction(*[x[i] for x in space.decode(self.rows("galaxies"))[:2]])
         axis = shapes[i, :3] / np.linalg.norm(shapes[i, :3])
         assert np.degrees(np.arccos(abs(axis @ away))) == pytest.approx(77, abs=5)
-
-    def test_the_coma_cluster_is_a_crowd_in_the_right_place(self):
-        # Abell 1656: l 57.6, b +88.0, redshift 0.0231 (0.0240 against the oldest light).
-        lon, lat, ly = space.decode(self.rows("cosmos"))
-        near = space.direction(lon, lat) @ space.direction(57.6, 87.96) > np.cos(np.radians(1.5))
-        depth = np.histogram(ly[near] / 1e6, bins=np.arange(200, 500, 10))
-        assert 320 <= depth[1][np.argmax(depth[0])] <= 350
 
     def test_constellations_join_the_right_stars(self):
         figures = {c["name"]: c["runs"] for c in self.index["constellations"]}

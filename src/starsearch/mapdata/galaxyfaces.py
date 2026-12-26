@@ -22,7 +22,8 @@ Approach and trade-offs:
     tilt and their nearer side. All others may be mirror images of the truth, front to back.
 
     This step changes files that ``galaxyshapes.py`` wrote. Flags say what came from here, and a
-    second run takes that back first, so running it again gives the same files.
+    second run takes that back first, so running it again gives the same files. The galaxies in
+    cubes get their faces from the same rules, in ``galaxytiles.py``.
 """
 
 from __future__ import annotations
@@ -38,7 +39,7 @@ from scipy.spatial import cKDTree
 from starsearch.data import datalab
 from starsearch.mapdata import space
 from starsearch.mapdata.build import keeper
-from starsearch.mapdata.galaxyshapes import NEAR_ARCSEC, WHO, WIDEST_LY, not_named
+from starsearch.mapdata.galaxyshapes import NEAR_ARCSEC, WIDEST_LY
 
 #: Each question: its name in our file, and Zoobot's columns for the answers 1, 2, 3 and so on.
 QUESTIONS = {
@@ -202,41 +203,14 @@ def main(argv: list[str] | None = None) -> int:
         rows = np.fromfile(a.space / name, kind)
         return rows.reshape(-1, wide) if wide > 1 else rows
 
-    named, cosmos = read("galaxies.bin", "<u2", 3), read("cosmos.bin", "<u2", 3)
-    shapes, who = read("shapes.bin", np.int8, 5), read("cosmos-who.bin", WHO)
-    points = read("cosmos-shapes.bin", np.int8, 5)
+    named, shapes = read("galaxies.bin", "<u2", 3), read("shapes.bin", np.int8, 5)
     if (a.space / "faces.bin").exists():
         shapes = undone(shapes, read("faces.bin", FACE))
-    before = read("cosmos-faces.bin", FACE) if (a.space / "cosmos-faces.bin").exists() else []
-    if len(before) == len(points):  # else galaxyshapes.py has made the points anew
-        points = undone(points, before)
-        who, points = who[points[:, 3] > 0], points[points[:, 3] > 0]
 
     shapes, faces = improved(named, shapes, atlas)
     set_known(named, shapes, faces)
-    # Points that the atlas has and HyperLEDA's old list had not. One point to a galaxy.
-    which = atlas.at(cosmos)
-    which[who["row"]] = -1
-    which[~not_named(cosmos, named)] = -1
-    known = np.isin(atlas.pgc, who["pgc"]) & (atlas.pgc > 0)
-    have = atlas.at(cosmos[who["row"]])
-    known[have[have >= 0]] = True
-    which[(which >= 0) & known[which]] = -1
-    _, first = np.unique(which, return_index=True)
-    new = np.sort(first[which[first] >= 0])
-    who = np.concatenate([who, np.rec.fromarrays([new, atlas.pgc[which[new]]], dtype=WHO)])
-    points = np.concatenate([points, np.zeros((len(new), 5), np.int8)])
-    order = np.argsort(who["row"])
-    who, points = who[order], points[order]
-    points, point_faces = improved(cosmos[who["row"]], points, atlas)
-    good = points[:, 3] > 0
-    who, points, point_faces = who[good], points[good], point_faces[good]
-
-    for name, rows in (
-        ("shapes.bin", shapes), ("faces.bin", faces), ("cosmos-who.bin", who),
-        ("cosmos-shapes.bin", points), ("cosmos-faces.bin", point_faces),
-    ):  # fmt: skip
-        rows.tofile(a.space / name)
+    shapes.tofile(a.space / "shapes.bin")
+    faces.tofile(a.space / "faces.bin")
     legend = {
         "format": "star-search-faces", "version": 1, "credits": CREDITS,
         "bytes": list(FACE.names), "answers": {
@@ -252,11 +226,10 @@ def main(argv: list[str] | None = None) -> int:
         },
     }  # fmt: skip
     (a.space / "faces.json").write_text(json.dumps(legend, indent=1) + "\n", encoding="utf-8")
-    for name, s, f in (("named", shapes, faces), ("points", points, point_faces)):
-        said = {q: int((f[q] > 0).sum()) for q in QUESTIONS}
-        flags = [int((f["flags"] & b > 0).sum()) for b in (1, 2, 4, 8, 16, 32)]
-        print(f"{name}: {(s[:, 3] > 0).sum():,} of {len(s):,} with a shape, "
-              f"{(s[:, 4] > 0).sum():,} with a kind; flags {flags}; {said}")  # fmt: skip
+    said = {q: int((faces[q] > 0).sum()) for q in QUESTIONS}
+    flags = [int((faces["flags"] & b > 0).sum()) for b in (1, 2, 4, 8, 16, 32)]
+    print(f"{(shapes[:, 3] > 0).sum():,} of {len(shapes):,} with a shape, "
+          f"{(shapes[:, 4] > 0).sum():,} with a kind; flags {flags}; {said}")  # fmt: skip
     return 0
 
 

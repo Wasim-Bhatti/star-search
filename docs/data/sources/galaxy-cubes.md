@@ -1,6 +1,6 @@
 # Galaxies and quasars in cubes
 
-Built 2026-12-26 with `python -m starsearch.mapdata.galaxytiles --cache DIR` (2.5 minutes once everything is downloaded, about 1 GB). It needs `galaxies.bin`, `shapes.bin` and `faces.bin` ([galaxy-shapes.md](galaxy-shapes.md)). The 3D page draws all far galaxies and quasars from them (`web/src/lib/space/galaxies.ts`). It no longer reads `cosmos.bin` and `quasars.bin`.
+Built 2026-12-26 with `python -m starsearch.mapdata.galaxytiles --cache DIR` (2.5 minutes once everything is downloaded, about 1 GB). It needs `galaxies.bin`, `shapes.bin` and `faces.bin` ([galaxy-shapes.md](galaxy-shapes.md)). The 3D page draws all far galaxies and quasars from them (`web/src/lib/space/galaxies.ts`). They took the place of `cosmos.bin` and `quasars.bin`, which are gone.
 
 **1,482,433 galaxies and 173,134 quasars**, each once, with its survey's own number, who measured its distance, and how sure that is. 46.4 MB in 580 cubes, fetched only where somebody looks.
 

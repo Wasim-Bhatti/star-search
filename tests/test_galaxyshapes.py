@@ -1,9 +1,9 @@
-"""Shapes for galaxies that were only a point: the matching, and the two files that ship.
+"""Shapes of galaxies: the matching, and the file that ships.
 
 Study tier: SUPPORTING
 
 Approach and trade-offs:
-    A made-up sky of a few galaxies has every case that must be left out. The shipped files are
+    A made-up sky of a few galaxies has every case that must be left out. The shipped file is
     checked against what is known of galaxies in general: how wide they are, and that discs are
     turned every which way, so that as many look flat as should.
 """
@@ -16,8 +16,6 @@ import pytest
 from starsearch.mapdata import galaxyshapes, space
 
 SPACE = Path(__file__).parent.parent / "web/public/data/space"
-WHO = np.fromfile(SPACE / "cosmos-who.bin", galaxyshapes.WHO)
-SHAPES = np.fromfile(SPACE / "cosmos-shapes.bin", np.int8).reshape(-1, 5)
 
 
 def listed(pgc, lon, lat, **more):
@@ -57,29 +55,17 @@ def test_the_places_of_hyperleda_are_read():
     assert galaxyshapes.degrees("-00 30 00", False) == -0.5
 
 
-def test_no_galaxy_stands_in_two_places():
-    """A galaxy that we have by name must not get a second body at the point of the deep map."""
-    named, cosmos = (
-        np.fromfile(SPACE / f, "<u2").reshape(-1, 3) for f in ("galaxies.bin", "cosmos.bin")
-    )
-    assert galaxyshapes.not_named(cosmos[WHO["row"]], named).all()
-    assert not galaxyshapes.not_named(named[:5], named).any()
-
-
-def test_what_ships_fits_together():
-    points = (SPACE / "cosmos.bin").stat().st_size // 6
-    assert len(WHO) == len(SHAPES) > 75_000
-    assert WHO["row"].max() < points and (np.diff(WHO["row"].astype(int)) > 0).all()
-    numbers = WHO["pgc"][WHO["pgc"] > 0]  # 0: a galaxy of the Siena atlas without such a number
-    assert len(np.unique(numbers)) == len(numbers) > 0.99 * len(WHO)
-
-
 def test_what_ships_looks_like_galaxies():
-    radius = 100 * 10 ** (SHAPES[:, 3] / 20)
-    assert 30_000 < np.median(radius) < 60_000 and radius.max() < 260_000
-    length = np.linalg.norm(SHAPES[:, :3].astype(float), axis=1) / 127
-    assert np.abs(length - 1).max() < 0.02
-    # Discs point every way: the middle of the axes of all of them is near nothing.
-    from_us = space.decode(np.fromfile(SPACE / "cosmos.bin", "<u2").reshape(-1, 3)[WHO["row"]])
-    tilt = np.abs(np.sum(SHAPES[:, :3] / 127 * space.direction(*from_us[:2]), axis=1))
+    shapes = np.fromfile(SPACE / "shapes.bin", np.int8).reshape(-1, 5)
+    points = np.fromfile(SPACE / "galaxies.bin", "<u2").reshape(-1, 3)
+    assert len(shapes) == len(points)
+    have = shapes[:, 3] > 0
+    assert have.sum() > 45_000
+    radius = 100 * 10 ** (shapes[have, 3] / 20)
+    # One galaxy with a name, PGC 1162170, is wider than we take from the lists by ourselves.
+    assert 25_000 < np.median(radius) < 60_000 and (radius > 260_000).sum() == 1
+    axis = shapes[have, :3].astype(float) / 127
+    assert np.abs(np.linalg.norm(axis, axis=1) - 1).max() < 0.02
+    # Discs point every way, so as many are seen from the side as there should be.
+    tilt = np.abs(np.sum(axis * space.direction(*space.decode(points[have])[:2]), axis=1))
     assert 0.5 < np.median(tilt) < 0.8

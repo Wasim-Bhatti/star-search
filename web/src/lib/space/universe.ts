@@ -9,7 +9,7 @@ import { FACE_BYTES } from "./models/faces";
 import { FEEDING_FILE, MEASURED_FILE, NOTHING_MEASURED, parseFeeding, parseMeasured, type Measured } from "./models/measured";
 
 export const SPACE_BASE = "/data/space/";
-export const SPACE_LAYERS = ["hot", "cosmos", "quasars", "clusters", "globulars", "galaxies"] as const;
+export const SPACE_LAYERS = ["hot", "clusters", "globulars", "galaxies"] as const;
 export type SpaceLayer = (typeof SPACE_LAYERS)[number];
 export type Place3 = { readonly name: string; readonly what: string; readonly source: string; readonly at: Vec3; readonly ly: number };
 export type Figure = { readonly name: string; readonly runs: readonly (readonly number[])[] };
