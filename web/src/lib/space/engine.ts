@@ -1625,7 +1625,7 @@ export class Universe {
     const far = Math.max(logStep(R, 1.2e8, 5e8), ball ? 1 : 0);
     const abroad = logStep(Math.max(eyeFar, 1), 3e5, 1e6);
     return {
-      far: { reach: R, gain: 0.0085 * far * crowd(1.6e9, 1.15) * (ball ? 3 : 1), near: ball ? [0.15 * R, 0.5 * R] : undefined, most: 2.6 },
+      far: { reach: R, gain: 0.0085 * far * crowd(1.6e9, 1.7) * (ball ? 3 : 1), near: ball ? [0.15 * R, 0.5 * R] : undefined, most: 2.6 },
       // Nearer home the same galaxies are the far background of every view, as in any long exposure.
       behind: { reach: 2e8, gain: 0.012 * (1 - far) * Math.max(0.6 * abroad, logStep(R, 3e4, 3e5)), near: [DOTTED[0] * R, DOTTED[1] * R], most: 1.9 },
       // why so little: a usual quasar outshines the galaxy that counts as 1 some sixty times.
