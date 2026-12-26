@@ -15,7 +15,7 @@ import { place, type Vec3 } from "./frame";
 import { LY_PER_AU } from "./planets";
 import { allLight, massGuess, type StarNumbers } from "./starlook";
 import { basisFor, unit } from "./camera";
-import { chance, EARTH_RADIUS_LY, orbitLy } from "./worlds";
+import { chance, EARTH_RADIUS_LY, orbitLy, widthOf } from "./worlds";
 
 export type World = Planet & {
   /** Distance from the star in astronomical units, where the list has it. */
@@ -94,7 +94,7 @@ export function orbitOf(s: System, index: number): Orbit {
   const angle = chance(p.name, 9) * 2 * Math.PI;
   return {
     from: [0, 1, 2].map((i) => orbit * (Math.cos(angle) * a[i] + Math.sin(angle) * b[i])) as unknown as Vec3,
-    radiusLy: (p.radiusEarth ?? 2) * EARTH_RADIUS_LY, orbit, up,
+    radiusLy: widthOf(p) * EARTH_RADIUS_LY, orbit, up,
   };
 }
 /** A planet's warmth in kelvin: from the list, or from its star's light and its distance. */

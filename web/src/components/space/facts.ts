@@ -18,7 +18,7 @@ import type { Interior } from "../../lib/space/interiors";
 import { holeRadiusLy } from "../../lib/space/models/recipe";
 import type { Feeds, Sleeper } from "../../lib/space/models/measured";
 import { LY_PER_AU } from "../../lib/space/planets";
-import { impression, KM_PER_LY, type Body } from "../../lib/space/worlds";
+import { impression, KM_PER_LY, type Body, widthOf } from "../../lib/space/worlds";
 import { kindOf, KIND_WORDS, type StarNumbers } from "../../lib/space/starlook";
 
 export type Card = { readonly title: string; readonly what: string; readonly lines: readonly string[]; readonly honest: string };
@@ -74,7 +74,7 @@ export function starCard(name: string, n: StarNumbers, ly: number, planets: numb
 }
 
 export function planetCard(p: Planet, warmth: number, orbitAu: number, starName: string, found = "Found"): Card {
-  const size = p.radiusEarth ?? 2;
+  const size = widthOf(p);
   const { words } = impression(p.name, size, warmth);
   const year = p.periodD === null ? null : p.periodD < 2 ? `${about(p.periodD * 24)} hours` : p.periodD < 700 ? `${about(p.periodD)} days` : `${about(p.periodD / 365.25)} of our years`;
   return {

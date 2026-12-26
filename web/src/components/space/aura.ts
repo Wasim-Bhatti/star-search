@@ -12,7 +12,7 @@
 //   with white until words in it can be read on our panels, which keeps the hue and gives up depth.
 import { writeStarColour } from "../../lib/data/derive";
 import type { SceneId, Target, Universe } from "../../lib/space/engine";
-import { impression } from "../../lib/space/worlds";
+import { impression, widthOf } from "../../lib/space/worlds";
 import { warmthOf } from "../../lib/space/systems";
 
 export type Rgb = readonly [number, number, number];
@@ -68,7 +68,7 @@ export function auraOf(t: Target, u: Universe, near: boolean): Rgb {
       const system = u.systemOf(t);
       if (system === null) return FAINT;
       const p = system.planets[t.index];
-      const { style } = impression(p.name, p.radiusEarth ?? 2, warmthOf(system, t.index));
+      const { style } = impression(p.name, widthOf(p), warmthOf(system, t.index));
       // The land would be grey on both. What one sees first is the sea, and the cracks that glow.
       if (style.look === "sea") return WORLDS.Earth;
       if (style.look === "lava") return MOLTEN;

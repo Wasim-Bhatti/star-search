@@ -17,7 +17,7 @@ import { lightTook } from "../../lib/space/field";
 import { length, minus } from "../../lib/space/frame";
 import { holeRadiusLy } from "../../lib/space/models/recipe";
 import { LY_PER_AU } from "../../lib/space/planets";
-import { bodyNamed, bodyPlace, EARTH_RADIUS_LY, KM_PER_LY } from "../../lib/space/worlds";
+import { bodyNamed, bodyPlace, EARTH_RADIUS_LY, KM_PER_LY, widthOf } from "../../lib/space/worlds";
 import { warmthOf } from "../../lib/space/systems";
 
 export type Sure = "measured" | "worked out" | "measured roughly" | "guessed";
@@ -112,7 +112,7 @@ export function readings(t: Target, u: Universe, stars: Catalogue, days: number,
       const system = u.systemOf(t);
       if (system === null) return [];
       const p = system.planets[t.index];
-      const size = p.radiusEarth ?? 2;
+      const size = widthOf(p);
       return [
         wide(size, 1, "Earth", p.radiusEarth === null ? "guessed" : p.method === "Transit" ? "measured" : "guessed", against(size, "Earth", "Earths")),
         ...(p.periodD === null ? [] : [{ name: "Its year", value: spell(p.periodD / 365.25), sure: "measured", draw: { kind: "line", at: clamp(Math.log10(p.periodD / 0.2) / 6), heat: false } } as const]),

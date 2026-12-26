@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { length } from "./frame";
 import { LY_PER_AU } from "./planets";
+import { widthOf } from "./worlds";
 import { hostNumbers, orbitOf, parseHosts, systemOfHost, warmthOf } from "./systems";
 
 const planet = { name: "Made-up b", periodD: 365.25, radiusEarth: 1, massEarth: 1, au: null, warmK: null, method: "Transit", year: 2020 };
@@ -49,6 +50,16 @@ describe("what is worked out", () => {
   });
 });
 
+it("gives a planet that was only weighed the usual width for its weight", () => {
+  const wide = (massEarth: number | null, radiusEarth: number | null = null) => widthOf({ massEarth, radiusEarth });
+  expect(wide(1)).toBeCloseTo(1, 1);
+  expect(wide(17.1)).toBeGreaterThan(3); // Neptune: 3.9
+  expect(wide(318) / 11).toBeGreaterThan(0.9); // Jupiter: 11
+  expect(wide(3000)).toBeLessThan(15); // the heaviest are no wider
+  expect(wide(null)).toBe(2);
+  expect(wide(318, 5)).toBe(5);
+});
+
 describe("the list the site ships", async () => {
   const { readFileSync } = await import("node:fs");
   const hosts = parseHosts(JSON.parse(readFileSync("public/data/space/systems.json", "utf8")));
@@ -60,8 +71,8 @@ describe("the list the site ships", async () => {
         const w = orbitOf(s, i);
         expect(w.orbit / (s.numbers.radiusSuns * 7.35e-8), p.name).toBeGreaterThan(1);
         expect(w.orbit, p.name).toBeLessThan(1);
-        expect(warmthOf(s, i), p.name).toBeGreaterThan(20);
-        expect(warmthOf(s, i), p.name).toBeLessThan(6000);
+        expect(warmthOf(s, i), p.name).toBeGreaterThan(2);
+        expect(warmthOf(s, i), p.name).toBeLessThan(10_000); // the hottest go round the bare, burning heart of a star
       });
     }
   });

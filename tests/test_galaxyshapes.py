@@ -70,7 +70,8 @@ def test_what_ships_fits_together():
     points = (SPACE / "cosmos.bin").stat().st_size // 6
     assert len(WHO) == len(SHAPES) > 75_000
     assert WHO["row"].max() < points and (np.diff(WHO["row"].astype(int)) > 0).all()
-    assert len(np.unique(WHO["pgc"])) == len(WHO)
+    numbers = WHO["pgc"][WHO["pgc"] > 0]  # 0: a galaxy of the Siena atlas without such a number
+    assert len(np.unique(numbers)) == len(numbers) > 0.99 * len(WHO)
 
 
 def test_what_ships_looks_like_galaxies():

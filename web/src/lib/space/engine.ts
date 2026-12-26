@@ -52,10 +52,11 @@ import { allLight, kindOf, massGuess, starLook, sunsOf, type StarNumbers } from 
 import { loadHosts, orbitOf, systemOfHost, warmthOf, type Host, type System } from "./systems";
 import { holeRadiusLy, WEIGHED } from "./models/recipe";
 import { pathAt, starBeside, starsIn, type Sleeper } from "./models/measured";
+import { faceOf, NO_FACE, type Face } from "./models/faces";
 import { fillGaps, Show, type Cluster, type GalaxyModel, type Hole } from "./models/show";
 import { Sharpness } from "./sharpness";
 import type { Space, SpaceLayer } from "./universe";
-import { EARTH_RADIUS_LY, axesNow, axesOf, BODIES, bodyNamed, bodyPlace, chance, ECLIPTIC_POLE, fromSky, impression, KM_PER_LY, SUN_RADIUS_LY, widestKm, type Body } from "./worlds";
+import { EARTH_RADIUS_LY, axesNow, axesOf, BODIES, bodyNamed, bodyPlace, chance, ECLIPTIC_POLE, fromSky, impression, KM_PER_LY, SUN_RADIUS_LY, widestKm, type Body, widthOf } from "./worlds";
 
 export type NamedLayer3 = "clusters" | "globulars" | "galaxies";
 export type Target =
@@ -487,6 +488,13 @@ export class Universe {
     this.filled = fillGaps(shapes, (i, axis) => Math.abs(dot(axis, unit(this.seatOf(i)))), (i) => length(this.seatOf(i)));
     this.discs.set(this.seats, this.filled);
   }
+  /** What the photograph of each shows, in the same order. */
+  private faces: Uint8Array | null = null;
+  /** What the photograph of a galaxy shows; empty for all else and where nobody has judged it. */
+  faceOf(t: Target): Face {
+    const model = this.galaxyModel(t);
+    return model === null ? NO_FACE : faceOf(this.faces, model.index);
+  }
   private seatOf = (row: number): Vec3 => [this.seats[3 * row], this.seats[3 * row + 1], this.seats[3 * row + 2]];
   /** The web's galaxies with a measured shape: which row each PGC number has among the seats. Empty until somebody goes among the galaxies. */
   private outer: ReadonlyMap<number, number> = new Map();
@@ -495,11 +503,18 @@ export class Universe {
     const [named, web] = [this.layers.get("galaxies"), this.layers.get("cosmos")];
     if (this.askedOuter || this.source === null || named === undefined || web === undefined || this.shapes === null) return;
     this.askedOuter = true;
-    const { loadOuter, joined } = await import("./outer");
+    const { loadOuter, loadOuterFaces, joined } = await import("./outer");
     const outer = await loadOuter(this.source, web.length / 3);
+    const more = await loadOuterFaces(this.source, outer.rows.length).catch((e: unknown) => (console.warn("faces are guessed from types", e), null));
+    if (this.faces !== null && more !== null) {
+      const both = new Uint8Array(this.faces.length + more.length);
+      both.set(this.faces);
+      both.set(more, this.faces.length);
+      this.faces = both;
+    }
     const all = joined(named, this.shapes, web, outer);
     this.seat(all.rows, all.shapes);
-    this.outer = new Map(Array.from(outer.pgc, (pgc, i) => [pgc, named.length / 3 + i]));
+    this.outer = new Map(Array.from(outer.pgc, (pgc, i) => [pgc, named.length / 3 + i] as const).filter(([pgc]) => pgc > 0)); // one without a number is drawn, and has no address
     if (this.target.kind === "pgc") this.go(this.target); // a link asked for one before the list was here
     this.wake();
   }
@@ -515,7 +530,9 @@ export class Universe {
       const rows = await this.space.layer(id);
       this.layers.set(id, rows);
       if (id === "galaxies") {
-        this.seat(rows, await this.space.shapes());
+        const [shapes, faces] = await Promise.all([this.space.shapes(), this.space.faces().catch((e: unknown) => (console.warn("faces are guessed from types", e), null))]);
+        this.faces = faces;
+        this.seat(rows, shapes);
       }
       this.points.setLayer(id, rows);
       // A link can ask for a thing before the file that says where it is has come.
@@ -701,7 +718,7 @@ export class Universe {
   }
   private modelOf(row: number): GalaxyModel | null {
     if (this.filled === null) return null;
-    return this.show.model(row, this.seatOf(row), this.filled, this.heartName(row), this.famousRows().indexOf(row));
+    return this.show.model(row, this.seatOf(row), this.filled, this.heartName(row), this.famousRows().indexOf(row), faceOf(this.faces, row));
   }
   /** The name under which its black hole may have been weighed. */
   private heartName(row: number): string {
@@ -1736,7 +1753,7 @@ export class Universe {
       const soft: Vec3 = [0.35 + 0.65 * tint[0], 0.35 + 0.65 * tint[1], 0.35 + 0.65 * tint[2]]; // the eye gets used to the colour of its light
       system.planets.forEach((p, i) => {
         const w = orbitOf(system, i);
-        const { style } = impression(p.name, p.radiusEarth ?? 2, warmthOf(system, i));
+        const { style } = impression(p.name, widthOf(p), warmthOf(system, i));
         add(plus(at, w.from), w.radiusLy, 1.2, (ball) => this.bodies.drawWorld(s, { ...ball, axes: basisFor(w.up) }, style, style.rings ? { rings: this.wear("rings") } : {}, unit(scaled(w.from, -1)), soft, 1, null));
       });
     }
