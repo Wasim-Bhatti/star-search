@@ -223,6 +223,7 @@ nothing else changed.
 | 151 | `src/starsearch/mapdata/famousquasars.py`, `tests/test_famousquasars.py` `web/src/lib/space/famousquasars.test.ts` and `quasarstories.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [famous-quasars.md](../data/sources/famous-quasars.md) | | Why a name is matched by place and distance; why the file keeps a number and a way, not a row |
 | 152 | `src/starsearch/mapdata/quasarnames.py` | PLUMBING | 2026-12-26 | Its header | | The difference between a measured and an estimated weight |
 | 153 | `web/scripts/glitches.mjs` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Finding a visual fault by numbers: a page whose clock we move by hand gives the same film each time, and a picture that differs from both its neighbours is a blink |
+| 154 | `web/src/components/space/Places.tsx` and `placelist.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Giving a big thing places of its own, so that seeing it whole is a beginning and not the end |
 
 Planned modules get a row when the package that writes them starts.
 

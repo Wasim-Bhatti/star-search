@@ -7,10 +7,25 @@ import { decodeCatalogue, parsePlanets, type Planet } from "../../lib/data";
 import { impression } from "../../lib/space/worlds";
 import { NO_FACE } from "../../lib/space/models/faces";
 import { fromCode, toCode } from "./address";
+import { parseNamed } from "../../lib/space/farnames";
+import { homeOf, placesIn } from "./placelist";
 import { parseQuasars } from "../../lib/space/quasarstories";
 import { earthThen, faceWords, famousQuasarCard, holeCard, farGalaxyCard, farStarCard, type FarStar, galaxyCard, lightLeft, lightWords, planetCard, starCard, sunsOf, widthWords } from "./facts";
 
 const FAR = { key: "r1", row: 0, ly: 2.7e9, quasar: false, mag: -22, kelvin: 5000, radiusLy: 5e4, kind: 3, guessed: { size: true, tilt: true, kind: true, colour: false, brightness: false }, rough: false, who: null } as const;
+describe("places to visit inside another galaxy", () => {
+  const named = parseNamed(JSON.parse(readFileSync("public/data/space/far-stars/named.json", "utf8")));
+  it("are asked for at the galaxy itself and at each star in it, and nowhere else", () => {
+    expect(homeOf({ kind: "mark", index: 3 }, "Andromeda Galaxy")).toBe("m31");
+    expect(homeOf({ kind: "deep", layer: "galaxies", index: 3 }, "Large Magellanic Cloud")).toBe("lmc");
+    expect(homeOf({ kind: "far", in: "m33", key: "r1", row: 0 }, "anything")).toBe("m33");
+    for (const t of [{ kind: "far", key: "r1", row: 0 }, { kind: "star", row: 1 }, { kind: "deep", layer: "galaxies", index: 1 }] as const) expect(homeOf(t, "Messier 81")).toBeNull();
+  });
+  it("say what each is, and lead to its address", () => {
+    for (const home of ["m31", "m33", "lmc", "smc"] as const) expect(placesIn(home, named).length, home).toBeGreaterThan(2);
+    expect(placesIn("lmc", named).find((p) => p.name === "R136a1")).toEqual({ name: "R136a1", what: "The heaviest star known", target: { kind: "listed", list: "lmc", number: "r136a1" } });
+  });
+});
 describe("the card of a famous quasar", () => {
   const quasars = parseQuasars(JSON.parse(readFileSync("public/data/space/famous-quasars.json", "utf8")));
   const card = (name: string) => famousQuasarCard(quasars.find((q) => q.name === name)!, farGalaxyCard(name, { ...FAR, quasar: true, who: { list: "quaia", number: "1", by: "quaia", off: null, named: null } }, NO_FACE));

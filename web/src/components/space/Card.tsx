@@ -21,12 +21,14 @@ import type { Card as Words, insideCard } from "./facts";
 import type { Alive } from "./life";
 import type { Ready } from "./look";
 import type { Opened } from "./OwnTable";
+import { homeOf } from "./placelist";
 import { useProgress } from "./progress";
 import { Readings } from "./Readings";
 import type { Reading } from "./readings";
 import { Wonders } from "./Wonders";
 
 const LightStrip = lazy(() => import("./LightStrip"));
+const Places = lazy(() => import("./Places"));
 
 type Props = {
   readonly ready: Ready; readonly report: Report; /** What the card is about: what is picked, or else what we look at. */ readonly shown: Target; readonly card: Words;
@@ -48,6 +50,7 @@ export function Card({ ready, report, shown, card, layers, alive, list, stories,
   const opens = picked === null && !report.standing && u.interior(target) !== null;
   const settled = picked === null && layers === null;
   const travelling = report.flying && picked === null;
+  const home = settled && !near && !report.standing ? homeOf(target, card.title) : null;
   const nth = ours(found, stories).indexOf(card.title);
 
   const acts = [
@@ -84,6 +87,7 @@ export function Card({ ready, report, shown, card, layers, alive, list, stories,
             <dl className="space__cells">{ownRow.table.columns.slice(0, 40).map((c, i) => <div key={i}><dt>{c.name}{c.unit !== "" ? ` (${c.unit})` : ""}</dt><dd>{c.text?.[ownRow.row] ?? c.numbers?.[ownRow.row]?.toString() ?? ""}</dd></div>)}</dl>
           ) : report.standing && picked === null ? null : <Readings list={list} />}
           {settled ? <PlanetButtons ready={ready} current={target} go={go} /> : null}
+          {home !== null ? <Suspense fallback={null}><Places key={home} universe={u} home={home} at={target} go={go} /></Suspense> : null}
           {settled && alive !== null ? <Suspense fallback={null}><LightStrip universe={u} alive={alive} /></Suspense> : null}
           {layers === null && !report.standing ? <Wonders key={card.title} name={card.title} stories={stories} counted={counted} nth={nth} /> : null}
           {report.standing && picked === null ? <p className="space__honest">Each star is where you would see it from here, and as bright. The band of light behind them is made stronger than your eyes could see it.</p> : null}
