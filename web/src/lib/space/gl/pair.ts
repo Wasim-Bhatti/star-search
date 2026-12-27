@@ -11,8 +11,8 @@
 //   nowhere, so there is one deepest place and the search cannot miss.
 //   Real: the shapes, that a surface under weaker pull is cooler (von Zeipel, Lucy), that each star
 //   warms the side it shows the other, and that the edges are darker. Bent, so that the eye can see
-//   both: a star of half the temperature gives a tenth of the light or less, and is drawn with about a
-//   quarter. The grain on the cooler stars is ours.
+//   both: a star of half the temperature gives a tenth of the light or less, and is drawn with about
+//   half. The grain on the cooler stars is ours.
 //   Where one star overflows, the way of the falling gas is worked out from the same pulls. That gas
 //   falls there is measured in many such pairs; how bright it is here is ours.
 //   A black hole can stand in the hot star's place (`meal`). It has no surface to draw, only a disc of
@@ -75,7 +75,7 @@ float meet(int k, out float cover) {
 }
 vec3 colour(float t) { vec3 c = texture(uHeat, vec2(log(t / ${COLD.toFixed(1)}) / log(${(HOT / COLD).toFixed(1)}), 0.5)).rgb; return pow(c * c, vec3(uDisc.x > 0.0 ? mix(1.4, 0.95, smoothstep(6000.0, 12000.0, t)) : 1.7)); }
 /** Brightness for the eye: the hotter star is 1. */
-float strong(float t) { return pow(t / (uDisc.x > 0.0 ? uKelvin.y * 1.15 : max(uKelvin.x, uKelvin.y)), 2.0); }
+float strong(float t) { return uDisc.x > 0.0 ? pow(t / (uKelvin.y * 1.15), 2.0) : pow(t / max(uKelvin.x, uKelvin.y), 1.05); }
 vec3 skin(int k, float t) {
   vec3 p = eye + ray * t, mid = vec3(float(k), 0.0, 0.0), g = slope(p), n = -normalize(g);
   float own = uKelvin[k], other = uKelvin[1 - k], hot = smoothstep(5500.0, 8500.0, own);
@@ -87,9 +87,10 @@ vec3 skin(int k, float t) {
   vec3 q = (p - mid) / uWide[k] * mix(9.0, 5.0, hot) + float(k) * 7.0;
   float fine = uPixelAngle * t / uWide[k] * 9.0 / max(mu, 0.15);
   float cells = 1.0 - ridges(q + vec3(0.0, 0.0, uClock * 0.12) + fbm(q * 0.6, 2), 4) * 1.06;
-  kelvin *= 1.0 + (1.0 - hot) * (cells * 0.30 - 0.01) * (1.0 - smoothstep(0.25, 0.9, fine)) + 0.05 * hot * fbmFine(q * 1.4 + uClock * 0.05, 4, fine);
-  float dark = mix(0.74, 0.58, hot), limb = 1.0 - dark * (1.0 - mu) - 0.2 * dark * (1.0 - mu) * (1.0 - mu);
-  return colour(kelvin * mix(1.0, limb, 0.30)) * strong(kelvin) * limb * 0.66;
+  kelvin *= 1.0 + (1.0 - hot) * (cells * 0.30 - 0.01) * (1.0 - smoothstep(0.25, 0.9, fine)) + 0.16 * hot * fbmFine(q * 1.4 + uClock * 0.05, 4, fine);
+  float dark = uDisc.x > 0.0 ? mix(0.74, 0.58, hot) : mix(0.60, 0.56, hot), limb = 1.0 - dark * (1.0 - mu) - 0.2 * dark * (1.0 - mu) * (1.0 - mu);
+  // Towards the edge we look through more and more of the glow that lies over the star, so no dark ring parts the two.
+  return colour(kelvin * mix(1.0, limb, 0.30)) * strong(kelvin) * limb * 0.66 + colour(own) * strong(own) * 0.24 * pow(1.0 - mu, 4.0);
 }
 /** The disc round a black hole where we look through its plane: light, and how much it hides. uDisc: its rim, where gl/hole.ts takes over, and what counts as the middle of the picture. */
 vec4 dish(float t) {
@@ -124,16 +125,25 @@ void main() {
     float gas = max(beams, 0.05) * (0.30 * exp(-h * 9.0) + 0.05 * exp(-h * 1.9) + 0.006 / (1.0 + h * h * 0.8));
     c += colour(uKelvin[k]) * strong(uKelvin[k]) * gas * (front < along ? 0.0 : 1.0 - cover[k]);
   }
-  if (uFlow > 0.0) for (int i = 0; i < ${STREAM - 1}; i++) {
-    // Seen along the line of sight, a piece of the stream is a short line, and this is how near it we pass.
-    vec3 a = uStream[i] - eye, b = uStream[i + 1] - eye, u = a - ray * dot(a, ray), w = b - ray * dot(b, ray);
-    float part = clamp(-dot(u, w - u) / max(dot(w - u, w - u), 1e-9), 0.0, 1.0), at = (float(i) + part) / ${(STREAM - 1).toFixed(1)};
-    float gap = length(mix(u, w, part)), wide = uDisc.x > 0.0 ? 0.015 - 0.009 * at : 0.008 + 0.012 * at, deep = dot(mix(a, b, part), ray);
-    if (gap > wide * 4.0 || deep > front + 0.01) continue;
-    // Only this piece's own share, so that the joints are not twice as bright.
-    float mine = part <= 0.0 || part >= 1.0 ? 0.5 : 1.0;
-    float clumps = 0.85 + 0.6 * fbm(vec3(at * 9.0 - uClock * 0.8, gap * 40.0, 3.0), 4);
-    c += (uDisc.x > 0.0 ? vec3(1.0, 0.52, 0.22) : vec3(1.0, 0.46, 0.38)) * uFlow * mine * clumps * exp(-gap * gap / (wide * wide)) * mix(0.22, 0.55, at * at);
+  if (uFlow > 0.0) {
+    // The stream is a chain of short lines, and the one we pass nearest is the one we see: a sum of all would show the joints.
+    float at = 0.0, side = 1e9;
+    for (int i = 0; i < ${STREAM - 1}; i++) {
+      vec3 a = uStream[i] - eye, b = uStream[i + 1] - eye, u = a - ray * dot(a, ray), w = b - ray * dot(b, ray);
+      float part = clamp(-dot(u, w - u) / max(dot(w - u, w - u), 1e-9), 0.0, 1.0), here = (float(i) + part) / ${(STREAM - 1).toFixed(1)};
+      if (dot(mix(a, b, part), ray) > front + 0.01) continue;
+      vec3 off = mix(u, w, part);
+      float s = length(off) / (uDisc.x > 0.0 ? 0.015 - 0.009 * here : 0.010 + 0.016 * here);
+      if (s < abs(side)) { side = dot(off, cross(ray, b - a)) < 0.0 ? -s : s; at = here; }
+    }
+    if (abs(side) < 7.0) {
+      // Threads drawn out along the fall, in a veil that thins out sideways: gas has no hard sides.
+      float fall = at * 7.0 - uClock * 0.8;
+      float threads = clamp(0.55 + 1.5 * fbm(vec3(fall * 0.6, side * 1.7, 3.0), 4), 0.05, 1.6), wisps = clamp(0.6 + 1.6 * fbm(vec3(fall, side * 0.5, 8.0), 4), 0.0, 1.6);
+      float gas = exp(-side * side * 1.4) * threads + 0.22 * exp(-side * side * 0.16) * wisps;
+      // It leaves as cool as its star and heats up on the way down.
+      c += (uDisc.x > 0.0 ? vec3(1.0, 0.52, 0.22) : mix(vec3(1.0, 0.44, 0.22), 0.4 + 0.6 * colour(uKelvin.x), at * at * at)) * uFlow * gas * mix(0.20, 0.50, at * at);
+    }
   }
   if (uDisc.x > 0.0) {
     float at = -eye.z / (abs(ray.z) < 1e-6 ? 1e-6 : ray.z);

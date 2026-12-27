@@ -2039,11 +2039,11 @@ export class Universe {
     const jobs: { far: number; draw: () => void }[] = [];
     const t = this.target;
     let tiled = false;
-    const add = (at: Vec3, radiusLy: number, glowReach: number, draw: (b: Omit<Ball, "axes">, big: number) => void) => {
+    const add = (at: Vec3, radiusLy: number, glowReach: number, draw: (b: Omit<Ball, "axes">, big: number) => void, room = false) => {
       const from = minus(at, eye);
       const far = length(from);
       const big = radiusLy / far / pixelAngle; // radius in device pixels
-      if (big * glowReach > 0.8 && (far > radiusLy * 1.0001 || this.open.share === 1)) jobs.push({ far, draw: () => draw({ from, radiusLy }, big) });
+      if (big * glowReach > 0.8 && (room || far > radiusLy * 1.0001 || this.open.share === 1)) jobs.push({ far, draw: () => draw({ from, radiusLy }, big) });
     };
     const star = (at: Vec3, plain: StarNumbers, seed: number, mine: boolean) => {
       const sun = plain === SUN_LOOK;
@@ -2078,7 +2078,7 @@ export class Universe {
     if (system !== null) {
       const { at, numbers } = system;
       const pair = this.lifeOf(t);
-      if (pair?.draw) add(at, pair.radiusLy!, 5, (b) => pair.draw!(s, this.bodies, b.from, this.beat));
+      if (pair?.draw) add(at, pair.radiusLy!, 5, (b) => pair.draw!(s, this.bodies, b.from, this.beat), true); // the ball round both is mostly empty, and one may well be in it
       else star(at, numbers, chance(system.id.replace("star", "s"), 3) * 30, t.kind === "star");
       const tint = this.lookFor(numbers, 0).colour;
       const soft: Vec3 = [0.35 + 0.65 * tint[0], 0.35 + 0.65 * tint[1], 0.35 + 0.65 * tint[2]]; // the eye gets used to the colour of its light
