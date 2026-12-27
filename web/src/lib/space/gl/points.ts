@@ -126,6 +126,13 @@ void main() {
 export type PointView = { look: Look; focal: readonly [number, number]; pixel: number; /** Where the middle of the view sits on the screen, from -1 to 1 across and up. */ shift: readonly [number, number] };
 export type Exposure = { reach: number; gain: number; near?: readonly [number, number]; most?: number; /** USUAL where nothing is said. */ power?: number };
 
+/** How a star of `suns` in visible light looks as a point from `ly` away: half its width in pixels of the page, and its strength. The law of `show` above, for what takes its place. */
+export function asPoint(suns: number, ly: number, e: Exposure): { readonly half: number; readonly strong: number } {
+  const light = Math.min(1e8, e.gain * suns * (e.reach / ly) ** 2);
+  const seen = light ** (light < 1 ? (e.power ?? USUAL) : USUAL);
+  return { half: 0.8 * Math.max(1.9, Math.min(e.most ?? 9, 1.9 + 1.5 * (seen - 0.35))), strong: Math.min(seen, 1 + 0.35 * seen) };
+}
+
 export type Dressed = { readonly program: Program; readonly values: Parameters<Program["use"]>[0] };
 
 export const common = (v: PointView, e: Exposure) => ({
