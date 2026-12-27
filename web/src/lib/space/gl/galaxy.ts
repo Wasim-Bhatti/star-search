@@ -28,7 +28,7 @@ import { bind, NOISE, Program, SCREEN_VERTEX, type GL } from "./kit";
 
 /** Where the arms run; used by the gas and by the stars alike, or they would come apart. */
 const SHAPE = `
-uniform float uArms, uWind, uBar, uBroken, uSeed, uBulgeWide, uCore, uThick, uForm, uBent; uniform vec3 uFrom;
+uniform float uArms, uWind, uBar, uBroken, uSeed, uBulgeWide, uCore, uThick, uForm, uBent; uniform vec3 uFrom; uniform vec3 uTint;
 /** A neighbour has pulled at it: the farther out, the more it lies to one side. */
 vec2 pulled(vec2 p) { return p - uBent * 0.2 * dot(p, p) * vec2(cos(uSeed * 17.0), sin(uSeed * 17.0)); }
 /** How strong the arms are at a place in the plane: x the arm, y the dust lane on its inner edge. */
@@ -170,7 +170,7 @@ void main() {
   float cut = dusty > 1e-6 ? dustAt / dusty : 1e3;
   float mine = uOwn >= 0.0 ? 0.10 : 1.0;
   light += uBulge * mine * 0.62 * smoothstep(R * R, 0.4, gap) * old * vec3(1.0, 1.05, 1.1) * (ball(d, 0.0, cut) + through * (cut < 1e3 ? ball(d, cut, 1e3) : 0.0));
-  o = vec4(light * uShare, 0.0);
+  o = vec4(light * (uOwn >= 0.0 ? vec3(1.0) : uTint) * uShare, 0.0);
 }`;
 
 const DICE = `
@@ -305,7 +305,7 @@ export class Galaxies {
     return {
       uFrom: g.from, uRight: g.right, uUp: g.up, uAhead: g.ahead, uFocal: g.focal, uShift: g.shift, uForm: r.form === "round" ? 0 : r.form === "disc" ? 1 : 2,
       uArms: r.arms, uWind: r.pitch > 0 ? 1 / Math.tan((r.pitch * Math.PI) / 180) : 0, uBar: r.bar, uBroken: r.broken, uBent: g.own === null ? r.bent : 0, /* a photograph is out of shape by itself */ uSeed: g.seed, uBulge: r.bulge, uBulgeWide: r.bulgeWide, uCore: r.core,
-      uFlat: r.flat, uThick: r.form === "ragged" ? 0.05 : 0.016, uGas: r.gas, uDust: r.dust,
+      uFlat: r.flat, uThick: r.form === "ragged" ? 0.05 : 0.016, uGas: r.gas, uDust: r.dust, uTint: r.tint,
     };
   }
 

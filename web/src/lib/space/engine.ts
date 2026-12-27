@@ -683,6 +683,8 @@ export class Universe {
     this.pack({ kind: "body", name: "Earth" }); // where most people go first
   }
 
+  /** How far the famous galaxies have put on their own photographs, 0 to 1. */
+  private worn = 0;
   /** Asks for a picture once; until it is there, null. */
   private wear(name: string): WebGLTexture | null {
     const have = this.pictures.get(name);
@@ -1845,7 +1847,12 @@ export class Universe {
     const near = Math.max(logStep(R, 6e4, 6e5), 0.6 * abroad) * (1 - logStep(R, 1.5e8, 6e8));
     if (near > 0) {
       const famous = this.wear("famous");
-      this.discs.draw(v, Math.max(R, 3e6 * abroad), near * 1.5, pixelAngle, R, behindDrawn, this.wear("galaxies"), famous, this.famousRows(), NORTH, this.show.heroes.map((h) => ({ index: h.model.index, share: h.share })));
+      // Their own photographs come over the borrowed ones slowly: at once it was a jump of colour in the middle of a flight.
+      if (famous !== null && this.worn < 1) {
+        this.worn = gone === 0 ? 1 : Math.min(1, this.worn + gone / 0.5);
+        this.moving = true;
+      }
+      this.discs.draw(v, Math.max(R, 3e6 * abroad), near * 1.5, pixelAngle, R, behindDrawn, this.wear("galaxies"), famous, this.worn, this.famousRows(), NORTH, this.show.heroes.map((h) => ({ index: h.model.index, share: h.share })));
     } else this.discs.rest();
     this.onStage?.("models");
     const from = (at: Vec3): Vec3 => pilot.from(at);
@@ -2385,7 +2392,8 @@ export class Universe {
     if (reach < 6e8 && length(eye) > 1e5) this.galaxies?.dress(eye, reach, 1 / (perRadian * this.pixel));
     const cluster = this.clusterOf(this.target);
     if (cluster !== null) clusters.push(cluster);
-    this.show.choose(models, clusters);
+    // One that has a photograph of its own waits for it, or an invented shape would stand there first.
+    this.show.choose(models.filter((m) => m.own < 0 || this.wear("famous") !== null), clusters);
     // Among worlds or beside a star the others stay away: Gaia's picture of the sky has them already.
     this.clouds?.choose(this.target.kind === "nebula" ? this.target.index : -1, reach > 1 && !pilot.standing, eye, perRadian);
   }
