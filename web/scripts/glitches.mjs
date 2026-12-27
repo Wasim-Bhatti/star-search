@@ -13,6 +13,7 @@
 //     pop     on the way in, one step changes far more than the steps before and after it.
 //     core    on the way in, the bright middle of the thing grows or shrinks in one step and not in the steps round it. A star
 //             can lose its shine at once while its surroundings brighten, and then "pop", which adds light up, sees nothing.
+//     broken  a shader wrote something that is no number. The glow of bright things then spreads it, up to a black picture.
 //     dark, burnt, cut, washed   judged from one picture alone.
 //     twice   the page says it has arrived, and then flies again.
 //   The page's clock is ours: each step is a tenth of a second for the page, however long this computer needs to draw it.
@@ -118,7 +119,7 @@ async function until(ok, most) {
   return false;
 }
 async function film({ name, target, heart }) {
-  const shots = { rest: [], way: [], turn: [] };
+  const shots = { rest: [], way: [], turn: [] }, gone = [];
   // The flight, as a visitor makes it. Only the arrival is filmed.
   await page.evaluate((t) => window.universe.go(t), target);
   await until(() => !window.universe.flying, 150);
@@ -170,6 +171,7 @@ async function film({ name, target, heart }) {
       const u = window.universe, { eye, ahead } = u.pilot.look(), from = (p) => [middle - p[0], -p[1], -p[2]], to = from(eye);
       return Math.hypot(...from(u.placeOf(u.target))) > 130_000 && Math.hypot(...to) < 500_000 && to[0] * ahead[0] + to[1] * ahead[1] + to[2] * ahead[2] > 0;
     }, 26_996);
+    if (await page.evaluate(broken)) gone.push(i + 1);
     if (!through) shots.way.push(await shot());
   }
   for (let i = 0; i < 8; i++) {
@@ -179,6 +181,7 @@ async function film({ name, target, heart }) {
   }
   const numbers = await judge.evaluate((s) => window.judge(s), shots);
   const faults = [
+    ...(gone.length > 0 ? [`broken numbers on the way in, at step ${gone.join(" ")}`] : []),
     ...(again > 0 ? ["flies again after arriving"] : []),
     ...(numbers.blink > LIMITS.blink ? ["blinks at rest"] : []),
     ...(numbers.wayBlink > LIMITS.blink ? ["blinks on the way in"] : []),
@@ -193,6 +196,16 @@ async function film({ name, target, heart }) {
   const sheet = await judge.evaluate((s) => window.sheet(s), shots);
   writeFileSync(join(out, `${name.replace(/[^A-Za-z0-9]+/g, "-")}.jpg`), Buffer.from(sheet, "base64"));
   return { faults, numbers };
+}
+
+/** Runs in the page: whether the light of the last picture holds anything that is no number. The canvas itself only shows black there. */
+function broken() {
+  const { gl, finisher: { light } } = window.universe;
+  const all = new Float32Array(4 * light.width * light.height);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, light.frame);
+  gl.readPixels(0, 0, light.width, light.height, gl.RGBA, gl.FLOAT, all);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return all.some((x) => !Number.isFinite(x));
 }
 
 /** Runs in a page of its own, where a browser unpacks the pictures for us. */
