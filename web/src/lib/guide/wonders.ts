@@ -31,7 +31,7 @@ export const CHAPTERS: readonly Chapter[] = [
 ];
 export type Wonder = {
   readonly name: string; readonly target: Target; readonly chapter: Chapter["id"]; /** Light years from home. */ readonly ly: number; readonly riddle: string;
-  /** What is left to do on the spot, where flying there is not enough. */ readonly then: string | null;
+  /** Whether it is the black hole in the middle of its target, so that the trip goes on inwards. */ readonly heart: boolean;
 };
 
 const HEARTS: Readonly<Record<string, { layer: "mark"; name: string } | { layer: "galaxies"; name: string }>> = {
@@ -106,12 +106,12 @@ function riddleOf(name: string, facts: readonly { readonly says: string }[], ask
 export function wondersOf(stories: Stories, w: World, tales: readonly Tale[] = []): readonly Wonder[] {
   const home = w.universe.placeOf({ kind: "body", name: "Earth" });
   const asked = new Set<string>();
-  const far = tales.map(({ facts, ...t }): Wonder => ({ ...t, riddle: riddleOf(t.name, facts, asked), then: null }));
+  const far = tales.map(({ facts, ...t }): Wonder => ({ ...t, riddle: riddleOf(t.name, facts, asked), heart: false }));
   return [...stories].flatMap(([name, story]): Wonder[] => {
     const target = wonderAt(name, w);
     if (target === null) return [];
     const ly = length(minus(w.universe.placeOf(target), home));
-    return [{ name, target, ly, chapter: chapterOf(target, name, w), riddle: riddleOf(name, story.facts, asked), then: Object.hasOwn(HEARTS, name) ? "Then press \"Go to its black hole\"." : null }];
+    return [{ name, target, ly, chapter: chapterOf(target, name, w), riddle: riddleOf(name, story.facts, asked), heart: Object.hasOwn(HEARTS, name) }];
   }).concat(far).sort((a, b) => a.ly - b.ly);
 }
 /** The next one outward from `hereLy`; from the edge, home again. When all are found it goes round once more. */

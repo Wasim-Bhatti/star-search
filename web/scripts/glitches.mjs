@@ -79,7 +79,7 @@ for (let was = -1, same = 0; same < 6; ) {
 }
 await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
 
-const wonders = (await page.evaluate(() => window.wonders.map((w) => ({ name: w.name, target: w.target })))).sort((a, b) => (a.name < b.name ? -1 : 1))
+const wonders = (await page.evaluate(() => window.wonders.map((w) => ({ name: w.name, target: w.target, heart: w.heart })))).sort((a, b) => (a.name < b.name ? -1 : 1))
   .filter((w, i) => (only.length > 0 ? only.includes(w.name) : i % parts === part - 1));
 if (process.argv.includes("--list")) {
   console.log(wonders.map((w) => w.name).join("\n"));
@@ -115,7 +115,7 @@ async function until(ok, most) {
   }
   return false;
 }
-async function film({ name, target }) {
+async function film({ name, target, heart }) {
   const shots = { rest: [], way: [], turn: [] };
   // The flight, as a visitor makes it. Only the arrival is filmed.
   await page.evaluate((t) => window.universe.go(t), target);
@@ -145,13 +145,19 @@ async function film({ name, target }) {
   }
   if (flew > 1) again += flew;
   await until(() => !window.universe.flying, 100);
+  // The way in ends where the first flight does. A trip to a black hole goes on from there.
+  const pose = await page.evaluate(() => ({ dist: window.universe.pilot.pose.dist, yaw: window.universe.pilot.pose.yaw }));
+  if (heart) {
+    await page.evaluate(() => window.universe.toHeart());
+    await until(() => !window.universe.flying, 200);
+    for (let i = 0; i < 8; i++) await step(250);
+  }
   for (let i = 0; i < 12; i++) {
     await step();
     shots.rest.push(await shot());
     if (await page.evaluate(() => window.universe.flying)) again++;
   }
   // The way in, with the camera set by hand so that each step is as long as the last.
-  const pose = await page.evaluate(() => ({ dist: window.universe.pilot.pose.dist, yaw: window.universe.pilot.pose.yaw }));
   const STEPS = 22;
   for (let i = 0; i <= STEPS; i++) {
     await page.evaluate(([t, dist]) => window.universe.jump(t, { dist }), [target, pose.dist * 12 ** (1 - i / STEPS)]);

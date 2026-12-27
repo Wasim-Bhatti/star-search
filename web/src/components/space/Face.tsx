@@ -83,7 +83,9 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
     universe?.setFigures(on);
   }, [universe]);
   /** Leaves whatever is open, and goes. */
-  const hop = useCallback((t: Target) => {
+  const inward = useRef(false);
+  const hop = useCallback((t: Target, heart = false) => {
+    inward.current = heart; // on arrival the trip goes on, to the black hole in its middle
     setTrip(null);
     document.querySelector<HTMLElement>(".space [popover]:popover-open")?.hidePopover();
     go(t);
@@ -229,6 +231,11 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
   const there = report !== null && !report.flying && picked === null;
   const title = card?.title ?? null;
   useEffect(() => {
+    if (!inward.current || !there || report?.heart !== "there") return;
+    inward.current = false;
+    universe?.toHeart();
+  }, [there, report?.heart, title]);
+  useEffect(() => {
     if (!there || report === null) return;
     markFar(report.fromSunLy);
     if (title !== null && mine.has(title)) markFound(title);
@@ -342,7 +349,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
         )}
         {trip !== null || greeting ? null : (
           <div className="dock">
-            {next !== null ? <PillButton className="pill--go" onClick={() => hop(next.target)}>Next wonder <Icon name="go" /></PillButton> : null}
+            {next !== null ? <PillButton className="pill--go" onClick={() => hop(next.target, next.heart)}>Next wonder <Icon name="go" /></PillButton> : null}
             <PillButton {...opens("atlas")}><Icon name="atlas" /> Atlas</PillButton>
             {shut && title !== null && target !== null ? <RoundButton label={`About ${title}`} onClick={() => setShut(false)}><Icon name="card" /></RoundButton> : null}
             {report !== null && hasFigures(report) ? <RoundButton label="Constellations" aria-pressed={figures} onClick={() => showFigures(!figures)}><Icon name="figures" /></RoundButton> : null}

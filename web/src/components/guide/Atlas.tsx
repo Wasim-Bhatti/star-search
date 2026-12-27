@@ -26,7 +26,7 @@ import { Logbook } from "./Logbook";
 import { askPlace } from "./state";
 
 type Props = {
-  readonly world: World; readonly wonders: readonly Wonder[]; readonly go: (t: Target) => void; readonly target: Target | null; readonly tab: string; readonly onTab: (tab: string) => void;
+  readonly world: World; readonly wonders: readonly Wonder[]; readonly go: (t: Target, heart?: boolean) => void; readonly target: Target | null; readonly tab: string; readonly onTab: (tab: string) => void;
   readonly onJourney: (journey: Journey, at: number) => void; readonly setTime: (days: number) => void;
 };
 const TABS = [["wonders", "Wonders"], ["journeys", "Journeys"], ["now", "Happening now"], ["logbook", "Logbook"]] as const;
@@ -61,7 +61,7 @@ function Finds({ world, wonders, go }: Props) {
   if (wonders.length === 0) return <p>Fetching the stories…</p>;
   const has = new Set(found);
   const seat = new Map(wonders.map((x, i) => [x.name, [100 * outward(x.ly), height(i)] as const]));
-  const colour = (x: Wonder): string => css(auraOf(x.target, world.universe, x.then !== null));
+  const colour = (x: Wonder): string => css(auraOf(x.target, world.universe, x.heart));
   const mine = found.flatMap((n) => seat.get(n) ?? []);
   const line = Array.from({ length: mine.length / 2 }, (_, i) => `${mine[2 * i]},${mine[2 * i + 1]}`).join(" ");
   const count = wonders.filter((x) => has.has(x.name)).length;
@@ -86,11 +86,10 @@ function Finds({ world, wonders, go }: Props) {
             <ul>
               {shown.map((x) => (
                 <li key={x.name} data-found={has.has(x.name)} style={{ "--aura": colour(x) } as React.CSSProperties}>
-                  <button type="button" onClick={() => go(x.target)}>
+                  <button type="button" onClick={() => go(x.target, x.heart)}>
                     {has.has(x.name) ? <><strong>{x.name}</strong><span>{x.chapter === "worlds" ? `light takes ${spell(x.ly)}` : `${formatLy(Number(x.ly.toPrecision(2)))} light years`}</span></>
                       : <><q>{x.riddle}</q><span>Show me <Icon name="go" /></span></>}
                   </button>
-                  {x.then !== null && !has.has(x.name) ? <p>{x.then}</p> : null}
                 </li>
               ))}
             </ul>
