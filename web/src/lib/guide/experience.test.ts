@@ -94,6 +94,12 @@ describe("readings and colours", () => {
     const row = [...w.stars.column("radius_rsun")].findIndex((r, i) => !(r > 0) && w.stars.derived.distLy[i] > 0);
     expect(readings({ kind: "star", row }, w.universe, w.stars, 0, false)[0].sure).toBe("guessed");
   });
+  it("say of a star's heat how its source knows it", () => {
+    const of = (name: string) => readings(all.find((x) => x.name === name)!.target, w.universe, w.stars, 0, false).at(-1)!.sure;
+    expect(of("Mira")).toBe("measured"); // from a paper on this star alone
+    const byType = [...w.stars.column("teff_source")].findIndex((_, i) => /^estimate from spectral type/.test(w.stars.label("teff_source", i) ?? "") && w.stars.derived.distLy[i] > 0);
+    expect(readings({ kind: "star", row: byType }, w.universe, w.stars, 0, false).at(-1)!.sure).toBe("guessed");
+  });
 });
 
 describe("what is coming", () => {

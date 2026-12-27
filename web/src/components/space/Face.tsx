@@ -184,7 +184,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
   useEffect(() => {
     if (ready === null || guide === null) return;
     let live = true;
-    ready.stars.loadColumns(PAIR_COLUMNS).then(() => { if (live) setPairs(true); }, (e: unknown) => console.warn("double stars keep the card of one", e));
+    ready.stars.loadColumns([...PAIR_COLUMNS, "teff_source", "radius_source"]).then(() => { if (live) setPairs(true); }, (e: unknown) => console.warn("double stars keep the card of one", e));
     return () => { live = false; };
   }, [ready, guide]);
   // What Gaia calls a far star comes with its cube's list of numbers, a moment later than the star.
@@ -203,7 +203,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
     return shown.kind === "star" && !near && pairs && guide !== null && ready.universe.sleeper(shown) === null ? pairCard(one, ready.stars, shown.row) : one;
   }, [ready, shown, names, deepNames, near, among, loaded, pairs, guide]);
   const counted = useMemo(() => (ready === null || shown === null || near ? null : countedFor(shown, ready)), [ready, shown, near, loaded]);
-  const list = useMemo(() => (ready === null || shown === null ? [] : readings(shown, ready.universe, ready.stars, ready.universe.days, near || among !== null)), [ready, shown, near, among, loaded]);
+  const list = useMemo(() => (ready === null || shown === null ? [] : readings(shown, ready.universe, ready.stars, ready.universe.days, near || among !== null)), [ready, shown, near, among, loaded, pairs]);
   const colour = useMemo(() => (universe === null || shown === null ? null : auraOf(shown, universe, near)), [universe, shown, near, loaded]);
   const aura = colour === null ? null : css(colour);
   // The sound, off until somebody wants it. One player lives from "on" to "off".

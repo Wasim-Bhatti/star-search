@@ -177,5 +177,10 @@
  "mrk205": {"authors":"NASA, ESA and The Hubble Heritage Team","year":2002,"title":"Odd Couple Widely Separated by Time and Space","where":"ESA/Hubble, 3 October 2002","url":"https://esahubble.org/images/opo0223a/"},
  "c249Gas": {"authors":"Fu, H., & Stockton, A.","year":2006,"title":"Integral Field Spectroscopy of the Extended Emission-Line Region of 3C 249.1","where":"The Astrophysical Journal 650, 80","url":"https://arxiv.org/abs/astro-ph/0606502"},
  "asiago": {"authors":"Barbon, R., Buondì, V., Cappellaro, E., & Turatto, M.","year":1999,"title":"The Asiago Supernova Catalogue - 10 years after","where":"Astronomy & Astrophysics Supplement Series 139, 531","doi":"10.1051/aas:1999404"},
- "ned": {"authors":"NASA/IPAC Extragalactic Database","year":2026,"title":"NED: name lookup, read 27 December 2026","where":"California Institute of Technology","url":"https://ned.ipac.caltech.edu/"}
+ "ned": {"authors":"NASA/IPAC Extragalactic Database","year":2026,"title":"NED: name lookup, read 27 December 2026","where":"California Institute of Technology","url":"https://ned.ipac.caltech.edu/"},
+ "spunAltair": {"authors":"Monnier, J. D., et al.","year":2007,"title":"Imaging the Surface of Altair","where":"Science 317, 342","doi":"10.1126/science.1143205"},
+ "spunCepheus": {"authors":"Zhao, M., et al.","year":2009,"title":"Imaging and Modeling Rapidly Rotating Stars: α Cephei and α Ophiuchi","where":"The Astrophysical Journal 701, 209","doi":"10.1088/0004-637X/701/1/209"},
+ "spunRegulus": {"authors":"Che, X., et al.","year":2011,"title":"Colder and Hotter: Interferometric Imaging of β Cassiopeiae and α Leonis","where":"The Astrophysical Journal 732, 68","doi":"10.1088/0004-637X/732/2/68"},
+ "spunVega": {"authors":"Monnier, J. D., et al.","year":2012,"title":"Resolving Vega and the inclination controversy with CHARA/MIRC","where":"The Astrophysical Journal Letters 761, L3","doi":"10.1088/2041-8205/761/1/L3"},
+ "spunAchernar": {"authors":"Domiciano de Souza, A., et al.","year":2014,"title":"The environment of the fast rotating star Achernar. III. Photospheric parameters revealed by the VLTI","where":"Astronomy & Astrophysics 569, A10","doi":"10.1051/0004-6361/201424144"}
 }}

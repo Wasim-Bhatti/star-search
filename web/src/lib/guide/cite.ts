@@ -55,7 +55,6 @@ const NAMED: readonly (readonly [RegExp, readonly RefId[]])[] = [
   [/^North/, ["gammaVelorum"]],
   [/^Tkachenko/, ["spica"]],
   [/^Ohnaka et al. 2013/, ["antares"]],
-  [/^Domiciano/, ["sargas"]],
   [/^de Almeida/, ["pCygni"]],
   [/^von Braun/, ["gliese876"]],
   [/^Levenhagen/, ["achernar"]],
@@ -83,6 +82,12 @@ const NAMED: readonly (readonly [RegExp, readonly RefId[]])[] = [
   [/^Fesen et al. 2018/, ["veil"]],
   [/Chornay & Walton/, ["shells"]],
   [/^Baron et al/, ["algol", "algolHeat"]],
+  [/^Monnier et al. 2007/, ["spunAltair"]], // the stars that bulge, as models/spun.ts names its sources
+  [/^Monnier et al. 2012/, ["spunVega"]],
+  [/^Zhao et al. 2009/, ["spunCepheus"]],
+  [/^Che et al. 2011/, ["spunRegulus"]],
+  [/^Domiciano de Souza et al. 2014/, ["spunAchernar"]],
+  [/^Domiciano de Souza et al. 2018/, ["sargas"]],
   [/^Rocha et al/, ["feeders"]], // the black holes that feed, as feeding.json names its sources
   [/^Miller-Jones/, ["cygnus"]],
   [/Nagarajan/, ["holesPlaced"]],

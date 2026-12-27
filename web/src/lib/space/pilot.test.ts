@@ -272,3 +272,19 @@ describe("the way between two directions", () => {
     }
   });
 });
+
+describe("whether somebody has steered since the last trip", () => {
+  it("is so after a turn, a zoom or a slide, and no longer once a new trip is asked for", () => {
+    const p = new Pilot(earth);
+    for (const act of [() => p.turn(5, 0, H, 0), () => p.zoom(0.8), () => p.pan(5, 0, H), () => p.thrust(1, 0, 0, 0.1)]) {
+      p.arrive(earth);
+      expect(p.steered).toBe(false);
+      act();
+      expect(p.steered).toBe(true);
+    }
+    p.fly(star, 0);
+    expect(p.steered).toBe(false);
+    run(p, 0, 1); // the trip itself is no steering
+    expect(p.steered).toBe(false);
+  });
+});
