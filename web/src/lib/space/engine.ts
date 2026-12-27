@@ -703,6 +703,8 @@ export class Universe {
     });
     return "wait";
   }
+  /** The cubes of galaxies whose numbers were asked for, and came or could not be had. */
+  private readonly numbered = new Set<string>();
   /** Fetches what a card says about one of them. */
   private async ask(t: Target): Promise<void> {
     if (t.kind !== "galaxy") return;
@@ -1182,8 +1184,12 @@ export class Universe {
       return this.wake();
     }
     if (t.kind === "galaxy") {
-      const here = this.galaxies?.has(t) ?? false;
-      this.ask(t).then(() => !here && this.galaxies?.has(t) && sameTarget(this.target, t) && this.go(t), (e: unknown) => console.warn("this galaxy did not come", e));
+      // why the name too: a quasar is known by its number, and only then can one tell how long its jet is, and where to stop.
+      const here = (this.galaxies?.has(t) ?? false) && (!t.key.startsWith("q") || this.numbered.has(t.key));
+      void this.ask(t).catch((e: unknown) => console.warn("this galaxy did not come", e)).then(() => {
+        this.numbered.add(t.key);
+        if (!here && this.galaxies?.has(t) && sameTarget(this.target, t)) this.go(t);
+      });
       this.placed = here;
       if (!here) return;
     }
