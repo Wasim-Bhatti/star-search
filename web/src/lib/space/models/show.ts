@@ -30,6 +30,8 @@ import { bentShare, dazzle, discHeat, galaxyRecipe, HOLE_REACH, holeRadiusLy, ty
 import type { Solid } from "./solid";
 
 const [FAINT, FULL] = [26, 60];
+/** The same for the light of a quasar, which one sees long before the galaxy round it. */
+const [SPARK, LAMP] = [2, 30];
 const fade = (x: number, a: number, b: number): number => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -61,15 +63,18 @@ const filling = (r: GalaxyRecipe, from: Vec3): number => Math.max(depthIn(r, fro
 /** How many times the light of all its stars a quasar sends, by its own light in Suns. A disc of 50,000 light years' radius has about 25 billion Suns of starlight, which grows as the square of size. */
 export const outshines = (suns: number, radiusLy: number): number => suns / (2.5e10 * (radiusLy / 50_000) ** 2);
 /** How bright such a middle is drawn, and how much is left of the galaxy round it: the eye closes before the one, so the other grows faint, but never so faint that nobody sees it. The eye works on ratios, as for all points (gl/points.ts). */
-export const heartOf = (times: number): { readonly light: number; readonly round: number } => ({ light: times > 0 ? Math.min(9, 1.6 * times ** 0.42) : 0, round: Math.max(0.1, Math.max(1, times) ** -0.75) });
+export const heartOf = (times: number): { readonly light: number; readonly round: number } => ({ light: times > 0 ? Math.min(30, 1.6 * times ** 0.42) : 0, round: Math.max(0.1, Math.max(1, times) ** -0.75) });
 
+/** The bright middle of a quasar for one eye: how many times the light of all the stars round it, and the colour of its glare. */
+export type Lamp = { readonly times: number; readonly tint: Vec3 };
+const PLAIN_LAMP: Vec3 = [0.36, 0.58, 1];
 export type GalaxyModel = { readonly index: number; readonly at: Vec3; readonly radiusLy: number; readonly axis: Vec3; readonly recipe: GalaxyRecipe; readonly seed: number; /** Place in the list of famous photographs, or -1. */ readonly own: number; /** How many times the light of all its stars its middle sends: 0 but for quasars. */ readonly heart: number };
 export type Cluster = { readonly id: string; readonly at: Vec3; readonly halfLy: number; readonly years: number; readonly count: number; /** Invent no star with more light than this, in Suns: our list of real ones would have it. */ readonly most: number };
 export type Hole = { readonly at: Vec3; readonly suns: number; readonly fed: number; /** It stands in a disc that reaches far beyond what gl/hole.ts draws. */ readonly wide?: boolean; readonly axis: Vec3; readonly seed: number };
 /** Where the eye is, seen from a place: exact even when both are far from home. */
 export type EyeFrom = (at: Vec3) => Vec3;
 /** `radiusLy` is how wide it is drawn, which is more than it is from far off (drawnWidth). `grown` is how far it has faded in, by the clock. */
-export type Hero = { readonly model: GalaxyModel; readonly share: number; readonly radiusLy: number; readonly grown: number };
+export type Hero = { readonly model: GalaxyModel; readonly share: number; readonly radiusLy: number; readonly grown: number; /** How strong its bright middle is, 0 to 1. */ readonly lit: number };
 /** At most so many galaxies as models, and how many seconds one takes to come or go. */
 const [MOST, FADE] = [3, 0.3];
 /** One that has a model keeps it until another looks this many times wider, or two of one size would take turns. */
@@ -84,7 +89,8 @@ export function nextHeroes(heroes: readonly Hero[], wanted: readonly GalaxyModel
   return next.map(({ model, grown }) => {
     const far = farOf(model);
     const radiusLy = model.radiusLy * drawnWidth(far, away);
-    return { model, radiusLy, grown, share: fade((radiusLy / far) * perRadian, FAINT, FULL) * fade(grown, 0, 1) };
+    const [size, here] = [(radiusLy / far) * perRadian, fade(grown, 0, 1)];
+    return { model, radiusLy, grown, share: fade(size, FAINT, FULL) * here, lit: fade(size, SPARK, LAMP) * here };
   });
 }
 
@@ -112,6 +118,8 @@ export class Show {
   apart: (at: Vec3) => number | null = () => null;
   /** An invented star that we are so near to that it is drawn as a ball. */
   ball: { readonly galaxy: number; readonly size: number; readonly cube: Cube } | null = null;
+  /** How bright the middle of a galaxy is for an eye there, beside what we see from home (quasars.ts). */
+  lamp: (m: GalaxyModel, eye: Vec3) => Lamp = (m) => ({ times: m.heart, tint: PLAIN_LAMP });
   /** How much one galaxy is the whole scene (`filling`): then no eye sees the faint far ones behind it. */
   filled = 0;
   /** Sorts places into a tree beside the page (pick.worker.ts). */
@@ -186,9 +194,12 @@ export class Show {
   drawGalaxies(v: PointView, into: Target, from: EyeFrom, reach: number, pixelAngle: number, famous: WebGLTexture | null, north: Vec3): void {
     const { gl, small, solid } = this;
     if (solid === null) return;
-    const heroes = this.heroes.filter((h) => h.share > 0);
-    if (heroes.length === 0) return solid.slow.rest();
-    const shots = heroes.map((h) => this.shotOf(h, v, from(h.model.at), reach, pixelAngle, famous !== null, north));
+    const all = this.heroes.map((h) => ({ h, shot: this.shotOf(h, v, from(h.model.at), reach, pixelAngle, famous !== null, north) }));
+    const wide = all.filter(({ h }) => h.share > 0), heroes = wide.map(({ h }) => h), shots = wide.map(({ shot }) => shot);
+    if (heroes.length === 0) {
+      solid.slow.rest();
+      return all.forEach(({ shot }) => solid.galaxies.drawHeart(shot));
+    }
     // How far the eye may move before what it saw has shifted: a share of the way to the galaxy, or inside one of the way to its nearest gas.
     // How bright it all is follows the eye from picture to picture. What is remembered must not have that in it, or a turn would lay old light beside new.
     const strength = Math.max(...shots.map((s) => s.share));
@@ -210,13 +221,11 @@ export class Show {
       gl.disable(gl.SCISSOR_TEST);
       gl.disable(gl.BLEND);
     }, sheet);
-    for (const s of shots) {
-      solid.galaxies.drawStars(s);
-      solid.galaxies.drawHeart(s);
-    }
+    for (const s of shots) solid.galaxies.drawStars(s);
+    for (const { shot } of all) solid.galaxies.drawHeart(shot);
   }
 
-  private shotOf({ model: m, share, radiusLy }: Hero, v: PointView, eye: Vec3, reach: number, pixelAngle: number, pictured: boolean, north: Vec3): GalaxyShot {
+  private shotOf({ model: m, share, radiusLy, lit }: Hero, v: PointView, eye: Vec3, reach: number, pixelAngle: number, pictured: boolean, north: Vec3): GalaxyShot {
     const own = (a: Vec3): Vec3 => inAxes(m, a);
     const { look } = v;
     const inside = scaled(own(eye), 1 / radiusLy);
@@ -225,13 +234,14 @@ export class Show {
     // A dwarf is a ghost beside a big galaxy. The eye gets used to its light only when nothing else fills the view.
     const pale = m.recipe.pale + (1 - m.recipe.pale) * Math.max(depth, fade(-reach / radiusLy, -6, -3.2));
     // The eye closes before a quasar, so the galaxy round it grows faint. Close by, its light comes apart into the disc round the hole (gl/hole.ts).
-    const heart = heartOf(m.heart);
+    const lamp = this.lamp(m, eye);
+    const heart = heartOf(lamp.times);
     const up = unit([north[0] - dir[0] * dot(north, dir), north[1] - dir[1] * dot(north, dir), north[2] - dir[2] * dot(north, dir)]);
     return {
       recipe: m.recipe, seed: m.seed, radiusLy, from: inside, right: own(look.right), up: own(look.up), ahead: own(look.ahead),
       focal: v.focal, shift: v.shift, pixelAngle, pixel: v.pixel,
       share: share * pale * heart.round * squint(m.recipe, far) * banded(depth, far), starShare: share * pale * heart.round * (1 + (AMONG - 1) * filling(m.recipe, inside)),
-      apart: this.apart(m.at), skip: this.ball?.galaxy === m.index ? this.ball : null, heart: share * heart.light * fade(Math.log10(length(eye)), -1.5, 0.3),
+      apart: this.apart(m.at), skip: this.ball?.galaxy === m.index ? this.ball : null, heart: lit * heart.light * fade(Math.log10(length(eye)), -1.5, 0.3), tint: lamp.tint,
       own: m.own < 0 || !pictured ? null : { index: m.own, wide: (length(m.at) * Math.tan((FAMOUS[m.own][1] * Math.PI) / 180)) / m.radiusLy, east: own(unit(cross(north, dir))), north: own(up), tilt: Math.max(0.12, Math.abs(dot(m.axis, dir))) },
     };
   }
@@ -242,7 +252,7 @@ export class Show {
     for (const { model: m, share, radiusLy } of this.heroes) {
       if (share <= 0 || m.index < 0) continue; // the farthest galaxy (farthest.ts) is a thing to look at, without places in it
       const eye = scaled(inAxes(m, from(m.at)), 1 / radiusLy);
-      const strength = share * heartOf(m.heart).round * (1 + (AMONG - 1) * filling(m.recipe, eye));
+      const strength = share * heartOf(this.lamp(m, from(m.at)).times).round * (1 + (AMONG - 1) * filling(m.recipe, eye));
       finder.looked += starsAlong({ ...m, radiusLy, apart: this.apart(m.at) }, eye, inAxes(m, finder.way), finder.wide, ({ k }, cube, star, light) => {
         const off = outOf(m, [star.at[0] - eye[0], star.at[1] - eye[1], star.at[2] - eye[2]]);
         finder.offer(plus(finder.look.eye, scaled(off, radiusLy)), 0, worth(strength * light), () => make(m.index, k, cube));

@@ -216,11 +216,11 @@ export function farStarCard(s: FarStar, year: number): Card {
 }
 
 /** A quasar that people know by name: the card of its kind, with its own story on top. */
-export function famousQuasarCard(q: FamousQuasar, card: Card): Card {
+export function famousQuasarCard(q: FamousQuasar, card: Card, more = ""): Card {
   const plain = card.lines.filter((l) => !l.startsWith("It has no name"));
   const suns = q.hole === null ? [] : [`Its black hole weighs ${q.hole.to !== null ? `between ${formatLy(q.hole.suns)} and ${formatLy(q.hole.to)}` : `${q.hole.how === "measured" ? "about" : "perhaps"} ${formatLy(q.hole.suns)}`} times as much as the Sun.${q.hole.doubt === "" ? "" : ` ${q.hole.doubt}`}`];
   const jet = q.blazar ? ["It is a blazar: a quasar with a beam that points almost straight at us."] : [];
-  return { title: q.name, what: `${q.what}.`, lines: [q.story, ...jet, ...suns, ...plain], honest: q.hole === null ? card.honest : card.honest.replace(", and the black hole has a usual weight", "").replace(" The galaxy around it", ` ${HOW_WEIGHED[q.hole.how]} The galaxy around it`) };
+  return { title: q.name, what: `${q.what}.`, lines: [q.story, ...jet, ...suns, ...plain], honest: `${q.hole === null ? card.honest : card.honest.replace(", and the black hole has a usual weight", "").replace(" The galaxy around it", ` ${HOW_WEIGHED[q.hole.how]} The galaxy around it`)}${more === "" ? "" : ` ${more}`}` };
 }
 
 /** A star that no list has. The first thing the card says is that we made it up. */

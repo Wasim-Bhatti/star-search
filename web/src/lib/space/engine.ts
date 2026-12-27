@@ -60,8 +60,10 @@ import { NO_PLANET_NAMES, type PlanetNames } from "./planetnames";
 import { starSort, type Cube, type Invented } from "./models/invented";
 import { holeRadiusLy, WEIGHED } from "./models/recipe";
 import type { Heart, HEART_CARD } from "./models/heart";
+import type { QuasarArt } from "./models/quasars";
 import { pathAt, starBeside, starsIn, type Sleeper } from "./models/measured";
 import { faceOf, NO_FACE, type Face } from "./models/faces";
+import type { RefId } from "../guide/cite";
 import { FARTHEST, FARTHEST_ID, FARTHEST_WORDS, farthestShape, young } from "./models/farthest";
 import { Show, STAYS, type Cluster, type GalaxyModel, type Hole } from "./models/show";
 import { Sharpness } from "./sharpness";
@@ -183,6 +185,8 @@ const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
 const FULL_SKY = 0.06;
 /** The Sun's absolute magnitude in the red light in which the cubes of galaxies are measured (SDSS r; Willmer 2018). */
 const SUN_RED = 4.65;
+/** The weight of a quasar's black hole where nobody has weighed it, in Suns: a usual one. */
+const USUAL_HOLE = 5e8;
 const logStep = (x: number, a: number, b: number): number => step(Math.log(x), Math.log(a), Math.log(b));
 
 /** Worlds with a map. Saturn waits for its rings, and moons go with their planet: one picture lies over the other, so both must be in the same. */
@@ -284,6 +288,28 @@ export class Universe {
     if (this.askedMeal) return;
     this.askedMeal = true;
     import("./feeding").then((m) => ((this.meal = m.drawMeal), this.wake()), (e: unknown) => console.warn(e)); // without it the star is a ball beside its hole
+  }
+  /** Jets, beams and the pictures of quasars seen more than once (models/quasars.ts), fetched by those who look at one of them. */
+  private art: QuasarArt | null = null;
+  private askedArt = false;
+  private bringArt(): void {
+    if (this.askedArt) return;
+    this.askedArt = true;
+    import("./models/quasars").then(({ QuasarArt }) => {
+      const art = new QuasarArt(this.gl);
+      this.art = art;
+      this.show.lamp = (m, eye) => {
+        const t: Target = this.galaxies === null || 3 * m.index < this.seats.length ? { kind: "deep", layer: "galaxies", index: m.index } : { kind: "galaxy", ...this.galaxies.at(m.index) };
+        return art.lamp(this.artName(t), m, this.quasarOf(t)?.hole?.suns ?? USUAL_HOLE, eye, NORTH);
+      };
+      this.answers++; // the card has more to say
+      if (this.quasarOf(this.target) !== null && !this.pilot.travelling && art.reach(this.artName(this.target)) > 0) this.go(this.target);
+      this.wake();
+    }, (e: unknown) => console.warn("quasars are drawn without what is special about them", e));
+  }
+  /** The name under which quasars.ts knows a target. */
+  private artName(t: Target): string {
+    return this.quasarOf(t)?.name ?? this.heartName(t.kind === "deep" && t.layer === "galaxies" ? t.index : t.kind === "mark" ? this.galaxyAt(t.index) : -1);
   }
   /** The stars that go round our own galaxy's black hole (models/heart.ts), fetched by those who look at its middle. */
   private circling: Heart | null = null;
@@ -700,6 +726,7 @@ export class Universe {
     await this.bringHosts().catch((e: unknown) => console.warn("the list of far planets is not here", e));
     if (!out) await web();
     this.show.fetch(); // before anybody flies to a galaxy, so that it is there on arrival
+    this.bringArt();
     await this.bringClouds().catch((e: unknown) => console.warn("the clouds are not here", e)); // the rest stands without them
     this.pack({ kind: "body", name: "Earth" }); // where most people go first
   }
@@ -902,10 +929,10 @@ export class Universe {
     const quasar = facts?.quasar ?? false;
     if (facts?.guessed.kind && !quasar) return null; // what is drawn there is a guess, and a hole in a guess would be one too many
     const told = this.quasarOf(t);
-    const suns = told?.hole?.suns ?? listed?.suns ?? (quasar ? 5e8 : model.recipe.holeSuns);
+    const suns = told?.hole?.suns ?? listed?.suns ?? (quasar ? USUAL_HOLE : model.recipe.holeSuns);
     if (suns === 0) return null;
     const where = told?.name || known || this.deepNames?.galaxies?.[model.index] || "this galaxy";
-    return { where: / (Galaxy|Cloud)$/.test(where) ? `the ${where}` : where, at: model.at, suns, fed: quasar || told !== null ? 1 : model.recipe.fed, axis: model.axis, seed: model.seed, source: told?.hole ? null : (listed?.by ?? WEIGHED[known]?.source ?? null), off: listed?.off, told: told?.hole ?? null };
+    return { where: / (Galaxy|Cloud)$/.test(where) ? `the ${where}` : where, at: model.at, suns, fed: quasar || told !== null ? 1 : model.recipe.fed, axis: this.art?.way(this.artName(t), model.at, NORTH) ?? model.axis, seed: model.seed, source: told?.hole ? null : (listed?.by ?? WEIGHED[known]?.source ?? null), off: listed?.off, told: told?.hole ?? null };
   }
   /** The black hole that a landmark is, if it is one with a star beside it: asleep, or feeding on that star. */
   sleeper(t: Target): Sleeper | null {
@@ -924,7 +951,11 @@ export class Universe {
   }
   /** What the card of the farthest galaxy says after whom its distance is from; nothing for all else. */
   alsoMeasured(t: Target): string {
-    return this.isFarthest(t) ? FARTHEST_WORDS : "";
+    return this.isFarthest(t) ? FARTHEST_WORDS : (this.art?.known(this.artName(t))?.words ?? "");
+  }
+  /** The papers behind what is special about it. */
+  measuredBy(t: Target): readonly RefId[] {
+    return this.art?.known(this.artName(t))?.by ?? [];
   }
   private farthestModel: GalaxyModel | null = null;
   private farthest(): GalaxyModel {
@@ -1092,6 +1123,13 @@ export class Universe {
     if (s !== null) return { focus, dist: s.au * LY_PER_AU * 4.4 * (1 + 0.5 * s.squash), yaw: 0.6, pitch: 0.75, basis: basisFor(this.sleeperAxis(s)) };
     // The middle of our galaxy is seen from high above the disc. On the way in through the disc, stars and dust passed by: white, dark and white again.
     if (t.kind === "mark" && t.index === 0) return { focus, dist: 24_000, yaw: back.yaw, pitch: 0.65, basis };
+    // A long jet is seen from its side, and whole. From home it points almost at us.
+    const jet = this.art?.reach(this.artName(t)) ?? 0;
+    if (galaxy !== null && jet > galaxy.radiusLy) {
+      const way = this.art!.way(this.artName(t), galaxy.at, NORTH)!;
+      const aside = unit(cross(way, unit(focus)));
+      return { focus, dist: 1.7 * jet, ...anglesFor(unit(plus(scaled(way, 0.5), scaled(aside, 0.87))), GALAXY_UP), basis: GALAXY_UP };
+    }
     const size = (t.kind !== "mark" || this.isFarthest(t)) && galaxy !== null ? galaxy.radiusLy * 3.4 : cluster !== null ? cluster.halfLy * (cluster.count > 5000 ? 14 : 9) : t.kind === "galaxy" ? 160_000 : t.kind === "mark" ? this.markSize(t.index) : 160;
     return { focus, dist: Math.min(size, length(focus) * 0.8), yaw: back.yaw, pitch: back.pitch, basis };
   }
@@ -1923,6 +1961,11 @@ export class Universe {
     this.show.ball = this.target.kind === "invented" && this.closeUp() ? this.target : null;
     this.show.drawGalaxies(v, finisher.light, from, reach, pixelAngle, photographs, NORTH);
     this.show.drawClusters(v, from, R);
+    const model = this.target.kind === "galaxy" || this.target.kind === "deep" || this.target.kind === "mark" ? this.galaxyModel(this.target) : null;
+    if (model !== null && (this.quasarOf(this.target) !== null || model.recipe.holeMeasured)) {
+      this.bringArt();
+      if (this.art !== null && !pilot.standing) this.art.drawJets(this.artName(this.target), model.at, from(model.at), NORTH, v, holeRadiusLy(this.hole(this.target)?.suns ?? 1));
+    }
     if (this.farthestModel !== null && this.isFarthest(this.target)) {
       // A spark until it is wide enough for its model: between here and there is nothing that anybody has mapped.
       const share = this.show.heroes.find((h) => h.model === this.farthestModel)?.share ?? 0;
@@ -2328,6 +2371,7 @@ export class Universe {
     };
     // A void has no edge of its own. This one is where the list puts it, and dashed so that it reads as drawn.
     if (this.target.kind === "void") drawEdge(paper, this.placeOf(this.target), this.spread(this.target), 1 - this.quiet.share);
+    if (this.art !== null && !pilot.standing && this.quasarOf(this.target) !== null) this.art.drawSeen(paper, this.artName(this.target), this.placeOf(this.target), pilot.from(this.placeOf(this.target)));
     if (pilot.travelling) return;
     if (this.hover !== null && !sameTarget(this.hover.target, this.picked)) {
       // Two names on one spot cannot be read. The picked one keeps its own, and the pointer's gets only its ring.

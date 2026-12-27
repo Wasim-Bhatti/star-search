@@ -142,10 +142,10 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
   }
   if (t.kind === "galaxy") {
     const g = u.galaxyFacts(t);
-    return g === null || g.who === null ? [] : [...quasarLines(u.quasarOf(t)), surveyLine(g.ly, g.who), ...lightLine(g), ...thenLine(g.ly), ...(g.quasar ? [] : shapeLines(g.guessed.size ? null : g.radiusLy, g.guessed.kind ? 0 : g.kind, u.faceOf(t)))];
+    return g === null || g.who === null ? [] : [...quasarLines(u.quasarOf(t), u.measuredBy(t)), surveyLine(g.ly, g.who), ...lightLine(g), ...thenLine(g.ly), ...(g.quasar ? [] : shapeLines(g.guessed.size ? null : g.radiusLy, g.guessed.kind ? 0 : g.kind, u.faceOf(t)))];
   }
   if (t.kind === "scene" || t.kind === "own" || t.kind === "listed" || t.kind === "invented") return []; // nobody measured an invented star
-  return [...quasarLines(u.quasarOf(t)), ...deepLines(t, w, await galaxies())];
+  return [...quasarLines(u.quasarOf(t), u.measuredBy(t)), ...deepLines(t, w, await galaxies())];
 }
 const STRETCHED = "from how far its light has been stretched. We turned that into a distance with Planck's numbers for the universe";
 /** A star of another galaxy. Its story rests on a paper of its own, and its distance most often on that of its galaxy. */
@@ -170,13 +170,14 @@ export function abroadLines(f: FarFacts): Cited[] {
 const papersAt = (...urls: readonly string[]): RefId[] => [...new Set(urls.flatMap((url) => paperAt(url) ?? []))];
 const byName = (papers: readonly RefId[]): string => papers.map((id) => `${REFS[id].authors.replace(/, et al\.$/, " and others")} ${REFS[id].year}`).join("; ");
 /** What people tell about a famous quasar, and what its black hole weighs. */
-export function quasarLines(q: FamousQuasar | null): Cited[] {
+export function quasarLines(q: FamousQuasar | null, by: readonly RefId[] = []): Cited[] {
   if (q === null) return [];
   const told = papersAt(...q.sources);
   const h = q.hole;
   const weighed = h === null ? [] : papersAt(h.source, h.doubtSource);
   return [
     line("Its story", q.what, byName(told), ...told),
+    ...(by.length === 0 ? [] : [line("What makes it look so", "measured, but for what the card calls ours", byName(by), ...by)]),
     ...(h === null ? [] : [line("The black hole in its middle", h.to === null ? `${h.how === "measured" ? "about" : "perhaps"} ${about(h.suns)} Suns` : `between ${about(h.suns)} and ${about(h.to)} Suns`, `${h.how === "measured" ? "Measured from the gas that moves near it" : "Worked out from its light, by a rule of thumb"}: ${byName(weighed)}`, ...weighed)]),
   ];
 }

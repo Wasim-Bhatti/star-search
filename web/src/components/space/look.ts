@@ -98,7 +98,7 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
     const ly = length(u.placeOf(t));
     if (t.layer === "galaxies") {
       const [card, famous] = [galaxyCard(name, u.galaxyType(t.index), u.galaxyRadius(t.index), ly, u.faceOf(t)), u.quasarOf(t)];
-      return famous === null ? card : famousQuasarCard(famous, card);
+      return famous === null ? card : famousQuasarCard(famous, card, u.alsoMeasured(t));
     }
     return clusterCard(name, t.layer === "globulars", ly, u.clusterNumbers(t.layer, t.index));
   }
@@ -107,7 +107,7 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
     const g = u.galaxyFacts(t);
     if (g === null) return { title: u.nameOf(t), what: "Looking up where it is…", lines: [], honest: "" };
     const [card, famous] = [farGalaxyCard(u.nameOf(t), g, u.faceOf(t)), u.quasarOf(t)];
-    return famous === null ? card : famousQuasarCard(famous, card);
+    return famous === null ? card : famousQuasarCard(famous, card, u.alsoMeasured(t));
   }
   if (t.kind === "invented") {
     const s = u.inventedStar(t);
