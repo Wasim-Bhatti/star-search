@@ -36,7 +36,7 @@ const PAIR = `
 in vec2 vUv; out vec4 o;
 ${NOISE}
 uniform vec3 uRight, uUp, uAhead, uCentre; uniform vec2 uFocal, uShift; uniform float uPixelAngle, uClock;
-uniform float uWeights, uNeck, uTouch, uFlow, uShow; uniform vec2 uLevel, uBound, uWide, uKelvin, uPull;
+uniform float uWeights, uNeck, uTouch, uFlow; uniform vec2 uLevel, uBound, uWide, uKelvin, uPull;
 uniform vec3 uDisc; uniform float uWind, uSeed, uBent; uniform sampler2D uHeat; uniform vec3 uStream[${STREAM}];
 vec3 eye, ray;
 ${HEAT}
@@ -88,9 +88,9 @@ vec3 skin(int k, float t) {
   float fine = uPixelAngle * t / uWide[k] * 9.0 / max(mu, 0.15);
   float cells = 1.0 - ridges(q + vec3(0.0, 0.0, uClock * 0.12) + fbm(q * 0.6, 2), 4) * 1.06;
   kelvin *= 1.0 + (1.0 - hot) * (cells * 0.30 - 0.01) * (1.0 - smoothstep(0.25, 0.9, fine)) + 0.16 * hot * fbmFine(q * 1.4 + uClock * 0.05, 4, fine);
-  float dark = uDisc.x > 0.0 ? mix(0.74, 0.58, hot) : mix(0.60, 0.56, hot), limb = 1.0 - dark * (1.0 - mu) - 0.2 * dark * (1.0 - mu) * (1.0 - mu);
+  float edge = 1.0 - mu, limb = 1.0 - mix(uDisc.x > 0.0 ? 0.74 : 0.60, 0.57, hot) * edge * (1.0 + 0.2 * edge);
   // Towards the edge we look through more and more of the glow that lies over the star, so no dark ring parts the two.
-  return colour(kelvin * mix(1.0, limb, 0.30)) * strong(kelvin) * limb * 0.66 + colour(own) * strong(own) * 0.24 * pow(1.0 - mu, 4.0);
+  return colour(kelvin * mix(1.0, limb, 0.30)) * strong(kelvin) * limb * 0.66 + colour(own) * strong(own) * 0.24 * pow(edge, 4.0);
 }
 /** The disc round a black hole where we look through its plane: light, and how much it hides. uDisc: its rim, where gl/hole.ts takes over, and what counts as the middle of the picture. */
 vec4 dish(float t) {
@@ -116,13 +116,12 @@ void main() {
   for (int k = first; k < 2; k++) { t[k] = meet(k, cover[k]); skins[k] = cover[k] > 0.0 ? skin(k, t[k]) : vec3(0.0); }
   int near = cover[1] > 0.0 && (cover[0] <= 0.0 || t[1] < t[0]) ? 1 : 0, back = 1 - near;
   vec3 c = skins[near] * cover[near] + skins[back] * cover[back] * (1.0 - cover[near]);
-  float hidden = 1.0 - (1.0 - cover[0]) * (1.0 - cover[1]), front = cover[near] > 0.5 ? t[near] : cover[back] > 0.5 ? t[back] : 1e9;
+  float hidden = cover[0] + cover[1] * (1.0 - cover[0]), front = cover[near] > 0.5 ? t[near] : cover[back] > 0.5 ? t[back] : 1e9;
   for (int k = first; k < 2; k++) {
     vec3 m = vec3(float(k), 0.0, 0.0) - eye; float along = dot(m, ray); vec3 off = ray * along - m;
     float h = max(length(off) / uWide[k] - 1.0, 0.0);
     if (h > 14.0 || along < 0.0) continue;
-    float beams = 0.62 + 0.9 * fbm(normalize(off) * 2.2 + float(k) * 9.0 + vec3(0.0, 0.0, uClock * 0.03), 4);
-    float gas = max(beams, 0.05) * (0.30 * exp(-h * 9.0) + 0.05 * exp(-h * 1.9) + 0.006 / (1.0 + h * h * 0.8));
+    float gas = max(0.62 + 0.9 * fbm(normalize(off) * 2.2 + float(k) * 9.0 + vec3(0.0, 0.0, uClock * 0.03), 4), 0.05) * (0.30 * exp(-h * 9.0) + 0.05 * exp(-h * 1.9) + 0.006 / (1.0 + h * h * 0.8));
     c += colour(uKelvin[k]) * strong(uKelvin[k]) * gas * (front < along ? 0.0 : 1.0 - cover[k]);
   }
   if (uFlow > 0.0) {
@@ -133,42 +132,39 @@ void main() {
       float part = clamp(-dot(u, w - u) / max(dot(w - u, w - u), 1e-9), 0.0, 1.0), here = (float(i) + part) / ${(STREAM - 1).toFixed(1)};
       if (dot(mix(a, b, part), ray) > front + 0.01) continue;
       vec3 off = mix(u, w, part);
-      float s = length(off) / (uDisc.x > 0.0 ? 0.015 - 0.009 * here : 0.010 + 0.016 * here);
+      float s = length(off) / (0.012 + (uDisc.x > 0.0 ? -0.006 : 0.014) * here);
       if (s < abs(side)) { side = dot(off, cross(ray, b - a)) < 0.0 ? -s : s; at = here; }
     }
     if (abs(side) < 7.0) {
       // Threads drawn out along the fall, in a veil that thins out sideways: gas has no hard sides.
-      float fall = at * 7.0 - uClock * 0.8;
-      float threads = clamp(0.55 + 1.5 * fbm(vec3(fall * 0.6, side * 1.7, 3.0), 4), 0.05, 1.6), wisps = clamp(0.6 + 1.6 * fbm(vec3(fall, side * 0.5, 8.0), 4), 0.0, 1.6);
-      float gas = exp(-side * side * 1.4) * threads + 0.22 * exp(-side * side * 0.16) * wisps;
+      float q = side * side, gas = (exp(-q * 1.4) + 0.22 * exp(-q * 0.16)) * max(0.58 + 1.55 * fbm(vec3(at * 5.0 - uClock * 0.6, side, 3.0), 4), 0.0);
       // It leaves as cool as its star and heats up on the way down.
-      c += (uDisc.x > 0.0 ? vec3(1.0, 0.52, 0.22) : mix(vec3(1.0, 0.44, 0.22), 0.4 + 0.6 * colour(uKelvin.x), at * at * at)) * uFlow * gas * mix(0.20, 0.50, at * at);
+      c += mix(vec3(1.0, 0.52, 0.22), 0.4 + 0.6 * colour(uKelvin.x), uDisc.x > 0.0 ? 0.0 : at * at) * uFlow * gas * mix(0.20, 0.50, at * at);
     }
   }
   if (uDisc.x > 0.0) {
     float at = -eye.z / (abs(ray.z) < 1e-6 ? 1e-6 : ray.z);
     vec4 d = dish(at);
     // The star's edge is soft, so what is behind it shows through by just that much.
-    if (at < front) { c = c * (1.0 - d.a) + d.rgb; hidden = 1.0 - (1.0 - hidden) * (1.0 - d.a); }
-    else { c += d.rgb * (1.0 - hidden); hidden = 1.0 - (1.0 - hidden) * (1.0 - d.a); }
+    c = at < front ? c * (1.0 - d.a) + d.rgb : c + d.rgb * (1.0 - hidden);
+    hidden += d.a * (1.0 - hidden);
     float along = -dot(eye, ray), off = length(eye + ray * along), far = length(eye);
     if (along > 0.0) {
       // The heart of the disc, too small and too bright to show: a gleam, until we are near enough to see into it.
-      float gleam = smoothstep(0.02, 0.6, far) * (front < along ? 0.0 : 1.0);
-      c += vec3(0.62, 0.78, 1.0) * gleam * (0.9 * exp(-off * off * 900.0) + 0.012 / (off + 0.03));
+      if (front > along) c += vec3(0.62, 0.78, 1.0) * smoothstep(0.02, 0.6, far) * (0.9 * exp(-off * off * 900.0) + 0.012 / (off + 0.03));
       if (uWind > 0.0) {
         // The star's wind, drawn together on the side of the hole: a fan from the star's tip to the disc.
         float s = 0.0;
         for (int i = 0; i < 12; i++) {
-          float x = (float(i) + 0.5) / 12.0 * uNeck; vec3 m = vec3(x, 0.10 * (1.0 - x / uNeck) * (x / uNeck) * 4.0, 0.0) - eye;
-          float al = dot(m, ray), gap = length(m - ray * al), wide = 0.05 + 0.13 * x / uNeck;
+          float x = (float(i) + 0.5) / 12.0; vec3 m = vec3(x * uNeck, 0.4 * x * (1.0 - x), 0.0) - eye;
+          float al = dot(m, ray), gap = length(m - ray * al), wide = 0.05 + 0.13 * x;
           if (al > 0.0 && al < front) s += exp(-gap * gap / (wide * wide)) * (0.7 + 0.9 * fbm((eye + ray * al) * vec3(5.0, 13.0, 13.0) + vec3(uClock * 0.5, 0.0, uSeed), 4));
         }
         c += vec3(0.42, 0.62, 1.0) * uWind * max(s, 0.0) * 0.045;
       }
     }
   }
-  o = vec4(c, hidden) * uShow;
+  o = vec4(c, hidden);
 }`;
 
 /** What the drawing needs of a pair at one moment. Radii in units of `apartLy`. */
@@ -181,15 +177,16 @@ const slopeAt = (w: number, x: number, y: number): readonly [number, number] => 
   const [a, b] = [Math.hypot(x, y) ** 3, Math.hypot(x - 1, y) ** 3];
   return [-x / a - (w * (x - 1)) / b + (1 + w) * x - w, -y / a - (w * y) / b + (1 + w) * y];
 };
-/** The place between the stars where neither wins. */
-export function neck(w: number): number {
-  let [low, high] = [0.02, 0.98];
+/** Where `below` stops being true between the two, by halving the way again and again. */
+function halve(low: number, high: number, below: (m: number) => boolean): number {
   for (let i = 0; i < 50; i++) {
     const m = (low + high) / 2;
-    if (slopeAt(w, m, 0)[0] < 0) low = m; else high = m;
+    if (below(m)) low = m; else high = m;
   }
-  return (low + high) / 2;
+  return high;
 }
+/** The place between the stars where neither wins. */
+export const neck = (w: number): number => halve(0.02, 0.98, (m) => slopeAt(w, m, 0)[0] < 0);
 
 /** The way of gas that falls from the neck towards the hot star, in the turning view: evenly spaced points. */
 export function stream(w: number, wide: number): Vec3[] {
@@ -244,18 +241,13 @@ export class Pairs {
     const level = [surface(0), surface(1)];
     // The ball that holds each star: out to its tip, which points at the other.
     const bound = ([0, 1] as const).map((k) => {
-      let [low, high] = [wide[k] * 0.5, k === 0 ? x : 1 - x];
-      if (p.touching) return high * 1.12 + 0.02;
-      for (let i = 0; i < 24; i++) {
-        const m = (low + high) / 2;
-        if (levelAt(w, k === 0 ? m : 1 - m, 0) > level[k]) low = m; else high = m;
-      }
-      return high * 1.02;
+      const most = k === 0 ? x : 1 - x;
+      return p.touching ? most * 1.12 + 0.02 : 1.02 * halve(wide[k] * 0.5, most, (m) => levelAt(w, k === 0 ? m : 1 - m, 0) > level[k]);
     });
     const pull = ([0, 1] as const).map((k) => Math.hypot(...slopeAt(w, k, wide[k])));
     this.program.use({
       ...this.bodies.common(s, b, 1).values, uHeat: bind(this.bodies.gl, 1, this.heat), uWeights: w, uNeck: x, uTouch: p.touching ? 0.03 : 0, uLevel: level, uBound: bound,
-      uWide: wide, uKelvin: p.kelvin, uPull: pull, uFlow: p.flows ? 1 : 0, uStream: p.flows ? stream(w, wide[0]).flat() : new Float32Array(3 * STREAM), uShow: 1,
+      uWide: wide, uKelvin: p.kelvin, uPull: pull, uFlow: p.flows ? 1 : 0, uStream: p.flows ? stream(w, wide[0]).flat() : new Float32Array(3 * STREAM),
       uDisc: m === undefined ? [0, 0, 0] : [m.rim, m.hole * HOLE_REACH, Math.min(m.rim * 0.3, m.hole * dazzle(far / m.hole))], uWind: m?.wind ?? 0, uBent: m === undefined ? 0 : bentShare((m.hole * HOLE_REACH) / far / s.pixelAngle), uSeed: m?.seed ?? 0,
     });
     this.bodies.done();

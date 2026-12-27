@@ -61,7 +61,7 @@ import { starSort, type Cube, type Invented } from "./models/invented";
 import { holeRadiusLy, WEIGHED } from "./models/recipe";
 import { pathAt, starBeside, starsIn, type Sleeper } from "./models/measured";
 import { faceOf, NO_FACE, type Face } from "./models/faces";
-import { FARTHEST, FARTHEST_ID, farthestShape, young } from "./models/farthest";
+import { FARTHEST, FARTHEST_ID, FARTHEST_WORDS, farthestShape, young } from "./models/farthest";
 import { Show, STAYS, type Cluster, type GalaxyModel, type Hole } from "./models/show";
 import { Sharpness } from "./sharpness";
 import { nearestIn, type Tree } from "./tree";
@@ -899,7 +899,13 @@ export class Universe {
     const row = t.kind === "deep" && t.layer === "galaxies" ? t.index : t.kind === "galaxy" ? (this.galaxies?.has(t) ? this.galaxies.idOf(t) : -1) : t.kind === "mark" ? this.galaxyAt(t.index) : -1;
     return row < 0 ? null : this.modelOf(row);
   }
-  private isFarthest = (t: Target): boolean => t.kind === "mark" && this.space.index.landmarks[t.index].name === FARTHEST;
+  isFarthest(t: Target): boolean {
+    return t.kind === "mark" && this.space.index.landmarks[t.index].name === FARTHEST;
+  }
+  /** What the card of the farthest galaxy says after whom its distance is from; nothing for all else. */
+  alsoMeasured(t: Target): string {
+    return this.isFarthest(t) ? FARTHEST_WORDS : "";
+  }
   private farthestModel: GalaxyModel | null = null;
   private farthest(): GalaxyModel {
     if (this.farthestModel !== null) return this.farthestModel;
