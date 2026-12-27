@@ -28,6 +28,10 @@ describe("wonders", () => {
   it("ask a riddle that does not name the thing", () => {
     for (const x of all) expect(x.riddle.toLowerCase(), x.name).not.toContain(x.name.toLowerCase());
   });
+  it("never ask the same riddle twice", () => {
+    const twice = all.filter((x) => all.some((y) => y !== x && y.riddle === x.riddle)).map((x) => x.name);
+    expect(twice).toEqual([]);
+  });
   it("lead outward from home to the edge, and back", () => {
     const found = new Set<string>();
     const way: string[] = [];

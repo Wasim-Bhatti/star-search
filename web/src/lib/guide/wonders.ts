@@ -91,19 +91,23 @@ function planetNamed(name: string, w: World): Target | null {
 const chapterOf = (t: Target, name: string, w: World): Chapter["id"] =>
   Object.hasOwn(HEARTS, name) || w.universe.sleeper(t) !== null ? "holes" : t.kind === "sun" || t.kind === "body" ? "worlds" : t.kind === "star" ? "stars" : t.kind === "planet" || t.kind === "world" ? "planets" : t.kind === "nebula" ? "clouds"
     : (t.kind === "mark" && w.universe.clusterRow(t.index) !== null) || (t.kind === "deep" && t.layer !== "galaxies") ? "families" : "galaxies";
-/** A fact that does not give the name away: none of the name's own words stand in it. */
-function riddleOf(name: string, facts: readonly { readonly says: string }[]): string {
+/** A fact that does not give the name away: none of the name's own words stand in it. Of two stars with one story, such as those of Alpha Centauri, each asks its own. */
+function riddleOf(name: string, facts: readonly { readonly says: string }[], asked: Set<string>): string {
   const words = name.toLowerCase().split(/[^a-z0-9]+/).filter((x) => x.length > 3 && !["star", "stars", "nebula", "galaxy", "cluster", "black", "hole"].includes(x));
-  return (facts.find((f) => !words.some((x) => f.says.toLowerCase().includes(x))) ?? facts[0]).says;
+  const fair = facts.filter((f) => !words.some((x) => f.says.toLowerCase().includes(x)));
+  const { says } = fair.find((f) => !asked.has(f.says)) ?? fair[0] ?? facts[0];
+  asked.add(says);
+  return says;
 }
 /** All wonders that have a place on the map now, nearest to home first. */
 export function wondersOf(stories: Stories, w: World): readonly Wonder[] {
   const home = w.universe.placeOf({ kind: "body", name: "Earth" });
+  const asked = new Set<string>();
   return [...stories].flatMap(([name, story]): Wonder[] => {
     const target = wonderAt(name, w);
     if (target === null) return [];
     const ly = length(minus(w.universe.placeOf(target), home));
-    return [{ name, target, ly, chapter: chapterOf(target, name, w), riddle: riddleOf(name, story.facts), then: Object.hasOwn(HEARTS, name) ? "Then press \"Go to its black hole\"." : null }];
+    return [{ name, target, ly, chapter: chapterOf(target, name, w), riddle: riddleOf(name, story.facts, asked), then: Object.hasOwn(HEARTS, name) ? "Then press \"Go to its black hole\"." : null }];
   }).sort((a, b) => a.ly - b.ly);
 }
 /** The next one outward from `hereLy`; from the edge, home again. When all are found it goes round once more. */
