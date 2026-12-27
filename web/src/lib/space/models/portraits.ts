@@ -97,11 +97,13 @@ export class Portraits {
     return Math.max(1, Math.ceil(Math.max(0, ...[...this.all.values()].map((p) => (p.sheet === 1 ? p.cell + 1 : 0))) / SHEETS[1].across));
   }
 
-  /** Asks for both sheets, once. */
+  /** Asks for the sheets that are worn, once. The first is worn only where the list of newer photographs did not come. */
   fetch(): void {
-    if (this.asked) return;
+    if (this.asked || !this.listed) return;
     this.asked = true;
+    const worn = new Set([...this.all.values()].map((p) => p.sheet));
     ["pictures/famous", "space/photos/photos"].forEach((name, i) => {
+      if (!worn.has(i as 0 | 1)) return;
       loadPicture(this.gl, `/data/${name}.webp`).then((texture) => {
         this.sheets[i].texture = texture;
         this.changed();

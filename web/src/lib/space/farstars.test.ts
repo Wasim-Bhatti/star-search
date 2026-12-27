@@ -5,7 +5,7 @@
 // Approach and trade-offs: places are checked twice, against the bytes read in the plainest way and against published places
 // in the sky, since a mirrored galaxy would pass the first. The graphics card is a stand-in that takes everything.
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Source } from "../data";
 import { fromCode, toCode } from "../../components/space/address";
 import { dot, GALAXY_UP, lookOf, project, unit } from "./camera";
@@ -13,11 +13,13 @@ import { FAR_GALAXIES, type Target } from "./engine";
 import { coverOf, FarStars, parseFar, spreadOf, type FarStar } from "./farstars";
 import { parseNamed } from "./farnames";
 import { length, minus } from "./frame";
+import { Crowd } from "./gl/crowd";
 import type { GL } from "./gl/kit";
 import type { PointView } from "./gl/points";
 import type { Helper } from "./helper";
 import { Finder } from "./pointing";
-import { prepare, type Box } from "./startiles";
+import { rises } from "./sharpness";
+import { prepare, Tile, type Box } from "./startiles";
 import { fromSky } from "./worlds";
 
 const json = (path: string): unknown => JSON.parse(readFileSync(`public/data/space/${path}`, "utf8"));
@@ -165,12 +167,30 @@ describe("the part of the screen that stars cover", () => {
   });
 });
 
+describe("a cube of stars that comes", () => {
+  it("rises to its light where pictures come fast, and asks for none where they are slow", () => {
+    // Until 2026-12-27 every cube asked for half a second of pictures on any machine, and a slow one fetched the rest one picture at a time.
+    vi.useFakeTimers({ toFake: ["performance"] });
+    const { nodes, pack } = parseFar(json("far-stars/m33/tiles.json"), "m33");
+    const [node] = nodes;
+    const file = buffer(`far-stars/m33/${node.key}.bin`);
+    const crowd = new Crowd(gl, 4, false);
+    const more = (cost: number): boolean => crowd.sift([0, 0, 0], 30, 100, Infinity, rises(cost));
+    expect(more(12)).toBe(false);
+    crowd.add(new Tile(node, file, prepare(file, null, pack), pack));
+    expect([more(12), more(200)]).toEqual([true, false]);
+    vi.advanceTimersByTime(500);
+    expect(more(12)).toBe(false);
+    vi.useRealTimers();
+  });
+});
+
 describe("the pointer", () => {
   it("means far stars that are drawn close to it", () => {
     const { origin } = parseFar(json("far-stars/m33/tiles.json"), "m33");
     const look = lookOf({ focus: origin, dist: 40_000, yaw: 0.4, pitch: 0.7, basis: GALAXY_UP });
     const v: PointView = { look, focal: [2.14 * (900 / 1600), 2.14], shift: [0, 0], pixel: 1 };
-    all.draw(v, 40_000, 1 / (2.14 * 450), () => 0.001, null, 0, Infinity);
+    all.draw(v, 40_000, 1 / (2.14 * 450), () => 0.001, null, 0, Infinity, false);
     expect(all.drawn).toBeGreaterThan(1000);
     let hits = 0;
     for (let k = 0; k < 40; k++) {

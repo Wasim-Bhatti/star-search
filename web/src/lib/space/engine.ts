@@ -71,7 +71,7 @@ import { faceOf, NO_FACE, type Face } from "./models/faces";
 import type { RefId } from "../guide/cite";
 import { FARTHEST, FARTHEST_ID, FARTHEST_WORDS, farthestShape, young } from "./models/farthest";
 import { reachesIn, Show, STAYS, type Cluster, type GalaxyModel, type Hole } from "./models/show";
-import { Sharpness } from "./sharpness";
+import { Sharpness, rises } from "./sharpness";
 import { nearestIn, type Tree } from "./tree";
 import { Helper } from "./helper";
 import { SHAPE_BYTES } from "./models/gaps";
@@ -2043,6 +2043,7 @@ export class Universe {
 
   /** Draws one picture now. The loop calls this; so do the tests, which have no loop. */
   draw(now: number, before: Vec3 | null = null, gone = 0): void {
+    const rising = gone > 0 && rises(this.cost);
     const { gl, finisher, pilot } = this;
     if (this.lost || finisher.light === null) return;
     const look = pilot.look();
@@ -2110,7 +2111,7 @@ export class Universe {
     if (eyeFar < 3e5) this.points.drawFamily("hosts", v, starlight, this.sunLike() ? this.alone.indexOf(this.target.kind === "host" ? this.target.index : this.target.kind === "world" ? this.target.host : -1) : -1);
     if (eyeFar < 3e5 && galactic !== null) {
       // Two milliseconds a picture, or a tenth of what one takes on a slow machine, which would else need hundreds of pictures.
-      galactic.drawStars(v, starlight, this.sunLike() ? this.tileRow(this.target) : null, gone === 0 ? Infinity : Math.max(2, 0.1 * this.cost));
+      galactic.drawStars(v, starlight, this.sunLike() ? this.tileRow(this.target) : null, gone === 0 ? Infinity : Math.max(2, 0.1 * this.cost), rising);
       if (galactic.late) this.moving = true;
     }
     // A fine ring round every star with planets, among the near stars, where one can tell them apart.
@@ -2181,7 +2182,7 @@ export class Universe {
       const lit = (r: number): number => 1.7 * cloudy * Math.min(1, (12 / r) ** 1.05) * Math.min(1, (1500 / r) ** 1.5) * 10 ** (-0.4 * squint.dim);
       const skip = target.kind === "far" && elsewhere(target) && this.sunLike() ? target : null;
       this.lit.strangers = { reach: R, gain: lit(R) };
-      if (this.strangers.draw(v, R, pixelAngle, lit, skip, gone, gone === 0 ? Infinity : Math.max(1, 0.05 * this.cost))) this.moving = true;
+      if (this.strangers.draw(v, R, pixelAngle, lit, skip, gone, gone === 0 ? Infinity : Math.max(1, 0.05 * this.cost), rising)) this.moving = true;
     }
     this.onStage?.("web");
     // Where galaxies crowd, where they are missing, and where nobody has looked.
@@ -2198,9 +2199,9 @@ export class Universe {
       ].filter((s) => s.exposure.gain > DARK);
       this.lit.cosmos = shots;
       const ms = gone === 0 ? Infinity : Math.max(1, 0.05 * this.cost); // half of what the stars get: a galaxy at the edge of sight can wait for the next picture
-      const late = galaxies.draw("galaxies", v, shots, [1, 0.86, 0.68], ms);
+      const late = galaxies.draw("galaxies", v, shots, [1, 0.86, 0.68], ms, rising);
       this.lit.quasars = lit.quasars;
-      if ((lit.quasars.gain > DARK && galaxies.draw("quasars", v, [{ exposure: lit.quasars }], [0.68, 0.78, 1], ms)) || late) this.moving = true;
+      if ((lit.quasars.gain > DARK && galaxies.draw("quasars", v, [{ exposure: lit.quasars }], [0.68, 0.78, 1], ms, rising)) || late) this.moving = true;
       if (!pilot.travelling) for (const kind of ["galaxies", "quasars"] as const) galaxies.expect(kind, null, []);
     }
 

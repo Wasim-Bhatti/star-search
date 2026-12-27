@@ -107,6 +107,8 @@ export class Crowd {
   private turn = 0;
   /** When the last cube came. */
   private latest = -Infinity;
+  /** Whether cubes rise to their light now, or have it at once. */
+  private rising = false;
   /** How many stars the last picture had, for measuring. */
   drawn = 0;
 
@@ -180,9 +182,10 @@ export class Crowd {
    * Picks out anew the stars of those cubes whose pick is getting old, for `ms` milliseconds at most, and goes on with the rest
    * in the next picture. All 300 at once take 10 ms, which is a jolt in every third picture of a flight. A cube is taken in
    * hand when half its slack is used up, so that it is seldom late; those round the eye come first and are never late, since
-   * near stars are the ones whose absence would show. True when some are late, or not yet at their full light.
+   * near stars are the ones whose absence would show. With `rising` a new cube comes up slowly. True when some are late or on their way up.
    */
-  sift(eye: Vec3, limit: number, slack: number, ms: number): boolean {
+  sift(eye: Vec3, limit: number, slack: number, ms: number, rising: boolean): boolean {
+    this.rising = rising;
     const now = (this.asked = { eye: [...eye], limit, slack });
     const age = ({ when }: Slot): number =>
       when === null ? Infinity : Math.max(Math.hypot(eye[0] - when.eye[0], eye[1] - when.eye[1], eye[2] - when.eye[2]) / Math.min(when.slack, slack), Math.abs(limit - when.limit) / SPARE);
@@ -204,7 +207,7 @@ export class Crowd {
     }
     if (next >= 0) this.turn = next;
     this.gl.bindVertexArray(null);
-    return late || performance.now() - this.latest < RISE;
+    return late || (rising && performance.now() - this.latest < RISE);
   }
   private pick(s: Slot, asked: Asked): void {
     const { gl, found } = this;
@@ -225,7 +228,7 @@ export class Crowd {
       if (sure + more === 0 || !inSight(tile.node.middle, tile.node.half, v)) continue;
       const { middle, half } = tile.node, { eye } = v.look;
       // A cube that came all at once would show its straight sides for a moment.
-      program.set("uGain", e.gain * Math.min(1, (now - came) / RISE) ** 2);
+      program.set("uGain", e.gain * (this.rising ? Math.min(1, (now - came) / RISE) ** 2 : 1));
       program.set("uBox", [middle[0] - eye[0], middle[1] - eye[1], middle[2] - eye[2], half]);
       if (sure > 0) gl.drawArrays(gl.POINTS, slot * TILES.most, sure);
       if (more > 0) gl.drawElements(gl.POINTS, more, gl.UNSIGNED_INT, 4 * slot * TILES.most);
@@ -255,14 +258,14 @@ export class Follower {
     this.next = next;
     this.asked = null;
   }
-  /** Fetches what an eye can see that sees down to `limit`, and picks it out, for `ms` milliseconds at most. True when some of it is late. */
-  follow(eye: Vec3, limit: number, slack: number, ms: number): boolean {
+  /** Fetches what an eye can see that sees down to `limit`, and picks it out, for `ms` milliseconds at most; `rising` as in `Crowd.sift`. True when the next picture has more to do. */
+  follow(eye: Vec3, limit: number, slack: number, ms: number, rising: boolean): boolean {
     const was = this.asked;
     if (was === null || Math.abs(was.limit - limit) > 0.25 || Math.hypot(eye[0] - was.eye[0], eye[1] - was.eye[1], eye[2] - was.eye[2]) > Math.min(slack, was.slack)) {
       this.asked = { eye: [...eye], limit, slack };
       this.shelf.look(eye, limit, this.next);
     }
-    return this.crowd.sift(eye, limit, slack, ms);
+    return this.crowd.sift(eye, limit, slack, ms, rising);
   }
   /** Offers those that the pointer could mean (pointing.ts), as this exposure shows them. `powerOf` says how much light an absolute magnitude is; `left` and `most` are as in `Points`. */
   offer<T>(finder: Finder<T>, eye: Vec3, exposure: Exposure, powerOf: (M: number) => number, more: Pick<Points, "left" | "most" | "bonus">, make: (row: number, tile: Tile) => T): void {

@@ -130,9 +130,13 @@ test("a weighed black hole names who weighed it", async ({ page }) => {
 
 test("a famous galaxy near us wears its own photograph when a link opens there", async ({ page }) => {
   // Until 2026-12-26 the photograph was asked for only from farther out than the Large Cloud, which then stood there in an invented shape.
-  const picture = page.waitForResponse((r) => new URL(r.url()).pathname === "/data/pictures/famous.webp", { timeout: 60_000 });
+  // Since 2026-12-27 it has a file of its own, and the sheet of older photographs, which nobody wears now, is left where it is.
+  const asked: string[] = [];
+  page.on("request", (r) => asked.push(new URL(r.url()).pathname));
+  const picture = page.waitForResponse((r) => new URL(r.url()).pathname === "/data/space/photos/3395.webp", { timeout: 60_000 });
   await open(page, "#mark-8", "Large Magellanic Cloud");
   expect((await picture).ok()).toBe(true);
+  expect(asked).not.toContain("/data/pictures/famous.webp");
 });
 
 test("who flies into a galaxy before the list of galaxies has come is not thrown back out by it", async ({ page }) => {

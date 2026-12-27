@@ -52,3 +52,10 @@ export class Sharpness {
     return true;
   }
 }
+
+/**
+ * May new cubes of stars rise slowly to their light (gl/crowd.ts) at this cost of a picture, in milliseconds? Only where
+ * some 30 come in a second. On a slower machine nobody would see a rise, and the pictures it needs would hold up the cubes
+ * still to come: on 2026-12-27 the far galaxies took over a minute instead of ten seconds.
+ */
+export const rises = (cost: number): boolean => cost < 34;

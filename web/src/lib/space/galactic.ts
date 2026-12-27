@@ -219,11 +219,11 @@ export class Galactic {
   /** True when the last picture had no time to pick out all stars that can be seen from there, and the next one goes on with it. */
   late = false;
   /** The stars of the tiles. `e` is the exposure they share with the stars of the first list, `ms` how long the picking out may take. */
-  drawStars(v: PointView, e: Exposure, skip: FarRow | null, ms: number): void {
+  drawStars(v: PointView, e: Exposure, skip: FarRow | null, ms: number, rising: boolean): void {
     if (this.stars === null) return;
     const { eye } = v.look;
     const limit = limitFor(e, LEAST_SEEN ** (USUAL / (e.power ?? USUAL)), 4.83);
-    this.late = this.stars.follow(eye, limit, 0.05 * e.reach, ms);
+    this.late = this.stars.follow(eye, limit, 0.05 * e.reach, ms, rising);
     this.stars.crowd.draw(v, e, this.dusty.dressed(eye), skip);
   }
   /** How the eye adapts to the stars in this picture, if they may light `most` pixels of the page. */
