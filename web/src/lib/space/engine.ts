@@ -2592,6 +2592,7 @@ export class Universe {
     if (this.stage !== "off") return this.stage === "in" ? this.nearInField(px, py, look, f, this.height / 2, reachPx) : [];
     const { lit, trees } = this;
     const finder = new Finder<Target>({ look, focal: f, width: this.width, height: this.height, shift: this.shift }, px, py, reachPx, sameTarget);
+    if (this.pilot.reach() < 3e4) finder.backdrop = 2e7; // among the stars of any galaxy, those are meant before a galaxy far behind them
     const t = this.target;
     const r = this.radiusOf(t);
     if (r > 0 && !this.pilot.standing) finder.hide(this.placeOf(t), r); // a world in front of us hides what is behind it

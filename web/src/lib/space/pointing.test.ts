@@ -103,6 +103,26 @@ describe("what is under the pointer", () => {
     expect(find(60, 80)).toBe("galaxy");
   });
 
+  it("means a near star before a galaxy far behind it, unless the galaxy is what you point at", () => {
+    // At Andromeda's edge half the clicks beside a star used to pick a galaxy 500 million light years behind it.
+    const { eye } = sheet.look; // 100 light years from the middle
+    const [near, far]: [Vec3, Vec3] = [[3, 2, 1], [-3 * eye[0], -3 * eye[1], 60 - 3 * eye[2]]];
+    const [a, b] = [drawn(near), drawn(far)];
+    const find = (x: number, y: number, backdrop: number): string => {
+      const finder = new Finder<string>(sheet, x, y, 1e4, (p, q) => p === q);
+      finder.backdrop = backdrop;
+      finder.offer(near, 0, 0, () => "star");
+      finder.offer(far, 0, 0, () => "galaxy");
+      return finder.found[0].target;
+    };
+    const apart = Math.hypot(b.x - a.x, b.y - a.y);
+    const at = (px: number): [number, number] => [b.x + ((a.x - b.x) / apart) * px, b.y + ((a.y - b.y) / apart) * px];
+    expect(apart).toBeGreaterThan(12);
+    expect(find(...at(apart / 2 - 2), Infinity)).toBe("galaxy");
+    expect(find(...at(apart / 2 - 2), 200)).toBe("star");
+    expect(find(...at(0), 200)).toBe("galaxy");
+  });
+
   it("names a thing once, and works out only a dozen", () => {
     const finder = new Finder<string>(sheet, 800, 450, 1e4, (a, b) => a === b);
     let made = 0;

@@ -25,6 +25,8 @@ const ENOUGH = 60_000;
 const COVERS = 4;
 /** A thing whose radius is more than this share of the picture's height is the scene itself, and then a thing in it is meant from so many pixels away. */
 const [SCENE, AROUND] = [0.35, 12];
+/** How many pixels farther from the pointer a thing in the backdrop counts. */
+const BEHIND = 8;
 
 export type Near<T> = { readonly target: T; readonly at: Vec3; readonly score: number };
 /** The picture that is pointed at: its size, and where its middle is, in CSS pixels. */
@@ -56,6 +58,8 @@ export class Finder<T> {
   private readonly same: (a: T, b: T) => boolean;
   /** Nothing farther from the eye than this can be meant: there is a world before it. */
   private wall = Infinity;
+  /** What is farther from the eye than this is the backdrop: a galaxy seen between the stars that we fly among. A star beside it is meant first, and it is still found where no star is. */
+  backdrop = Infinity;
 
   constructor(sheet: Sheet, px: number, py: number, reach: number, same: (a: T, b: T) => boolean) {
     const { look, focal, width, height, shift } = sheet;
@@ -86,8 +90,11 @@ export class Finder<T> {
   /** How far from the pointer something is drawn, in pixels: less than 0 inside a wide thing, but more inside one that is the whole scene, such as the galaxy we are in: there what lies in it is meant first. */
   private scoreOf(at: Vec3, radius: number): number {
     const s = this.place(at[0], at[1], at[2], radius);
-    if (s !== null && s.off < s.size && s.size > SCENE * this.height) return AROUND + s.off / s.size;
-    return s === null ? Infinity : s.off < s.size ? (s.off / s.size - 1) * Math.min(s.size, 12) : s.off - s.size;
+    if (s === null) return Infinity;
+    if (s.off < s.size && s.size > SCENE * this.height) return AROUND + s.off / s.size;
+    const { eye } = this.look;
+    const behind = this.backdrop < Infinity && Math.hypot(at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]) > this.backdrop ? BEHIND : 0;
+    return behind + (s.off < s.size ? (s.off / s.size - 1) * Math.min(s.size, 12) : s.off - s.size);
   }
   /** Is this near enough to be among the best? */
   private counts(score: number): boolean {
