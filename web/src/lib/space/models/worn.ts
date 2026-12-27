@@ -12,16 +12,19 @@
 //   telling it which is which. Holes in the outline are filled first, since the dark middle of a shell is still inside it.
 //   Then a kind says where in that body the light sits: on its skin, all through it, or along a tube that points at us.
 //   The kinds come from what is written about each cloud, and where nothing is, from the sort of cloud that it is.
+//   Where a cloud is nearly round about a line, as most with two lobes are, or about a point, its photograph says more than
+//   its outline: what one sees beside the middle must also lie before and behind it. turned.ts works that out.
 import { DataError } from "../../data";
 import { scaled, skyFrame } from "../camera";
 import type { Vec3 } from "../frame";
 import { loadPicture, type GL } from "../gl/kit";
 import { fromSky } from "../worlds";
 import type { Cloud, Guest } from "./clouds";
+import { ACROSS, turned, UP, type Turn } from "./turned";
 
 export const PHOTOS_FILE = "nebulae/photos.json";
 /** The surveys that the pictures come from, and what each asks to be written beside them. */
-export type Photo = { readonly name: string; readonly ra: number; readonly dec: number; /** Half its width in minutes of arc. */ readonly half: number; readonly credit: string; readonly survey: string; readonly licence: string };
+export type Photo = { readonly name: string; readonly ra: number; readonly dec: number; /** Half its width in minutes of arc. */ readonly half: number; readonly credit: string; readonly survey: string; readonly licence: string; /** What it is nearly round about, if anything (turned.ts). */ readonly round?: "line" | "point" };
 /** Where the light sits in the body of the cloud. */
 export type Build = {
   /** Which share of the light fills the body; the rest is on two uneven sheets, one before and one behind. */ readonly fill: number;
@@ -31,6 +34,9 @@ export type Build = {
 };
 const SHELL: Build = { fill: 0.12, thick: 0.13, ragged: 0.35, deep: 1, tube: 0 }, RAGGED: Build = { fill: 0.35, thick: 0.25, ragged: 1.1, deep: 0.85, tube: 0 };
 const THREADS: Build = { fill: 0.45, thick: 0.12, ragged: 0.9, deep: 1, tube: 0 }, TUBE: Build = { fill: 0.6, thick: 0.3, ragged: 0.8, deep: 1, tube: 0.7 };
+/** Two lobes that a star blew out to opposite sides. The blown-up outline makes them round, and a little too deep. */
+const LOBES: Build = { fill: 0.6, thick: 0.25, ragged: 0.6, deep: 0.8, tube: 0 };
+const TWO_LOBED = ["Butterfly Nebula", "Ant Nebula", "Twin Jet Nebula", "Red Spider Nebula", "NGC 2440", "Hubble 5", "Egg Nebula", "Red Rectangle Nebula", "Calabash Nebula", "Westbrook Nebula", "Homunculus Nebula", "Celestial Snow Angel", "L1527", "HH 211", "Engraved Hourglass Nebula", "Crimson Butterfly Nebula"];
 const BUILDS: Readonly<Record<string, Build>> = {
   "Bubble Nebula": SHELL, "Crescent Nebula": SHELL, "Rosette Nebula": { ...RAGGED, tube: 0.45 },
   "Ring Nebula": TUBE, "Helix Nebula": { ...TUBE, tube: 0.55 }, "Southern Ring Nebula": TUBE, "Eskimo Nebula": TUBE, "Crab Nebula": THREADS,
@@ -38,8 +44,27 @@ const BUILDS: Readonly<Record<string, Build>> = {
   "3C 58": THREADS, "Kes 75": THREADS, "W49B": { ...THREADS, fill: 0.7 }, "Vela Supernova Remnant": { ...SHELL, ragged: 0.8 },
   // Abell 39 is the roundest there is. SuWt 2 is a ring and no ball, and of Abell 30 one sees the knots inside.
   "Abell 39": { ...SHELL, fill: 0.05, ragged: 0.03 }, "SuWt 2": { ...SHELL, deep: 0.25 }, "Abell 30": RAGGED,
+  ...Object.fromEntries(TWO_LOBED.map((name) => [name, LOBES])),
+  // A clumpy ball of gas, thrown off by the star in its middle.
+  "M1-67": { ...SHELL, fill: 0.35, thick: 0.2, ragged: 0.8 },
 };
-export const buildOf = (c: Cloud): Build => BUILDS[c.name] ?? (c.kind === "hii" ? RAGGED : SHELL);
+/** Clouds that are nearly round about a line: how that lies, in degrees from the picture's right by way of the top, and a place on it, right and up in half widths. Found by folding each picture over until its halves matched, or by eye. */
+const ABOUT_A_LINE: Readonly<Record<string, readonly [number, number, number]>> = {
+  "Butterfly Nebula": [-7, -0.105, 0.016], "Ant Nebula": [96, 0.01, -0.01], "Twin Jet Nebula": [89, -0.01, -0.004],
+  "Red Spider Nebula": [-35, 0.08, -0.09], "NGC 2440": [-45, 0.026, 0.0], "Hubble 5": [-12, 0.008, 0.004], "Egg Nebula": [105, -0.016, 0.026],
+  "Red Rectangle Nebula": [103, -0.006, 0.02], "Calabash Nebula": [-67, -0.116, 0.26], "Westbrook Nebula": [6, 0.026, 0.01],
+  "Homunculus Nebula": [43, 0.026, -0.08], "Celestial Snow Angel": [-73, -0.063, 0.105], "L1527": [5, -0.037, 0.0], "HH 211": [26, 0.04, 0.026],
+  "Engraved Hourglass Nebula": [61, 0.04, 0.04], "Crimson Butterfly Nebula": [74, -0.053, -0.026],
+};
+/** And those that are nearly round about the middle of their picture. */
+const ABOUT_A_POINT = ["Little Ghost Nebula", "Spirograph Nebula", "Skull Nebula", "Abell 39", "Bubble Nebula", "M1-67", "Tycho's Supernova", "SN 1006", "Kepler's Supernova", "Cassiopeia A", "Owl Nebula"];
+/** How the photograph of a cloud may be turned round to give its depth; null where nothing says that it is round in any way. */
+export function turnOf(name: string): Turn | null {
+  const line = ABOUT_A_LINE[name];
+  if (line !== undefined) return { angle: (line[0] * Math.PI) / 180, middle: [line[1], line[2]], point: false };
+  return ABOUT_A_POINT.includes(name) ? { angle: 0, middle: [0, 0], point: true } : null;
+}
+export const buildOf = (c: Cloud): Build => BUILDS[c.name] ?? (c.kind === "hii" || c.kind === "dust" ? RAGGED : SHELL);
 
 export function parsePhotos(json: unknown): ReadonlyMap<string, Photo> {
   const bad = (why: string): never => { throw new DataError(PHOTOS_FILE, "shape", why); };
@@ -52,7 +77,8 @@ export function parsePhotos(json: unknown): ReadonlyMap<string, Photo> {
     if (!Array.isArray(p)) return bad("a photograph");
     const name = text(p[0], 80), of = surveys[text(p[5], 80).split("/")[0]];
     if (!isRecord(of)) return bad(`${name}: which survey`);
-    return [name, { name, ra: real(p[1], 0, 360), dec: real(p[2], -90, 90), half: real(p[3], 0.01, 600), credit: text(p[6], 400), survey: text(of.name, 120), licence: text(of.licence, 60) }] as const;
+    const turn = turnOf(name);
+    return [name, { name, ...(turn === null ? {} : { round: turn.point ? "point" as const : "line" as const }), ra: real(p[1], 0, 360), dec: real(p[2], -90, 90), half: real(p[3], 0.01, 600), credit: text(p[6], 400), survey: text(of.name, 120), licence: text(of.licence, 60) }] as const;
   }));
 }
 /** The name of its file, made from a name on our own list. */
@@ -113,7 +139,9 @@ export function blownUp(light: ArrayLike<number>, n = DEPTHS): Float32Array {
   return u.map((v) => Math.sqrt(Math.max(0, v)));
 }
 
-type Kept = { texture: WebGLTexture; depth: WebGLTexture; at: number; used: number };
+/** How a cloud is round, and what that says of its depth. */
+export type Round = { readonly map: WebGLTexture; readonly turn: Turn };
+type Kept = { texture: WebGLTexture; depth: WebGLTexture; round: Round | null; at: number; used: number };
 /** At most so many photographs stay on the card. */
 const KEEP = 5;
 /** Milliseconds that one takes to come up. */
@@ -129,7 +157,7 @@ export class Photos {
     this.here = here;
   }
   /** The photograph of a cloud and how far it has come up, "lost" if there is none to be had, and null while it is on its way. */
-  of(name: string): { readonly texture: WebGLTexture; readonly depth: WebGLTexture; readonly share: number } | "lost" | null {
+  of(name: string): { readonly texture: WebGLTexture; readonly depth: WebGLTexture; readonly round: Round | null; readonly share: number } | "lost" | null {
     const have = this.kept.get(name);
     if (have === "lost") return have;
     if (have === undefined) this.fetch(name);
@@ -146,11 +174,12 @@ export class Photos {
     this.kept.set(name, "wait");
     loadPicture(this.gl, `/data/space/nebulae/${fileOf(name)}.webp`).then((texture) => {
       const now = performance.now();
-      this.kept.set(name, { texture, depth: this.depthOf(texture), at: now, used: now });
+      this.kept.set(name, { texture, depth: this.depthOf(texture), round: this.roundOf(name, texture), at: now, used: now });
       const all = [...this.kept].flatMap(([k, v]) => (typeof v === "string" ? [] : [{ k, v }])).sort((a, b) => b.v.used - a.v.used);
       for (const { k, v } of all.slice(KEEP)) {
         this.gl.deleteTexture(v.texture);
         this.gl.deleteTexture(v.depth);
+        if (v.round !== null) this.gl.deleteTexture(v.round.map);
         this.kept.delete(k);
       }
       this.here();
@@ -160,21 +189,30 @@ export class Photos {
       this.here();
     });
   }
-  /** Reads the smaller copy with `DEPTHS` pixels to a side back from the card, and makes the map of depths of it. */
-  private depthOf(texture: WebGLTexture): WebGLTexture {
-    const { gl } = this, frame = gl.createFramebuffer(), before = gl.getParameter(gl.FRAMEBUFFER_BINDING) as WebGLFramebuffer | null, pixels = new Uint8Array(4 * DEPTHS * DEPTHS);
+  /** How bright each field of the photograph is, 0 to 255, line by line from the top, from its smaller copy with `n` pixels to a side. */
+  private lightOf(texture: WebGLTexture, n: number): number[] {
+    const { gl } = this, frame = gl.createFramebuffer(), before = gl.getParameter(gl.FRAMEBUFFER_BINDING) as WebGLFramebuffer | null, pixels = new Uint8Array(4 * n * n);
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, Math.log2(PIXELS / DEPTHS));
-    gl.readPixels(0, 0, DEPTHS, DEPTHS, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, Math.log2(PIXELS / n));
+    gl.readPixels(0, 0, n, n, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
     gl.bindFramebuffer(gl.FRAMEBUFFER, before);
     gl.deleteFramebuffer(frame);
-    const deep = blownUp(Array.from({ length: DEPTHS * DEPTHS }, (_, i) => Math.max(pixels[4 * i], pixels[4 * i + 1], pixels[4 * i + 2])));
-    const depth = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, depth);
+    return Array.from({ length: n * n }, (_, i) => Math.max(pixels[4 * i], pixels[4 * i + 1], pixels[4 * i + 2]));
+  }
+  private map(wide: number, high: number, inside: number, kind: number, values: Float32Array): WebGLTexture {
+    const { gl } = this, map = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, map);
     // why 16 bits: whole bytes would leave steps on the skin, and 32 the card cannot blend.
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, DEPTHS, DEPTHS, 0, gl.RED, gl.FLOAT, deep);
+    gl.texImage2D(gl.TEXTURE_2D, 0, inside, wide, high, 0, kind, gl.FLOAT, values);
     for (const [what, how] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, what, how);
-    return depth;
+    return map;
+  }
+  private depthOf(texture: WebGLTexture): WebGLTexture {
+    return this.map(DEPTHS, DEPTHS, this.gl.R16F, this.gl.RED, blownUp(this.lightOf(texture, DEPTHS)));
+  }
+  private roundOf(name: string, texture: WebGLTexture): Round | null {
+    const turn = turnOf(name);
+    return turn === null ? null : { turn, map: this.map(ACROSS, UP, this.gl.RG16F, this.gl.RG, turned(this.lightOf(texture, 2 * DEPTHS), 2 * DEPTHS, turn)) };
   }
 }

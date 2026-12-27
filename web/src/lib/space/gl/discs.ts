@@ -11,7 +11,7 @@
 //   for those that have them; the others get usual ones (models/gaps.ts). The photograph is that of a
 //   real galaxy of the same type, borrowed (galaxyphotos.py), because most of these have never
 //   been pictured well; the page says so.
-//   Eight famous ones wear their own. A photograph is what we see from here, so each point of the
+//   Those that look wide in our sky wear their own. A photograph is what we see from here, so each point of the
 //   disc takes the colour of the spot of sky it covers: from the Earth it looks as in the picture.
 //   Round (elliptical) galaxies are balls, so they look the same from every side, which real ones
 //   do not quite.

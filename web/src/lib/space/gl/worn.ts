@@ -12,17 +12,21 @@
 //   Finer than the photograph's own pixels there is only noise, which says "gas" and not what is really there.
 import { UNFILMED } from "./post";
 import type { Vec3 } from "../frame";
-import type { Build } from "../models/worn";
+import { REACH } from "../models/turned";
+import type { Build, Round } from "../models/worn";
 import { bind, NOISE, Program, SCREEN_VERTEX, type GL } from "./kit";
 import type { GasShot } from "./gas";
 
 const WORN = `
 in vec2 vUv; out vec4 o;
 ${NOISE}
-uniform sampler2D uPhoto, uDepth;
+uniform sampler2D uPhoto, uDepth, uTurned; uniform vec3 uAxis; uniform vec2 uMiddle; // uAxis: its way in the picture, and 1 where the cloud is round about it
 uniform vec3 uFrom, uRight, uUp, uAhead, uSpot; uniform vec2 uFocal, uShift, uNudge;
 uniform float uFlat, uFill, uThick, uRagged, uDeep, uTube, uShake, uSeed, uShare, uGlare, uPixelAngle, uStar;
 vec3 linear(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }${UNFILMED}
+const float LEFT = 0.03, REACH = ${REACH.toFixed(1)};
+/** Light of the skin r from the axis, and all that one sees looking through there. h is how far along the axis. */
+vec2 turned(float h, float r) { return texture(uTurned, vec2(r, 0.5 * h + 0.5 * REACH) / REACH).rg; }
 float gauss(float x) { return exp(-x * x) * 0.5641896; }
 /** The light at p, with p.z already swollen back to the full depth. */
 vec3 glow(vec3 p, float wide) {
@@ -35,11 +39,24 @@ vec3 glow(vec3 p, float wide) {
   // Faint light outside the outline fills some depth too, or it would lie in one plane, which is a bright line from the side.
   float rim = 1.0 - smoothstep(0.02, 0.25, skin);
   deep += 0.06 + 0.3 * rim;
+  float high = p.z;
   // The body bends to and fro, or its front and its back would mirror each other from the side.
   p.z -= deep * uRagged * 0.8 * (noise4(vec3(p.xy * 1.3 + 9.0, uSeed * 17.0)).x - 0.5);
-  if (abs(p.z) > deep * (1.0 + 2.0 * uThick)) return vec3(0.0);
+  bool outside = abs(p.z) > deep * (1.0 + 2.0 * uThick);
   vec3 seen = textureLod(uPhoto, at, max(0.0, log2(wide * 512.0))).rgb;
-  if (seen.r + seen.g + seen.b < 0.012) return vec3(0.0);
+  // Round about an axis: how much light there is at this distance from it, over all that lies on this line towards the Earth.
+  vec2 off = p.xy - uMiddle, side = vec2(-uAxis.y, uAxis.x), here = vec2(0.0);
+  float h = dot(off, uAxis.xy), aside = dot(off, side), from = length(vec2(aside, high)), r = from, there = 0.0, uneven = uFlat * clamp(uRagged / 0.6, 0.15, 1.0);
+  if (uAxis.z > 0.5) {
+    there = turned(h, abs(aside)).g;
+    // No cloud is quite round. Each side of it has the picture a little shifted, or every thread would become a hoop.
+    vec3 place = vec3(h, aside, high);
+    vec2 stray = uneven * (0.34 * (noise4(place * 1.5 + uSeed * 23.0).xy - 0.5) + 0.16 * (noise4(place * 4.3 + uSeed * 11.0).zw - 0.5));
+    h += stray.x;
+    r *= 1.0 + 1.2 * stray.y;
+    here = turned(h, r);
+  }
+  if (here.r < 0.0008 && (outside || seen.r + seen.g + seen.b < 0.012)) return vec3(0.0);
   vec4 m = noise4(vec3(p.xy * 9.7, uSeed * 13.0 + 5.0));
   // How much of it lies on the near sheet, and where the two sheets hang. A smooth shell shines on both sides. A thread hangs on one,
   // or from the side each would be there twice, as in a mirror.
@@ -53,14 +70,24 @@ vec3 glow(vec3 p, float wide) {
   // Closer than the photograph can show.
   float close = 1.0 - smoothstep(0.5, 1.5, wide * 512.0);
   float finer = close > 0.0 ? max(0.0, 1.0 + close * 1.4 * fbmFine(p * 70.0 + uSeed, 5, wide * 70.0)) : 1.0;
-  return unfilmed(linear(seen)) * mix(sheets, body, max(uFill, rim)) * finer;
+  float cushion = outside ? 0.0 : mix(sheets, body, max(uFill, rim));
+  vec3 own = unfilmed(linear(seen));
+  if (uAxis.z < 0.5) return own * cushion * finer;
+  float round_ = here.r * max(0.0, 1.0 + 3.0 * uneven * lumps);
+  // Seen from another side the picture itself is turned round the axis, or each of its pixels would be drawn out into a bar.
+  vec2 foot = uMiddle + h * uAxis.xy;
+  float turn = (uFlat - 0.02) / 0.98, level = max(0.0, log2(wide * 512.0));
+  vec3 left = textureLod(uPhoto, vec2(0.5, 0.5) + vec2(0.5, -0.5) * (foot - side * r), level).rgb, right = textureLod(uPhoto, vec2(0.5, 0.5) + vec2(0.5, -0.5) * (foot + side * r), level).rgb;
+  vec3 spun = unfilmed(linear(mix(left, right, 0.5 + 0.5 * aside / max(from, 1e-4))));
+  // Light that no round body accounts for stays in the cushion.
+  return (round_ * mix(own / (there + LEFT), spun / (here.g + LEFT), turn) + own * cushion * LEFT / (there + LEFT)) * finer;
 }
 void main() {
   vec2 s = (vUv * 2.0 - 1.0 + uNudge - uShift) / uFocal;
   vec3 ray = normalize(uAhead + s.x * uRight + s.y * uUp);
   o = vec4(0.0);
   // The flat box that holds the pressed body.
-  vec3 size = vec3(1.0, 1.0, (max(uDeep, 1.25 * uTube) + 0.06) * (1.0 + 2.0 * uThick + 0.4 * uRagged) * uFlat);
+  vec3 size = vec3(1.0, 1.0, max((max(uDeep, 1.25 * uTube) + 0.06) * (1.0 + 2.0 * uThick + 0.4 * uRagged), 1.1 * uAxis.z) * uFlat);
   vec3 inv = 1.0 / (ray + vec3(equal(ray, vec3(0.0))) * 1e-6), t0 = (-size - uFrom) * inv, t1 = (size - uFrom) * inv;
   vec3 lo = min(t0, t1), hi = max(t0, t1);
   float a = max(max(lo.x, lo.y), max(lo.z, 0.0)), b = min(hi.x, min(hi.y, hi.z));
@@ -90,7 +117,7 @@ export const flatness = (from: Vec3): number => {
   return Math.max(0.02, 1 - (1 - smooth(aside, 0.05, 0.55)) * smooth(far, 1.1, 2.4));
 };
 
-export type WornShot = GasShot & { readonly worn: { readonly texture: WebGLTexture; readonly depth: WebGLTexture; readonly build: Build } };
+export type WornShot = GasShot & { readonly worn: { readonly texture: WebGLTexture; readonly depth: WebGLTexture; readonly build: Build; readonly round: Round | null } };
 
 export class Worn {
   private readonly gl: GL;
@@ -102,11 +129,12 @@ export class Worn {
     this.program = new Program(gl, SCREEN_VERTEX, WORN);
   }
   paint(s: WornShot, sample: number, width: number, height: number): void {
-    const { gl } = this, { build, texture, depth } = s.worn;
+    const { gl } = this, { build, texture, depth, round } = s.worn;
     const part = (k: number): number => (sample * k) % 1;
     gl.blendFunc(gl.ONE, gl.ONE);
     this.program.use({
-      uNoise: bind(gl, 0, this.noise, gl.TEXTURE_3D), uPhoto: bind(gl, 1, texture), uDepth: bind(gl, 2, depth), uFrom: s.from, uRight: s.right, uUp: s.up, uAhead: s.ahead, uFocal: s.focal, uShift: s.shift, uPixelAngle: s.pixelAngle,
+      uNoise: bind(gl, 0, this.noise, gl.TEXTURE_3D), uPhoto: bind(gl, 1, texture), uDepth: bind(gl, 2, depth), uTurned: bind(gl, 3, round?.map ?? depth), uMiddle: round?.turn.middle ?? [0, 0],
+      uAxis: round === null ? [1, 0, 0] : [Math.cos(round.turn.angle), Math.sin(round.turn.angle), 1], uFrom: s.from, uRight: s.right, uUp: s.up, uAhead: s.ahead, uFocal: s.focal, uShift: s.shift, uPixelAngle: s.pixelAngle,
       uNudge: sample === 0 ? [0, 0] : [(2 * part(0.754878) - 1) / width, (2 * part(0.569841) - 1) / height], uShake: part(0.618034), uSeed: s.seed, uShare: s.share,
       // Inside there is light on every side and the eye narrows, as in gas.ts.
       uGlare: 0.4 + 0.6 * smooth(Math.hypot(...s.from), 0.4, 2.2), uSpot: [0, 0, 0], uStar: s.recipe.star,

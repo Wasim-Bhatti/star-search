@@ -100,7 +100,7 @@ A photograph has only as much detail as it was taken with. So what you come near
 | | where the arms start, which cloud is where | a number tied to the galaxy, so it is the same on every visit |
 | Star cluster | width, age, number of stars | catalogues, the last one worked out from weight and age; the usual values where none is listed (`measured.ts`) |
 | | places and masses of its stars | laws of Plummer and Kroupa (`population.ts`, CORE C12); King's law where the core is measured (`king.ts`); blue and orange helium-burning stars as they were counted (`helium.ts`) |
-| Photographed cloud | depth | its outline blown up like a cushion, then a skin or a filled body by its kind (`worn.ts`) |
+| Photographed cloud | depth | its outline blown up like a cushion, then a skin or a filled body by its kind (`worn.ts`). 27 that are nearly round about a line or a point: the photograph peeled skin by skin (Abel's inversion, `turned.ts`) |
 | Black hole | mass | measured where somebody has; otherwise 0.49% of the ball of old stars, good to ten times either way |
 | | how much gas falls in | none for a sleeping one near us; plenty for one of the 20 that feed on a star. For a galaxy's, by judgement: a galaxy we have no word on has a bright middle one time in ten, tied to its number |
 | Pair of stars | widths, tilt, heat, squash of the orbit | found from the light curve (`pair.ts`, CORE C13), or published numbers for three famous ones |

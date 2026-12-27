@@ -13,7 +13,7 @@ import { loadQuasars, type FamousQuasar } from "../space/quasarstories";
 import type { Known } from "./articles";
 import type { World } from "./subject";
 
-const KIND = { hii: "glowing cloud", remnant: "what a star's explosion left", planetary: "shell of a dying star" } as const;
+const KIND = { hii: "glowing cloud", remnant: "what a star's explosion left", planetary: "shell of a dying star", dust: "cloud of dust", birth: "a star being born", shed: "thrown off by a heavy star" } as const;
 export function cloudEntries({ famous, list }: CloudList): Entry[] {
   return list.map((c, index) => {
     const others = c.also.split(", ");

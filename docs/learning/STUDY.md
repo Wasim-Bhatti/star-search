@@ -828,6 +828,22 @@ The colours were measured along whole lines of sight. Where on its line each bit
 300 / 200 = 1.5 times as long, so about 98 million years. Models of such stars say about 100 million.
 </details>
 
+### Looking inside without cutting: Abel's inversion
+
+**In one line.** If a thing is round, one photograph of its shine tells how bright every layer inside it is.
+
+**Picture it.** Hold a glass onion to the light. A line of sight that just grazes it passes through the outermost skin only, so what you see there is that skin. A little further in the line crosses the outer skin, which you know now, and one more. Take away what you know, and the rest is the new skin. Go on to the middle.
+
+**Here.** `web/src/lib/space/models/turned.ts`, for the Butterfly Nebula and 26 others. A bright rim comes out as a hollow wall, and nobody had to say that the cloud is hollow.
+
+**Why it is safe.** Real clouds are only nearly round, so the answer is wrong in places. We add the skins up again along each line and divide by that sum. From the Earth's side the picture is therefore the photograph, whatever the skins are.
+
+**Check yourself.** Why does an error at the rim matter more than one near the middle?
+
+<details><summary>Answer</summary>
+Each line further in crosses the outer skins too, and takes away what we believed about them. So an error at the rim is carried into every skin inside it. That is why the skins are averaged with their neighbours at the end.
+</details>
+
 ### Still to add, as we reach them
 
 - API Gateway: the front door with an address

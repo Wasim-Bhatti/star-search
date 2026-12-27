@@ -104,7 +104,7 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
     const photo = u.cloudPhoto(t.index);
     return [
       ...lines.flatMap(([field, what, value]) => (c.from.has(field) ? [line(what, value, c.from.get(field)!, ...refsFor(c.from.get(field)!))] : [])),
-      ...(photo === null ? [] : [line("Its photograph", photo.survey, `${photo.credit}. ${photo.licence}. Stars painted over, and depth added, by us`)]),
+      ...(photo === null ? [] : [line("Its photograph", photo.survey, `${photo.credit}. ${photo.licence}. Stars painted over by us. Its depth is ours too${photo.round === undefined ? "" : `, worked out by peeling the picture like an onion, as if the cloud were round about ${photo.round === "line" ? "its long line" : "its middle"}`}`)]),
     ];
   }
   const abroad = u.farStarFacts(t);

@@ -62,6 +62,10 @@ describe("the list of photographs", () => {
     for (const bad of [[...p.slice(0, 6), ""], [p[0], 400, ...p.slice(2)], [...p.slice(0, 5), "nobody/1", p[6]], [p[0], p[1], p[2], 0, ...p.slice(4)]]) expect(() => parsePhotos({ ...file, photos: [bad] })).toThrow();
     expect(() => parsePhotos({ ...file, version: 2 })).toThrow();
   });
+  it("says which clouds are round about something, so that their card can tell", () => {
+    const [p] = file.photos, of = (name: string) => parsePhotos({ ...file, photos: [[name, ...p.slice(1)]] }).get(name)!.round;
+    expect(["Butterfly Nebula", "Abell 39", "Orion Nebula"].map(of)).toEqual(["line", "point", undefined]);
+  });
   it("makes the name of a file out of letters and digits alone", () => {
     expect(fileOf("Cat's Eye Nebula")).toBe("cat_s_eye_nebula");
     expect(fileOf("../../Secret.json")).toBe("_secret_json");

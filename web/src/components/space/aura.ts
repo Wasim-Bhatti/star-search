@@ -23,7 +23,7 @@ const WORLDS: Readonly<Record<string, Rgb>> = {
   Uranus: [168, 226, 230], Neptune: [146, 184, 246], Pluto: [222, 194, 164], Io: [238, 218, 124], Europa: [218, 202, 180], Ganymede: [196, 184, 168], Callisto: [182, 168, 150],
   Titan: [242, 182, 98], Enceladus: [222, 238, 246], Triton: [230, 208, 198], Charon: [194, 186, 178],
 };
-const CLOUDS = { hii: [246, 156, 164], planetary: [142, 226, 200], remnant: [164, 188, 250] } as const;
+const CLOUDS = { hii: [246, 156, 164], planetary: [142, 226, 200], remnant: [164, 188, 250], dust: [178, 196, 244], birth: [255, 178, 128], shed: [250, 170, 204] } as const;
 const [OLD, YOUNG, FAINT]: readonly Rgb[] = [[244, 208, 156], [184, 206, 252], [218, 211, 203]];
 /** By HyperLEDA's type: unknown, round, lens, spiral, barred, shapeless, dwarf. */
 const GALAXIES: readonly Rgb[] = [FAINT, OLD, OLD, YOUNG, YOUNG, YOUNG, FAINT];

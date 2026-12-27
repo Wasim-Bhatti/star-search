@@ -5,7 +5,7 @@
 // which few are near enough to be drawn as gas.
 //
 // Approach and trade-offs:
-//   Three kinds, three stories, and each leaves its own shape. A hot young star lights the gas it was
+//   Three kinds that a list knows, three stories, and each leaves its own shape. A hot young star lights the gas it was
 //   born in and blows a hollow into it. An exploded star sweeps up a thin shell, which breaks into
 //   threads as it cools; where a pulsar was left behind, that fills the middle with a pale glow. A dying
 //   star puffs off its skin as a shell, often longer than it is wide.
@@ -28,7 +28,8 @@ import type { Worn, WornShot } from "../gl/worn";
 import { chance } from "../worlds";
 import type * as Wearing from "./worn";
 
-export type CloudKind = "hii" | "remnant" | "planetary";
+/** The last three have no list of their own: cold dust, a star being born, and what a very heavy star has thrown off. Each of those wears a photograph. */
+export type CloudKind = "hii" | "remnant" | "planetary" | "dust" | "birth" | "shed";
 export type Cloud = {
   readonly name: string; readonly also: string; readonly kind: CloudKind; readonly at: Vec3; readonly ly: number; /** The distance may be off by this share. */ readonly off: number;
   /** Widths on the sky in arcminutes; null where nobody has measured them. */ readonly long: number | null; readonly short: number | null;
@@ -45,7 +46,7 @@ const rows = (x: unknown, most: number): unknown[] => (Array.isArray(x) && x.len
 const real = (x: unknown, min: number, max: number): number => (typeof x === "number" && x >= min && x <= max ? x : fail(`expected a number from ${min} to ${max}`));
 const words = (x: unknown, most: number): string => (typeof x === "string" && x.length <= most ? x : fail("expected short text"));
 const maybe = (x: unknown, min: number, max: number): number | null => (x === null ? null : real(x, min, max));
-const KINDS: readonly CloudKind[] = ["hii", "remnant", "planetary"];
+const KINDS: readonly CloudKind[] = ["hii", "remnant", "planetary", "dust", "birth", "shed"];
 
 export function parseClouds(json: unknown): CloudList {
   const all = record(json);
@@ -65,7 +66,7 @@ export function parseClouds(json: unknown): CloudList {
 }
 
 /** Half its longest width in light years. Where no width is measured, a usual one for its kind. */
-export const cloudRadius = (c: Cloud): number => (c.long === null ? { hii: 20, remnant: 40, planetary: 0.6 }[c.kind] : Math.tan((c.long / 120) * (Math.PI / 180)) * c.ly);
+export const cloudRadius = (c: Cloud): number => (c.long === null ? { hii: 20, remnant: 40, planetary: 0.6, dust: 1, birth: 0.05, shed: 1 }[c.kind] : Math.tan((c.long / 120) * (Math.PI / 180)) * c.ly);
 
 /** The numbers of a model. Lengths in radii of the cloud. */
 export type Recipe = {
@@ -87,11 +88,13 @@ const FORMS: Readonly<Record<string, Partial<Recipe>>> = {
   "Rosette Nebula": { shell: 0.62, thick: 0.30 },
   "Bubble Nebula": { shell: 0.8, thick: 0.12 },
 };
+/** Dying stars behind their own dust, or already bright in their photograph: none is drawn into the middle. */
+const HIDDEN = new Set(["Butterfly Nebula", "Ant Nebula", "Twin Jet Nebula", "Red Spider Nebula", "Hubble 5", "Egg Nebula", "Red Rectangle Nebula", "Calabash Nebula", "Westbrook Nebula"]);
 export function recipeOf(c: Cloud): Recipe {
   const dice = (n: number): number => chance(c.name, n);
   const oval = c.short !== null && c.long !== null ? c.short / c.long : 0.75 + 0.25 * dice(1);
   let r: Recipe;
-  if (c.kind === "hii") {
+  if (c.kind === "hii" || c.kind === "dust" || c.kind === "birth") {
     const oxygen = Math.max(0, Math.min(1, ((c.kelvin ?? 34_000) - 31_000) / 12_000));
     r = { form: 0, slim: oval, shell: 0.48 + 0.16 * dice(2), thick: 0.30, waist: 1, open: 0, oxygen: 0.12 + 0.5 * oxygen, torn: 0.9, facing: 2 * dice(3) - 1, star: 1 };
   } else if (c.kind === "remnant") {
@@ -116,7 +119,7 @@ export function axisOf(c: Cloud, r: Recipe): Vec3 {
 const [FAINT, FULL] = [14, 40];
 /** How strongly a cloud of so many pixels from its middle to its edge is drawn. */
 export const sizeShare = (big: number): number => { const t = Math.max(0, Math.min(1, (big - FAINT) / (FULL - FAINT))); return t * t * (3 - 2 * t); };
-const COLOURS: Readonly<Record<CloudKind, readonly [number, number, number]>> = { hii: [255, 128, 134], remnant: [190, 160, 255], planetary: [110, 230, 205] };
+const COLOURS: Readonly<Record<CloudKind, readonly [number, number, number]>> = { hii: [255, 128, 134], remnant: [190, 160, 255], planetary: [110, 230, 205], dust: [168, 186, 240], birth: [255, 150, 90], shed: [255, 150, 190] };
 
 /** A cloud that is on no list of ours, drawn for whoever looks at its star (wrecks.ts). */
 export type Guest = { readonly at: Vec3; readonly radiusLy: number; readonly seed: number; readonly axes: readonly [Vec3, Vec3, Vec3]; readonly recipe: Recipe; /** The name of its photograph, and how it is laid in depth. */ readonly photo?: { readonly name: string; readonly build: Wearing.Build } };
@@ -211,7 +214,7 @@ export class Clouds {
       const c = this.list[index], recipe = recipeOf(c), photo = this.photoOf(index), seed = chance(c.name, 9);
       // In a photograph the stars that light a cloud where stars are born stand where our own map has them.
       this.made.set(index, (made = photo === null ? { at: c.at, radiusLy: cloudRadius(c), seed, axes: basisFor(axisOf(c, recipe)), recipe }
-        : { ...this.worn!.of.bodyOf(c, photo, this.worn!.north), seed, recipe: { ...recipe, star: c.kind === "planetary" ? recipe.star : 0 }, photo: { name: c.name, build: this.worn!.of.buildOf(c) } }));
+        : { ...this.worn!.of.bodyOf(c, photo, this.worn!.north), seed, recipe: { ...recipe, star: c.kind === "planetary" && !HIDDEN.has(c.name) ? recipe.star : 0 }, photo: { name: c.name, build: this.worn!.of.buildOf(c) } }));
     }
     return made;
   }
