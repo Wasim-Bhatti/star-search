@@ -6,7 +6,7 @@
 //   The list is made by hand here, small enough to check by eye. What the card draws from it cannot be
 //   tested without one, so `glitches.mjs` films it.
 import { describe, expect, it } from "vitest";
-import { everyPortrait, facing, FAMOUS, parsePortraits, Portraits } from "./portraits";
+import { everyPortrait, facing, FAMOUS, parsePortraits, Portraits, sharp } from "./portraits";
 import type { GL } from "../gl/kit";
 
 const survey = { name: "A survey", credit: "Its people", licence: "CC BY 4.0", link: "https://example.org/" };
@@ -30,6 +30,13 @@ describe("the list of photographs", () => {
     expect(all.get(7)).toMatchObject({ sheet: 1, flat: true });
     expect(all.get(5)).toMatchObject({ sheet: 0, cell: 2, survey: null });
     expect(all.get(5)!.half).toBeCloseTo((FAMOUS[2][1] * Math.PI) / 180, 12);
+  });
+  it("lays Andromeda's on its disc, though it lies nearer to its edge than others may", () => {
+    expect(everyPortrait([3], parsePortraits(good, 10), () => false).get(3)).toMatchObject({ sheet: 1, flat: false });
+    expect(everyPortrait([-1, 3], parsePortraits(good, 10), () => false).get(3)).toMatchObject({ flat: true });
+  });
+  it("knows how sharp each file is by how wide the galaxy looks", () => {
+    expect([1.7, 0.62, 0.42, 0.09, 0.06].map((degrees) => sharp((degrees * Math.PI) / 180))).toEqual([2048, 2048, 1024, 1024, 512]);
   });
 });
 

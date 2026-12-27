@@ -1,4 +1,4 @@
-{"format":"star-search-photos","version":1,"surveys":{"legacy":{"name":"DESI Legacy Imaging Surveys","credit":"Legacy Surveys / D. Lang (Perimeter Institute)","licence":"CC BY 4.0","link":"https://www.legacysurvey.org/acknowledgment/"},"sloan":{"name":"Sloan Digital Sky Survey","credit":"Sloan Digital Sky Survey, DR9, through CDS","licence":"CC BY","link":"https://www.sdss.org/collaboration/image-use-policy/"},"plates":{"name":"Digitized Sky Survey 2","credit":"Digitized Sky Survey: STScI/NASA, coloured by CDS","licence":"CC BY-NC-SA 4.0","link":"https://archive.stsci.edu/dss/copyright.html"}},"columns":["row","half width in degrees","survey","short over long side","long side, degrees from north towards east"],"photos":[[183,0.42076,"legacy",0.2,107.9],
+{"format":"star-search-photos","version":1,"surveys":{"legacy":{"name":"DESI Legacy Imaging Surveys","credit":"Legacy Surveys / D. Lang (Perimeter Institute)","licence":"CC BY 4.0","link":"https://www.legacysurvey.org/acknowledgment/"},"sloan":{"name":"Sloan Digital Sky Survey","credit":"Sloan Digital Sky Survey, DR9, through CDS","licence":"CC BY","link":"https://www.sdss.org/collaboration/image-use-policy/"},"plates":{"name":"Digitized Sky Survey 2","credit":"Digitized Sky Survey: STScI/NASA, coloured by CDS","licence":"CC BY-NC-SA 4.0","link":"https://archive.stsci.edu/dss/copyright.html"},"wide":{"name":"Digitized Sky Survey 2 and Northern Sky Narrowband Survey","credit":"Digitized Sky Survey: STScI/NASA; NSNS DR0.2; put together by Star Search","licence":"CC BY-NC-SA 4.0","link":"https://archive.stsci.edu/dss/copyright.html"},"starlight":{"name":"The stars of Gaia's third release, and the gas of the Digitized Sky Survey 2","credit":"ESA/Gaia/DPAC; Digitized Sky Survey: STScI/NASA; put together by Star Search","licence":"CC BY-NC-SA 4.0","link":"https://www.cosmos.esa.int/web/gaia-users/license"}},"columns":["row","half width in degrees","survey","short over long side","long side, degrees from north towards east"],"photos":[[183,0.42076,"legacy",0.2,107.9],
 [534,0.36543,"legacy",0.307,51.9],
 [9839,0.32443,"plates",0.732,37.6],
 [10597,0.27599,"sloan",0.929,37.2],
@@ -245,4 +245,8 @@
 [9931,0.06305,"legacy",0.353,78.1],
 [5743,0.06259,"legacy",0.776,63.7],
 [5533,0.06255,"legacy",0.242,78.3],
-[10120,0.06251,"legacy",0.802,103.9]]}
+[10120,0.06251,"legacy",0.802,103.9],
+[486,1.7,"wide",0.266,37.1],
+[1182,0.62,"wide",0.574,31.2],
+[3395,4.6,"starlight",0.884,137.7],
+[584,2.7,"starlight",0.741,44.9]]}

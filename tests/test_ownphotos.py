@@ -16,7 +16,7 @@ import pytest
 
 cv2 = pytest.importorskip("cv2")
 
-from starsearch.mapdata import galaxyfaces, ownphotos, space  # noqa: E402
+from starsearch.mapdata import galaxyfaces, nearphotos, ownphotos, space  # noqa: E402
 
 DATA = Path(__file__).parent.parent / "web/public/data"
 N = ownphotos.N
@@ -101,7 +101,7 @@ def test_every_photograph_is_there_and_says_whose_it_is():
     files = {int(p.stem) for p in (DATA / "space/photos").glob("[0-9]*.webp")}
     assert files == set(ROWS) and len(ROWS) == len(set(ROWS)) > 230
     for _, half, survey, flat, pa in PHOTOS["photos"]:
-        assert 0.06 < half < 0.5 and 0.05 < flat <= 1 and 0 <= pa <= 180
+        assert 0.06 < half < 5 and 0.05 < flat <= 1 and 0 <= pa <= 180
         assert {"name", "credit", "licence", "link"} == set(PHOTOS["surveys"][survey])
 
 
@@ -110,12 +110,15 @@ def test_a_photograph_lies_as_its_disc_does():
     shapes = np.fromfile(DATA / "space/shapes.bin", np.int8).reshape(-1, 5)
     faces = np.fromfile(DATA / "space/faces.bin", galaxyfaces.FACE)
     away = space.direction(*space.decode(rows)[:2])
-    for row, _, _, flat, pa in PHOTOS["photos"]:
+    for row, _, survey, flat, pa in PHOTOS["photos"]:
         ours = ownphotos.lies(shapes[row, :3].astype(float), away[row])
         assert ours[0] == pytest.approx(max(flat, space.DISC_THICKNESS), abs=0.03), row
         if flat < 0.9:
             assert abs((ours[1] - pa + 90) % 180 - 90) < 3, row
-        assert faces["flags"][row] & (galaxyfaces.TILT_PHOTO | galaxyfaces.SIDE_KNOWN), row
+        # The four widest are laid on the disc we had, whoever measured it: ``nearphotos`` measures
+        # no tilt, and that of the Small Cloud, which is hardly a disc, is only a catalogue's.
+        known = faces["flags"][row] & (galaxyfaces.TILT_PHOTO | galaxyfaces.SIDE_KNOWN)
+        assert known or survey in nearphotos.SURVEYS, row
 
 
 def test_a_photograph_does_not_overrule_a_tilt_from_motions():
