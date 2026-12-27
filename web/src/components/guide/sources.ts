@@ -215,12 +215,14 @@ function deepLines(t: Target & { kind: "deep" | "mark" }, w: World, layer: DeepL
   if (cluster !== null && cluster.layer !== "galaxies") {
     const ball = cluster.layer === "globulars";
     const n = u.clusterNumbers(cluster.layer, cluster.index);
-    const [by, ref] = ball ? ["Baumgardt & Hilker 2018", "globularMasses" as const] : ["Hunt & Reffert 2024", "clusterMasses" as const];
+    const [by, ref] = ball ? ["Baumgardt & Hilker 2018, and their database of 2023", "globularMasses" as const] : ["Hunt & Reffert 2024", "clusterMasses" as const];
     return [
       line("How far away", lightYears(ly), ball ? "Baumgardt & Vasiliev 2021" : "Hunt & Reffert 2023, from Gaia DR3", ball ? "globulars" : "clusters"),
       ...(n.half > 0 ? [line("Half its stars lie within", lightYears(n.half), by, ref)] : []),
       ...(n.suns > 0 ? [line("Weight", `about ${about(n.suns)} Suns`, by, ref)] : []),
-      ...(n.age > 0 ? [line("Age", `about ${about(10 ** n.age)} years`, by, ref)] : []),
+      ...(n.age > 0 ? [line("Age", `about ${about(10 ** n.age)} years`, n.ageBy, ...(n.ageBy === by ? [ref] : refsFor(n.ageBy)))] : []),
+      ...(n.core > 0 ? [line("Its core reaches out to", lightYears(n.core), by, ref)] : []),
+      ...(n.flat > 0 ? [line("Shape on our sky", `${Math.round(100 * n.flat)}% shorter one way than the other`, "Cruz Reyes & Anderson 2024; White & Shawl 1987", ...refsFor("Cruz Reyes"))] : []),
     ];
   }
   const list = mark?.source ?? broughtBy(layer, t.index) ?? "Cosmicflows-4";

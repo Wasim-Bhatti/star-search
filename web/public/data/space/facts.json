@@ -1364,7 +1364,7 @@
    "read": "2026-12-26",
    "facts": [
     {
-     "says": "It is as light and fluffy as candy floss: wider than Jupiter, with only 14% of its mass.",
+     "says": "It is as light and fluffy as candy floss: wider than Jupiter, with only a small part of its mass.",
      "quote": "The planet is extremely bloated, with a radius nearly 50% larger than Jupiter, despite having only 14% of its mass."
     },
     {
@@ -2038,7 +2038,7 @@
    "read": "2026-12-27",
    "facts": [
     {
-     "says": "It is young for a cluster: about 25.1 million years.",
+     "says": "It is so young that no dinosaur ever saw it.",
      "quote": "Based upon photometry, the age of the cluster has been estimated by Wu et al. (2009) as 25.1 Myr and 26.3+3.2−5.2 Myr by Bell et al. (2013)."
     },
     {
@@ -2056,7 +2056,7 @@
      "quote": "Messier 37 (also known as M37, NGC 2099, or the Salt and Pepper Cluster) is the brightest and richest open cluster in the constellation Auriga."
     },
     {
-     "says": "It weighs as much as 1,500 Suns, and more than 500 of its stars have been picked out.",
+     "says": "More than 500 of its stars have been picked out.",
      "quote": "It has 1,500 times the mass of the Sun (M☉) and contains over 500 identified stars"
     },
     {
@@ -2144,8 +2144,8 @@
    "read": "2026-12-27",
    "facts": [
     {
-     "says": "It weighs as much as 1,200 Suns.",
-     "quote": "It has an estimated age of 158.5 million years and a mass of 1,200 M☉."
+     "says": "It is also called the Scorpion Cluster.",
+     "quote": "Messier 52 or M52, also known as NGC 7654 or the Scorpion Cluster, is an open cluster of stars"
     },
     {
      "says": "Its middle has been swept clean of gas, perhaps by exploding stars long ago.",
@@ -2254,7 +2254,7 @@
      "quote": "It is easily visible to the naked eye as a hazy star some 1.0° southeast of the first-magnitude star Mimosa (Beta Crucis)."
     },
     {
-     "says": "It is one of the youngest clusters known: about 14 million years.",
+     "says": "It is one of the youngest clusters known.",
      "quote": "This cluster is one of the youngest known, with an estimated age of 14 million years."
     }
    ]
@@ -2282,8 +2282,8 @@
    "read": "2026-12-27",
    "facts": [
     {
-     "says": "Its stars are newborn: they began to shine no more than 500 thousand years ago.",
-     "quote": "It is one of the youngest known star clusters, estimates range from 300 to 500 thousand years old."
+     "says": "Its stars are newborn: it is one of the youngest clusters known.",
+     "quote": "It is one of the youngest known star clusters"
     },
     {
      "says": "About 2000 stars have been counted in it.",
@@ -2344,10 +2344,6 @@
     {
      "says": "Its brighter stars make a big V.",
      "quote": "The brighter stars of the cluster make out a distinctive \"V\" shape as seen when Coma Berenices is rising."
-    },
-    {
-     "says": "It is about 450 million years old.",
-     "quote": "The cluster is approximately 450 million years old."
     }
    ]
   },
@@ -2416,8 +2412,8 @@
      "quote": "This cluster is located around 11,000 light years (3600 ±400 pc) from Earth."
     },
     {
-     "says": "Its stars are about 2 billion years old.",
-     "quote": "It is about 2 billion years old, making it an intermediate age cluster."
+     "says": "People once took it for a ball of old stars. It is a common cluster, only very rich and quite old.",
+     "quote": "Once thought to be a globular cluster, it is now known to be a metal-poor open cluster [...] It is about 2 billion years old, making it an intermediate age cluster."
     }
    ]
   },
@@ -2624,8 +2620,8 @@
      "quote": "It bore the first discovery of a millisecond pulsar in a globular cluster – PSR B1821–24."
     },
     {
-     "says": "It weighs as much as 551000 Suns.",
-     "quote": "It is about 551000"
+     "says": "Messier called it a nebula containing no star. A larger telescope shows that it is nothing but stars.",
+     "quote": "He briefly described it as a \"nebula containing no star...\" [...] a few distinct stars can be resolved"
     }
    ]
   },
@@ -2748,8 +2744,8 @@
      "quote": "A nearby pulsar PSR J0514−4002E is orbiting a massive object which appears to occupy the \"mass gap\" between the heaviest neutron stars and the lightest black holes"
     },
     {
-     "says": "It is as heavy as 551,000 Suns.",
-     "quote": "NGC 1851 is an estimated 9.2 billion years old with 551,000 times the mass of the Sun."
+     "says": "It may be the heart of a small galaxy that our own has torn apart.",
+     "quote": "suggests the cluster may be a stripped dwarf galaxy nucleus, similar to Omega Centauri, that has been accreted by the Milky Way."
     }
    ]
   },
@@ -2902,7 +2898,7 @@
      "quote": "Its name comes from its resemblance in long exposure photographs to the outline of the U.S. state of California."
     },
     {
-     "says": "It is almost five times as wide as the full Moon, and yet almost nobody has seen it with their own eyes.",
+     "says": "It is several times as wide as the full Moon, and yet almost nobody has seen it with their own eyes.",
      "quote": "NGC 1499 is almost 2.5° long on the sky [...] it is extremely difficult to observe visually."
     }
    ]
@@ -3000,8 +2996,8 @@
      "quote": "the central star that lights it formed about 100,000 years ago"
     },
     {
-     "says": "It is about 15 light years wide.",
-     "quote": "The cluster is about 4,000 ly away, and the central star that lights it formed about 100,000 years ago; the nebula is about 12 arcmins across, which is equivalent to a span of 15 light years."
+     "says": "A dark band of dust runs away from it across the sky, like a trail behind the cocoon.",
+     "quote": "dark nebula Barnard 168 (B168) [...] forming a dark lane that surrounds the cluster and projects westward forming the appearance of a trail behind the Cocoon."
     }
    ]
   },
@@ -3042,8 +3038,8 @@
      "quote": "It is believed that the proper motion of the central star can be traced back to the Orion's Belt area."
     },
     {
-     "says": "It is about 5 light-years wide.",
-     "quote": "The nebula is about 5 light-years across."
+     "says": "It shines in two ways: some of its gas glows, and some of its dust only throws back starlight.",
+     "quote": "IC 405 [...] is an emission and reflection nebula in the constellation Auriga"
     }
    ]
   },
@@ -3398,7 +3394,7 @@
      "quote": "The light of the supernova explosion reached Earth approximately 3,700 years ago."
     },
     {
-     "says": "It seems to touch the Vela cloud but is four times farther away.",
+     "says": "It seems to touch the Vela cloud but is far behind it.",
      "quote": "Although it overlaps the Vela supernova remnant, it is four times more distant."
     }
    ]
@@ -4202,7 +4198,7 @@
      "quote": "the central supermassive black hole of NGC 4889 is 5,200 times more massive than the central black hole of the Milky Way [...] equivalent to 2.1×10 (21 billion) solar masses"
     },
     {
-     "says": "It is probably the heaviest galaxy within 326 million light years of us.",
+     "says": "It is probably the heaviest galaxy in our whole part of the universe.",
      "quote": "NGC 4889 is probably the largest and the most massive galaxy within 100 Mpc (326 million light years) of the Milky Way."
     }
    ]
@@ -4546,8 +4542,8 @@
      "quote": "It is notable for containing one of the largest black holes ever detected [...] Previous estimates yield at least 9.7+3.0−2.5 billion solar masses (M☉)."
     },
     {
-     "says": "It is the brightest galaxy of the Leo Cluster, around 330 million light years away.",
-     "quote": "It is around 330 million light-years (101.18 million parsecs) distant from Earth. [...] NGC 3842 is the brightest member of the Leo Cluster."
+     "says": "It is the brightest galaxy of the Leo Cluster.",
+     "quote": "NGC 3842 is the brightest member of the Leo Cluster."
     }
    ]
   },

@@ -39,16 +39,23 @@ export type Feeds = {
   /** Who timed the orbit, and where the star's heat and width are from. */ readonly timed: string; readonly heat: string; readonly width: string;
 };
 export type Weighed = { readonly suns: number; readonly off: number; readonly by: string };
-/** 0 where nobody has measured it. `age` is a power of ten. */
-export type ClusterNumbers = { readonly half: readonly number[]; readonly age: readonly number[]; readonly suns: readonly number[] };
-export type Measured = { readonly near: readonly Sleeper[]; readonly galaxies: ReadonlyMap<number, Weighed>; readonly clusters: ClusterNumbers; readonly globulars: ClusterNumbers };
+/** One value per cluster, 0 where nobody has measured it. `age` is a power of ten, and `half` and `core` are in light
+ * years: half the light lies within the first, and at the second the cluster is about half as bright as in its middle. */
+type Columns = { readonly half: readonly number[]; readonly age: readonly number[]; readonly suns: readonly number[] };
+export type ClusterNumbers = Columns & { /** The row of `agePapers`. */ readonly ageBy: readonly number[] };
+export type GlobularNumbers = Columns & {
+  readonly core: readonly number[];
+  /** How much shorter the short way across is than the long one, as we see it. */ readonly flat: readonly number[];
+  /** How the long way lies: degrees from galactic north towards growing longitude. */ readonly turn: readonly number[];
+};
+export type Measured = { readonly near: readonly Sleeper[]; readonly galaxies: ReadonlyMap<number, Weighed>; readonly clusters: ClusterNumbers; readonly globulars: GlobularNumbers; readonly agePapers: readonly string[] };
 
 export const MEASURED_FILE = "measured.json";
 export const FEEDING_FILE = "feeding.json";
 /** Only stars this heavy, in Suns, blow a wind that is strong enough to feed a black hole well. In our list the next one has 3.6. */
 const WINDY = 10;
-const EMPTY: ClusterNumbers = { half: [], age: [], suns: [] };
-export const NOTHING_MEASURED: Measured = { near: [], galaxies: new Map(), clusters: EMPTY, globulars: EMPTY };
+const EMPTY = { half: [], age: [], suns: [], ageBy: [], core: [], flat: [], turn: [] };
+export const NOTHING_MEASURED: Measured = { near: [], galaxies: new Map(), clusters: EMPTY, globulars: EMPTY, agePapers: [] };
 
 let reading = MEASURED_FILE; // named in errors; reading never waits, so two files cannot mix
 const fail = (detail: string): never => {
@@ -98,19 +105,24 @@ export function parseMeasured(json: unknown): Measured {
   reading = MEASURED_FILE;
   const all = record(json);
   if (all.format !== "star-search-measured" || all.version !== 1) fail("not a version 1 star-search-measured file");
-  const numbers = (x: unknown): ClusterNumbers => {
+  const columns = (x: unknown, most: Readonly<Record<string, number>>): number[][] => {
     const c = record(x);
-    const [half, age, suns] = [["half", 5000], ["age", 11], ["suns", 1e8]].map(([k, most]) => list(c[k], 20_000).map((v) => real(v, 0, most as number)));
-    return half.length === age.length && age.length === suns.length ? { half, age, suns } : fail("the columns of the clusters differ in length");
+    const all = Object.entries(most).map(([k, top]) => list(c[k], 20_000).map((v) => real(v, 0, top)));
+    return all.every((v) => v.length === all[0].length) ? all : fail("the columns of the clusters differ in length");
   };
+  const agePapers = list(all.age_papers, 20).map((s) => words(s, 80));
+  const usual = { half: 5000, age: 11, suns: 1e8 };
+  const [half, age, suns, ageBy] = columns(all.clusters, { ...usual, age_by: agePapers.length - 1 });
+  const [ballHalf, ballAge, ballSuns, core, flat, turn] = columns(all.globulars, { ...usual, core: 5000, flat: 0.9, turn: 180 });
   return {
     near: list(all.near, 200).map(besideStar),
     galaxies: new Map(list(all.galaxies, 5000).map((x) => {
       const [row, suns, off, by] = list(x, 4);
       return [real(row, 0, 1e7), { suns: real(suns, 1, 1e12), off: real(off, 0, 1000), by: words(by, 80) }];
     })),
-    clusters: numbers(all.clusters),
-    globulars: numbers(all.globulars),
+    clusters: { half, age, suns, ageBy },
+    globulars: { half: ballHalf, age: ballAge, suns: ballSuns, core, flat, turn },
+    agePapers,
   };
 }
 

@@ -9,6 +9,7 @@ Approach and trade-offs:
 """
 
 import csv
+import json
 from pathlib import Path
 
 import numpy as np
@@ -106,5 +107,71 @@ def test_clusters_keep_their_place_in_the_list_and_say_0_where_nobody_knows():
     known = {"r50pc": "2.7", "logAge50": "8.08", "MassTot": "980", "e_MassTot": "90"}
     unsure = {"r50pc": "", "logAge50": "", "MassTot": "50", "e_MassTot": "60"}
     listed = measured.open_listed([{"Name": "Melotte_22"} | known, {"Name": "Odd"} | unsure])
-    got = measured.cluster_numbers(["Other", "Melotte 22", "Odd"], listed)
+    names = ["Other", "Melotte 22", "Odd"]
+    got = {k: measured.column(names, listed, k) for k in ("half", "age", "suns")}
     assert got == {"half": [0, 8.8, 0], "age": [0, 8.08, 0], "suns": [0, 980.0, 0]}
+
+
+def test_an_age_comes_from_the_best_list_and_the_youngest_from_another():
+    hunt = {"Old": {"age": 9.58}, "New": {"age": 6.6}, "Alone": {"age": 8.0}, "Few": {"age": 9.0}}
+    dias = [{"Cluster": "Old", "logage": "9.859"}, {"Cluster": "New", "logage": "7.11"}]
+    cantat = [{"Cluster": "Old", "AgeNN": "9.8"}, {"Cluster": "Few", "AgeNN": "9.2"}]
+    names = ["Old", "New", "Alone", "Few", "Nobody", "Trumpler 14"]
+    ages, by = measured.aged(names, dias, cantat, hunt)
+    assert ages == [9.86, 6.6, 8.0, 9.2, 0, 6.0]
+    assert by == [0, 2, 2, 1, 0, 3]
+
+
+HEAD = (
+    "# Cluster RA DEC R_Sun DRSun R_GC DRGC N_RV N_PM Mass DM V Delta_V M/L_V DM/L rc rh,l rh,m"
+    " rt rho_c rho_h,m"
+)
+
+
+def test_globular_clusters_are_read_by_column_and_a_changed_table_is_refused():
+    line = (
+        "NGC_288 13.2 -26.6 8.99 0.09 12.2 0.06 549 2637 9.62e+04 3.7e+03 8.1 0.04 2.2 0.12 3.50"
+        " 5.84 8.56 95.2 1.83 1.26"
+    )
+    got = measured.globular_listed(f"{HEAD}\n{line}\n")
+    assert got == {"NGC 288": {"suns": 96_000.0, "core": 11.42, "half": 19.0}}
+    with pytest.raises(ValueError, match="have changed"):
+        measured.globular_listed(HEAD.replace("rc rh,l", "rh,l rc"))
+    assert measured.database_name("Terzan 5") == "Ter 5"
+    assert measured.database_name("BH 229") == "HP 1"
+
+
+def _size(name, flat, off, old="", ra="201.7", dec="-47.5"):
+    return {"Cluster": name, "e": flat, "e_e": off, "eH10": old, "_RA": ra, "_DE": dec}
+
+
+def test_a_shape_needs_a_sure_angle_and_turns_with_the_galaxy():
+    sizes = [
+        _size("NGC_5139_oCen", "0.064", "0.002", "0.17"), _size("Faint", "0.3", "0.2"),
+        _size("NGC_3201", "0.065", "0.007", "0.12"), _size("Loose", "0.1", "0.01"),
+        _size("Round", "0.03", "0.005", "0.01"),
+    ]  # fmt: skip
+    angles = [{"Cluster": s["Cluster"], "PA": "164.0", "e_PA": "1.1"} for s in sizes]
+    angles[3]["e_PA"] = "40"
+    got = measured.shaped(sizes, angles)
+    assert set(got) == {"NGC 5139"}
+    # Its long axis lies at 106 degrees from north towards east (Sollima and others 2019 find
+    # 100 from how it turns). Galactic north stands 8 degrees west of north at that place.
+    assert got["NGC 5139"]["flat"] == 0.17
+    assert abs(got["NGC 5139"]["turn"] - 114) < 2
+
+
+def test_the_shipped_clusters_are_packed_and_flat_as_people_know_them():
+    data = Path(__file__).parents[1] / "web" / "public" / "data"
+    file = json.loads((data / "space" / "measured.json").read_text(encoding="utf-8"))
+    names = json.loads((data / "deep" / "names.json").read_text(encoding="utf-8"))
+    old, balls = names["globulars"], file["globulars"]
+    core = dict(zip(old, balls["core"], strict=True))
+    assert core["Messier 15"] < 0.5 < 10 < core["NGC 288"]
+    flat = dict(zip(old, balls["flat"], strict=True))
+    assert max(flat, key=flat.get) == "Messier 19"
+    age = dict(zip(names["clusters"], file["clusters"]["age"], strict=True))
+    # Brogaard and others 2021, from pairs of stars that hide each other: 8.3, give or take 0.3.
+    assert 8 < 10 ** age["NGC 6791"] / 1e9 < 8.6
+    # Basu and others 2011, from how its stars quake: between 2 and 2.4.
+    assert 1.9 < 10 ** age["NGC 6819"] / 1e9 < 2.7
