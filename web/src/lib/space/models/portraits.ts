@@ -27,6 +27,8 @@ export type Portrait = {
   readonly sheet: 0 | 1; readonly cell: number;
   /** Half its width on the sky, in radians. */ readonly half: number;
   /** A ball, or a disc seen so nearly from its edge that the photograph cannot be laid on it: then it is of use from our side only. */ readonly flat: boolean;
+  /** Galaxies in a crash: there is no disc to lay it on, and it shows tails far beyond the width that the lists give. Always `flat`. */ readonly crash?: true;
+  /** The row of the other galaxy of the pair, which is not drawn by itself. */ readonly second?: number;
   /** Who took it; null for the eight in `FAMOUS`. */ readonly survey: Survey | null;
 };
 export type Survey = { readonly name: string; readonly credit: string; readonly licence: string; readonly link: string };
@@ -49,10 +51,10 @@ export function parsePortraits(json: unknown, rows: number): ReadonlyMap<number,
     return [id, { name, credit, licence, link } as Survey] as const;
   }));
   return new Map(photos.map((p: unknown, cell) => {
-    const [row, half, by, thin] = Array.isArray(p) ? p : [];
+    const [row, half, by, thin, , second] = Array.isArray(p) ? p : [];
     const survey = takers.get(by as string);
-    if (!between(row, 0, rows - 1) || !Number.isInteger(row) || !between(half, 0.001, 10) || !between(thin, 0, 1) || survey === undefined) throw bad(`photograph ${cell}`);
-    return [row, { sheet: 1, cell, half: half * RAD, flat: thin < EDGE, survey }] as const;
+    if (!between(row, 0, rows - 1) || !Number.isInteger(row) || !between(half, 0.001, 10) || !between(thin, 0, 1) || survey === undefined || (second !== undefined && (!between(second, 0, rows - 1) || !Number.isInteger(second) || thin !== 0))) throw bad(`photograph ${cell}`);
+    return [row, { sheet: 1, cell, half: half * RAD, flat: thin < EDGE, ...(thin === 0 ? { crash: true as const } : {}), ...(second === undefined ? {} : { second }), survey }] as const;
   }));
 }
 
@@ -92,6 +94,11 @@ export class Portraits {
     [this.all, this.listed] = [all, true];
     this.changed();
   }
+  /** The galaxy whose photograph shows this one too, or this one itself. */
+  shownIn(row: number): number {
+    for (const [first, p] of this.all) if (p.second === row) return first;
+    return row;
+  }
   /** Lines of fields on the second sheet. */
   get lines(): number {
     return Math.max(1, Math.ceil(Math.max(0, ...[...this.all.values()].map((p) => (p.sheet === 1 ? p.cell + 1 : 0))) / SHEETS[1].across));
@@ -126,7 +133,7 @@ export class Portraits {
   }
 
   /** What a galaxy wears: its big photograph, or until that is here its field of the sheet. */
-  of(row: number): { readonly own: Own; readonly half: number; readonly flat: boolean } | null {
+  of(row: number): { readonly own: Own; readonly half: number; readonly flat: boolean; readonly crash?: true } | null {
     const p = this.all.get(row);
     if (p === undefined) return null;
     const big = p.sheet === 1 ? this.bigOf(row) : null;

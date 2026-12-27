@@ -1267,6 +1267,9 @@ export class Universe {
     if (t.kind === "mark" && t.index === 0) return { focus, dist: 24_000, yaw: back.yaw, pitch: 0.65, basis };
     const jet = galaxy === null ? null : (this.art?.stand(this.artName(t), galaxy, NORTH, (ly) => this.fitting(ly)) ?? null);
     if (jet !== null) return jet;
+    const own = this.portraitOf(t);
+    // Far enough away for the tails of a crash, which are longer than the galaxies are wide.
+    if (own?.crash && galaxy !== null) return { focus, dist: Math.max(galaxy.radiusLy * 3.4, 1.25 * length(focus) * Math.tan(own.half)), yaw: back.yaw, pitch: back.pitch, basis };
     const size = (t.kind !== "mark" || this.isFarthest(t)) && galaxy !== null ? galaxy.radiusLy * 3.4 : cluster !== null ? cluster.halfLy * (cluster.count > 5000 ? 14 : 9) : t.kind === "galaxy" ? 160_000 : t.kind === "mark" ? this.markSize(t.index) : 160;
     return { focus, dist: Math.min(size, length(focus) * 0.8), yaw: back.yaw, pitch: back.pitch, basis };
   }
@@ -1486,6 +1489,10 @@ export class Universe {
   }
   /** The same thing under the name that says most: a landmark that is one galaxy becomes that galaxy, a star of the tiles with known planets its system. */
   private asKnown(t: Target): Target {
+    if (t.kind === "deep" && t.layer === "galaxies") {
+      const index = this.portraits.shownIn(t.index);
+      return index === t.index ? t : { ...t, index };
+    }
     if (t.kind === "galaxy") {
       const index = this.galaxies?.namedRow(t) ?? -1;
       return index < 0 ? t : { kind: "deep", layer: "galaxies", index };
