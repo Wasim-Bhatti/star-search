@@ -11,19 +11,19 @@ import { pageOf, type Stories, type Story } from "../../lib/space/stories";
 
 const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
-type Props = { readonly name: string; readonly stories: Stories; readonly counted: string | null; /** Which of your finds it is, counted from 0; -1 for none. */ readonly nth: number; readonly all: number };
-export function Wonders({ name, stories, counted, nth, all }: Props) {
+type Props = { readonly name: string; readonly stories: Stories; readonly counted: string | null; /** The story of a thing whose papers stand under "Sources", such as a quasar. */ readonly told: string | null; /** Which of your finds it is, counted from 0; -1 for none. */ readonly nth: number; readonly all: number };
+export function Wonders({ name, stories, counted, told, nth, all }: Props) {
   const story = stories.get(name) ?? null;
   const [at, setAt] = useState(0);
-  const facts = [...(story?.facts ?? []), ...(counted === null ? [] : [{ says: counted, quote: "" }])];
+  const facts = [...(story?.facts ?? []), ...(told === null ? [] : [{ says: told, quote: "" }]), ...(counted === null ? [] : [{ says: counted, quote: "" }])];
   const find = nth < 0 ? null : <p className="space__find">Your find number {nth + 1} of {all} wonders.</p>;
-  if (facts.length === 0) return find; // its story stands above, on the card itself
+  if (facts.length === 0) return find;
   const fact = facts[at % facts.length];
   return (
     <section className="space__fact" aria-label="Did you know?">
       <p key={at}>{fact.says}</p>
       <div className="space__cite">
-        {story !== null && fact.quote !== "" ? <Cite story={story} quote={fact.quote} /> : <span>Counted on our own map.</span>}
+        {story !== null && fact.quote !== "" ? <Cite story={story} quote={fact.quote} /> : <span>{fact.says === told ? "Its papers stand under Sources." : "Counted on our own map."}</span>}
         {facts.length > 1 ? <button type="button" onClick={() => setAt(at + 1)}>Another fact</button> : null}
       </div>
       {find}

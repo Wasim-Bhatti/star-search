@@ -51,6 +51,8 @@ export function Card({ ready, report, shown, card, layers, alive, list, stories,
   const settled = picked === null && layers === null;
   const travelling = report.flying && picked === null;
   const placed = settled && !near && !report.standing && (homeOf(target, card.title) !== null || u.galaxyRound(target) !== null);
+  // A quasar and a star of another galaxy bring their story with them, as the first of their lines. It is too good to wait behind "More".
+  const told = wonders.has(card.title) && !stories.has(card.title) ? (card.lines[0] ?? null) : null;
   const nth = ours(found, wonders).indexOf(card.title);
 
   const acts = [
@@ -89,7 +91,7 @@ export function Card({ ready, report, shown, card, layers, alive, list, stories,
           {settled ? <PlanetButtons ready={ready} current={target} go={go} /> : null}
           {placed ? <Suspense fallback={null}><Places universe={u} landmarks={ready.space.index.landmarks} title={card.title} at={target} go={go} /></Suspense> : null}
           {settled && alive !== null ? <Suspense fallback={null}><LightStrip universe={u} alive={alive} /></Suspense> : null}
-          {layers === null && !report.standing ? <Wonders key={card.title} name={card.title} stories={stories} counted={counted} nth={nth} all={wonders.size} /> : null}
+          {layers === null && !report.standing ? <Wonders key={card.title} name={card.title} stories={stories} counted={counted} told={told} nth={nth} all={wonders.size} /> : null}
           {report.standing && picked === null ? <p className="space__honest">Each star is where you would see it from here, and as bright. The band of light behind them is made stronger than your eyes could see it.</p> : null}
           {settled && target.kind === "scene" && target.id === "web" ? <WebKey universe={u} /> : null}
           {acts.length > 0 || folds ? (
@@ -101,7 +103,7 @@ export function Card({ ready, report, shown, card, layers, alive, list, stories,
           {more ? (
             <div className="space__deep">
               {extra.length > 0 ? <div className="space__acts">{extra}</div> : null}
-              {layers === null && card.lines.length > 0 ? <ul>{card.lines.map((l) => <li key={l}>{l}</li>)}</ul> : null}
+              {layers === null && card.lines.length > 0 ? <ul>{card.lines.filter((l) => l !== told).map((l) => <li key={l}>{l}</li>)}</ul> : null}
               {children}
               {honest !== "" && !report.standing ? <p className="space__honest">{honest}</p> : null}
             </div>
