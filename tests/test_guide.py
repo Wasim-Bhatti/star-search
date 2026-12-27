@@ -252,4 +252,4 @@ def test_dates_and_brightness_are_possible():
 def test_nicknames_lead_to_the_thing_they_name():
     by_name = {n: key for key, _, *also in NAMES for n in also}
     assert by_name["Sombrero Galaxy"] == "galaxies:Messier 104"
-    assert by_name["Messier 3"] == "globulars:NGC 5272"
+    assert by_name["NGC 5272"] == "globulars:Messier 3"

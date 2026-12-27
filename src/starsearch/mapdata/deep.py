@@ -58,6 +58,7 @@ from astropy.cosmology import Planck18
 from starsearch.data import vizier
 from starsearch.data.http import fetch
 from starsearch.mapdata.build import keeper
+from starsearch.mapdata.spoken import spoken
 
 LY_PER_PC = 3.26156
 #: Globular clusters with the distances of Baumgardt & Vasiliev 2021, which VizieR does not
@@ -374,8 +375,8 @@ def write(out: Path, layers: dict[str, list[dict]], web: dict[str, np.ndarray]) 
         for m in landmarks(layers)
     ]
     names = {
-        "clusters": [r["name"] for r in layers["clusters"]],
-        "globulars": [r["name"] for r in layers["globulars"]],
+        "clusters": [spoken("clusters", r["name"]) for r in layers["clusters"]],
+        "globulars": [spoken("globulars", r["name"]) for r in layers["globulars"]],
         "galaxies": [r["name"] or f"PGC {r['pgc']}" for r in layers["galaxies"]],
     }
     (out / "names.json").write_text(
