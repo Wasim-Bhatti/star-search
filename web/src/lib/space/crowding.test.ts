@@ -7,9 +7,11 @@ import { describe, expect, it } from "vitest";
 import type { Source } from "../data";
 import { CROWD, crowdingAt, loadCrowding, VOID } from "./crowding";
 import { dimming, DUST, dustAt, loadDust, unpack } from "./dust";
-import { place } from "./frame";
-import { armAt, starsAgainstHome } from "./galactic";
-import { effortAfter, keepAfter } from "./gl/steady";
+import { minus, place, type Vec3 } from "./frame";
+import { armAt, squintHome, starsAgainstHome } from "./galactic";
+import { MILKY_WAY } from "./gl/backdrop";
+import { effortAfter, keepAfter, onSheet } from "./gl/steady";
+import { dot, plus, scaled, unit } from "./camera";
 
 const disk = { bytes: async (path: string) => {
   const b = readFileSync(`public/data/space/${path}`);
@@ -79,6 +81,19 @@ describe("what a picture may keep of the last one", () => {
     expect(keepAfter(1, 100)).toBeGreaterThan(0.8);
     expect(keepAfter(50, 100)).toBeLessThan(0.01);
   });
+  it("is looked up where the same place on a galaxy's disc was, and not only in the same direction", () => {
+    const up = unit([0.3, -0.5, 0.8]), middle: Vec3 = [4, 1, -2];
+    const [was, now]: Vec3[] = [[0, 0, 0], [0.4, -0.9, 0.3]];
+    const at = minus(middle, now);
+    const { uMoved, uSheet } = onSheet({ at, up }, minus(now, was));
+    for (const off of [[0, 0, 0], [0.5, 0.2, 0.1], [-0.4, 0.6, 0.3]] as Vec3[]) {
+      const spot = plus(middle, minus(off, scaled(up, dot(off, up)))); // a place on the disc
+      const d = unit(minus(spot, now));
+      const looked = unit(plus(d, scaled(uMoved, dot(d, uSheet)))), truly = unit(minus(spot, was));
+      expect(dot(looked, truly)).toBeCloseTo(1, 9);
+      expect(dot(d, truly)).toBeLessThan(0.99); // by the direction alone it would be some 10 degrees off
+    }
+  });
   it("is worked out from fewer pixels when pictures come late, and from all again when they do not", () => {
     let effort = 1;
     for (let i = 0; i < 9; i++) effort = effortAfter(effort, 400);
@@ -86,5 +101,20 @@ describe("what a picture may keep of the last one", () => {
     expect(effortAfter(effort, 5000)).toBe(effort); // nobody moved: that is no late picture
     for (let i = 0; i < 20; i++) effort = effortAfter(effort, 16);
     expect(effort).toBe(1);
+  });
+});
+
+describe("the bright middle of our galaxy", () => {
+  it("lets the eye close bit by bit on the way in from above, and not at all near the Sun or from far off", () => {
+    expect(squintHome([0, 0, 0])).toBe(1);
+    expect(squintHome([300, 200, 100])).toBe(1);
+    let before = 1;
+    for (let far = 300_000; far > 9000; far /= 1.02) {
+      const now = squintHome([MILKY_WAY.sunToCentre - far * Math.cos(0.65), 0, far * Math.sin(0.65)]);
+      expect(now).toBeLessThanOrEqual(before);
+      expect(before - now).toBeLessThan(0.05);
+      before = now;
+    }
+    expect(before).toBeCloseTo(0.3);
   });
 });

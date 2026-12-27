@@ -61,6 +61,7 @@ import { starSort, type Cube, type Invented } from "./models/invented";
 import { holeRadiusLy, WEIGHED } from "./models/recipe";
 import { pathAt, starBeside, starsIn, type Sleeper } from "./models/measured";
 import { faceOf, NO_FACE, type Face } from "./models/faces";
+import { FARTHEST, FARTHEST_ID, FARTHEST_WORDS, farthestShape, young } from "./models/farthest";
 import { Show, STAYS, type Cluster, type GalaxyModel, type Hole } from "./models/show";
 import { Sharpness } from "./sharpness";
 import { nearestIn, type Tree } from "./tree";
@@ -683,6 +684,8 @@ export class Universe {
     this.pack({ kind: "body", name: "Earth" }); // where most people go first
   }
 
+  /** How far the famous galaxies have put on their own photographs, 0 to 1. */
+  private worn = 0;
   /** Asks for a picture once; until it is there, null. */
   private wear(name: string): WebGLTexture | null {
     const have = this.pictures.get(name);
@@ -790,7 +793,7 @@ export class Universe {
   /** The galaxy that a target is or stands in, as a place with places of its own. Null for ours, and where even its type is a guess, since its arms would be one too. */
   galaxyRound(t: Target): { readonly model: GalaxyModel; readonly whole: Target } | null {
     const model = t.kind === "invented" ? (this.inventedStar(t)?.home ?? null) : this.galaxyModel(t);
-    if (model === null) return null;
+    if (model === null || model.index === FARTHEST_ID) return null; // nobody has seen an arm or a middle in the farthest one
     const whole = this.galaxyTarget(model.index);
     const facts = this.galaxyFacts(whole);
     return facts?.guessed.kind || facts?.quasar ? null : { model, whole };
@@ -892,8 +895,23 @@ export class Universe {
   private sleeperAxis = (s: Sleeper): Vec3 => cross(s.axes[0], s.axes[1]);
   /** The galaxy a target is, or is the middle of. */
   private galaxyModel(t: Target): GalaxyModel | null {
+    if (this.isFarthest(t)) return this.farthest();
     const row = t.kind === "deep" && t.layer === "galaxies" ? t.index : t.kind === "galaxy" ? (this.galaxies?.has(t) ? this.galaxies.idOf(t) : -1) : t.kind === "mark" ? this.galaxyAt(t.index) : -1;
     return row < 0 ? null : this.modelOf(row);
+  }
+  isFarthest(t: Target): boolean {
+    return t.kind === "mark" && this.space.index.landmarks[t.index].name === FARTHEST;
+  }
+  /** What the card of the farthest galaxy says after whom its distance is from; nothing for all else. */
+  alsoMeasured(t: Target): string {
+    return this.isFarthest(t) ? FARTHEST_WORDS : "";
+  }
+  private farthestModel: GalaxyModel | null = null;
+  private farthest(): GalaxyModel {
+    if (this.farthestModel !== null) return this.farthestModel;
+    const { at } = this.space.index.landmarks.find((m) => m.name === FARTHEST)!;
+    this.points.setFamily("farthest", new Float32Array(3), Uint8Array.of(158, 200, 255, 255), Float32Array.of(1));
+    return (this.farthestModel = young(this.show.model(FARTHEST_ID, at, farthestShape(at, NORTH), null, -1, NO_FACE)));
   }
   private modelOf(id: number): GalaxyModel | null {
     if (this.filled === null) return null;
@@ -1052,13 +1070,15 @@ export class Universe {
     if (s !== null && s.feeds !== null) return { focus, dist: Math.max(1.7 * s.au * LY_PER_AU + 3.6 * s.star.radiusSuns * SUN_RADIUS_LY, 0.6 * this.fitting(s.au * LY_PER_AU + s.star.radiusSuns * SUN_RADIUS_LY)), yaw: anglesFor(starBeside(s, this.days), basisFor(this.sleeperAxis(s))).yaw - 1.15, pitch: 0.36, basis: basisFor(this.sleeperAxis(s)) };
     // From above the plane of the orbit, so that its true shape shows, and not quite from the pole.
     if (s !== null) return { focus, dist: s.au * LY_PER_AU * 4.4 * (1 + 0.5 * s.squash), yaw: 0.6, pitch: 0.75, basis: basisFor(this.sleeperAxis(s)) };
-    const size = t.kind !== "mark" && galaxy !== null ? galaxy.radiusLy * 3.4 : cluster !== null ? cluster.halfLy * (cluster.count > 5000 ? 14 : 9) : t.kind === "galaxy" ? 160_000 : t.kind === "mark" ? this.markSize(t.index) : 160;
+    // The middle of our galaxy is seen from high above the disc. On the way in through the disc, stars and dust passed by: white, dark and white again.
+    if (t.kind === "mark" && t.index === 0) return { focus, dist: 24_000, yaw: back.yaw, pitch: 0.65, basis };
+    const size = (t.kind !== "mark" || this.isFarthest(t)) && galaxy !== null ? galaxy.radiusLy * 3.4 : cluster !== null ? cluster.halfLy * (cluster.count > 5000 ? 14 : 9) : t.kind === "galaxy" ? 160_000 : t.kind === "mark" ? this.markSize(t.index) : 160;
     return { focus, dist: Math.min(size, length(focus) * 0.8), yaw: back.yaw, pitch: back.pitch, basis };
   }
 
   private markSize(index: number): number {
     const m = this.space.index.landmarks[index];
-    return m.ly < 30_000 ? (index === 0 ? 9_000 : 160) : m.ly < 1e6 ? 60_000 : m.ly < 2e7 ? 260_000 : m.ly < 1e9 ? m.ly * 0.22 : 2e9;
+    return m.ly < 30_000 ? 160 : m.ly < 1e6 ? 60_000 : m.ly < 2e7 ? 260_000 : m.ly < 1e9 ? m.ly * 0.22 : 2e9;
   }
 
   // ---- being asked for things --------------------------------------------------------------
@@ -1704,7 +1724,7 @@ export class Universe {
   }
   private inkAlive = false;
   /** How the eye has adapted to the stars it sees, and how it should (galactic.ts). */
-  private readonly adapted: { now: Adapted; want: Adapted } = { now: { power: USUAL, dim: 0 }, want: { power: USUAL, dim: 0 } };
+  private readonly adapted: { now: Adapted; want: Adapted; /** The view was cut to another place, so there is nothing to ease from. */ cut?: boolean } = { now: { power: USUAL, dim: 0 }, want: { power: USUAL, dim: 0 } };
 
   /** Fewer pixels when the device cannot keep up, and all of them again when it can. */
   private pace(ms: number, now: number): void {
@@ -1808,11 +1828,14 @@ export class Universe {
     const crowd = (size: number, power: number): number => Math.min(1, (size / R) ** power);
     // Beside a sunlit world, an eye or a camera sees few stars.
     const travel = (1 + 1.5 * warp) * (this.closeUp() && this.target.kind !== "star" && this.target.kind !== "sun" && this.target.kind !== "far" && this.target.kind !== "invented" && this.target.kind !== "host" ? 0.4 : 1);
-    const starGain = 1.7 * Math.min(1, (12 / R) ** 1.05) * crowd(1500, 1.5);
+    // Before a glowing cloud the eye is set for the cloud, or the bright young stars that light it would hide it.
+    const cloudy = this.target.kind === "nebula" && this.clouds !== null ? mix(0.12, 1, logStep(reach / this.clouds.radius(this.target.index), 6, 40)) : 1;
+    const starGain = 1.7 * cloudy * Math.min(1, (12 / R) ** 1.05) * crowd(1500, 1.5);
     const seen = this.adapted;
     const bare = { reach: R, gain: pilot.standing ? 2.2 : starGain * travel, most: 11 };
     seen.want = (eyeFar < 3e5 ? galactic?.adapt(v, bare, FULL_SKY * this.width * this.height) : null) ?? { power: USUAL, dim: 0 };
-    if (gone === 0) seen.now = seen.want; // no time passes, so there is nothing to ease
+    if (gone === 0 || seen.cut === true) seen.now = seen.want; // no time passes, so there is nothing to ease
+    seen.cut = false;
     const starlight = { ...bare, gain: bare.gain * 10 ** (-0.4 * seen.now.dim), power: seen.now.power };
     this.points.drawStars(v, starlight, this.hiddenRow());
     this.lit.stars = starlight;
@@ -1845,7 +1868,12 @@ export class Universe {
     const near = Math.max(logStep(R, 6e4, 6e5), 0.6 * abroad) * (1 - logStep(R, 1.5e8, 6e8));
     if (near > 0) {
       const famous = this.wear("famous");
-      this.discs.draw(v, Math.max(R, 3e6 * abroad), near * 1.5, pixelAngle, R, behindDrawn, this.wear("galaxies"), famous, this.famousRows(), NORTH, this.show.heroes.map((h) => ({ index: h.model.index, share: h.share })));
+      // Their own photographs come over the borrowed ones slowly: at once it was a jump of colour in the middle of a flight.
+      if (famous !== null && this.worn < 1) {
+        this.worn = gone === 0 ? 1 : Math.min(1, this.worn + gone / 0.5);
+        this.moving = true;
+      }
+      this.discs.draw(v, Math.max(R, 3e6 * abroad), near * 1.5, pixelAngle, R, behindDrawn, this.wear("galaxies"), famous, this.worn, this.famousRows(), NORTH, this.show.heroes.map((h) => ({ index: h.model.index, share: h.share })));
     } else this.discs.rest();
     this.onStage?.("models");
     const from = (at: Vec3): Vec3 => pilot.from(at);
@@ -1854,6 +1882,12 @@ export class Universe {
     this.show.ball = this.target.kind === "invented" && this.closeUp() ? this.target : null;
     this.show.drawGalaxies(v, finisher.light, from, reach, pixelAngle, photographs, NORTH);
     this.show.drawClusters(v, from, R);
+    if (this.farthestModel !== null && this.isFarthest(this.target)) {
+      // A spark until it is wide enough for its model: between here and there is nothing that anybody has mapped.
+      const share = this.show.heroes.find((h) => h.model === this.farthestModel)?.share ?? 0;
+      const eye = from(this.farthestModel.at);
+      if (share < 1) this.points.drawFamily("farthest", { ...v, look: { ...look, eye } }, { reach: length(eye), gain: 9 * (1 - share), most: 8 });
+    }
     if (this.clouds !== null && eyeFar < 2e5) {
       this.points.drawFamily("clouds", v, { reach: R, gain: 0.10 * logStep(R, 250, 2500) * (1 - logStep(R, 40_000, 150_000)), most: 7 });
       this.clouds.draw(v, finisher.light, from, pixelAngle);
@@ -2039,11 +2073,11 @@ export class Universe {
     const jobs: { far: number; draw: () => void }[] = [];
     const t = this.target;
     let tiled = false;
-    const add = (at: Vec3, radiusLy: number, glowReach: number, draw: (b: Omit<Ball, "axes">, big: number) => void) => {
+    const add = (at: Vec3, radiusLy: number, glowReach: number, draw: (b: Omit<Ball, "axes">, big: number) => void, room = false) => {
       const from = minus(at, eye);
       const far = length(from);
       const big = radiusLy / far / pixelAngle; // radius in device pixels
-      if (big * glowReach > 0.8 && (far > radiusLy * 1.0001 || this.open.share === 1)) jobs.push({ far, draw: () => draw({ from, radiusLy }, big) });
+      if (big * glowReach > 0.8 && (room || far > radiusLy * 1.0001 || this.open.share === 1)) jobs.push({ far, draw: () => draw({ from, radiusLy }, big) });
     };
     const star = (at: Vec3, plain: StarNumbers, seed: number, mine: boolean) => {
       const sun = plain === SUN_LOOK;
@@ -2078,7 +2112,7 @@ export class Universe {
     if (system !== null) {
       const { at, numbers } = system;
       const pair = this.lifeOf(t);
-      if (pair?.draw) add(at, pair.radiusLy!, 5, (b) => pair.draw!(s, this.bodies, b.from, this.beat));
+      if (pair?.draw) add(at, pair.radiusLy!, 5, (b) => pair.draw!(s, this.bodies, b.from, this.beat), true); // the ball round both is mostly empty, and one may well be in it
       else star(at, numbers, chance(system.id.replace("star", "s"), 3) * 30, t.kind === "star");
       const tint = this.lookFor(numbers, 0).colour;
       const soft: Vec3 = [0.35 + 0.65 * tint[0], 0.35 + 0.65 * tint[1], 0.35 + 0.65 * tint[2]]; // the eye gets used to the colour of its light
@@ -2385,7 +2419,8 @@ export class Universe {
     if (reach < 6e8 && length(eye) > 1e5) this.galaxies?.dress(eye, reach, 1 / (perRadian * this.pixel));
     const cluster = this.clusterOf(this.target);
     if (cluster !== null) clusters.push(cluster);
-    this.show.choose(models, clusters);
+    // One that has a photograph of its own waits for it, or an invented shape would stand there first.
+    this.show.choose(models.filter((m) => m.own < 0 || this.wear("famous") !== null), clusters);
     // Among worlds or beside a star the others stay away: Gaia's picture of the sky has them already.
     this.clouds?.choose(this.target.kind === "nebula" ? this.target.index : -1, reach > 1 && !pilot.standing, eye, perRadian);
   }
@@ -2588,6 +2623,7 @@ export class Universe {
     const goal = this.goalFor(t);
     this.pilot.arrive({ ...goal, pose: { ...goal.pose, ...change }, standing: change.dist === 0 });
     this.labelled = this.built = 0;
+    this.adapted.cut = true;
     this.wake();
   }
 }

@@ -129,7 +129,7 @@ void main() {
 }`;
 const FRAGMENT = `
 in vec2 vAt; flat in vec3 vCentre, vAxis, vEast, vTop; flat in vec4 vLook; flat in float vRadius, vPhoto, vTurn; flat in int vOwn; out vec4 o;
-uniform sampler2D uTypical, uFamous;
+uniform sampler2D uTypical, uFamous; uniform float uWorn; // how far the famous ones have put on their own
 vec3 linear(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
 vec3 typical(vec2 at, float lod) {
   if (dot(at, at) >= 0.98) return vec3(0.0);
@@ -151,13 +151,14 @@ void main() {
   // How many pixels of the photograph fall on one of the screen's.
   float wide = length(fwidth(vAt)) * vCentre.z / vRadius;
   vec3 c;
-  if (vLook.w > 0.5) c = exp(-3.0 * r * r) * (kind < 2.5 ? vec3(0.5, 0.38, 0.26) : vec3(0.40, 0.42, 0.46));
+  if (vLook.w > 0.5) c = exp(-3.0 * r * r) * (kind < 2.5 ? vec3(0.5, 0.38, 0.26) : vec3(0.45, 0.42, 0.36));
   else {
     float lod = max(0.0, log2(wide * (vOwn < 0 ? 125.0 : 251.0)) - 0.4);
     float tilt = dot(ray, vAxis);
     if (kind < 1.5 && vOwn < 0) {
       vec3 u = normalize(cross(ray, abs(ray.x) < 0.9 ? vec3(1, 0, 0) : vec3(0, 1, 0))), w = cross(ray, u);
       c = typical(vec2(dot(near, u), dot(near, w)) / vRadius, lod);
+      c = dot(c, vec3(0.30, 0.59, 0.11)) * vec3(1.32, 0.92, 0.57) * 1.35; // the light and the colour of the model that takes over: one of these photographs is greenish, another red
     } else {
       // Seven samples through the disc, gathered where the line of sight crosses its middle plane.
       // A thin sheet would be simpler, but it vanishes when you see it from the side.
@@ -172,7 +173,8 @@ void main() {
         vec3 p = near + ray * (middleOf + spread * (float(i) - 3.0 + shake) / 3.0);
         float h = dot(p, vAxis) / vRadius, weight = exp(-abs(h) / 0.022);
         vec2 q = vec2(dot(p, u), dot(p, w)) / vRadius;
-        c += weight * (vOwn < 0 ? typical(vec2(q.x * ct - q.y * st, q.x * st + q.y * ct), lod) : famous(p, lod));
+        c += weight * (vOwn < 0 || uWorn < 1.0 ? typical(vec2(q.x * ct - q.y * st, q.x * st + q.y * ct), lod) * (vOwn < 0 ? 1.0 : 1.0 - uWorn) : vec3(0.0));
+        if (vOwn >= 0 && uWorn > 0.0) c += weight * famous(p, lod) * uWorn;
         sum += weight;
       }
       // From the side we look through more of it, so it is brighter, but not without end.
@@ -326,8 +328,8 @@ export class Discs {
     this.shown = null;
   }
 
-  /** `away` is how far what we look at is; `dots` says that the points of the cubes are in this picture; `pixelAngle` the size of one screen pixel in radians; `own` the rows of the famous ones, -1 where not known yet. */
-  draw(v: PointView, reach: number, gain: number, pixelAngle: number, away: number, dots: boolean, typical: WebGLTexture | null, famous: WebGLTexture | null, own: readonly number[], north: Vec3, heroes: readonly { readonly index: number; readonly share: number }[]): void {
+  /** `away` is how far what we look at is; `dots` says that the points of the cubes are in this picture; `pixelAngle` the size of one screen pixel in radians; `own` the rows of the famous ones, -1 where not known yet; `worn` how far those have changed from a borrowed photograph to their own, 0 to 1. */
+  draw(v: PointView, reach: number, gain: number, pixelAngle: number, away: number, dots: boolean, typical: WebGLTexture | null, famous: WebGLTexture | null, worn: number, own: readonly number[], north: Vec3, heroes: readonly { readonly index: number; readonly share: number }[]): void {
     this.drawn = this.stretches = 0;
     this.shown = null;
     if (this.lots.size === 0 || typical === null || gain < 1e-4) return;
@@ -337,7 +339,7 @@ export class Discs {
     this.program.use({
       uEye: v.look.eye, uRight: v.look.right, uUp: v.look.up, uAhead: v.look.ahead, uFocal: v.focal, uShift: v.shift,
       uGain: gain, uPixelAngle: pixelAngle, uReach: reach, uAway: away, uFade: fade, uDots: dots ? 1 : 0, uNorth: north,
-      uTypical: bind(gl, 0, typical), uFamous: bind(gl, 1, famous ?? typical), uAll: bind(gl, 2, this.all), uOwn: famous === null ? FAMOUS.map(() => -1) : own, uWidth: FAMOUS.map((f) => (f[1] * Math.PI) / 180),
+      uTypical: bind(gl, 0, typical), uFamous: bind(gl, 1, famous ?? typical), uAll: bind(gl, 2, this.all), uWorn: famous === null ? 0 : worn, uOwn: own, uWidth: FAMOUS.map((f) => (f[1] * Math.PI) / 180),
       uHero: [0, 1, 2].map((i) => heroes[i]?.index ?? -1), uGone: [0, 1, 2].map((i) => heroes[i]?.share ?? 0),
     });
     gl.bindVertexArray(this.vao);

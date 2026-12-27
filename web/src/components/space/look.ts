@@ -90,7 +90,7 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
     if (row !== null) return clusterCard(m.name, row.layer === "globulars", m.ly, u.clusterNumbers(row.layer, row.index));
     const galaxy = /Cluster$/.test(m.name) ? null : u.galaxyRow(t.index);
     if (galaxy !== null) return { ...galaxyCard(m.name, u.galaxyType(galaxy), u.galaxyRadius(galaxy), m.ly, u.faceOf(t)), what: `${m.what[0].toUpperCase()}${m.what.slice(1)}.` };
-    return { title: m.name, what: `${m.what[0].toUpperCase()}${m.what.slice(1)}.`, lines: [`About ${formatLy(Number(m.ly.toPrecision(2)))} light years away.`], honest: `Distance from ${m.source}.` };
+    return { title: m.name, what: `${m.what[0].toUpperCase()}${m.what.slice(1)}.`, lines: [`About ${formatLy(Number(m.ly.toPrecision(2)))} light years away.`], honest: `Distance from ${m.source}.${u.alsoMeasured(t)}` };
   }
   if (t.kind === "deep") {
     const name = u.nameOf(t) || deepNames?.[t.layer]?.[t.index] || "A galaxy";

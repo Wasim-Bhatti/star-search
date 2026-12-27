@@ -233,10 +233,10 @@ export function inventedStarCard(s: ImaginedStar): Card {
     title: "An imagined star", what: `It stands for the billions of stars in ${home} that nobody has listed.`,
     lines: [
       `It is about ${lightYears(middle)} from the middle of ${home}${where}.`,
-      `We made it ${sort}, because stars like that live in such places.`,
-      "Telescopes see this galaxy's light, but for most of its stars they cannot tell one from the next.",
+      `We made it ${sort}, because such stars live in such places.`,
+      "Telescopes see their light, but cannot tell most of them apart.",
     ],
-    honest: "This star is invented. Its place, light and colour come from rolls of dice. What is known of the galaxy weights the dice: its shape, its arms and its young stars. How common each sort of star is, we counted round the Sun. It stands in the same spot on every visit.",
+    honest: "This star is invented. Dice chose its place, light and colour. The galaxy's shape, arms and young stars weight the dice, and so do the sorts of stars round the Sun.",
   };
 }
 

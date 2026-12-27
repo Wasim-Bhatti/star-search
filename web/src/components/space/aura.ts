@@ -92,7 +92,7 @@ export function auraOf(t: Target, u: Universe, near: boolean): Rgb {
       const row = u.clusterRow(t.index);
       if (row !== null) return row.layer === "globulars" ? OLD : YOUNG;
       const galaxy = u.galaxyRow(t.index);
-      return galaxy === null ? OLD : GALAXIES[u.galaxyType(galaxy)] ?? FAINT;
+      return u.isFarthest(t) ? YOUNG : galaxy === null ? OLD : GALAXIES[u.galaxyType(galaxy)] ?? FAINT;
     }
     case "void": return HOLLOW;
     case "field": return SCENES.deep;

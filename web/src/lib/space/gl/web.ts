@@ -15,6 +15,7 @@
 //   Lengths here are in millions of light years.
 import { BLOCK, CROWD, VOID, type Crowding } from "../crowding";
 import { bind, NOISE, Program, SCREEN_VERTEX, type GL, type Target } from "./kit";
+import { scaled } from "../camera";
 import { length, minus, type Vec3 } from "../frame";
 import { CUBES, UNIT } from "../galaxytiles";
 import { inCubes } from "./crowd";
@@ -137,7 +138,7 @@ export class Web {
         uReach: R, uVoids: voids, uBall: inMillions(ball), uSteps: small ? 36 : 52,
       });
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-    });
+    }, { at: scaled(v.look.ahead, reach), up: v.look.ahead }); // what we look at stands still in the picture while we go round it, so the web there must too
   }
   private maps() {
     return { uFine: bind(this.gl, 1, this.blocks[0], this.gl.TEXTURE_3D), uWide: bind(this.gl, 2, this.blocks[1], this.gl.TEXTURE_3D) };

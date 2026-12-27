@@ -46,6 +46,8 @@ export type GalaxyRecipe = {
   readonly bar: number;
   readonly dust: number;
   readonly gas: number;
+  /** What all its light is multiplied by, red, green and blue, so that as a whole it has the colour that photographs of its type have. */
+  readonly tint: readonly [number, number, number];
   /** 0: two clean arms. 1: many broken ones. */
   readonly broken: number;
   /** How far something has pulled it out of shape, 0 to 1. */
@@ -114,6 +116,8 @@ export function galaxyRecipe(k: number, stage: number, radiusLy: number, name: s
     bar: bar === 3 ? 0.2 + 0.14 * dice(6) : bar === 2 || k === 4 ? 0.1 + 0.08 * dice(6) : 0,
     dust: k === 1 ? 0 : k === 2 ? 0.12 : k === 5 ? 0.35 : between(s, 1, 4, 0.7, 1),
     gas: k === 1 || k === 2 ? 0 : k === 5 ? 1 : between(s, 1, 6, 0.35, 1),
+    // Measured on 26 December 2026: the mean colour of the model beside that of the disc that wears the photographs of the same type (galaxies.webp), for two galaxies of each.
+    tint: k === 1 ? [1, 1, 1] : k === 2 ? [0.90, 1, 0.95] : k === 5 ? [0.85, 1, 1.15] : [between(s, 1, 7, 0.86, 0.80), 1, between(s, 1, 7, 1.15, 1.36)],
     broken: spiral ? (face.arms?.answer === 5 ? 0.85 : Math.min(1, between(s, 1, 7, 0.15, 0.75) + 0.25 * (dice(7) - 0.5))) : 1,
     bent: BENT[(face.merging?.answer ?? 1) - 1],
     holeSuns: weighed?.suns ?? (dwarf || bulge < 0.05 || weight < 1e9 ? 0 : Number((weight * bulge * 0.0049).toPrecision(1))),
