@@ -89,7 +89,7 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
     const row = u.clusterRow(t.index);
     if (row !== null) return clusterCard(m.name, row.layer === "globulars", m.ly, u.clusterNumbers(row.layer, row.index));
     const galaxy = /Cluster$/.test(m.name) ? null : u.galaxyRow(t.index);
-    if (galaxy !== null) return { ...galaxyCard(m.name, u.galaxyType(galaxy), u.galaxyRadius(galaxy), m.ly, u.faceOf(t)), what: `${m.what[0].toUpperCase()}${m.what.slice(1)}.` };
+    if (galaxy !== null) return { ...galaxyCard(m.name, u.galaxyType(galaxy), u.galaxyRadius(galaxy), m.ly, u.faceOf(t), u.portraitOf(t)), what: `${m.what[0].toUpperCase()}${m.what.slice(1)}.` };
     return { title: m.name, what: `${m.what[0].toUpperCase()}${m.what.slice(1)}.`, lines: [`About ${formatLy(Number(m.ly.toPrecision(2)))} light years away.`], honest: `Distance from ${m.source}.${u.alsoMeasured(t)}` };
   }
   if (t.kind === "deep") {
@@ -97,7 +97,7 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
     if (!u.has(t.layer)) return { title: name, what: "Looking up where it is…", lines: [], honest: "" };
     const ly = length(u.placeOf(t));
     if (t.layer === "galaxies") {
-      const [card, famous] = [galaxyCard(name, u.galaxyType(t.index), u.galaxyRadius(t.index), ly, u.faceOf(t)), u.quasarOf(t)];
+      const [card, famous] = [galaxyCard(name, u.galaxyType(t.index), u.galaxyRadius(t.index), ly, u.faceOf(t), u.portraitOf(t)), u.quasarOf(t)];
       return famous === null ? card : famousQuasarCard(famous, card, u.alsoMeasured(t));
     }
     return clusterCard(name, t.layer === "globulars", ly, u.clusterNumbers(t.layer, t.index));

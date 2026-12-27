@@ -12,7 +12,7 @@
 import { widthSeen, type Planet } from "../../lib/data";
 import type { ImaginedStar, SceneId } from "../../lib/space/engine";
 import { formatLy } from "../../lib/render";
-import { FAMOUS } from "../../lib/space/gl/discs";
+import type { Portrait } from "../../lib/space/models/portraits";
 import type { RefId } from "../../lib/guide/cite";
 import type { GalaxyFacts } from "../../lib/space/galaxies";
 import { lightTook, type FieldInfo } from "../../lib/space/field";
@@ -147,7 +147,7 @@ export function sunsOf(mag: number): string {
 /** Lists of galaxies by the short names in our files, as one would say them. */
 const LISTS: Readonly<Record<string, string>> = { desi: "DESI", sdss: "SDSS", "2mrs": "2MASS", gama: "GAMA", "6df": "6dF", "2df": "2dF", quaia: "Gaia", hizoa: "HIZOA", milliquas: "Milliquas" };
 
-export function galaxyCard(name: string, code: number, radiusLy: number | null, ly: number, face: Face = NO_FACE): Card {
+export function galaxyCard(name: string, code: number, radiusLy: number | null, ly: number, face: Face = NO_FACE, own: Portrait | null = null): Card {
   const seen = faceWords(face);
   const kind = GALAXY_KINDS[code] ?? GALAXY_KINDS[0];
   return {
@@ -158,8 +158,10 @@ export function galaxyCard(name: string, code: number, radiusLy: number | null, 
       radiusLy === null ? "Nobody has measured its size well." : `It is about ${lightYears(radiusLy * 2)} across. The Milky Way's bright disc is about 100,000.`,
       ...(seen === null ? [] : [seen]),
     ],
-    honest: `${FAMOUS.some(([n]) => n === name)
-      ? "Its place, size and tilt are measured. Its large shapes come from its own photograph, laid on its true plane, and the finer detail is invented."
+    honest: `${own !== null
+      ? `Its place, size and tilt are measured. ${own.flat
+        ? "From our side you see its own photograph. From all other sides you see a model, since nobody has looked at it from there."
+        : "Its large shapes come from its own photograph, laid on its true plane, and the finer detail is invented."}${own.survey === null ? "" : ` We painted over the stars of our own galaxy that stand before it. Photograph: ${own.survey.credit}, ${own.survey.licence}.`}`
       : radiusLy === null
         ? "Only its place is measured. The rest is a guess: a common size, and a likely type."
         : code === 0

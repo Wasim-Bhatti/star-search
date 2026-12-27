@@ -26,7 +26,7 @@ import { length, minus, place, seenFrom, type Vec3 } from "./frame";
 import { Backdrop } from "./gl/backdrop";
 import { HALF_CUT } from "./gl/ball";
 import { Bodies, PLAIN_STYLE, type Ball, type Cut, type Shot, type StarLook } from "./gl/bodies";
-import { Discs, DOTTED, FAMOUS, drawnWidth } from "./gl/discs";
+import { Discs, DOTTED, drawnWidth } from "./gl/discs";
 import { DeepField } from "./gl/field";
 import { built, loadPicture, noiseBlock, plainTexture, type GL } from "./gl/kit";
 import { Lines } from "./gl/lines";
@@ -60,6 +60,7 @@ import { NO_PLANET_NAMES, type PlanetNames } from "./planetnames";
 import { starSort, type Cube, type Invented } from "./models/invented";
 import { holeRadiusLy, WEIGHED } from "./models/recipe";
 import type { Heart, HEART_CARD } from "./models/heart";
+import { everyPortrait, FAMOUS, loadPortraits, Portraits, type Portrait } from "./models/portraits";
 import type { QuasarArt } from "./models/quasars";
 import { pathAt, starBeside, starsIn, type Sleeper } from "./models/measured";
 import { faceOf, NO_FACE, type Face } from "./models/faces";
@@ -547,6 +548,8 @@ export class Universe {
     this.small = Math.min(screen.width, screen.height) < 700;
     this.show = new Show(gl, noise, this.points, this.small);
     this.show.apart = (at) => this.strangers?.apart(at) ?? null;
+    this.portraits = new Portraits(this.gl, () => this.wakeSoon());
+    this.show.ownOf = (index) => this.portraits.of(index);
     this.show.plant = (at, light) => this.helper.ask("tree", { at, light });
     this.show.onReady = () => {
       this.built = 0;
@@ -597,6 +600,12 @@ export class Universe {
     const { discs, filled } = await this.helper.ask("seats", { rows, shapes, log: [this.space.index.logMin, this.space.index.logMax] });
     [this.seats, this.shapes, this.filled] = [discs.at, shapes, filled];
     this.discs.set(discs, this.discRoom);
+  }
+  /** The photographs that single galaxies have of their own. */
+  private readonly portraits: Portraits;
+  portraitOf(t: Target): Portrait | null {
+    const model = this.galaxyModel(t);
+    return model === null || 3 * model.index >= this.seats.length ? null : (this.portraits.all.get(model.index) ?? null);
   }
   /** What the photograph of each shows, in the same order. */
   private faces: Uint8Array | null = null;
@@ -704,6 +713,9 @@ export class Universe {
         const [shapes, faces] = await Promise.all([this.space.shapes(), this.space.faces().catch((e: unknown) => (console.warn("faces are guessed from types", e), null))]);
         this.faces = faces;
         await this.seat(rows, shapes);
+        const listed = this.source === null ? new Map<number, Portrait>() : await loadPortraits(this.source, shapes.length / SHAPE_BYTES).catch((e: unknown) => (console.warn("the galaxies keep borrowed photographs", e), new Map<number, Portrait>()));
+        this.portraits.set(everyPortrait(this.famousRows(), listed, (row) => shapes[SHAPE_BYTES * row + 4] < 20));
+        this.discs.wearOwn(this.portraits.all);
       }
       this.points.setLayer(id, rows);
       if (id !== "hot" && id !== "galaxies") this.helper.ask("layer", { rows, log: [this.space.index.logMin, this.space.index.logMax], most: MOST_POWER }).then((grown) => this.trees.set(id, { ...grown, light: powerOf }), (e: unknown) => console.warn("these can be seen and not pointed at", e));
@@ -731,8 +743,6 @@ export class Universe {
     this.pack({ kind: "body", name: "Earth" }); // where most people go first
   }
 
-  /** How far the famous galaxies have put on their own photographs, 0 to 1. */
-  private worn = 0;
   /** Asks for a picture once; until it is there, null. */
   private wear(name: string): WebGLTexture | null {
     const have = this.pictures.get(name);
@@ -962,15 +972,15 @@ export class Universe {
     if (this.farthestModel !== null) return this.farthestModel;
     const { at } = this.space.index.landmarks.find((m) => m.name === FARTHEST)!;
     this.points.setFamily("farthest", new Float32Array(3), Uint8Array.of(158, 200, 255, 255), Float32Array.of(1));
-    return (this.farthestModel = young(this.show.model(FARTHEST_ID, at, farthestShape(at, NORTH), null, -1, NO_FACE)));
+    return (this.farthestModel = young(this.show.model(FARTHEST_ID, at, farthestShape(at, NORTH), null, NO_FACE)));
   }
   private modelOf(id: number): GalaxyModel | null {
     if (this.filled === null) return null;
-    if (3 * id < this.seats.length) return this.show.model(id, this.seatOf(id), this.filled.subarray(SHAPE_BYTES * id, SHAPE_BYTES * (id + 1)), this.heartName(id), this.famousRows().indexOf(id), faceOf(this.faces, id));
+    if (3 * id < this.seats.length) return this.show.model(id, this.seatOf(id), this.filled.subarray(SHAPE_BYTES * id, SHAPE_BYTES * (id + 1)), this.heartName(id), faceOf(this.faces, id));
     const look = this.galaxies?.look(this.galaxies.at(id)) ?? null;
     if (look === null) return null;
     const t = this.galaxies!.at(id), facts = t.key.startsWith("q") ? this.galaxies!.facts(t) : null;
-    return this.show.model(id, this.seatOf(id), look.shape, "", -1, look.face, facts === null ? 0 : 10 ** (0.4 * (SUN_RED - facts.mag)));
+    return this.show.model(id, this.seatOf(id), look.shape, "", look.face, facts === null ? 0 : 10 ** (0.4 * (SUN_RED - facts.mag)));
   }
   /** The name under which its black hole may have been weighed. */
   private heartName(row: number): string {
@@ -1189,7 +1199,8 @@ export class Universe {
           all.expect("quasars", eye, [lit.quasars].filter((e) => e.gain > DARK));
         }, (e: unknown) => console.warn("the far galaxies are not here", e));
         this.show.fetch();
-        for (const picture of ["galaxies", "famous"]) this.wear(picture);
+        this.wear("galaxies");
+        this.portraits.fetch();
       }
     }
     this.labelled = this.built = 0;
@@ -1946,20 +1957,14 @@ export class Universe {
     const behindDrawn = galaxies !== null && galaxies.drawn > 0 && lit.behind.gain > DARK;
     const near = Math.max(logStep(R, 6e4, 6e5), 0.6 * abroad) * (1 - logStep(R, 1.5e8, 6e8));
     if (near > 0) {
-      const famous = this.wear("famous");
-      // Their own photographs come over the borrowed ones slowly: at once it was a jump of colour in the middle of a flight.
-      if (famous !== null && this.worn < 1) {
-        this.worn = gone === 0 ? 1 : Math.min(1, this.worn + gone / 0.5);
-        this.moving = true;
-      }
-      this.discs.draw(v, Math.max(R, 3e6 * abroad), near * 1.5, pixelAngle, R, behindDrawn, this.wear("galaxies"), famous, this.worn, this.famousRows(), NORTH, this.show.heroes.map((h) => ({ index: h.model.index, share: h.share })));
+      this.portraits.fetch();
+      if (this.portraits.step(gone)) this.moving = true;
+      this.discs.draw(v, Math.max(R, 3e6 * abroad), near * 1.5, pixelAngle, R, behindDrawn, this.wear("galaxies"), this.portraits.sheets, this.portraits.lines, NORTH, this.show.heroes.map((h) => ({ index: h.model.index, share: h.share })));
     } else this.discs.rest();
     this.onStage?.("models");
     const from = (at: Vec3): Vec3 => pilot.from(at);
-    // Asked for here too: the Clouds of Magellan are nearer than the place where the discs above begin.
-    const photographs = this.show.heroes.some((h) => h.model.own >= 0) ? this.wear("famous") : null;
     this.show.ball = this.target.kind === "invented" && this.closeUp() ? this.target : null;
-    this.show.drawGalaxies(v, finisher.light, from, reach, pixelAngle, photographs, NORTH);
+    this.show.drawGalaxies(v, finisher.light, from, reach, pixelAngle, NORTH);
     this.show.drawClusters(v, from, R);
     const model = this.target.kind === "galaxy" || this.target.kind === "deep" || this.target.kind === "mark" ? this.galaxyModel(this.target) : null;
     if (model !== null && (this.quasarOf(this.target) !== null || model.recipe.holeMeasured)) {
@@ -2061,17 +2066,13 @@ export class Universe {
     this.report(length(v.look.eye));
   }
 
-  private famousAt: number[] | null = null;
-  /** Which rows of the galaxy list the famous ones are. */
+  /** Which rows of the galaxy list the famous ones are; -1 for one that is not in it. */
   private famousRows(): readonly number[] {
-    if (this.famousAt !== null) return this.famousAt;
-    if (!this.layers.has("galaxies")) return FAMOUS.map(() => -1);
-    this.famousAt = FAMOUS.map(([name]) => {
+    return FAMOUS.map(([name]) => {
       const index = this.space.index.landmarks.findIndex((m) => m.name === name);
       const t = index < 0 ? null : this.asKnown({ kind: "mark", index });
       return t?.kind === "deep" ? t.index : -1;
     });
-    return this.famousAt;
   }
 
   /** Which star of the tiles a target is, or belongs to. */
@@ -2511,7 +2512,8 @@ export class Universe {
     const cluster = this.clusterOf(this.target);
     if (cluster !== null) clusters.push(cluster);
     // One that has a photograph of its own waits for it, or an invented shape would stand there first.
-    this.show.choose(models.filter((m) => m.own < 0 || this.wear("famous") !== null), clusters);
+    if (models.length > 0) this.portraits.fetch(); // the Clouds of Magellan are nearer than the place where the discs begin
+    this.show.choose(models.filter((m) => m.index < 0 || 3 * m.index >= this.seats.length || this.portraits.settled(m.index)), clusters);
     // Among worlds or beside a star the others stay away: Gaia's picture of the sky has them already.
     this.clouds?.choose(this.target.kind === "nebula" ? this.target.index : -1, reach > 1 && !pilot.standing, eye, perRadian);
   }

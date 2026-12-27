@@ -67,6 +67,7 @@ Since 2026-12-26. The picture is the page; what lies over it keeps to the edges.
 | Milky Way, from inside and outside | the arms on our side, the bar's size and angle, the disc's thickness; the dust within 9,800 light years of us ([`../../data/sources/dust.md`](../../data/sources/dust.md), and within 4,000 in finer steps, [`../../data/sources/dust-near.md`](../../data/sources/dust-near.md)) | the far side, the dust there, every clump |
 | Voids and crowds | how many galaxies there are beside the usual number, and where no survey has looked ([`../../data/sources/density.md`](../../data/sources/density.md)) | the glow, which stands for a number of galaxies and not for light; the colours |
 | Eight famous galaxies | place, size, tilt, their own photographs | which edge is nearer, but for Andromeda, Triangulum and the Large Magellanic Cloud |
+| Some 260 more that look wide in our sky | the same (`photos/photos.json` names the survey behind each) | the stars of our own galaxy before them are painted over. One seen from its edge, or a round one, shows its photograph from our side only, and a model from all others |
 | Other named galaxies (29,000) | place, size, tilt, type | the face: from far off a photograph of another galaxy of the same type, from near a model |
 | 56 dwarf galaxies near us, and some thirty more we had | place, size, type | which stars; they are drawn much brighter than an eye would see them |
 | Any galaxy from near | place, size, tilt, type | arms, dust, clouds and every star: see "Models" |

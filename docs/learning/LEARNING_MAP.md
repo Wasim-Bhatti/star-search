@@ -234,6 +234,7 @@ nothing else changed.
 | 162 | `web/src/lib/guide/tales.ts` (tested in `experience.test.ts`) | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | One story kept in one place, and a thing named by its number instead of its row |
 | 163 | `src/starsearch/mapdata/moregalaxies.py` and `tests/test_moregalaxies.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [more-galaxies.md](../data/sources/more-galaxies.md) | | How to notice that a trusted list has holes; joining two lists without counting anything twice or moving a row |
 | 164 | `web/src/lib/space/models/quasars.ts` and `quasars.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [quasar-looks.md](../data/sources/quasar-looks.md) | | Why a jet that flies at us looks a thousand times brighter than the same jet from the side |
+| 165 | `web/src/lib/space/models/portraits.ts` and `portraits.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | What a photograph knows of a thing in space, and from which side it stops being true |
 
 Planned modules get a row when the package that writes them starts.
 
