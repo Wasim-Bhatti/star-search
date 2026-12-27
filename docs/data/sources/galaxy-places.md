@@ -8,7 +8,7 @@ Made 2026-12-27. Two files: `web/public/data/space/galaxy-places.json`, written 
 | Where they are | Position on the sky of 87 of them | [NASA/IPAC Extragalactic Database](https://ned.ipac.caltech.edu/), its name lookup, 2026-12-27 |
 | | Ten of the other eleven, which NED does not know by that name | The box of data in an article on the place; for N49 the article on the pulsar in it, SGR 0526-66 |
 | | The eleventh, M51-ULS-1b | The paper that found it, [arXiv 2009.08987](https://arxiv.org/abs/2009.08987); the Chandra Source Catalogue agrees within 0.2 seconds of arc |
-| Stars that blew up | 1,525 in 1,215 galaxies, 1885 to 2015 | Asiago Supernova Catalogue (Barbon and others 1999, A&AS 139, 531), table `asiagosn` at [NASA's HEASARC](https://heasarc.gsfc.nasa.gov/w3browse/all/asiagosn.html) |
+| Stars that blew up | 1,506 in 1,202 galaxies, 1885 to 2015 | Asiago Supernova Catalogue (Barbon and others 1999, A&AS 139, 531), table `asiagosn` at [NASA's HEASARC](https://heasarc.gsfc.nasa.gov/w3browse/all/asiagosn.html) |
 | Licence | The stories and quotations: CC BY-SA 4.0, as Wikipedia's text. NED and the Asiago list ask to be cited; neither page states a licence that we found | |
 
 NED asks for this line: "This research has made use of the NASA/IPAC Extragalactic Database (NED), which is funded by the National Aeronautics and Space Administration and operated by the California Institute of Technology."
@@ -22,6 +22,8 @@ NED asks for this line: "This research has made use of the NASA/IPAC Extragalact
 `[year, name, l, b, sort]`, the latest first. `sort` is 1 for a small, dead star that blew up as a whole (type Ia), 2 for a heavy one whose middle fell in, 0 where the catalogue does not say or doubts it.
 
 A star counts only if the catalogue names its galaxy by a number that our list has, nobody marked it as unconfirmed, and it lies within 1.3 radii of that galaxy on our map.
+
+For 557 of its 6,530 stars the catalogue has only the galaxy's place (`position_flag` is G). Where it also has the star's distance from the galaxy's middle, we add the two. For 3,972 stars that have both that and a place of their own, the sum is off by less than 5 seconds of arc for half and less than 12 for nine in ten. In our list 145 stars stand where such a sum puts them. A star with neither is left out. The first version of the file, on 2026-12-27, had put them all at the galaxy's middle.
 
 ## What to know
 
