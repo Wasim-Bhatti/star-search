@@ -6,6 +6,7 @@ import type { Look } from "../camera";
 import type { Vec3 } from "../frame";
 import { MAX_LAYERS } from "./ball";
 import { bind, noiseBlock, plainTexture, Program, SCREEN_VERTEX, type GL } from "./kit";
+import { STORMS } from "./otherworlds";
 import type { PointView } from "./points";
 import { STAR } from "./star";
 import { Tiles, type TileSet } from "./tiles";
@@ -38,9 +39,14 @@ export type WorldStyle = {
   /** How bright it is drawn, 1 for a photograph's own brightness. */
   readonly gain: number;
   /** For a world so hot that it shines: how hot it and its star are, in kelvin; [0, 0] for all others. */
-  readonly heat: readonly [world: number, star: number];
+  readonly heat: readonly [hottest: number, coldest: number, star: number, usual: number];
+  /** For worlds nobody has seen (otherworlds.ts): how far the hottest place lies east of the one under the star, in radians; null for a world that turns. */
+  readonly shift: number | null;
+  readonly colourC: Vec3; readonly stir: number; readonly veil: number;
+  /** Up to five: the way to its middle, and its size. */
+  readonly storms: Float32Array | null;
 };
-export const PLAIN_STYLE: WorldStyle = { look: "ground", colourA: [0.2, 0.2, 0.2], colourB: [0.3, 0.3, 0.3], air: null, bands: 4, seed: 5, rings: false, flat: 1, limb: 0.6, steep: 0, gain: 1, heat: [0, 0] };
+export const PLAIN_STYLE: WorldStyle = { look: "ground", colourA: [0.2, 0.2, 0.2], colourB: [0.3, 0.3, 0.3], air: null, bands: 4, seed: 5, rings: false, flat: 1, limb: 0.6, steep: 0, gain: 1, heat: [0, 0, 0, 0], shift: null, colourC: [0.4, 0.4, 0.4], stir: 1, veil: 0, storms: null };
 export type Ball = { /** From the eye to the middle, in light years. */ from: Vec3; /** The widest radius. */ radiusLy: number; /** The ball's own x, y and z (pole) in space. */ axes: readonly [Vec3, Vec3, Vec3] };
 export type Layer = { /** Outer radius, 1 at the surface. */ readonly to: number; readonly colour: Vec3; readonly glow: number; readonly flow: number };
 /** A ball cut open: 0 shut, 1 wide. */
@@ -61,6 +67,9 @@ const inside = (cut: Cut | null): Record<string, number | Float32Array> => {
 };
 
 const NO_SPOTS = new Float32Array(56);
+const NO_STORMS = new Float32Array(STORMS * 4);
+/** The hottest place of a world that keeps one side to its star: winds blow it on, the way the world turns. Zero for one that turns under its star. */
+const hottest = (shift: number | null, sun: Vec3): Vec3 => (shift === null ? [0, 0, 0] : [sun[0] * Math.cos(shift) - sun[1] * Math.sin(shift), sun[0] * Math.sin(shift) + sun[1] * Math.cos(shift), sun[2]]);
 
 export class Bodies {
   readonly gl: GL;
@@ -149,7 +158,7 @@ export class Bodies {
       uLook: LOOKS.indexOf(w.look), uSun: own(sun), uSunColour: sunColour, uColourA: w.colourA, uColourB: w.colourB,
       uAirDepth: w.air?.depth ?? [0, 0, 0], uAirColour: w.air?.colour ?? [0, 0, 0], uAirHeight: w.air?.height ?? 1, uAirLobe: w.air?.lobe ?? 0,
       uBands: w.bands, uSeed: w.seed, uTime: s.time, uAmbient: 0.0015 + 0.10 * (cut?.open ?? 0), uLight: w.gain, uRings: w.rings && p.rings ? 1 : 0,
-      uLimb: w.limb, uHeat: w.heat, uSteep: p.relief ? w.steep : 0, uCloudy: cloudy,
+      uLimb: w.limb, uHeat: w.heat, uHot: hottest(w.shift, own(sun)), uColourC: w.colourC, uStir: w.stir, uVeil: w.veil, uStorms: w.storms ?? NO_STORMS, uSteep: p.relief ? w.steep : 0, uCloudy: cloudy,
     });
     this.done();
   }

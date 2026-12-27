@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { decodeCatalogue, parsePlanets, type Planet } from "../../lib/data";
-import { impression } from "../../lib/space/worlds";
+import { impression } from "../../lib/space/models/otherworlds";
 import { NO_FACE } from "../../lib/space/models/faces";
 import { fromCode, toCode } from "./address";
 import { parseNamed } from "../../lib/space/farnames";
@@ -174,19 +174,21 @@ describe("the words", () => {
     expect(galaxyCard("M", 3, 7e4, 2.5e6, { kindBy: "program" }).honest).toContain("program judged its type");
   });
   it("lets a planet shine by its own heat only where that is hot enough, and only where its star is what heats it", () => {
-    const kelt = impression("KELT-9 b", 21.7, 3790, 9270);
-    expect(kelt.style.heat).toEqual([3790, 9270]);
+    const giant = { massEarth: 900, periodD: 1.5 };
+    const kelt = impression({ ...giant, name: "KELT-9 b", radiusEarth: 21.7 }, 3790, 9270);
+    expect(kelt.style.heat.slice(2)).toEqual([9270, 3790]);
     expect(kelt.words).toContain("shines");
-    expect(impression("HD 209458 b", 15, 1450, 6070).style.heat).toEqual([0, 0]);
-    expect(impression("a young one, hot from its birth", 15, 2300).style.heat).toEqual([0, 0]);
+    expect(impression({ ...giant, name: "HD 209458 b", radiusEarth: 15 }, 1450, 6070).words).not.toContain("shines");
+    // 0 for the star: it counts for nothing.
+    expect(impression({ ...giant, name: "a young one, hot from its birth", radiusEarth: 15, warmSeen: true }, 2300, 6000).style.heat[2]).toBe(0);
   });
 
   it("give every real planet a look and a description", () => {
     for (const list of planets.values()) for (const p of list) {
-      const { style, words } = impression(p.name, p.radiusEarth ?? 2, p.kelvin ?? 300);
+      const { style, words } = impression(p, p.kelvin ?? 300);
       expect(words.length).toBeGreaterThan(8);
       expect([...style.colourA, ...style.colourB, ...(style.air?.depth ?? []), style.seed].every((x) => x >= 0 && Number.isFinite(x))).toBe(true);
-      expect(impression(p.name, p.radiusEarth ?? 2, p.kelvin ?? 300).style).toEqual(style); // the same each visit
+      expect(impression(p, p.kelvin ?? 300).style).toEqual(style); // the same each visit
     }
   });
 });

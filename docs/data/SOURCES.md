@@ -61,6 +61,7 @@ checks. What the sky map needs from the data is in [MAP_DATA.md](MAP_DATA.md).
 | [voids.md](sources/voids.md) | 809 voids between the galaxies | In use since 2026-12-26 |
 | [galaxy-shapes.md](sources/galaxy-shapes.md) | Measured size and tilt for 142,000 galaxies, and arms, bars and mergers (HyperLEDA, Siena Galaxy Atlas, Zoobot) | In use since 2026-12-26 |
 | [star-clusters.md](sources/star-clusters.md) | How old, wide and heavy 4,084 open clusters are, and how packed and flat 161 globular ones | In use since 2026-12-27 |
+| [planet-faces.md](sources/planet-faces.md) | What telescopes found on 25 planets of other stars: day and night heat, how dark, clouds or bare rock | In use since 2026-12-27 |
 | [star-heat.md](sources/star-heat.md) | Published heats of 5,800 of our stars (PASTEL), eleven single papers, and how width and light follow from them | In use since 2026-12-27 |
 | [own-photos.md](sources/own-photos.md) | Own photographs of 265 galaxies, from raw light (Legacy Surveys, SDSS, Digitized Sky Survey, NSNS, Gaia). 40 of them are not for profit | Built 2026-12-27 |
 | [nebula-photos.md](sources/nebula-photos.md) | Pictures of 69 nebulae without their stars (Northern Sky Narrowband Survey, Hubble, Webb, ESO, NOIRLab, Chandra and others; Gaia for the stars). 24 of them are not for profit | Built 2026-12-27 |

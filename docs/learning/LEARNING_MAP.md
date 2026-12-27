@@ -251,6 +251,7 @@ nothing else changed.
 | 179 | `src/starsearch/mapdata/nebulaphotos.py` and `tests/test_nebulaphotos.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [nebula-photos.md](../data/sources/nebula-photos.md) | | How a star is told from a knot of gas, and why light of one colour shows a cloud without its stars |
 | 180 | `web/src/lib/space/models/gasdisc.ts` and `gasdisc.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | How the look of a flat disc on the sky gives its tilt in space, and what a width on the sky says beside the star's own |
 | 181 | `src/starsearch/mapdata/nearphotos.py` and `tests/test_nearphotos.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [own-photos.md](../data/sources/own-photos.md) | | How two poor pictures make one good one: detail from one, brightness from the other |
+| 182 | `web/src/lib/space/models/otherworlds.ts`, `otherworlds.test.ts` and `web/src/lib/space/gl/otherworlds.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [planet-faces.md](../data/sources/planet-faces.md) | | How heat alone says which clouds a planet can have, why some have an endless day, and how to test a drawing nobody can compare with a photograph |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -328,6 +329,8 @@ above.
 ## Tier changes
 
 Newest first. Date, file, old tier, new tier, who decided, why.
+- **2026-12-27** `models/otherworlds.ts`, its test and `gl/otherworlds.ts`, new: SUPPORTING (they decide what planets of other
+  stars look like). Proposed by the data thread; Wasim to confirm or raise.
 - **2026-12-27** `nearphotos.py` and its test, new: SUPPORTING (they decide what our four widest neighbours look like).
   Proposed by Claude; Wasim to confirm or raise.
 - **2026-12-27** `gasdisc.ts` and its test, new: SUPPORTING (they decide the disc of gas round nine stars from published

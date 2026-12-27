@@ -13,7 +13,7 @@
 import { writeStarColour } from "../../lib/data/derive";
 import { FAR_GALAXIES, type SceneId, type Target, type Universe } from "../../lib/space/engine";
 import { discHeat } from "../../lib/space/models/recipe";
-import { impression, widthOf } from "../../lib/space/worlds";
+import { impression } from "../../lib/space/models/otherworlds";
 import { warmthOf } from "../../lib/space/systems";
 
 export type Rgb = readonly [number, number, number];
@@ -74,11 +74,11 @@ export function auraOf(t: Target, u: Universe, near: boolean): Rgb {
       const system = u.systemOf(t);
       if (system === null) return FAINT;
       const p = system.planets[t.index];
-      const { style } = impression(p.name, widthOf(p), warmthOf(system, t.index), p.warmSeen ? 0 : system.numbers.kelvin);
+      const { style } = impression(p, warmthOf(system, t.index), system.numbers.kelvin);
       // The land would be grey on both. What one sees first is the sea, and the cracks that glow.
       if (style.look === "sea") return WORLDS.Earth;
       if (style.look === "lava") return MOLTEN;
-      if (style.heat[0] > 0) return legible(starRgb(1.28 * style.heat[0])); // as hot as its hottest place
+      if (style.heat[0] > 2200 || (style.heat[2] === 0 && style.heat[0] > 700)) return legible(starRgb(style.heat[0])); // it shines by itself
       return legible(style.colourB.map((c) => Math.round(255 * Math.min(1, c) ** (1 / 2.2))) as unknown as Rgb);
     }
     case "site": {

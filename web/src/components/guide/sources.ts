@@ -21,6 +21,7 @@ import type { Target } from "../../lib/space/engine";
 import { length } from "../../lib/space/frame";
 import { QUESTIONS, type Face, type Question } from "../../lib/space/models/faces";
 import { discHeat } from "../../lib/space/models/recipe";
+import { SEEN } from "../../lib/space/models/otherworlds";
 import { bodyNamed } from "../../lib/space/worlds";
 import { paperAt, REFS, refsFor, type Cited, type RefId } from "../../lib/guide/cite";
 import type { Entry } from "../../lib/guide/articles";
@@ -270,6 +271,7 @@ function shapeLines(radius: number | null, type: number, face: Face): Cited[] {
 }
 /** A planet's numbers, and what each rests on: the width, the weight, the year. */
 function planetLines(p: Planet, width: string, weight: string, year: string): Cited[] {
+  const seen = SEEN[p.name];
   const byRule = ". Not measured: a rule of the archive gives it";
   const row = (what: string, x: number | null, unit: string, from: string, more = ""): Cited[] => (x === null ? [] : [line(what, `${about(x, 3)} ${unit}`, from + more, ...refsFor(from))]);
   return [
@@ -277,6 +279,7 @@ function planetLines(p: Planet, width: string, weight: string, year: string): Ci
     ...row("Weight", p.massEarth, "times the Earth's", weight, p.weightByRule ? byRule : p.atLeast ? ". The least it can weigh: its star's wobble tells no more" : ""),
     ...row("Its year", p.periodD, "days", year),
     ...row(p.warmSeen ? "Warmth of its glow" : "Warmth without air", p.kelvin, "K", p.warmSeen ? weight : "Its star's light"),
+    ...(seen === undefined ? [] : [line("What telescopes saw of its face", "drawn to fit", seen.by.map((id) => `${REFS[id].authors} ${REFS[id].year}`).join("; "), ...seen.by)]),
     line("Found by", `${p.method}${p.year === null ? "" : `, ${p.year}`}`, `NASA Exoplanet Archive${p.doubt ? ". A published paper questions this planet" : ""}`, "exoplanets"),
   ];
 }

@@ -54,6 +54,7 @@ import type { Void } from "./voids";
 import type { Web } from "./gl/web";
 import type { Life } from "./living";
 import type { Cloud, Clouds, Guest } from "./models/clouds";
+import { impression } from "./models/otherworlds";
 import type { WorldLooks, Worlds3, WorldShot } from "./three/worlds";
 import { amidOld, allLight, dazzle, kindOf, massGuess, starLook, sunsOf, visibleSuns, type StarNumbers } from "./starlook";
 import { loadHosts, openingOrbit, orbitOf, systemOfHost, warmthOf, type Host, type System } from "./systems";
@@ -78,7 +79,7 @@ import { SHAPE_BYTES } from "./models/gaps";
 import { discPole, DISCS, type GasDisc } from "./models/gasdisc";
 import { poleOf, SPUN, spunLook, type Spun } from "./models/spun";
 import type { Space, SpaceLayer } from "./universe";
-import { EARTH_RADIUS_LY, axesNow, axesOf, BODIES, bodyNamed, bodyPlace, chance, ECLIPTIC_POLE, fromSky, impression, KM_PER_LY, SUN_RADIUS_LY, widestKm, type Body, widthOf } from "./worlds";
+import { EARTH_RADIUS_LY, axesNow, axesOf, BODIES, bodyNamed, bodyPlace, chance, ECLIPTIC_POLE, fromSky, KM_PER_LY, SUN_RADIUS_LY, widestKm, type Body } from "./worlds";
 
 export type NamedLayer3 = "clusters" | "globulars" | "galaxies";
 export type Target =
@@ -2430,10 +2431,10 @@ export class Universe {
       if (pair?.draw) two(at, pair);
       else star(at, numbers, chance(system.id.replace("star", "s"), 3) * 30, t.kind === "star");
       const tint = this.lookFor(numbers, 0).colour;
-      const soft: Vec3 = [0.35 + 0.65 * tint[0], 0.35 + 0.65 * tint[1], 0.35 + 0.65 * tint[2]]; // the eye gets used to the colour of its light
+      const soft: Vec3 = [0.75 + 0.25 * tint[0], 0.75 + 0.25 * tint[1], 0.75 + 0.25 * tint[2]]; // the eye gets used to the colour of its light
       system.planets.forEach((p, i) => {
         const w = orbitOf(system, i);
-        const { style } = impression(p.name, widthOf(p), warmthOf(system, i), p.warmSeen ? 0 : system.numbers.kelvin);
+        const { style } = impression(p, warmthOf(system, i), system.numbers.kelvin);
         add(plus(at, w.from), w.radiusLy, 1.2, (ball) => this.bodies.drawWorld(s, { ...ball, axes: basisFor(w.up) }, style, style.rings ? { rings: this.wear("rings") } : {}, unit(scaled(w.from, -1)), soft, 1, null));
       });
     }
@@ -2661,7 +2662,7 @@ export class Universe {
         const at = plus(system.at, w.from);
         // Most are far under a pixel from where their orbits fit the view, so a spot of their colour stands for them.
         const tiny = (w.radiusLy / length(minus(at, look.eye))) * f * (this.height / 2) < 2.5;
-        const { style } = impression(p.name, widthOf(p), warmthOf(system, i), p.warmSeen ? 0 : system.numbers.kelvin);
+        const { style } = impression(p, warmthOf(system, i), system.numbers.kelvin);
         out.push({ text: p.name.replace(star, "").trim() || p.name, at, strong: false, offset: 0, dot: true, fill: tiny ? `rgb(${style.colourB.map((c) => Math.round(255 * (c / Math.max(...style.colourB)) ** (1 / 1.6))).join(" ")})` : undefined });
       });
     const s = this.sleeper(t);

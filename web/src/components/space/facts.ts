@@ -24,7 +24,8 @@ import type { Feeds, Sleeper } from "../../lib/space/models/measured";
 import type { GasDisc } from "../../lib/space/models/gasdisc";
 import { bulge, type Spun } from "../../lib/space/models/spun";
 import { LY_PER_AU } from "../../lib/space/planets";
-import { impression, KM_PER_LY, type Body, widthOf } from "../../lib/space/worlds";
+import { impression } from "../../lib/space/models/otherworlds";
+import { KM_PER_LY, type Body, widthOf } from "../../lib/space/worlds";
 import { kindOf, KIND_WORDS, sunsOf as sunsToTheEye, type StarNumbers } from "../../lib/space/starlook";
 
 export type Card = { readonly title: string; readonly what: string; readonly lines: readonly string[]; readonly honest: string };
@@ -105,13 +106,14 @@ export function starCard(name: string, n: StarNumbers, ly: number, planets: numb
 
 export function planetCard(p: Planet, warmth: number, orbitAu: number, starName: string, called: readonly string[] = [], starKelvin = 0): Card {
   const size = widthOf(p);
-  const { words } = impression(p.name, size, warmth, p.warmSeen ? 0 : starKelvin);
+  const { words, seen } = impression(p, warmth, starKelvin);
   const year = p.periodD === null ? null : p.periodD < 2 ? `${about(p.periodD * 24)} hours` : p.periodD < 700 ? `${about(p.periodD)} days` : `${about(p.periodD / 365.25)} of our years`;
   return {
     title: p.name,
     what: `A planet of ${starName}: ${words}.${p.doubt ? " Not every astronomer is sure that it is there." : ""}`,
     lines: [
       ...called,
+      ...(seen === null ? [] : [seen.words]),
       p.radiusEarth === null ? `Nobody has measured its width.${p.massEarth === null ? "" : ` A planet of its weight is usually about ${about(size)} times as wide as the Earth.`}` : `It is about ${about(p.radiusEarth)} times as wide as the Earth.${widthSeen(p) ? "" : p.widthByRule ? " Nobody has measured that. It is the usual width for its weight." : " That is worked out from its glow."}`,
       ...(p.massEarth === null || p.weightByRule ? [] : [`It weighs ${p.atLeast ? "at least" : "about"} ${about(p.massEarth)} times as much as the Earth.`]),
       ...(year !== null ? [`Its year lasts about ${year}. It is about ${about(orbitAu)} times as far from its star as we are from the Sun.`] : []),
@@ -119,7 +121,7 @@ export function planetCard(p: Planet, warmth: number, orbitAu: number, starName:
       ...(p.warmSeen ? [`Its own glow shows that it is about ${about(warmth - 273.15)} °C.`] : p.method === "Imaging" ? [] : [`Without any air to warm it, it would be about ${about(warmth - 273.15)} °C.`]),
       ...(p.year !== null ? [`Found in ${Math.round(p.year)}.`] : []),
     ],
-    honest: "Artist's impression. Its size and orbit are measured or worked out. Its face is invented, because nobody has a picture of it, and so are the tilt of its orbit and where it is on it today.",
+    honest: `Artist's impression. ${seen === null ? "Its size and orbit are measured or worked out. Its face is invented, because nobody has a picture of it," : "Its size and orbit are measured or worked out, and its face is made to fit what telescopes found. The rest of its face is invented, because nobody has a picture of it,"} and so are the tilt of its orbit and where it is on it today.`,
   };
 }
 
