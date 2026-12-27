@@ -173,6 +173,14 @@ describe("the words", () => {
     expect([faceWords({}), faceWords({ bar: { answer: 1, sure } }), faceWords({ bulge: { answer: 2, sure }, merging: { answer: 1, sure } })]).toEqual([null, null, null]);
     expect(galaxyCard("M", 3, 7e4, 2.5e6, { kindBy: "program" }).honest).toContain("program judged its type");
   });
+  it("lets a planet shine by its own heat only where that is hot enough, and only where its star is what heats it", () => {
+    const kelt = impression("KELT-9 b", 21.7, 3790, 9270);
+    expect(kelt.style.heat).toEqual([3790, 9270]);
+    expect(kelt.words).toContain("shines");
+    expect(impression("HD 209458 b", 15, 1450, 6070).style.heat).toEqual([0, 0]);
+    expect(impression("a young one, hot from its birth", 15, 2300).style.heat).toEqual([0, 0]);
+  });
+
   it("give every real planet a look and a description", () => {
     for (const list of planets.values()) for (const p of list) {
       const { style, words } = impression(p.name, p.radiusEarth ?? 2, p.kelvin ?? 300);

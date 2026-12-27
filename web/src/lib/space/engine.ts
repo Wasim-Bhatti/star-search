@@ -2409,7 +2409,7 @@ export class Universe {
       const soft: Vec3 = [0.35 + 0.65 * tint[0], 0.35 + 0.65 * tint[1], 0.35 + 0.65 * tint[2]]; // the eye gets used to the colour of its light
       system.planets.forEach((p, i) => {
         const w = orbitOf(system, i);
-        const { style } = impression(p.name, widthOf(p), warmthOf(system, i));
+        const { style } = impression(p.name, widthOf(p), warmthOf(system, i), p.warmSeen ? 0 : system.numbers.kelvin);
         add(plus(at, w.from), w.radiusLy, 1.2, (ball) => this.bodies.drawWorld(s, { ...ball, axes: basisFor(w.up) }, style, style.rings ? { rings: this.wear("rings") } : {}, unit(scaled(w.from, -1)), soft, 1, null));
       });
     }
@@ -2637,7 +2637,7 @@ export class Universe {
         const at = plus(system.at, w.from);
         // Most are far under a pixel from where their orbits fit the view, so a spot of their colour stands for them.
         const tiny = (w.radiusLy / length(minus(at, look.eye))) * f * (this.height / 2) < 2.5;
-        const { style } = impression(p.name, widthOf(p), warmthOf(system, i));
+        const { style } = impression(p.name, widthOf(p), warmthOf(system, i), p.warmSeen ? 0 : system.numbers.kelvin);
         out.push({ text: p.name.replace(star, "").trim() || p.name, at, strong: false, offset: 0, dot: true, fill: tiny ? `rgb(${style.colourB.map((c) => Math.round(255 * (c / Math.max(...style.colourB)) ** (1 / 1.6))).join(" ")})` : undefined });
       });
     const s = this.sleeper(t);

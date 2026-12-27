@@ -142,12 +142,14 @@ export function widthOf(p: { readonly radiusEarth: number | null; readonly massE
   if (m === null || !(m > 0)) return 2;
   return m < 2.04 ? 1.008 * m ** 0.279 : m < 132 ? 0.808 * m ** 0.589 : 17.74 * m ** -0.044; // rock, then ice and gas, then giants that hardly grow
 }
-/** An artist's impression of a planet nobody has seen, from its size (in Earths) and warmth (in kelvin). */
-export function impression(name: string, radiusEarth: number, kelvin: number): { style: WorldStyle; words: string } {
+/** An artist's impression of a planet nobody has seen, from its size (in Earths) and warmth (in kelvin). `starKelvin` is the heat of its star, or 0 where the star does not warm it. */
+export function impression(name: string, radiusEarth: number, kelvin: number, starKelvin = 0): { style: WorldStyle; words: string } {
   const pick = chance(name, 1);
   const base: WorldStyle = { ...PLAIN_STYLE, look: "rock", colourA: [0.12, 0.10, 0.09], colourB: [0.36, 0.30, 0.25], air: null, bands: 8, seed: chance(name, 2) * 40, gain: 1.15 };
   if (radiusEarth > 6) {
     const giant: WorldStyle = { ...base, look: "gas", limb: 1.42 };
+    // No cloud lasts in such heat, so little starlight comes back. What one sees is its own glow (ownLight in gl/world.ts).
+    if (kelvin > 2200 && starKelvin > 0) return { words: "a giant so hot that it shines like a small star", style: { ...giant, colourA: [0.04, 0.03, 0.03], colourB: [0.09, 0.07, 0.06], bands: 3, gain: 1, heat: [kelvin, starKelvin] } };
     if (kelvin > 1400) return { words: "a giant so hot that it glows", style: { ...giant, colourA: [0.10, 0.03, 0.03], colourB: [0.75, 0.22, 0.08], air: airOf([1, 0.35, 0.15], 0.5), bands: 5 } };
     if (kelvin > 800) return { words: "a hot giant with clouds of dust", style: { ...giant, colourA: [0.05, 0.08, 0.18], colourB: [0.26, 0.32, 0.50], air: airOf([0.3, 0.5, 1], 0.5), bands: 6 } };
     if (kelvin > 250) return { words: "a warm giant with white water clouds", style: { ...giant, colourA: [0.40, 0.48, 0.58], colourB: [0.84, 0.87, 0.90], air: airOf([0.5, 0.75, 1], 0.3), bands: 7 } };
