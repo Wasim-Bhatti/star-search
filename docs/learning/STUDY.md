@@ -844,6 +844,22 @@ The colours were measured along whole lines of sight. Where on its line each bit
 Each line further in crosses the outer skins too, and takes away what we believed about them. So an error at the rim is carried into every skin inside it. That is why the skins are averaged with their neighbours at the end.
 </details>
 
+### Adding up light instead of drawing points: compute shaders
+
+**In one line.** For a star smaller than a pixel, all the picture needs is one sum: this pixel gets that much more light.
+
+**Picture it.** A room full of people drop coins into a wall of money boxes, one box for each pixel. Nobody waits for the others, except when two reach for the same slot at the same moment: then one goes after the other, and no coin is lost. On a graphics card that is an "atomic add".
+
+**Here.** `web/src/lib/space/millions.ts` makes up to 48 million stars and draws them both ways: as ordinary points, which go the long road made for triangles, and as sums. The measuring page (`#measure`) runs it and says how long each took.
+
+**The catch.** These boxes take whole coins only. So light is counted in 4,096ths, and a star that is worth half a coin puts in one or none, by a throw of dice that comes out the same in every picture. A million faint stars then keep their light together, and none of them twinkles. The other way has a catch too: ordinary points are added in small decimal numbers, and to a bright pixel a faint star adds nothing at all. With 17 million stars that lost up to 8% of the light.
+
+**Check yourself.** Why do we time thirty pictures together, and not one?
+
+<details><summary>Answer</summary>
+The page only hands the work over and goes on. The card does it later. Only when it reports that everything handed over is done do we know the time, and with thirty the little waits at the start and the end count for less.
+</details>
+
 ### Still to add, as we reach them
 
 - API Gateway: the front door with an address

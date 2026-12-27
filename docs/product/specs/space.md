@@ -191,7 +191,7 @@ Drag or arrow keys turn; wheel, pinch, plus and minus zoom on what is locked; a 
 
 Whatever can be seen can be pointed at: the search under the pointer uses the exposure of the picture on the screen (`pointing.ts`, and `tree.ts`, CORE C14). The mouse is looked at once for each picture, before any other work, and pointing draws only names and rings again.
 
-`#measure` in the address opens a page that visits eleven places, turns, moves the mouse, and says as text how long the pictures took. It starts when you press, takes about a minute and a half, and sends nothing (`measure.ts`).
+`#measure` in the address opens a page that visits eleven places, turns, moves the mouse, and says as text how long the pictures took. At the end it makes up to 48 million stars on the card and says how long a picture of them takes in three ways (`millions.ts`, only with WebGPU). It starts when you press, takes about three minutes, and sends nothing (`measure.ts`).
 
 Four other galaxies have real stars as well. As you come near Andromeda, Triangulum or a Magellanic Cloud, the stars that we invent for every galaxy make way for those that Gaia saw there, and each can be tapped and visited. Its card says whose distance it has, since that is seldom measured for a single star. Twenty carry their name and a story, Hubble's star V1 among them; three of those give no light now, and the page shows only their place. An address holds Gaia's number and the way to its cube (`#m33-NUMBER-WAY`), or for a famous one its number or name alone (`#lmc-r136a1`).
 
