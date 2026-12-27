@@ -18,7 +18,8 @@ Approach and trade-offs:
 
     Stars are covered with the light round them: Gaia says where they stand. Where they are too
     many or not in Gaia, colour tells them from gas (``red_only``, ``greener``), and some
-    forty spots are covered by hand. That is our repair and no measurement, and the page has to say so.
+    forty spots are covered by hand. That is our repair and no measurement, and the page has to
+    say so.
 
     Every picture comes out square, north up, in the screen's own curve, black at its edge, so that
     the cloud ends inside it. Where the edge of a cloud lies is a judgement for those that hang
@@ -817,17 +818,17 @@ def main(argv: list[str] | None = None) -> int:
             red, green, blue = np.moveaxis(light, 2, 0)
             light = np.dstack([np.clip(red - 0.6 * green, 0, None) + 0.15 * green, 0.8 * green,
                                np.maximum(blue, 0.95 * green)])  # fmt: skip
-        return ra, dec, light, peak, f"{shot.place}/{shot.id}", page.credit
+        return ra, dec, light, peak, f"{shot.place}/{shot.id}", page.credit, page.turn
 
     ways = {Shot: from_gas, Photo: from_photo, Rays: from_rays, Sky: from_sky}
 
     def make(one: tuple[int, dict, Shot | Photo]) -> list:
         _, c, shot = one
         name = "".join(ch if ch.isalnum() else "_" for ch in c["name"].lower())
-        ra, dec, light, peak, origin, credit = ways[type(shot)](name, c, shot)
+        ra, dec, light, peak, origin, credit, *turn = ways[type(shot)](name, c, shot)
         save(into / f"{name}.webp", to_screen(light)[..., ::-1], 88)
         return [c["name"], round(float(ra) % 360, 5), round(float(dec), 5), shot.half,
-                round(peak, 1), origin, credit]  # fmt: skip
+                round(peak, 1), origin, credit, *(round(t, 1) for t in turn)]  # fmt: skip
 
     with ThreadPoolExecutor(3) as pool:
         made = list(pool.map(make, todo))
@@ -837,7 +838,8 @@ def main(argv: list[str] | None = None) -> int:
         "format": "star-search-nebula-photos", "version": 1, "surveys": SURVEYS,
         "columns": ["name", "right ascension of the middle, degrees", "declination, degrees",
                     "half the width, minutes of arc", "brightest spot over the usual brightness",
-                    "survey, and the picture's id", "credit"],
+                    "survey, and the picture's id", "credit",
+                    "how far north was turned to the left as it was published, degrees"],
         "photos": made,
     }  # fmt: skip
     text = json.dumps(legend, ensure_ascii=False, separators=(",", ":")).replace("],[", "],\n[")

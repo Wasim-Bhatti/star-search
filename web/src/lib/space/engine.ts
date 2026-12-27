@@ -1243,7 +1243,11 @@ export class Universe {
     if (t.kind === "own") return { focus, dist: Math.max(length(focus) * 0.12, 1e-7), yaw: this.pilot?.pose.yaw ?? 2.6, pitch: 0.3, basis };
     // Things beyond the stars are shown from our side, so they look as they do from here.
     const back = anglesFor(scaled(focus, -1), GALAXY_UP);
-    if (t.kind === "nebula") return { focus, dist: Math.min(this.clouds === null ? 60 : Math.max(this.clouds.radius(t.index) * (this.clouds.photoOf(t.index) === null ? 3.6 : 2.7), this.fitting(this.clouds.radius(t.index) * (this.clouds.photoOf(t.index) === null ? 1 : 0.8))), length(focus) * 0.8), yaw: back.yaw, pitch: back.pitch, basis };
+    if (t.kind === "nebula") {
+      // As upright as in the picture that people know.
+      const up = this.clouds?.up(t.index) ?? null, own = up === null ? basis : basisFor(up);
+      return { focus, dist: Math.min(this.clouds === null ? 60 : Math.max(this.clouds.radius(t.index) * (this.clouds.photoOf(t.index) === null ? 3.6 : 2.7), this.fitting(this.clouds.radius(t.index) * (this.clouds.photoOf(t.index) === null ? 1 : 0.8))), length(focus) * 0.8), ...anglesFor(scaled(focus, -1), own), basis: own };
+    }
     const site = this.siteAt(t);
     if (site !== null) return { focus, dist: site.gas !== null ? Math.max(site.radiusLy * 3, this.fitting(site.radiusLy)) : site.stars!.halfLy * 12, yaw: back.yaw, pitch: back.pitch, basis };
     if (t.kind === "void") {

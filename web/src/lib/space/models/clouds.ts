@@ -178,6 +178,11 @@ export class Clouds {
   photoOf(index: number): Wearing.Photo | null {
     return this.worn?.list.get(this.list[index]?.name ?? "") ?? null;
   }
+  /** Which way is up in the picture that people know of it; null for one without a photograph. */
+  up(index: number): Vec3 | null {
+    const photo = this.photoOf(index);
+    return photo === null ? null : this.worn!.of.upOf(photo, this.worn!.north);
+  }
   /** `mine` is the one we look at, or -1; `others` is whether those round it may show too. */
   choose(mine: number, others: boolean, eye: Vec3, perRadian: number): void {
     if (mine >= 0 && this.photoOf(mine) !== null) this.worn!.photos.of(this.list[mine].name); // asked for as the trip begins
