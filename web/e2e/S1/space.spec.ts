@@ -282,7 +282,7 @@ test("the star goes along between the 3D view and the flat map, and old links st
   await open(page);
   await page.getByRole("combobox").fill("Algol");
   await page.getByRole("option").first().click();
-  await expect(page).toHaveURL(/\/#star-\d+$/);
+  await expect(page).toHaveURL(/\/#star-\d+$/, { timeout: 20_000 }); // the address follows the first picture there, which a machine without a graphics card draws in seconds
   const star = page.url().split("-").at(-1)!;
   await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("link", { name: "See it in 2D" }).click();

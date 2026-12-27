@@ -143,7 +143,9 @@ test("inside another galaxy a star can be picked, and one flies from star to sta
   let last = page.url();
   for (let trip = 0; trip < 2; trip++) {
     await expect(async () => {
-      for (let i = 0; i < 12 && !(await flyThere.isVisible()); i++) await page.mouse.click(430 + (i % 4) * 90, 170 + Math.floor(i / 4) * 80);
+      // Between the stars of Andromeda a click can meet a galaxy far behind it. That is right, and no star, so the next spot is tried.
+      const starPicked = async () => (await flyThere.isVisible()) && /star/i.test(await page.locator(".space__card").innerText());
+      for (let i = 0; i < 12 && !(await starPicked()); i++) await page.mouse.click(430 + (i % 4) * 90, 170 + Math.floor(i / 4) * 80);
       await expect(flyThere).toBeVisible({ timeout: 3000 });
       await expect(page.locator(".space__card")).toContainText(/star/i, { timeout: 100 });
     }).toPass({ timeout: 90_000 });
