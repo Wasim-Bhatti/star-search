@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { lookOf, GALAXY_UP, project } from "./camera";
 import type { Vec3 } from "./frame";
 import { USUAL } from "./gl/points";
-import { Finder, type Sheet } from "./pointing";
+import { beyondTheStars, Finder, type Sheet } from "./pointing";
 import { grow } from "./tree";
 
 const dice = (seed: number) => () => ((seed = (seed * 48271) % 2147483647) / 2147483647);
@@ -121,6 +121,13 @@ describe("what is under the pointer", () => {
     expect(find(...at(apart / 2 - 2), Infinity)).toBe("galaxy");
     expect(find(...at(apart / 2 - 2), 200)).toBe("star");
     expect(find(...at(0), 200)).toBe("galaxy");
+  });
+
+  it("does not circle a galaxy far behind the stars one flies among", () => {
+    expect(beyondTheStars(11_650, 27e6)).toBe(true); // the Whirlpool Galaxy, from inside Andromeda
+    expect(beyondTheStars(300, 2.5e6)).toBe(true); // Andromeda, from the stars near the Sun
+    expect(beyondTheStars(11_650, 40_000)).toBe(false); // a star across the same galaxy
+    expect(beyondTheStars(260_000, 27e6)).toBe(false); // from outside a galaxy one turns to any other
   });
 
   it("names a thing once, and works out only a dozen", () => {

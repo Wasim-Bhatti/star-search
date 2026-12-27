@@ -39,7 +39,7 @@ import { listen } from "./input";
 import { INTERIORS, drawnTop, paintLayers, starInterior, type Interior } from "./interiors";
 import { drawCaptions, drawEdge, drawLabels, drawRing, onPaper, type Fades, type Label, type Paper } from "./labels";
 import { FOV, Pilot, type Goal } from "./pilot";
-import { Finder, type Near } from "./pointing";
+import { AMONG_STARS, beyondTheStars, Finder, type Near } from "./pointing";
 import { daysSince2000, LY_PER_AU, orbitPath, PLANET_NAMES } from "./planets";
 import { evenTime } from "./moons";
 import type { drawMeal } from "./feeding";
@@ -1348,7 +1348,11 @@ export class Universe {
   pick(t: Target | null, choices: readonly Target[] = []): void {
     this.picked = t === null || sameTarget(t, this.target) ? null : this.asKnown(t);
     this.choices = choices;
-    if (t !== null && !this.closeUp()) this.lockOn(this.asKnown(t));
+    if (t !== null && !this.closeUp()) {
+      const known = this.asKnown(t);
+      // Until 2026-12-27 one tap on a galaxy far behind the stars of Andromeda took all of its stars away.
+      if (!beyondTheStars(this.pilot.reach(), length(minus(this.placeOf(known), this.pilot.look().eye)))) this.lockOn(known);
+    }
     if (t !== null) this.ask(t).catch((e: unknown) => console.warn("its card stays short", e));
     this.wake();
   }
@@ -2765,7 +2769,7 @@ export class Universe {
     if (this.stage !== "off") return this.stage === "in" ? this.nearInField(px, py, look, f, this.height / 2, reachPx) : [];
     const { lit, trees } = this;
     const finder = new Finder<Target>({ look, focal: f, width: this.width, height: this.height, shift: this.shift }, px, py, reachPx, sameTarget);
-    if (this.pilot.reach() < 3e4) finder.backdrop = 2e7; // among the stars of any galaxy, those are meant before a galaxy far behind them
+    if (this.pilot.reach() < AMONG_STARS) finder.backdrop = 2e7; // among the stars of any galaxy, those are meant before a galaxy far behind them
     const t = this.target;
     const r = this.radiusOf(t);
     if (r > 0 && !this.pilot.standing) finder.hide(this.placeOf(t), r); // a world in front of us hides what is behind it

@@ -42,6 +42,8 @@ export function spell(years: number): string {
   if (s < 5400) return of(s / 60, "minute");
   if (s < 129_600) return of(s / 3600, "hour");
   if (years < 1.5) return of(s / 86_400, "day");
+  // why finer: rounded to two digits the light of the farthest galaxy, 13.5 billion years, would be older than the universe.
+  if (years >= 1e10) return `${(years / 1e9).toFixed(1).replace(/\.0$/, "")} billion years`;
   return of(years, "year");
 }
 const clamp = (x: number): number => Math.max(0, Math.min(1, x));
