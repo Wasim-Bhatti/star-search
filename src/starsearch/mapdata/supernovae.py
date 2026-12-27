@@ -13,6 +13,12 @@ Approach and trade-offs:
     UGC), so a galaxy that the catalogue calls by another list is missed. That leaves some out and
     puts none in the wrong galaxy.
 
+    For one star in twelve the catalogue has only the galaxy's place, and says so with a "G". Most
+    of those have a distance from the galaxy's middle, east or west and north or south, measured
+    on a photograph. We add the two up. Where a star has both, the sum is within 5 seconds of arc
+    of its noted place for half of 3,972 and within 12 for nine in ten. A star with neither is
+    left out: the page calls each of these places real, and nobody wrote that one down.
+
     The catalogue ends in 2015. Later ones are on the page only where a person wrote them down
     (``galaxy-places.json``).
 """
@@ -30,14 +36,16 @@ import numpy as np
 from starsearch.data.galaxylists import HEASARC
 from starsearch.data.http import fetch
 from starsearch.mapdata import space
+from starsearch.mapdata.base_catalogue import galactic
 from starsearch.mapdata.build import keeper
 from starsearch.mapdata.spoken import number
 
-ASK = (
-    "SELECT name, unconfirmed_flag, galaxy_name, lii, bii, sn_type FROM asiagosn "
-    "WHERE lii IS NOT NULL AND galaxy_name IS NOT NULL"
-)
-HEAD = ["name", "unconfirmed_flag", "galaxy_name", "lii", "bii", "sn_type"]
+HEAD = [
+    "name", "unconfirmed_flag", "galaxy_name", "lii", "bii", "sn_type", "position_flag",
+    "ra_offset", "ra_offset_dir", "dec_offset", "dec_offset_dir",
+    "galaxy_ra_j2000", "galaxy_dec_j2000",
+]  # fmt: skip
+ASK = f"SELECT {', '.join(HEAD)} FROM asiagosn WHERE lii IS NOT NULL AND galaxy_name IS NOT NULL"
 #: How far out a star may have blown up, in radii of the galaxy as our map has it.
 ROOM = 1.3
 #: Messier's galaxies by the number that the catalogue uses.
@@ -65,6 +73,27 @@ def rows_of(text: str) -> list[list[str]]:
     if not lines or lines[0] != HEAD:
         raise OSError(f"HEASARC did not answer the question: {text[:200]}")
     return lines[1:]
+
+
+def degrees(text: str) -> float:
+    """ "-69 45 22" as degrees. Hours come out as hours."""
+    size = sum(float(x) / 60**i for i, x in enumerate(text.lstrip("+-").split()))
+    return -size if text.startswith("-") else size
+
+
+def placed(rows: list[list[str]]) -> list[list[str]]:
+    """The first six fields of each star whose own place is known, that place among them."""
+    out = []
+    for *star, flag, east, east_way, north, north_way, ra, dec in rows:
+        if flag == "G":
+            sides = {"E": 1, "W": -1}.get(east_way), {"N": 1, "S": -1}.get(north_way)
+            if None in sides or "null" in (east, north, ra, dec):
+                continue
+            lat = degrees(dec) + sides[1] * float(north) / 3600
+            lon = 15 * degrees(ra) + sides[0] * float(east) / 3600 / np.cos(np.radians(lat))
+            (star[3],), (star[4],) = (map(str, x) for x in galactic([lon], [lat]))
+        out.append(star)
+    return out
 
 
 def way(l_deg, b_deg) -> np.ndarray:
@@ -117,7 +146,7 @@ def main(argv: list[str] | None = None) -> int:
     lon, lat, ly = space.decode(rows)
     at = way(lon, lat)
     half = np.arctan(100 * 10 ** (shapes[:, 3] / 20) / ly)
-    found = by_galaxy(rows_of(text), names, at[: len(names)], half[: len(names)])
+    found = by_galaxy(placed(rows_of(text)), names, at[: len(names)], half[: len(names)])
     out = {
         "format": "star-search-supernovae",
         "version": 1,
