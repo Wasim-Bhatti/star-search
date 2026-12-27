@@ -1054,13 +1054,15 @@ export class Universe {
     if (s !== null && s.feeds !== null) return { focus, dist: Math.max(1.7 * s.au * LY_PER_AU + 3.6 * s.star.radiusSuns * SUN_RADIUS_LY, 0.6 * this.fitting(s.au * LY_PER_AU + s.star.radiusSuns * SUN_RADIUS_LY)), yaw: anglesFor(starBeside(s, this.days), basisFor(this.sleeperAxis(s))).yaw - 1.15, pitch: 0.36, basis: basisFor(this.sleeperAxis(s)) };
     // From above the plane of the orbit, so that its true shape shows, and not quite from the pole.
     if (s !== null) return { focus, dist: s.au * LY_PER_AU * 4.4 * (1 + 0.5 * s.squash), yaw: 0.6, pitch: 0.75, basis: basisFor(this.sleeperAxis(s)) };
+    // The middle of our galaxy is seen from high above the disc. On the way in through the disc, stars and dust passed by: white, dark and white again.
+    if (t.kind === "mark" && t.index === 0) return { focus, dist: 24_000, yaw: back.yaw, pitch: 0.65, basis };
     const size = t.kind !== "mark" && galaxy !== null ? galaxy.radiusLy * 3.4 : cluster !== null ? cluster.halfLy * (cluster.count > 5000 ? 14 : 9) : t.kind === "galaxy" ? 160_000 : t.kind === "mark" ? this.markSize(t.index) : 160;
     return { focus, dist: Math.min(size, length(focus) * 0.8), yaw: back.yaw, pitch: back.pitch, basis };
   }
 
   private markSize(index: number): number {
     const m = this.space.index.landmarks[index];
-    return m.ly < 30_000 ? (index === 0 ? 9_000 : 160) : m.ly < 1e6 ? 60_000 : m.ly < 2e7 ? 260_000 : m.ly < 1e9 ? m.ly * 0.22 : 2e9;
+    return m.ly < 30_000 ? 160 : m.ly < 1e6 ? 60_000 : m.ly < 2e7 ? 260_000 : m.ly < 1e9 ? m.ly * 0.22 : 2e9;
   }
 
   // ---- being asked for things --------------------------------------------------------------

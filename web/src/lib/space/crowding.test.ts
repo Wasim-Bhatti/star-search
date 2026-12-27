@@ -8,7 +8,8 @@ import type { Source } from "../data";
 import { CROWD, crowdingAt, loadCrowding, VOID } from "./crowding";
 import { dimming, DUST, dustAt, loadDust, unpack } from "./dust";
 import { place } from "./frame";
-import { armAt, starsAgainstHome } from "./galactic";
+import { armAt, squintHome, starsAgainstHome } from "./galactic";
+import { MILKY_WAY } from "./gl/backdrop";
 import { effortAfter, keepAfter } from "./gl/steady";
 
 const disk = { bytes: async (path: string) => {
@@ -86,5 +87,20 @@ describe("what a picture may keep of the last one", () => {
     expect(effortAfter(effort, 5000)).toBe(effort); // nobody moved: that is no late picture
     for (let i = 0; i < 20; i++) effort = effortAfter(effort, 16);
     expect(effort).toBe(1);
+  });
+});
+
+describe("the bright middle of our galaxy", () => {
+  it("lets the eye close bit by bit on the way in from above, and not at all near the Sun or from far off", () => {
+    expect(squintHome([0, 0, 0])).toBe(1);
+    expect(squintHome([300, 200, 100])).toBe(1);
+    let before = 1;
+    for (let far = 300_000; far > 9000; far /= 1.02) {
+      const now = squintHome([MILKY_WAY.sunToCentre - far * Math.cos(0.65), 0, far * Math.sin(0.65)]);
+      expect(now).toBeLessThanOrEqual(before);
+      expect(before - now).toBeLessThan(0.05);
+      before = now;
+    }
+    expect(before).toBeCloseTo(0.3);
   });
 });

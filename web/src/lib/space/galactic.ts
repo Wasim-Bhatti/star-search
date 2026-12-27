@@ -90,6 +90,18 @@ export function starsAgainstHome(p: Vec3): number {
   return at(p[0], p[1], p[2]) / at(0, 0, 0);
 }
 
+/** From 0 at `a` to 1 at `b`, evenly in the logarithm of the distance, as the eye travels. */
+const along = (x: number, a: number, b: number): number => Math.min(1, Math.max(0, Math.log(x / a) / Math.log(b / a)));
+/**
+ * How far the eye closes before the bright middle of our galaxy: 1 where it is small in the picture or hidden by dust, 0.3 where it
+ * fills it. Without this everything within 20,000 light years of it is one white sheet, with no bar and no lanes of dust.
+ */
+export function squintHome(eye: Vec3): number {
+  const far = Math.hypot(eye[0] - MILKY_WAY.sunToCentre, eye[1], eye[2]);
+  const over = along(Math.max(Math.abs(eye[2]), 1), 1000, 5000); // from within the disc the dust hides the middle until we are close
+  return 1 - 0.7 * (1 - along(far, 12_000, 24_000 + 26_000 * over));
+}
+
 /** The arm a place is in, as one says it ("Local Arm"), if it is in a stretch that somebody measured, or null. */
 export function armAt(p: Vec3): string | null {
   const [x, y] = [MILKY_WAY.sunToCentre - p[0], p[1]];
@@ -194,7 +206,7 @@ export class Galactic {
     }
     this.askDust();
     this.milky.prepare();
-    this.steady.draw(into, v, "", fine, 0.34, near, share, (nudge, shake) => this.milky.paint(v, nudge, shake, pixelAngle / fine, this.small ? 48 : 72));
+    this.steady.draw(into, v, "", fine, 0.34, near, share * squintHome(eye), (nudge, shake) => this.milky.paint(v, nudge, shake, pixelAngle / fine, this.small ? 48 : 72));
   }
   rest(): void {
     this.steady.rest();
