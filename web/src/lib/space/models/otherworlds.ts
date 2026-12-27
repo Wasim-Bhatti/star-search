@@ -14,8 +14,7 @@
 import type { Planet } from "../../data";
 import type { RefId } from "../../guide/cite";
 import type { Vec3 } from "../frame";
-import { PLAIN_STYLE, type Air, type WorldStyle } from "../gl/bodies";
-import { STORMS } from "../gl/otherworlds";
+import { PLAIN_STYLE, STORMS, type Air, type WorldStyle } from "../gl/bodies";
 import { chance, widthOf } from "../worlds";
 
 export type Seen = {

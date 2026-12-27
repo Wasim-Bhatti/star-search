@@ -20,14 +20,13 @@
 //   over the whole picture at the end (gl/post.ts) is undone here first.
 import { BALL, INSIDE } from "./ball";
 import { NOISE } from "./kit";
-import { OTHER_WORLDS } from "./otherworlds";
 import { INNER, RIM_PIXELS, TILE_PIXELS } from "./tiles";
 
 /** What a world is made to look like. The first three have photographs; the rest are worked out. */
 export const LOOKS = ["ground", "earth", "clouds", "haze", "gas", "ice", "rock", "lava", "sea", "mist"] as const;
 export type WorldLook = (typeof LOOKS)[number];
 
-export const WORLD = `${BALL}
+const BEFORE = `${BALL}
 ${NOISE}
 ${INSIDE}
 uniform sampler2D uMap, uRelief, uClouds, uNight, uRingMap, uIndex; uniform highp sampler2DArray uTiles, uExtra;
@@ -93,8 +92,8 @@ vec4 ringAt(float r, float wide) {
   bool front = uSun.z * -uCentre.z > 0.0;
   vec3 c = linear(textureGrad(uRingMap, vec2(u, front ? 0.125 : 0.375), g, vec2(0.0)).rgb);
   return vec4(c, linear(textureGrad(uRingMap, vec2(u, 0.625), g, vec2(0.0)).rgb).r) * inRange;
-}
-${OTHER_WORLDS}
+}`;
+const AFTER = `
 void main() {
   bool hit = meet();
   vec3 c = vec3(0.0); float cover = 0.0;
@@ -155,15 +154,13 @@ void main() {
       float streak = fbm(vec3(at.xy * 1.1, at.z * uBands) + uSeed + 0.7 * fbm(at * 1.7 + uSeed, 3), 4);
       base = mix(uColourA, uColourB, clamp(0.5 + 0.8 * streak, 0.0, 1.0));
     } else {
-      Face f;
-      if (uLook == 4) f = giant(at, fine, mu);
-      else if (uLook == 5) f = icy(at, fine);
-      else if (uLook == 6) f = rocky(at, fine);
-      else if (uLook == 7) f = molten(at, fine);
-      else if (uLook == 8) f = watery(at, fine, day, ray);
-      else f = misty(at, fine, mu);
+#ifdef FACES
+      Face f = face(at, fine, mu, day, ray);
       base = pow(max(f.base, vec3(0.0)), vec3(2.2)); extra += pow(f.glow, vec3(2.2)) / uSunColour; // mixed as colours on a screen, which is how an eye compares them
       if (uLook > 4 && uLook < 8) lit = max(dot(f.normal, uSun), 0.0) * smoothstep(-0.03, 0.05, day);
+#else
+      base = pow(uColourB, vec3(2.2)); // for the moment until the faces are here (gl/otherworlds.ts)
+#endif
     }
     // How light comes back. 0: evenly spread (Lambert). 1: like the Moon's dust, flat to the edge.
     // Above 1: like deep cloud, darker towards the edge (Minnaert).
@@ -212,3 +209,10 @@ void main() {
   }
   o = vec4(c, cover);
 }`;
+
+/** The planets and moons of the Sun. */
+export const WORLD = BEFORE + AFTER;
+/** The same with the faces of worlds nobody has seen, which most visitors of the Earth never need. */
+export const worldWith = (faces: string): string => `${BEFORE}
+#define FACES
+${faces}${AFTER}`;

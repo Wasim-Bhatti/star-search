@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { parsePlanets, type Planet } from "../../data";
 import { REFS } from "../../guide/cite";
 import papers from "../../../../public/data/guide/papers.json";
-import { STORMS } from "../gl/otherworlds";
+import { STORMS } from "../gl/bodies";
 import { hostNumbers, parseHosts, systemOfHost, warmthOf } from "../systems";
 import { facesItsStar, impression, SEEN } from "./otherworlds";
 

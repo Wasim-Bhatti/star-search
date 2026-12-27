@@ -24,7 +24,7 @@ import type { Vec3 } from "./frame";
 import type { Bodies, Shot, StarLook } from "./gl/bodies";
 import { Pairs, type PairShape } from "./gl/pair";
 import { fitPair, foldOf, lobe, pairPlace, sharedArea, STARTS, type Pair, type PairKind } from "./models/pair";
-import { bringBeside, type Beside } from "./models/doubles";
+import type { Beside } from "./models/doubles";
 import { series } from "./models/population";
 import { LY_PER_AU } from "./planets";
 import { massGuess, type StarNumbers } from "./starlook";
@@ -271,7 +271,7 @@ export const lifeOfRound = (beside: Beside): Life => ({
 export async function bringLife(stars: Catalogue, source: Source, row: number, numbers: (row: number) => StarNumbers, place: Vec3): Promise<Life | null> {
   const [own, beside] = await Promise.all([
     ownLife(stars, source, row, numbers(row), place),
-    bringBeside(stars, source, row, numbers).catch((e: unknown) => (console.warn("no list of double stars", e), null)), // the star itself still lives
+    import("./models/doubles").then((m) => m.bringBeside(stars, source, row, numbers)).catch((e: unknown) => (console.warn("no list of double stars", e), null)), // the star itself still lives
   ]);
   if (beside === null || own?.draw) return own; // two stars that nearly touch fill the picture, and a third far out would only confuse
   // Patches and waves hardly show beside a second star. A star that beats, like Polaris, keeps its beat.

@@ -652,7 +652,7 @@ export class Universe {
       this.built = 0;
       this.wakeSoon();
     };
-    this.bodies = new Bodies(gl, noise, this.small ? 6 : 12);
+    this.bodies = new Bodies(gl, noise, this.small ? 6 : 12, () => this.wake());
     this.bodies.tiles.onReady = () => this.wake(); // the map of the world in front of you, and the next pieces are asked for by a picture
     this.warp = new Warp(gl);
     this.glare = new Glare(gl);

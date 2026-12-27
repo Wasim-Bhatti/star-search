@@ -5,12 +5,11 @@
 import type { Look } from "../camera";
 import type { Vec3 } from "../frame";
 import { MAX_LAYERS } from "./ball";
-import { bind, noiseBlock, plainTexture, Program, SCREEN_VERTEX, type GL } from "./kit";
-import { STORMS } from "./otherworlds";
+import { bind, built, noiseBlock, plainTexture, Program, SCREEN_VERTEX, type GL } from "./kit";
 import type { PointView } from "./points";
 import { STAR } from "./star";
 import { Tiles, type TileSet } from "./tiles";
-import { LOOKS, WORLD, type WorldLook } from "./world";
+import { LOOKS, WORLD, worldWith, type WorldLook } from "./world";
 
 export type StarLook = { colour: Vec3; cells: number; boil: number; spots: number; dark: number; seed: number; corona: number; ragged: number; light: number;
   /** Hot stars alone: how much their skin stirs, how much gas they blow off, and how wide the disc of gas round one is, in its own radii. */ readonly hot?: number; readonly wind?: number; readonly disc?: number;
@@ -67,6 +66,8 @@ const inside = (cut: Cut | null): Record<string, number | Float32Array> => {
 };
 
 const NO_SPOTS = new Float32Array(56);
+/** How many storms a world can have. */
+export const STORMS = 5;
 const NO_STORMS = new Float32Array(STORMS * 4);
 /** The hottest place of a world that keeps one side to its star: winds blow it on, the way the world turns. Zero for one that turns under its star. */
 const hottest = (shift: number | null, sun: Vec3): Vec3 => (shift === null ? [0, 0, 0] : [sun[0] * Math.cos(shift) - sun[1] * Math.sin(shift), sun[0] * Math.sin(shift) + sun[1] * Math.cos(shift), sun[2]]);
@@ -75,14 +76,18 @@ export class Bodies {
   readonly gl: GL;
   private readonly star: Program;
   private readonly world: Program;
+  /** The planets' shader with the faces of worlds nobody has seen, once one of them was asked for. */ private faces: Program | null = null;
+  private asked = false;
+  /** Called when something came that changes the picture. */ private readonly news: () => void;
   readonly noise: WebGLTexture;
   private readonly grey: WebGLTexture;
   private readonly black: WebGLTexture;
   private readonly even: WebGLTexture;
   readonly tiles: Tiles;
 
-  constructor(gl: GL, noise: WebGLTexture, pages: number) {
+  constructor(gl: GL, noise: WebGLTexture, pages: number, news: () => void) {
     this.gl = gl;
+    this.news = news;
     this.noise = noise ?? noiseBlock(gl);
     this.star = new Program(gl, SCREEN_VERTEX, STAR);
     this.world = new Program(gl, SCREEN_VERTEX, WORLD);
@@ -146,16 +151,29 @@ export class Bodies {
     this.done();
   }
 
+  private bringFaces(): void {
+    if (this.asked) return;
+    this.asked = true;
+    import("./otherworlds").then(async ({ OTHER_WORLDS }) => {
+      const faces = new Program(this.gl, SCREEN_VERTEX, worldWith(OTHER_WORLDS));
+      await built(this.gl);
+      this.faces = faces;
+      this.news();
+    }).catch((e: unknown) => console.warn("the worlds of other stars stay plain balls", e));
+  }
+
   /** `sun` is the direction to the world's star. */
   drawWorld(s: Shot, b: Ball, w: WorldStyle, p: Pictures, sun: Vec3, sunColour: Vec3, cloudy: number, cut: Cut | null): void {
     const { gl } = this;
     if (!this.frame(s, b, w.rings ? 2.4 : 1.02 + 14 * (w.air?.height ?? 0))) return;
     const { own, values } = this.common(s, b, w.flat);
-    this.world.use({
+    const look = LOOKS.indexOf(w.look), invented = look > LOOKS.indexOf("haze");
+    if (invented) this.bringFaces();
+    ((invented ? this.faces : null) ?? this.world).use({
       ...values, ...inside(cut), ...this.tiles.uniforms(p.tiles ?? null, 1),
       uMap: bind(gl, 4, p.map ?? this.grey), uRelief: bind(gl, 5, p.relief ?? this.even), uClouds: bind(gl, 6, p.clouds ?? this.black),
       uNight: bind(gl, 7, p.night ?? this.black), uRingMap: bind(gl, 8, p.rings ?? this.black),
-      uLook: LOOKS.indexOf(w.look), uSun: own(sun), uSunColour: sunColour, uColourA: w.colourA, uColourB: w.colourB,
+      uLook: look, uSun: own(sun), uSunColour: sunColour, uColourA: w.colourA, uColourB: w.colourB,
       uAirDepth: w.air?.depth ?? [0, 0, 0], uAirColour: w.air?.colour ?? [0, 0, 0], uAirHeight: w.air?.height ?? 1, uAirLobe: w.air?.lobe ?? 0,
       uBands: w.bands, uSeed: w.seed, uTime: s.time, uAmbient: 0.0015 + 0.10 * (cut?.open ?? 0), uLight: w.gain, uRings: w.rings && p.rings ? 1 : 0,
       uLimb: w.limb, uHeat: w.heat, uHot: hottest(w.shift, own(sun)), uColourC: w.colourC, uStir: w.stir, uVeil: w.veil, uStorms: w.storms ?? NO_STORMS, uSteep: p.relief ? w.steep : 0, uCloudy: cloudy,

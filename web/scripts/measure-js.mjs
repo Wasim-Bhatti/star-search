@@ -8,7 +8,7 @@
 // Several limits. The first is for what a page needs to work. It was 150 kB with Preact and is 200 kB
 // since the move to React (2026-12-24), which weighs 66 kB more. The others are for what is fetched
 // after the first picture is up, so that nobody waits for it: the guide (story, sky, sources,
-// logbook), what only comes when somebody looks at a galaxy or opens a table (2026-12-27), the measuring
+// logbook), what only comes when somebody looks at a galaxy, a star or its worlds, or opens a table (2026-12-27), the measuring
 // page, which counted among the first until its trial of 48 million stars came (2026-12-27), what draws the Milky Way, clouds, galaxies up close and voids, and Three.js, which only
 // browsers with WebGPU ask for.
 import { readFileSync, existsSync } from "node:fs";
@@ -21,7 +21,7 @@ export const LIMIT_BYTES = 200_000;
 export const LATER = [
   { name: "What lies over the picture", files: /^src\/components\/space\/Face\./, limit: 75_000 },
   { name: "The guide", files: /^src\/components\/guide\//, limit: 40_000 },
-  { name: "For who asks: places inside a galaxy, a table of one's own", files: /^src\/(?:components\/space\/(?:Places|OwnTable))\.|^_table-/, limit: 12_000 },
+  { name: "For who asks: places inside a galaxy, a table of one's own, worlds of other stars, double stars", files: /^src\/(?:components\/space\/(?:Places|OwnTable)|lib\/space\/(?:gl\/otherworlds|models\/doubles))\.|^_table-/, limit: 12_000 },
   { name: "The measuring page, at the address #measure", files: /^src\/lib\/space\/measure\./, limit: 12_000 },
   { name: "Deeper space", files: /^src\/lib\/space\/(?:galactic|farstars|galaxies|galaxytiles|crowding|feeding|gl\/web|models\/(?:solid|clouds|heart|quasars|wrecks))\./, limit: 40_000 },
   { name: "Three.js, with WebGPU", files: /^src\/lib\/space\/three\//, limit: 260_000 },

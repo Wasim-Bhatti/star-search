@@ -12,10 +12,11 @@
 //   see that has got used to the dark. How strong it is, is our choice.
 //   A storm turns the place that is looked up in the clouds round its own middle. So the belts wind up in it, and it needs
 //   no picture.
+//   These faces are longer than all the rest of the planets' shader, so they are a file of their own that comes with the
+//   first such world. Until it is here, a second or so, the world is a plain ball in its own colour.
 //   Everything finer than what heat explains (belts, craters, coasts) is made up, and the same on every visit.
 
-/** How many storms a world can have. */
-export const STORMS = 5;
+import { STORMS } from "./bodies";
 
 export const OTHER_WORLDS = `
 uniform vec3 uColourC, uHot; uniform vec4 uHeat; uniform vec4 uStorms[${STORMS}]; uniform float uStir, uVeil;
@@ -195,4 +196,12 @@ Face icy(vec3 p, float fine) {
   f.base *= 1.0 + 0.5 * pits.w;
   f.normal = normalize(p + uStir * (0.35 * pits.xyz + 0.25 * (noise4(p * 13.0 + uSeed).xyz - 0.5)));
   return f;
+}
+Face face(vec3 p, float fine, float mu, float day, vec3 ray) {
+  if (uLook == 4) return giant(p, fine, mu);
+  if (uLook == 5) return icy(p, fine);
+  if (uLook == 6) return rocky(p, fine);
+  if (uLook == 7) return molten(p, fine);
+  if (uLook == 8) return watery(p, fine, day, ray);
+  return misty(p, fine, mu);
 }`;
