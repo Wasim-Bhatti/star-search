@@ -18,6 +18,7 @@ from starsearch.mapdata import planetnames, systems
 WEB = Path(__file__).parent.parent / "web/public/data"
 FILE = json.loads((WEB / "map/planet-names.json").read_text("utf-8"))
 NEAR, FAR, NUMBERED = planetnames.ours(WEB)
+FAMOUS = planetnames.famous({}, WEB)
 OURS = {p for ps in [*NEAR.values(), *FAR.values()] for p in ps}
 
 
@@ -63,10 +64,22 @@ def test_a_star_gets_the_name_that_people_know():
 
 def test_every_name_leads_to_something_on_our_map():
     assert FILE["planets"].keys() <= OURS
-    assert FILE["stars"].keys() == NUMBERED
+    assert FILE["stars"].keys() - FAMOUS.keys() <= NUMBERED <= FILE["stars"].keys()
     assert FILE["hosts"].keys() <= FAR.keys()
     assert FILE["planets"]["51 Peg b"]["official"] == "Dimidium"
     assert FILE["stars"]["114189"]["name"] == "HR 8799"
+
+
+def test_famous_stars_go_by_the_name_that_people_know():
+    assert len(FAMOUS) == len(planetnames.KNOWN)
+    for key, star in FAMOUS.items():
+        assert FILE["stars"][key]["name"] == star["name"]
+    names = [s["name"] for s in FILE["stars"].values()]
+    assert len(names) == len(set(names))
+    shipped = {s["name"]: s.get("also", []) for s in FILE["stars"].values()}
+    assert shipped["Tau Ceti"] == ["Tau Cet"]
+    assert shipped["Garnet Star"] == ["Mu Cephei", "Mu Cep"]
+    assert "Gliese 411" in shipped["Lalande 21185"]
 
 
 def test_no_two_planets_share_an_official_name():

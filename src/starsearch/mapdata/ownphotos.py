@@ -48,6 +48,7 @@ from starsearch.mapdata.galaxyfaces import (
     TILT_TURNING,
 )
 from starsearch.mapdata.pictures import HIPS, Source
+from starsearch.mapdata.spoken import number
 from starsearch.mapdata.worldmaps import save
 
 #: The least width on the sky (minutes of arc), and the side of the raw picture in pixels.
@@ -437,7 +438,7 @@ def main(argv: list[str] | None = None) -> int:
     shapes = np.fromfile(folder / "shapes.bin", np.int8).reshape(-1, 5)
     faces = np.fromfile(folder / "faces.bin", FACE)
     listed = json.loads((a.data / "deep/names.json").read_text("utf-8"))["galaxies"]
-    names = dict(enumerate(listed))
+    names = {row: number("galaxies", name) for row, name in enumerate(listed)}
     todo = chosen(rows, shapes, faces, names)
     if a.only:
         todo = [g for g in todo if g.name in a.only.split(",")]

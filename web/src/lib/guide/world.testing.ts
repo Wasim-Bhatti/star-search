@@ -6,6 +6,7 @@
 import { readFileSync } from "node:fs";
 import { loadCatalogue, parsePlanets, type Source } from "../data";
 import { Universe, type NamedLayer3 } from "../space/engine";
+import { parsePlanetNames, renamed } from "../space/planetnames";
 import { byNumber, parseQuasars } from "../space/quasarstories";
 import { parseClouds } from "../space/models/clouds";
 import { parseHosts } from "../space/systems";
@@ -25,7 +26,7 @@ export async function shippedWorld(): Promise<World> {
   const stars = await loadCatalogue(sourceOf("map"), COLUMNS);
   const space = await loadSpace(sourceOf("space"));
   const planets = parsePlanets(readJson("map/planets.json"));
-  const names = readJson("map/stars/text.json") as World["names"];
+  const names = renamed(readJson("map/stars/text.json") as NonNullable<World["names"]>, stars.column("star_id"), parsePlanetNames(readJson("map/planet-names.json")));
   const deepNames = readJson("deep/names.json") as { [k: string]: string[] };
   const layers = new Map<NamedLayer3, Uint16Array>(await Promise.all((["clusters", "globulars", "galaxies"] as const).map(async (l) => [l, await space.layer(l)] as const)));
   const universe = Object.assign(Object.create(Universe.prototype) as Universe, {
