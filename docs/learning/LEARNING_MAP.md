@@ -237,6 +237,8 @@ nothing else changed.
 | 165 | `web/src/lib/space/models/portraits.ts` and `portraits.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | What a photograph knows of a thing in space, and from which side it stops being true |
 | 166 | `src/starsearch/mapdata/ownphotos.py` and `tests/test_ownphotos.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [own-photos.md](../data/sources/own-photos.md) | | From raw light to a picture: sky, burnt middles, stars that stand in front, and one curve for all |
 | 167 | `src/starsearch/mapdata/spoken.py` and `tests/test_spoken.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | A number for matching and a name for people, and where one is turned into the other |
+| 168 | `web/src/lib/space/models/placed.ts` and `placed.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [galaxy-places.md](../data/sources/galaxy-places.md) | | A direction is measured and a depth is not: how a thin disc gives the missing number, and when it cannot |
+| 169 | `src/starsearch/mapdata/supernovae.py` and `tests/test_supernovae.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | Matching by name and then checking by place, because either alone goes wrong |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -315,6 +317,8 @@ above.
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-27** `supernovae.py` and `placed.ts` with their tests, new: SUPPORTING (the first decides which galaxy a
+  star blew up in, the second where in it a place stands). Proposed by Claude; Wasim to confirm or raise.
 - **2026-12-27** `ownphotos.py` and `spoken.py` with their tests, new: SUPPORTING (the first decides what a galaxy
   looks like and corrects 69 tilts, the second what a card is called). Proposed by Claude; Wasim to confirm or raise.
 - **2026-12-26** `famousquasars.py` and its two tests, new: SUPPORTING (they decide which point of the map gets

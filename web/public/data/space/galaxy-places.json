@@ -1,0 +1,1149 @@
+{
+ "format": "star-search-galaxy-places",
+ "version": 1,
+ "credit": "Stories in our own words after articles of the English Wikipedia, whose sentences are quoted beside them. This file: CC BY-SA 4.0. Places from the NASA/IPAC Extragalactic Database (NED) and, for eleven, from those articles.",
+ "galaxies": {
+  "Large Magellanic Cloud": [
+   {
+    "name": "Tarantula Nebula",
+    "kind": "cloud",
+    "what": "The biggest cloud where stars are born, near us",
+    "story": "Its glowing threads look like the legs of a spider. If it were as close as the Orion Nebula, it would cast shadows on the Earth.",
+    "l": 279.46513,
+    "b": -31.67195,
+    "page": "Tarantula Nebula",
+    "read": "2026-12-27",
+    "quote": "The nebula is named for the arrangement of its bright, glowing gas filaments and dusty tendrils which stretch outward and look like the legs of a tarantula. [...] Its luminosity is so great that if it were as close to Earth as the Orion Nebula, the Tarantula Nebula would cast visible shadows."
+   },
+   {
+    "name": "R136",
+    "kind": "cluster",
+    "what": "The crowded heart of the Tarantula",
+    "story": "Stars stand about 200 times closer together here than in a usual group of young stars. They make most of the light of the Tarantula Nebula.",
+    "l": 279.46472,
+    "b": -31.67193,
+    "page": "R136",
+    "read": "2026-12-27",
+    "quote": "R136 has around 200 times the stellar density of a typical OB association such as Cygnus OB2. [...] R136 produces most of the energy that makes the Tarantula Nebula visible."
+   },
+   {
+    "name": "SN 1987A",
+    "kind": "blast",
+    "what": "A star that blew up in 1987",
+    "story": "It was the nearest exploding star since 1604, and the first that people could study with modern telescopes.",
+    "l": 279.70345,
+    "b": -31.93711,
+    "page": "SN 1987A",
+    "read": "2026-12-27",
+    "quote": "was the closest observed supernova since Kepler's Supernova in 1604 [...] Light and neutrinos from the explosion reached Earth on February 23, 1987 [...] It was the first supernova that modern astronomers were able to study in great detail"
+   },
+   {
+    "name": "SNR 0509-67.5",
+    "kind": "remnant",
+    "what": "A bubble left by a star that blew up twice",
+    "story": "Its first blast went off in the outer layer of a small, dead star. The second one, in the middle, tore the star apart.",
+    "l": 278.1435,
+    "b": -34.5907,
+    "page": "SNR 0509−67.5",
+    "read": "2026-12-27",
+    "quote": "for the first time, astronomers have obtained visual evidence that a white dwarf exploded twice [...] The helium subsequently becomes unstable and ignites, generating a shockwave that travels around the white dwarf and inwards. [...] This triggers a second detonation in the core of the star, ultimately creating the supernova."
+   },
+   {
+    "name": "SNR 0519-69.0",
+    "kind": "remnant",
+    "what": "A ring left by an exploded star",
+    "story": "The blast reached us about 670 years ago. It seems that two small, dead stars ran into each other.",
+    "l": 279.69968,
+    "b": -33.36933,
+    "page": "SNR 0519−69.0",
+    "read": "2026-12-27",
+    "quote": "The supernova occurred around 163,000 light-years away in the constellation Dorado approximately 670 years ago. [...] The progenitor of this supernova was likely a star system composed of two white dwarfs"
+   },
+   {
+    "name": "N44",
+    "kind": "cloud",
+    "what": "A bubble as wide as 1,000 light years",
+    "story": "About 40 bright blue stars in its middle blow it up with their light.",
+    "l": 278.36629,
+    "b": -33.33883,
+    "page": "N44 (emission nebula)",
+    "read": "2026-12-27",
+    "quote": "it is approximately 1,000 light-years wide [...] The superbubble structure of N44 itself is shaped by the radiation pressure of a 40-star group located near its center; the stars are blue-white, very luminous, and incredibly powerful."
+   },
+   {
+    "name": "N11",
+    "kind": "cloud",
+    "what": "A cloud like candy floss",
+    "story": "It is the second largest cloud of its kind in this galaxy. Nine big clouds lie round a hole in its middle.",
+    "l": 277.26159,
+    "b": -36.05079,
+    "page": "N11 (emission nebula)",
+    "read": "2026-12-27",
+    "quote": "The N11 complex is the second largest H II region of that galaxy [...] It has an elliptical shape and consists of a large bubble, generally clear interstellar area, surrounded by nine large nebulae. [...] When close-up, the nebula has pink clouds of glowing gas which resembles candy floss."
+   },
+   {
+    "name": "Bean Nebula",
+    "kind": "cloud",
+    "what": "A bean of glowing gas",
+    "story": "It is the brightest part of a huge cloud where stars are born.",
+    "l": 277.18042,
+    "b": -36.06269,
+    "page": "NGC 1763",
+    "read": "2026-12-27",
+    "quote": "NGC 1763 (also known as N11 B, LH 10 or ESO 85-EN20) is an emission nebula with an embedded star cluster [...] It is very bright, very large and very irregular."
+   },
+   {
+    "name": "NGC 1761",
+    "kind": "cluster",
+    "what": "About 50 hot young stars",
+    "story": "Their light has burned a big hole into the cloud round them.",
+    "l": 277.27172,
+    "b": -36.06318,
+    "page": "NGC 1761",
+    "read": "2026-12-27",
+    "quote": "It encompasses a group of about 50 massive hot young stars. [...] NGC 1761 is particularly noteworthy for its intense ultraviolet radiation, which has eroded a large hole in the surrounding nebular material."
+   },
+   {
+    "name": "NGC 1850",
+    "kind": "cluster",
+    "what": "A young ball of stars with a black hole",
+    "story": "A star that moves back and forth gave the black hole away in 2021. Our own galaxy has nearly nothing like this cluster.",
+    "l": 279.62875,
+    "b": -34.38062,
+    "page": "NGC 1850",
+    "read": "2026-12-27",
+    "quote": "In November 2021 [...] the discovery of a stellar-mass black hole in NGC 1850, NGC 1850 BH1, by viewing its influence on the motion of a star in close proximity [...] The only similar object in the Milky Way is Westerlund 1."
+   },
+   {
+    "name": "NGC 1866",
+    "kind": "cluster",
+    "what": "A heavy ball of young stars",
+    "story": "It weighs as much as 135,000 Suns. Many of its stars beat: they swell and shrink again and again.",
+    "l": 275.59645,
+    "b": -34.59372,
+    "page": "NGC 1866",
+    "read": "2026-12-27",
+    "quote": "may be one of the most massive, having an estimated 135,000 times the mass of the Sun [...] The rich abundance of cepheids in this cluster"
+   },
+   {
+    "name": "NGC 1978",
+    "kind": "cluster",
+    "what": "A ball of stars that was pulled long",
+    "story": "It is about 2 billion years old. The pull of its galaxy seems to have stretched it.",
+    "l": 276.23254,
+    "b": -32.95159,
+    "page": "NGC 1978",
+    "read": "2026-12-27",
+    "quote": "NGC 1978 is about 2 billion years old. [...] NGC 1978 is also highly elliptical (ε ~ 0.30 ± 0.02), suggesting tidal action between it and the Large Magellanic Cloud."
+   },
+   {
+    "name": "NGC 1846",
+    "kind": "cluster",
+    "what": "A ball of stars with a green bubble in it",
+    "story": "The bubble is what a dying star has blown off. Hubble saw it in 2006.",
+    "l": 278.12276,
+    "b": -34.7872,
+    "page": "NGC 1846",
+    "read": "2026-12-27",
+    "quote": "In an image taken by the Hubble Space Telescope in 2006, astronomers spotted a green planetary nebula towards the bottom of the image. [...] the conclusion that it is a member of the cluster"
+   },
+   {
+    "name": "NGC 1783",
+    "kind": "cluster",
+    "what": "One of the brightest balls of stars here",
+    "story": "It is about 1.7 billion years old, much younger than most of the great balls of stars round our own galaxy.",
+    "l": 276.60523,
+    "b": -35.9419,
+    "page": "NGC 1783",
+    "read": "2026-12-27",
+    "quote": "one of the brightest globular clusters in the LMC as viewed from Earth [...] NGC 1783 is about 1.7 billion years old."
+   },
+   {
+    "name": "NGC 1806",
+    "kind": "cluster",
+    "what": "A great ball of stars",
+    "story": "John Herschel found it in 1836. It is about 1.6 billion years old.",
+    "l": 278.8928,
+    "b": -35.15554,
+    "page": "NGC 1806",
+    "read": "2026-12-27",
+    "quote": "It was discovered in 1836 by the British astronomer John Herschel. [...] NGC 1806 is about 1.6 billion years old."
+   },
+   {
+    "name": "NGC 1466",
+    "kind": "cluster",
+    "what": "One of the oldest things in this galaxy",
+    "story": "It is a ball of stars on the outskirts, about 13.1 billion years old.",
+    "l": 286.69891,
+    "b": -39.53883,
+    "page": "NGC 1466",
+    "read": "2026-12-27",
+    "quote": "It is located in the outskirts of the Large Magellanic Cloud [...] It is an old cluster, having an estimated age of 13.1 billion years."
+   },
+   {
+    "name": "NGC 2210",
+    "kind": "cluster",
+    "what": "A very old ball of stars",
+    "story": "It is about 11.6 billion years old. Hubble took its first picture of it in 2023.",
+    "l": 279.33154,
+    "b": -28.75114,
+    "page": "NGC 2210",
+    "read": "2026-12-27",
+    "quote": "NGC 2210 is roughly 11.6 billion years old [...] It was first imaged by the Hubble Space Telescope in 2023."
+   },
+   {
+    "name": "NGC 2005",
+    "kind": "cluster",
+    "what": "A ball of stars that may come from another galaxy",
+    "story": "It is made of other stuff than its neighbours. Perhaps its first galaxy was swallowed by this one, but not everybody agrees.",
+    "l": 280.34546,
+    "b": -32.32604,
+    "page": "NGC 2005",
+    "read": "2026-12-27",
+    "quote": "Compared to other globular clusters of the Large Magellanic Cloud, NGC 2005 has a notably different chemical composition, suggesting it belonged to another galaxy which merged with the LMC at some point in the past. [...] However, this hypothesis has been disputed."
+   },
+   {
+    "name": "NGC 1818",
+    "kind": "cluster",
+    "what": "A very young ball of stars",
+    "story": "It is only 25 to 40 million years old and weighs as much as 13,500 Suns.",
+    "l": 276.99059,
+    "b": -35.33626,
+    "page": "NGC 1818",
+    "read": "2026-12-27",
+    "quote": "with a combined mass of around 13,500 times the mass of the Sun [...] Age estimates for the cluster range from 25 to 40 million years."
+   },
+   {
+    "name": "Ghost Head Nebula",
+    "kind": "cloud",
+    "what": "A ghost with two white eyes",
+    "story": "Young stars light up the eyes from inside. The whole cloud is 50 light years wide.",
+    "l": 280.08635,
+    "b": -31.51761,
+    "page": "NGC 2080",
+    "read": "2026-12-27",
+    "quote": "The Ghost Head Nebula has a diameter of 50 light-years and is named for the two distinct white patches it possesses, called the \"eyes of the ghost\". [...] has several young stars"
+   },
+   {
+    "name": "Dragon's Head Nebula",
+    "kind": "cloud",
+    "what": "The head of a dragon",
+    "story": "Bright clouds of gas with dark dust between them make its face.",
+    "l": 277.72867,
+    "b": -32.13425,
+    "page": "NGC 2035",
+    "read": "2026-12-27",
+    "quote": "the Dragon's Head Nebula [...] It consists of large bright gas clouds which are separated by dark dust clouds."
+   },
+   {
+    "name": "Seagull of the Large Cloud",
+    "kind": "cloud",
+    "what": "A cloud like a seagull",
+    "story": "It is glowing gas beside a huge, thin bubble. Stars are born round it.",
+    "l": 277.71243,
+    "b": -32.15271,
+    "page": "NGC 2032",
+    "read": "2026-12-27",
+    "quote": "NGC 2032 (also known as ESO 56-EN160 and the Seagull Nebula) is an emission nebula in the constellation Dorado and near the supershell LMC-4"
+   },
+   {
+    "name": "NGC 2014",
+    "kind": "cloud",
+    "what": "The red half of the Cosmic Reef",
+    "story": "This red cloud and the blue one beside it look like a reef under water. A group of stars shines in it.",
+    "l": 277.89503,
+    "b": -32.423,
+    "page": "NGC 2014",
+    "read": "2026-12-27",
+    "quote": "NGC 2014 is a red emission nebula surrounding an open cluster of stars [...] Together with NGC 2020 it makes up what is called the Cosmic Reef."
+   },
+   {
+    "name": "NGC 2020",
+    "kind": "cloud",
+    "what": "The other half of the Cosmic Reef",
+    "story": "One single star, very hot and very bright, lights up this round cloud.",
+    "l": 277.91349,
+    "b": -32.33708,
+    "page": "NGC 2020",
+    "read": "2026-12-27",
+    "quote": "NGC 2020 is an HII Region surrounding the Wolf-Rayet star BAT99-59. [...] Together with NGC 2014 it makes up the Cosmic Reef."
+   },
+   {
+    "name": "Hodge 301",
+    "kind": "cluster",
+    "what": "A cluster where at least 40 stars blew up",
+    "story": "It lies in the Tarantula Nebula and is about ten times as old as the cluster in its heart.",
+    "l": 279.43666,
+    "b": -31.69772,
+    "page": "Hodge 301",
+    "read": "2026-12-27",
+    "quote": "some ten times older than R136 [...] Since Hodge 301 formed, it is estimated that at least 40 stars within it have exploded as supernovae"
+   },
+   {
+    "name": "NGC 2060",
+    "kind": "cluster",
+    "what": "A dead star that spins incredibly fast",
+    "story": "It turns once in 16 thousandths of a second. It stands in a loose group of stars in the Tarantula Nebula.",
+    "l": 279.55898,
+    "b": -31.74548,
+    "page": "NGC 2060",
+    "read": "2026-12-27",
+    "quote": "In 1998 a pulsar (named PSR J0537-6910) was discovered with the very fast rotation period of 16 milliseconds"
+   },
+   {
+    "name": "N49",
+    "kind": "remnant",
+    "what": "The star behind the great flash of 1979",
+    "story": "On 5 March 1979 its gamma rays hit one spacecraft after another. It was the strongest such flash seen until then, over 100 times as strong as any before.",
+    "l": 276.08632,
+    "b": -33.24638,
+    "page": "SGR 0526−66",
+    "read": "2026-12-27",
+    "quote": "it was over 100 times more intense than any known previous extra-solar burst [...] On March 5, 1979 [...] located in the supernova remnant LMC N49"
+   },
+   {
+    "name": "PSR J0540-6919",
+    "kind": "pulsar",
+    "what": "A dead star that flashes like a lighthouse",
+    "story": "It turns many times a second. It was the first in another galaxy whose gamma rays were seen to pulse.",
+    "l": 279.72166,
+    "b": -31.52038,
+    "page": "PSR J0540−6919",
+    "read": "2026-12-27",
+    "quote": "A rotation period of 50.569 milliseconds [...] It is the first extragalactic gamma-ray pulsar discovered."
+   },
+   {
+    "name": "LH 95",
+    "kind": "cloud",
+    "what": "A nursery of small stars",
+    "story": "Hubble found more than 2,500 stars here that are not yet finished.",
+    "l": 276.28062,
+    "b": -32.10606,
+    "page": "LH 95",
+    "read": "2026-12-27",
+    "quote": "Imaging using the Hubble Space Telescope, however, allowed the identification of more than 2,500 pre–main sequence stars"
+   },
+   {
+    "name": "NGC 2002",
+    "kind": "cluster",
+    "what": "A cluster with five red giants",
+    "story": "The five red ones stand out among blue stars. All of them are about 18 million years old.",
+    "l": 276.97585,
+    "b": -32.71356,
+    "page": "NGC 2002",
+    "read": "2026-12-27",
+    "quote": "NGC 2002 contains five red supergiants, prominent in deep images of the cluster. [...] Together with the main sequence turnoff, these tightly constrain the age of the cluster to 18 million years."
+   },
+   {
+    "name": "NGC 1755",
+    "kind": "cluster",
+    "what": "A big group of stars",
+    "story": "It is about 120 light years wide, so big that people wonder what kind of cluster it is.",
+    "l": 279.36532,
+    "b": -35.72063,
+    "page": "NGC 1755",
+    "read": "2026-12-27",
+    "quote": "It is about 120 light years across and due to its size could be a globular cluster."
+   },
+   {
+    "name": "NGC 1872",
+    "kind": "cluster",
+    "what": "Neither one kind of cluster nor the other",
+    "story": "It is as rich as the great old balls of stars, but it is young and its stars are bluer.",
+    "l": 280.16562,
+    "b": -33.86861,
+    "page": "NGC 1872",
+    "read": "2026-12-27",
+    "quote": "NGC 1872 has characteristics of both globular clusters and open clusters - it is visually as rich as a typical globular but is much younger, and, like many open clusters, has bluer stars."
+   }
+  ],
+  "Small Magellanic Cloud": [
+   {
+    "name": "NGC 346",
+    "kind": "cloud",
+    "what": "The brightest nursery of this galaxy",
+    "story": "Its youngest stars are less than two million years old, and new ones are still being born.",
+    "l": 302.10551,
+    "b": -44.93888,
+    "page": "NGC 346",
+    "read": "2026-12-27",
+    "quote": "This cluster is located near the center of the brightest H II region in the SMC, designated N66. [...] The youngest cluster members near the center have ages of less than two million years, and observations suggests the cluster is still engaged in high mass star formation."
+   },
+   {
+    "name": "NGC 602",
+    "kind": "cluster",
+    "what": "A cluster that carves a cave",
+    "story": "Its hot stars push the gas away. In 2024 people found things here that are too light to be stars: the first of their kind seen outside our galaxy.",
+    "l": 299.25228,
+    "b": -43.29519,
+    "page": "NGC 602",
+    "read": "2026-12-27",
+    "quote": "Radiation and shock waves from the stars of NGC 602 have pushed away much of the lighter surrounding gas and dust that is N90 [...] A population of candidate brown dwarfs was found in NGC 602 in 2024. [...] This was the first detection of brown dwarfs outside the Milky Way."
+   },
+   {
+    "name": "NGC 121",
+    "kind": "cluster",
+    "what": "The oldest ball of stars in this galaxy",
+    "story": "It is 10.5 to 11.8 billion years old. That is still 2 to 3 billion years younger than the oldest ones round our own galaxy.",
+    "l": 305.70749,
+    "b": -45.46042,
+    "page": "NGC 121",
+    "read": "2026-12-27",
+    "quote": "Age estimates for this cluster range from 10.5 to 11.8 billion years old, which is 2-3 billion years younger than the oldest such comparable clusters in the Milky Way."
+   },
+   {
+    "name": "NGC 330",
+    "kind": "cluster",
+    "what": "A bright young cluster",
+    "story": "It is only about 40 million years old. James Dunlop found it in 1826.",
+    "l": 302.41765,
+    "b": -44.66047,
+    "page": "NGC 330",
+    "read": "2026-12-27",
+    "quote": "It was discovered on 1 August 1826 by James Dunlop. [...] NGC 330 is quite young, at about 40 million years old"
+   },
+   {
+    "name": "NGC 265",
+    "kind": "cluster",
+    "what": "A small, bright jewel of a cluster",
+    "story": "It weighs as much as 4,200 Suns and is about 250 million years old.",
+    "l": 303.35133,
+    "b": -43.64762,
+    "page": "NGC 265",
+    "read": "2026-12-27",
+    "quote": "It has a combined 4,200 times the mass of the Sun and is around 250 million years old."
+   },
+   {
+    "name": "NGC 290",
+    "kind": "cluster",
+    "what": "A little jewel box",
+    "story": "It is around 65 light years wide, and its stars were born at least 30 million years ago.",
+    "l": 302.95221,
+    "b": -43.96672,
+    "page": "NGC 290",
+    "read": "2026-12-27",
+    "quote": "The cluster is an estimated 30–63 million years old and is around 65 light years across."
+   },
+   {
+    "name": "NGC 299",
+    "kind": "cluster",
+    "what": "A cluster that blew away its own cloud",
+    "story": "The wind of its stars has swept the gas away, so no new stars are born here.",
+    "l": 302.71997,
+    "b": -44.93034,
+    "page": "NGC 299",
+    "read": "2026-12-27",
+    "quote": "The cluster is old enough that the stellar winds from the most massive members has dispersed all of the original dust and gas. [...] Hence, star formation has come to a halt."
+   },
+   {
+    "name": "NGC 419",
+    "kind": "cluster",
+    "what": "A great ball of stars",
+    "story": "It is about 1.45 billion years old.",
+    "l": 301.20437,
+    "b": -44.18819,
+    "page": "NGC 419",
+    "read": "2026-12-27",
+    "quote": "NGC 419 is about 1.45 billion years old. [...] It was described by Dreyer as \"pretty large, pretty bright, round, gradually brighter middle\"."
+   },
+   {
+    "name": "NGC 361",
+    "kind": "cluster",
+    "what": "A heavy old cluster",
+    "story": "It is about 8.1 billion years old, older than the Sun.",
+    "l": 301.7244,
+    "b": -45.49835,
+    "page": "NGC 361",
+    "read": "2026-12-27",
+    "quote": "NGC 361 is about 8.1 billion years old."
+   },
+   {
+    "name": "NGC 339",
+    "kind": "cluster",
+    "what": "The brightest cluster in the south of this galaxy",
+    "story": "It is about 6.3 billion years old.",
+    "l": 302.36215,
+    "b": -42.64794,
+    "page": "NGC 339",
+    "read": "2026-12-27",
+    "quote": "It is rather prominent, being the brightest cluster in the southern reaches of the cloud. [...] NGC 339 is about 6.3 billion years old."
+   },
+   {
+    "name": "NGC 456",
+    "kind": "cloud",
+    "what": "A lonely nursery",
+    "story": "New stars are born here, far from the busy parts of the galaxy.",
+    "l": 300.71602,
+    "b": -43.74165,
+    "page": "NGC 456",
+    "read": "2026-12-27",
+    "quote": "N83/N84 is an isolated star-forming region in the southeast part of the Small Magellanic Cloud."
+   },
+   {
+    "name": "NGC 248",
+    "kind": "cloud",
+    "what": "A small cloud, long and thin",
+    "story": "It is about 60 light years long and only 20 wide.",
+    "l": 303.5293,
+    "b": -43.74144,
+    "page": "NGC 248",
+    "read": "2026-12-27",
+    "quote": "NGC 248 is about 60 light-years long and 20 light-years wide."
+   }
+  ],
+  "Messier 31": [
+   {
+    "name": "NGC 206",
+    "kind": "cluster",
+    "what": "The brightest star cloud of Andromeda",
+    "story": "It has hundreds of hot blue stars. One half was born about 10 million years ago, the other half long before.",
+    "l": 120.70069,
+    "b": -22.08516,
+    "page": "NGC 206",
+    "read": "2026-12-27",
+    "quote": "NGC 206 is the richest and most conspicuous star cloud in the Andromeda Galaxy [...] It contains hundreds of stars of spectral types O and B. [...] one region has an age of around 10 million years [...] the other region has an age of 40 to 50 million years"
+   },
+   {
+    "name": "Mayall II",
+    "kind": "cluster",
+    "what": "The brightest ball of stars for millions of light years",
+    "story": "It shines like 2 million Suns. Perhaps it is the heart of a small galaxy that Andromeda swallowed.",
+    "l": 119.02209,
+    "b": -23.15208,
+    "page": "Mayall II",
+    "read": "2026-12-27",
+    "quote": "is the brightest (by absolute magnitude) globular cluster in the Local Group [...] the luminosity of 2 million Suns [...] many contend that it is not a true globular cluster, but is actually the galactic core that remains of a dwarf galaxy consumed by Andromeda"
+   },
+   {
+    "name": "SN 1885A",
+    "kind": "blast",
+    "what": "The first exploding star ever seen in another galaxy",
+    "story": "It appeared in 1885, close to the middle. Nobody knew then how far away it was.",
+    "l": 121.17012,
+    "b": -21.57397,
+    "page": "SN 1885A",
+    "read": "2026-12-27",
+    "quote": "It was the first supernova ever seen outside the Milky Way, though it was not appreciated at the time due to how far away it was. [...] seen first on August 17, 1885"
+   },
+   {
+    "name": "M31 RV",
+    "kind": "blast",
+    "what": "A star that flared up in 1988",
+    "story": "For a short time it was the brightest red star for millions of light years. It seems that two stars ran into each other.",
+    "l": 121.23325,
+    "b": -21.62845,
+    "page": "M31 RV",
+    "read": "2026-12-27",
+    "quote": "experienced an outburst in 1988 [...] At peak brightness, M31 RV was the most luminous red supergiant in the Local Group. [...] The most likely explanation states that these outbursts occur during stellar merger events."
+   },
+   {
+    "name": "PA-99-N2",
+    "kind": "star",
+    "what": "Perhaps a planet in another galaxy",
+    "story": "In 1999 a star passed in front of another and made it look brighter. The way it did so hints at a planet heavier than Jupiter.",
+    "l": 121.50603,
+    "b": -21.37306,
+    "page": "PA-99-N2",
+    "read": "2026-12-27",
+    "quote": "PA-99-N2 is a microlensing event detected in the direction of the Andromeda Galaxy in 1999. [...] In this case the lens profile makes it likely that the star has a planet. [...] The possible exoplanet would have a mass of 6.34 Jupiter mass."
+   }
+  ],
+  "Messier 33": [
+   {
+    "name": "NGC 604",
+    "kind": "cloud",
+    "what": "One of the greatest nurseries of stars near us",
+    "story": "It is more than 40 times as wide as the Orion Nebula that we can see. As near as that one, it would outshine Venus.",
+    "l": 133.75549,
+    "b": -31.1788,
+    "page": "NGC 604",
+    "read": "2026-12-27",
+    "quote": "its longest diameter is roughly 1,520 light years (~460 parsecs), over 40 times the size of the visible portion of the Orion Nebula [...] It is over 6,300 times more luminous than the Orion Nebula, and if it were at the same distance it would outshine Venus."
+   },
+   {
+    "name": "NGC 595",
+    "kind": "cloud",
+    "what": "One of the biggest glowing clouds near us",
+    "story": "Heinrich d'Arrest found it in 1864. It is a cloud of glowing gas where stars are born.",
+    "l": 133.53327,
+    "b": -31.31182,
+    "page": "NGC 595",
+    "read": "2026-12-27",
+    "quote": "NGC 595 is a massive H II region [...] It was discovered by Heinrich Ludwig d'Arrest on October 1, 1864 and is one of the biggest H II regions in the Local Group."
+   },
+   {
+    "name": "NGC 588",
+    "kind": "cloud",
+    "what": "A nursery at the edge of the arms",
+    "story": "Its stars are about 4.2 million years old. The heaviest ones weigh about 40 Suns.",
+    "l": 133.34527,
+    "b": -31.38718,
+    "page": "NGC 588",
+    "read": "2026-12-27",
+    "quote": "The more massive stars in the nebula have a mass of around 40 solar masses. [...] NGC 588 is 4.2 million years old [...] located in the outskirts of the galaxy Messier 33's spiral arms"
+   },
+   {
+    "name": "NGC 592",
+    "kind": "cloud",
+    "what": "A small brother of NGC 604",
+    "story": "It gives about ten times less light than its famous neighbour. At least four of its stars are close to blowing up.",
+    "l": 133.45203,
+    "b": -31.37237,
+    "page": "NGC 592",
+    "read": "2026-12-27",
+    "quote": "NGC 592 is around ten times less luminous than NGC 604 [...] Several massive stars have been discovered within NGC 592, including at least four Wolf-Rayet type stars."
+   },
+   {
+    "name": "IC 133",
+    "kind": "cloud",
+    "what": "A nursery with natural radio beams",
+    "story": "Stars have been born here for about 100 million years. Its water vapour sends out strong radio beams, as a laser sends out light.",
+    "l": 133.41262,
+    "b": -31.13096,
+    "page": "IC 133",
+    "read": "2026-12-27",
+    "quote": "it is an H II region that has been forming stars for approximately 100 million years [...] The masers in IC 133 spatially and spectrally resemble the most powerful galactic H2O masers."
+   }
+  ],
+  "Messier 101": [
+   {
+    "name": "NGC 5461",
+    "kind": "cloud",
+    "what": "A giant cloud in an arm",
+    "story": "It is so big that it has a number of its own in the great list of clouds and galaxies, as eight others here have.",
+    "l": 101.88712,
+    "b": 59.75883,
+    "page": "NGC 5461",
+    "read": "2026-12-27",
+    "quote": "Eight other regions of Messier 101 are listed in the New General Catalogue, namely NGC 5447, NGC 5449, NGC 5450, NGC 5451, NGC 5453, NGC 5458, NGC 5461 and NGC 5462."
+   },
+   {
+    "name": "NGC 5455",
+    "kind": "cloud",
+    "what": "A nursery of stars in an outer arm",
+    "story": "It is a glowing cloud of gas, one of nine in this galaxy with a number of its own.",
+    "l": 101.96607,
+    "b": 59.87684,
+    "page": "NGC 5455",
+    "read": "2026-12-27",
+    "quote": "NGC 5455 is an emission nebula (HII region) located in Messier 101 (the Pinwheel Galaxy) towards the constellation Ursa Major. [...] Eight other regions of Messier 101 are listed in the New General Catalogue, namely NGC 5447, NGC 5449, NGC 5450, NGC 5451, NGC 5453, NGC 5458, NGC 5461 and NGC 5462."
+   },
+   {
+    "name": "NGC 5471",
+    "kind": "cloud",
+    "what": "A giant cloud far out at the edge",
+    "story": "It is so far from the middle that people found it later than the others, in 1863. Some lists even call it a galaxy.",
+    "l": 101.78073,
+    "b": 59.62932,
+    "page": "NGC 5471",
+    "read": "2026-12-27",
+    "quote": "located on the outskirts of M101 and it was later discovered by d'Arrest in 1863 [...] it is a galaxy"
+   },
+   {
+    "name": "SN 2011fe",
+    "kind": "blast",
+    "what": "A star that shone like 2.5 billion Suns",
+    "story": "It was caught so soon after it blew up that it was a million times too faint for our eyes. Then it brightened quickly.",
+    "l": 101.98303,
+    "b": 59.84332,
+    "page": "SN 2011fe",
+    "read": "2026-12-27",
+    "quote": "when it was approximately 1 million times too dim to be visible to the naked eye [...] equal to 2.5 billion Suns [...] Although SN 2011fe was initially very faint, it brightened rapidly."
+   },
+   {
+    "name": "SN 2023ixf",
+    "kind": "blast",
+    "what": "A star that blew up in 2023",
+    "story": "What is left of it is either a tiny, dense star or a black hole. Nobody knows which.",
+    "l": 101.89173,
+    "b": 59.76802,
+    "page": "SN 2023ixf",
+    "read": "2026-12-27",
+    "quote": "It is expected that SN 2023ixf has left behind either a neutron star or black hole based on current stellar evolution models. [...] The supernova is located near a prominent HII region, NGC 5461, in an outer spiral arm of the bright galaxy Messier 101"
+   },
+   {
+    "name": "M101 OT2015-1",
+    "kind": "blast",
+    "what": "Two stars that became one",
+    "story": "They had been touching while they went round each other. When they melted together in 2015 they flared up.",
+    "l": 102.36013,
+    "b": 59.76876,
+    "page": "M101 OT2015-1",
+    "read": "2026-12-27",
+    "quote": "is a contact binary that merged into a single star [...] was discovered on February 10, 2015"
+   }
+  ],
+  "Messier 51a": [
+   {
+    "name": "M51-ULS-1b",
+    "kind": "star",
+    "what": "Perhaps the first planet seen in another galaxy",
+    "story": "In 2020 people told of something that had passed in front of a star here and hid its X-rays. It may be a planet.",
+    "l": 104.9156,
+    "b": 68.57359,
+    "page": "Whirlpool Galaxy",
+    "read": "2026-12-27",
+    "quote": "In September 2020, the detection by the Chandra X-ray Observatory of a candidate exoplanet, named M51-ULS-1b, orbiting the high-mass X-ray binary M51-ULS-1 in this galaxy was announced."
+   },
+   {
+    "name": "SN 1994I",
+    "kind": "blast",
+    "what": "A star that two school students caught",
+    "story": "They photographed it by chance on 31 March 1994, just after it began to brighten.",
+    "l": 104.83802,
+    "b": 68.56227,
+    "page": "SN 1994I",
+    "read": "2026-12-27",
+    "quote": "two high school students in Oil City, Pennsylvania serendipitously took images of the Whirlpool Galaxy using the 30-inch telescope at Leuschner Observatory on March 31, 1994, which included SN 1994I just after it began to brighten"
+   },
+   {
+    "name": "SN 2005cs",
+    "kind": "blast",
+    "what": "A star that an amateur found",
+    "story": "Wolfgang Kloehr saw it from Germany in June 2005, only days after it blew up.",
+    "l": 104.82991,
+    "b": 68.57744,
+    "page": "SN 2005cs",
+    "read": "2026-12-27",
+    "quote": "It was a Type II-P core-collapse supernova, discovered June 28, 2005 by Wolfgang Kloehr, a German amateur astronomer. [...] Based on the data, the explosion was inferred to occur 2.8 days before discovery."
+   },
+   {
+    "name": "SN 2011dh",
+    "kind": "blast",
+    "what": "The third star to blow up here since 1994",
+    "story": "In our own galaxy that happens about once in 40 years.",
+    "l": 104.73528,
+    "b": 68.56972,
+    "page": "SN 2011dh",
+    "read": "2026-12-27",
+    "quote": "SN2011dh was the third supernova to be recorded in the Whirlpool galaxy since 1994 (following SN 1994I and SN 2005cs). [...] The supernova frequency in the Milky Way is estimated to be around one event every 40 years."
+   }
+  ],
+  "Messier 82": [
+   {
+    "name": "M82 X-1",
+    "kind": "hole",
+    "what": "A black hole of a rare, middle size",
+    "story": "It weighs about 428 Suns, too much for a usual one and far too little for one in the heart of a galaxy.",
+    "l": 141.41186,
+    "b": 40.5646,
+    "page": "M82 X-1",
+    "read": "2026-12-27",
+    "quote": "published an article that stated their mass estimates for X-1 to be 428 ± 105 [...] It is a candidate intermediate-mass black hole"
+   },
+   {
+    "name": "M82 X-2",
+    "kind": "pulsar",
+    "what": "A tiny dead star that shines like ten million Suns",
+    "story": "It turns once every 1.37 seconds and swallows gas from the star beside it.",
+    "l": 141.40986,
+    "b": 40.56482,
+    "page": "M82 X-2",
+    "read": "2026-12-27",
+    "quote": "It is exceptionally luminous, radiating energy equivalent to approximately ten million Suns. [...] On average, the pulsar rotates every 1.37 seconds, and revolves around its more massive companion every 2.5 days. [...] X-2 is stripping mass from its companion"
+   },
+   {
+    "name": "SN 2014J",
+    "kind": "blast",
+    "what": "A star found by chance in a lesson",
+    "story": "Clouds were coming, so a teacher in London showed four students the camera. In their pictures stood a star that had just blown up.",
+    "l": 141.42729,
+    "b": 40.55835,
+    "page": "SN 2014J",
+    "read": "2026-12-27",
+    "quote": "The supernova was discovered by astronomer Steve Fossey, of University College London and four of his undergraduate students [...] The weather was closing in, with increasing cloud, so instead of the planned practical astronomy class, I gave the students an introductory demonstration of how to use the CCD camera"
+   }
+  ],
+  "Messier 81": [
+   {
+    "name": "SN 1993J",
+    "kind": "blast",
+    "what": "A star that blew up beside another star",
+    "story": "Francisco Garcia Diaz saw it in Spain in 1993. After the glow had faded, its partner could be seen.",
+    "l": 142.14985,
+    "b": 40.91561,
+    "page": "SN 1993J",
+    "read": "2026-12-27",
+    "quote": "It was discovered on 28 March 1993 by amateur astronomer Francisco Garcia Diaz in Lugo, Spain. [...] revealed the presence of the long-suspected B-supergiant companion star"
+   }
+  ],
+  "NGC 2403": [
+   {
+    "name": "NGC 2404",
+    "kind": "cloud",
+    "what": "A cloud 940 light years wide",
+    "story": "It is one of the largest glowing clouds known. It has 30 to 40 stars of a rare, very hot kind.",
+    "l": 150.56075,
+    "b": 29.21257,
+    "page": "NGC 2404",
+    "read": "2026-12-27",
+    "quote": "NGC 2404 is approximately 940 ly in diameter, making it one of the largest H II regions so far known. [...] contains 30-40 Wolf-Rayet stars"
+   },
+   {
+    "name": "SN 2004dj",
+    "kind": "blast",
+    "what": "A star that blew up in a young cluster",
+    "story": "It was the brightest exploding star since 1987. Koichi Itagaki, an amateur in Japan, found it.",
+    "l": 150.57432,
+    "b": 29.22983,
+    "page": "SN 2004dj",
+    "read": "2026-12-27",
+    "quote": "SN 2004dj was the brightest supernova since SN 1987A at the time of its discovery. [...] was discovered by Japanese astronomer Kōichi Itagaki [...] The supernova's progenitor is a star in a young, compact star cluster in the galaxy NGC 2403, in Camelopardalis."
+   }
+  ],
+  "NGC 5128": [
+   {
+    "name": "SN 1986G",
+    "kind": "blast",
+    "what": "A star that blew up in the dark band of dust",
+    "story": "Robert Evans saw it on 3 May 1986.",
+    "l": 309.54233,
+    "b": 19.40117,
+    "page": "SN 1986G",
+    "read": "2026-12-27",
+    "quote": "SN 1986G was a supernova that was observed on May 3, 1986 by Robert Evans. [...] The dust lane of NGC 5128, Centaurus A (composite colour photo showing SN 1986G)"
+   }
+  ],
+  "NGC 300": [
+   {
+    "name": "NGC 300 X-1",
+    "kind": "hole",
+    "what": "A black hole and a star about to blow up",
+    "story": "They go round each other in less than two days. The black hole weighs about 17 Suns.",
+    "l": 298.92116,
+    "b": -79.39581,
+    "page": "NGC 300 X-1",
+    "read": "2026-12-27",
+    "quote": "yielding an orbital period of 32.3±0.2 h [...] The black hole has a mass of 17±4 M☉ and the WR star has a mass of 26+7−5 M☉."
+   }
+  ],
+  "IC 10": [
+   {
+    "name": "IC 10 X-1",
+    "kind": "hole",
+    "what": "A heavy black hole with a hot star",
+    "story": "It weighs perhaps 24 to 33 Suns. It feeds on the wind that blows from the star beside it.",
+    "l": 118.98101,
+    "b": -3.35299,
+    "page": "IC 10 X-1",
+    "read": "2026-12-27",
+    "quote": "The mass of the black hole derived from these values is estimated to be between 24 and 33 solar masses. [...] it is the site of a strong stellar wind"
+   }
+  ],
+  "NGC 2770": [
+   {
+    "name": "SN 2008D",
+    "kind": "blast",
+    "what": "The first star seen in the very moment it blew up",
+    "story": "On 9 January 2008 a telescope in space was looking just here. A flash of X-rays lasted about five minutes.",
+    "l": 191.54722,
+    "b": 42.18844,
+    "page": "SN 2008D",
+    "read": "2026-12-27",
+    "quote": "was detected on January 9, 2008 [...] This was the first time that astronomers have ever observed a supernova as it occurred. [...] only lasted about five minutes"
+   },
+   {
+    "name": "SN 2007uy",
+    "kind": "blast",
+    "what": "The star that made people look here",
+    "story": "Yoji Hirose found it on the last day of 2007. While telescopes watched it, a second star blew up in the same galaxy.",
+    "l": 191.57681,
+    "b": 42.20166,
+    "page": "SN 2007uy",
+    "read": "2026-12-27",
+    "quote": "It was discovered by Yoji Hirose on December 31, 2007"
+   }
+  ],
+  "NGC 4993": [
+   {
+    "name": "GW170817",
+    "kind": "blast",
+    "what": "Two dead stars that ran into each other",
+    "story": "In 2017 this crash shook space itself. It was the first one that people both felt and saw: 70 observatories looked.",
+    "l": 308.37933,
+    "b": 39.29594,
+    "page": "GW170817",
+    "read": "2026-12-27",
+    "quote": "GW170817 was a gravitational wave (GW) observed by the LIGO and Virgo detectors on 17 August 2017 [...] The wave was produced by the last moments of the inspiral of a binary pair of neutron stars, ending with their merger. [...] It is the first GW detection to be definitively correlated with any electromagnetic observation. [...] by 70 observatories"
+   }
+  ],
+  "NGC 4526": [
+   {
+    "name": "SN 1994D",
+    "kind": "blast",
+    "what": "A bright spark beside a galaxy",
+    "story": "A small, dead star blew up here in 1994. It had been made of carbon and oxygen.",
+    "l": 290.15054,
+    "b": 70.1404,
+    "page": "SN 1994D",
+    "read": "2026-12-27",
+    "quote": "SN 1994D was a Type Ia supernova event on the outskirts of galaxy NGC 4526, which was discovered on 7 March 1994. [...] It was caused by the explosion of a white dwarf star composed of carbon and oxygen."
+   }
+  ],
+  "Messier 100": [
+   {
+    "name": "SN 1979C",
+    "kind": "blast",
+    "what": "Perhaps the birth of a black hole",
+    "story": "A school teacher found the exploding star in 1979. In 2010 people saw signs that a black hole was left.",
+    "l": 271.24671,
+    "b": 76.88466,
+    "page": "SN 1979C",
+    "read": "2026-12-27",
+    "quote": "The Type II supernova was discovered April 19, 1979 by Gus Johnson, a school teacher and amateur astronomer. [...] On November 15, 2010 NASA announced that evidence of a black hole had been detected as a remnant of the supernova explosion."
+   },
+   {
+    "name": "SN 2006X",
+    "kind": "blast",
+    "what": "A star that helps to measure the universe",
+    "story": "Stars that blow up in this way are all about equally bright. So how bright they look tells how far away they are.",
+    "l": 271.15048,
+    "b": 76.88564,
+    "page": "SN 2006X",
+    "read": "2026-12-27",
+    "quote": "SN 2006X is particularly significant because it is a Type Ia supernova. [...] These supernovae are used for measuring distances, so observations of these supernovae in nearby galaxies are needed for calibration."
+   },
+   {
+    "name": "SN 2020oi",
+    "kind": "blast",
+    "what": "A star that blew up near the middle",
+    "story": "Three days before it was found in January 2020 there was still nothing to be seen.",
+    "l": 271.13402,
+    "b": 76.90006,
+    "page": "SN 2020oi",
+    "read": "2026-12-27",
+    "quote": "It was discovered January 7, 2020 [...] The supernova was not detected on an observation made three days before the discovery, and thus it must have begun during that brief period."
+   }
+  ],
+  "NGC 1058": [
+   {
+    "name": "SN 1961V",
+    "kind": "blast",
+    "what": "A star that blew up, or did it?",
+    "story": "It brightened in 1961 in a strange, slow way. People still argue whether the star is gone.",
+    "l": 146.42535,
+    "b": -20.35662,
+    "page": "SN 1961V",
+    "read": "2026-12-27",
+    "quote": "It was discovered by Paul Wild on 11 July 1961. [...] The profile of its light curve, with a gradual climb to maximum brightness, was unusual when compared to a supernova. [...] If the star survived this would identify SN 1961V as an impostor supernova rather than a true supernova."
+   }
+  ],
+  "NGC 891": [
+   {
+    "name": "SN 1986J",
+    "kind": "blast",
+    "what": "A star that blew up behind the dust",
+    "story": "Nobody saw it happen. A radio telescope found it in 1986, about three years later.",
+    "l": 140.38343,
+    "b": -17.43169,
+    "page": "SN 1986J",
+    "read": "2026-12-27",
+    "quote": "SN 1986J was discovered August 21, 1986 using the Very Large Array radio telescope, about three years after the initial explosion."
+   }
+  ],
+  "NGC 5253": [
+   {
+    "name": "SN 1972E",
+    "kind": "blast",
+    "what": "A star that people watched for nearly 700 days",
+    "story": "It was the second-brightest exploding star of the whole 20th century.",
+    "l": 314.84167,
+    "b": 30.0779,
+    "page": "SN 1972E",
+    "read": "2026-12-27",
+    "quote": "In terms of apparent brightness, it was the second-brightest supernova of any kind (fainter only than SN 1987A) of the 20th century. [...] It was observed for nearly 700 days"
+   },
+   {
+    "name": "SN 1895B",
+    "kind": "blast",
+    "what": "A star that blew up in 1895",
+    "story": "Williamina Fleming found it on an old photograph. Nothing of it has been seen since, but it may show itself about the year 2195.",
+    "l": 314.86668,
+    "b": 30.10938,
+    "page": "SN 1895B",
+    "read": "2026-12-27",
+    "quote": "The supernova was discovered by Williamina Fleming on December 12, 1895 after noticing an unusual spectrum on a photographic plate taken July 18, 1895 [...] After the light faded, the remnant has remained undetected at any wavelength, including X-ray and radio. [...] The remnant is expected to reach peak radio emission around the year 2195, and it may become detectable at that time."
+   }
+  ],
+  "Great Barred Spiral Galaxy": [
+   {
+    "name": "SN 2012fr",
+    "kind": "blast",
+    "what": "A new star in a picture from a robot",
+    "story": "Alain Klotz compared two pictures in 2012. In the newer one stood a star that had not been there a month before.",
+    "l": 237.93336,
+    "b": -54.60007,
+    "page": "SN 2012fr",
+    "read": "2026-12-27",
+    "quote": "SN 2012fr was a supernova discovered by Alain Klotz on October 27, 2012, located in the galaxy NGC 1365. [...] the comparison of the night image of the galaxy with a reference image taken one month before clearly revealed the presence of a new star"
+   }
+  ],
+  "Fireworks Galaxy": [
+   {
+    "name": "SN 2004et",
+    "kind": "blast",
+    "what": "One of the brightest of its kind",
+    "story": "A red giant of about 13.8 Suns blew up here in 2004.",
+    "l": 95.73232,
+    "b": 11.59825,
+    "page": "SN 2004et",
+    "read": "2026-12-27",
+    "quote": "The star that made the supernova was falsely identified to be a yellow supergiant but was then identified to be a red supergiant of 13.8 solar masses. [...] SN 2004et was one of the most luminous Type II-P supernovae ever recorded and characterized. [...] was discovered in 2004"
+   }
+  ],
+  "NGC 1637": [
+   {
+    "name": "SN 1999em",
+    "kind": "blast",
+    "what": "A star that blew up in 1999",
+    "story": "Nine days before, a robot had photographed the same spot, and nothing was there.",
+    "l": 199.5616,
+    "b": -30.02109,
+    "page": "SN 1999em",
+    "read": "2026-12-27",
+    "quote": "It was discovered on October 29, 1999 at a visual magnitude of 13.3. [...] A KAIT image of the same area taken October 20th showed nothing at the position of this supernova."
+   }
+  ],
+  "Messier 74": [
+   {
+    "name": "SN 2003gd",
+    "kind": "blast",
+    "what": "A star that people had seen before it blew up",
+    "story": "Hubble had photographed it about 200 days before. It was a red giant of about 8 Suns.",
+    "l": 138.63789,
+    "b": -45.74772,
+    "page": "SN 2003gd",
+    "read": "2026-12-27",
+    "quote": "about 200 days before using the Hubble Space Telescope [...]  [...] 8 M☉"
+   },
+   {
+    "name": "SN 2013ej",
+    "kind": "blast",
+    "what": "A star that blew up in 2013",
+    "story": "It was one of the brightest of its kind in this galaxy, and it seems to have been a red giant before.",
+    "l": 138.66145,
+    "b": -45.72306,
+    "page": "SN 2013ej",
+    "read": "2026-12-27",
+    "quote": "was discovered by the Lick Observatory Supernova Search on July 25, 2013 [...] Based on various observations it has been theorized that the supernova originated from a red supergiant star that went supernova. [...] SN 2013ej is one of the brightest Type II supernova detected to-date in NGC 628."
+   }
+  ],
+  "NGC 157": [
+   {
+    "name": "SN 2022jli",
+    "kind": "blast",
+    "what": "A star that blinked after it blew up",
+    "story": "Its light rose and fell every 12.5 days. Perhaps a tiny, dead star was left, which took gas from its neighbour.",
+    "l": 110.26873,
+    "b": -70.84733,
+    "page": "SN 2022jli",
+    "read": "2026-12-27",
+    "quote": "The extensive photometric observations reveal periodic undulations or bumps in the declining light curve with a period of 12.5 ± 0.2 days. [...] are interpreted as an interaction of a companion star of the star that exploded with a compact object, probably a neutron star or a black hole"
+   }
+  ],
+  "NGC 3621": [
+   {
+    "name": "SN 2024ggi",
+    "kind": "blast",
+    "what": "A giant that blew up in 2024",
+    "story": "It was about 500 times as wide as the Sun and weighed about 15 Suns.",
+    "l": 281.24447,
+    "b": 26.08476,
+    "page": "SN 2024ggi",
+    "read": "2026-12-27",
+    "quote": "It was discovered using ATLAS (Asteroid Terrestrial-impact Last Alert System) on 11 April 2024 [...] The star that produced this explosion had around 15 solar masses and a radius of around 500 solar radii."
+   }
+  ],
+  "Antennae Galaxies": [
+   {
+    "name": "SN 2007sr",
+    "kind": "blast",
+    "what": "A star that blew up where two galaxies crash",
+    "story": "It could be seen from 7 December 2007, but it took days until somebody noticed.",
+    "l": 286.99444,
+    "b": 42.36015,
+    "page": "SN 2007sr",
+    "read": "2026-12-27",
+    "quote": "It was announced on December 18, 2007, but was visible on images beginning December 7."
+   }
+  ],
+  "Topsy Turvy Galaxy": [
+   {
+    "name": "SN 1978K",
+    "kind": "blast",
+    "what": "A star whose blast is still glowing",
+    "story": "Gas that the star had blown off before is being hit by the blast. That makes it bright in radio waves and X-rays.",
+    "l": 283.47207,
+    "b": -44.65431,
+    "page": "SN 1978K",
+    "read": "2026-12-27",
+    "quote": "SN 1978K is an extremely luminous radio and X-ray source with an optically variable emission-line. [...] It also shows evidence for strong interaction between a dense, pre-existing circumstellar medium."
+   }
+  ],
+  "NGC 4490": [
+   {
+    "name": "SN 2008ax",
+    "kind": "blast",
+    "what": "A star that blew up within six hours",
+    "story": "Six hours before it was found in March 2008 the same spot was still dark.",
+    "l": 137.95193,
+    "b": 74.87995,
+    "page": "SN 2008ax",
+    "read": "2026-12-27",
+    "quote": "discovered on 3 March 2008 [...] The site had been monitored six hours before discovery, thus constraining the time of the explosion breakout."
+   }
+  ],
+  "NGC 4725": [
+   {
+    "name": "SN 1940B",
+    "kind": "blast",
+    "what": "The first of its kind that anybody saw",
+    "story": "It blew up in May 1940. A heavy star had fallen in on itself.",
+    "l": 295.84959,
+    "b": 88.39319,
+    "page": "SN 1940B",
+    "read": "2026-12-27",
+    "quote": "SN 1940B was a supernova discovered on 5 May 1940 in the galaxy NGC 4725 in Coma Berenices. [...] It had a magnitude of 12.8 and became the first observed type II supernova."
+   }
+  ],
+  "NGC 1566": [
+   {
+    "name": "SN 2021aefx",
+    "kind": "blast",
+    "what": "A star that blew up in 2021",
+    "story": "Astronomers had pointed a telescope at it only a day after it was found.",
+    "l": 264.32969,
+    "b": -43.40689,
+    "page": "SN 2021aefx",
+    "read": "2026-12-27",
+    "quote": "SN 2021aefx is a Type Ia supernova discovered in 2021 in the galaxy NGC 1566. [...] SN 2021aefx was observed in multiband by the Precision Observations for Infant Supernovae Explosions (POISE) a day after discovery."
+   }
+  ],
+  "Tiger's Eye Galaxy": [
+   {
+    "name": "SN 1999by",
+    "kind": "blast",
+    "what": "One of the faintest of its kind",
+    "story": "A small, dead star blew up here in 1999. It was the fourth exploding star seen in this galaxy.",
+    "l": 166.91436,
+    "b": 44.11953,
+    "page": "SN 1999by",
+    "read": "2026-12-27",
+    "quote": "SN 1999by was a peculiar Type Ia supernova [...] It was one of the most subluminous supernovae of this type ever observed. [...] It was discovered on CCD images taken April 30, 1999. [...] which had hosted three previous supernova events"
+   }
+  ],
+  "NGC 1559": [
+   {
+    "name": "SN 2005df",
+    "kind": "blast",
+    "what": "A star that a hunter of exploding stars found",
+    "story": "Robert Evans saw it early in the morning of 5 August 2005 in Australia.",
+    "l": 274.49085,
+    "b": -41.20001,
+    "page": "SN 2005df",
+    "read": "2026-12-27",
+    "quote": "The event was discovered in Australia by Robert Evans on the early morning of 5 August 2005"
+   }
+  ]
+ }
+}
