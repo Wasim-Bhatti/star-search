@@ -13,7 +13,7 @@
 //   Then a kind says where in that body the light sits: on its skin, all through it, or along a tube that points at us.
 //   The kinds come from what is written about each cloud, and where nothing is, from the sort of cloud that it is.
 import { DataError } from "../../data";
-import { scaled, skyFrame } from "../camera";
+import { plus, scaled, skyFrame } from "../camera";
 import type { Vec3 } from "../frame";
 import { loadPicture, type GL } from "../gl/kit";
 import { fromSky } from "../worlds";
@@ -21,7 +21,7 @@ import type { Cloud, Guest } from "./clouds";
 
 export const PHOTOS_FILE = "nebulae/photos.json";
 /** The surveys that the pictures come from, and what each asks to be written beside them. */
-export type Photo = { readonly name: string; readonly ra: number; readonly dec: number; /** Half its width in minutes of arc. */ readonly half: number; readonly credit: string; readonly survey: string; readonly licence: string };
+export type Photo = { readonly name: string; readonly ra: number; readonly dec: number; /** Half its width in minutes of arc. */ readonly half: number; readonly credit: string; readonly survey: string; readonly licence: string; /** How far north was turned to the left where it was published, in degrees: the way people know it. */ readonly turn: number };
 /** Where the light sits in the body of the cloud. */
 export type Build = {
   /** Which share of the light fills the body; the rest is on two uneven sheets, one before and one behind. */ readonly fill: number;
@@ -31,6 +31,9 @@ export type Build = {
 };
 const SHELL: Build = { fill: 0.12, thick: 0.13, ragged: 0.35, deep: 1, tube: 0 }, RAGGED: Build = { fill: 0.35, thick: 0.25, ragged: 1.1, deep: 0.85, tube: 0 };
 const THREADS: Build = { fill: 0.45, thick: 0.12, ragged: 0.9, deep: 1, tube: 0 }, TUBE: Build = { fill: 0.6, thick: 0.3, ragged: 0.8, deep: 1, tube: 0.7 };
+/** Two lobes that a star blew out to opposite sides. The blown-up outline makes them round, and a little too deep. */
+const LOBES: Build = { fill: 0.6, thick: 0.25, ragged: 0.6, deep: 0.8, tube: 0 };
+const TWO_LOBED = ["Butterfly Nebula", "Ant Nebula", "Twin Jet Nebula", "Red Spider Nebula", "NGC 2440", "Hubble 5", "Egg Nebula", "Red Rectangle Nebula", "Calabash Nebula", "Westbrook Nebula", "Homunculus Nebula", "Celestial Snow Angel", "L1527", "HH 211", "Engraved Hourglass Nebula", "Crimson Butterfly Nebula"];
 const BUILDS: Readonly<Record<string, Build>> = {
   "Bubble Nebula": SHELL, "Crescent Nebula": SHELL, "Rosette Nebula": { ...RAGGED, tube: 0.45 },
   "Ring Nebula": TUBE, "Helix Nebula": { ...TUBE, tube: 0.55 }, "Southern Ring Nebula": TUBE, "Eskimo Nebula": TUBE, "Crab Nebula": THREADS,
@@ -38,8 +41,11 @@ const BUILDS: Readonly<Record<string, Build>> = {
   "3C 58": THREADS, "Kes 75": THREADS, "W49B": { ...THREADS, fill: 0.7 }, "Vela Supernova Remnant": { ...SHELL, ragged: 0.8 },
   // Abell 39 is the roundest there is. SuWt 2 is a ring and no ball, and of Abell 30 one sees the knots inside.
   "Abell 39": { ...SHELL, fill: 0.05, ragged: 0.03 }, "SuWt 2": { ...SHELL, deep: 0.25 }, "Abell 30": RAGGED,
+  ...Object.fromEntries(TWO_LOBED.map((name) => [name, LOBES])),
+  // A clumpy ball of gas, thrown off by the star in its middle.
+  "M1-67": { ...SHELL, fill: 0.35, thick: 0.2, ragged: 0.8 },
 };
-export const buildOf = (c: Cloud): Build => BUILDS[c.name] ?? (c.kind === "hii" ? RAGGED : SHELL);
+export const buildOf = (c: Cloud): Build => BUILDS[c.name] ?? (c.kind === "hii" || c.kind === "dust" ? RAGGED : SHELL);
 
 export function parsePhotos(json: unknown): ReadonlyMap<string, Photo> {
   const bad = (why: string): never => { throw new DataError(PHOTOS_FILE, "shape", why); };
@@ -52,7 +58,7 @@ export function parsePhotos(json: unknown): ReadonlyMap<string, Photo> {
     if (!Array.isArray(p)) return bad("a photograph");
     const name = text(p[0], 80), of = surveys[text(p[5], 80).split("/")[0]];
     if (!isRecord(of)) return bad(`${name}: which survey`);
-    return [name, { name, ra: real(p[1], 0, 360), dec: real(p[2], -90, 90), half: real(p[3], 0.01, 600), credit: text(p[6], 400), survey: text(of.name, 120), licence: text(of.licence, 60) }] as const;
+    return [name, { name, ra: real(p[1], 0, 360), dec: real(p[2], -90, 90), half: real(p[3], 0.01, 600), credit: text(p[6], 400), survey: text(of.name, 120), licence: text(of.licence, 60), turn: p[7] === undefined ? 0 : real(p[7], -360, 360) }] as const;
   }));
 }
 /** The name of its file, made from a name on our own list. */
@@ -63,6 +69,12 @@ export const photoRadius = (p: Photo, ly: number): number => Math.tan((p.half / 
 export function bodyOf(c: Cloud, p: Photo, north: Vec3): Pick<Guest, "at" | "radiusLy" | "axes"> {
   const way = fromSky(p.ra, p.dec), [near, west, up] = skyFrame(way, north, 0);
   return { at: scaled(way, c.ly), radiusLy: photoRadius(p, c.ly), axes: [west, up, near] };
+}
+
+/** Which way is up in the photograph as it was published. A horse's head stands upright there, and lies on its side with north up. */
+export function upOf(p: Photo, north: Vec3): Vec3 {
+  const [, west, up] = skyFrame(fromSky(p.ra, p.dec), north, 0), t = p.turn * (Math.PI / 180);
+  return plus(scaled(up, Math.cos(t)), scaled(west, Math.sin(t)));
 }
 
 /** Pixels along one side of every photograph, and fields along one side of the map of depths. */

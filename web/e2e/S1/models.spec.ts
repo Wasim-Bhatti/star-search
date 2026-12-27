@@ -162,6 +162,8 @@ test("inside another galaxy a star can be picked, and one flies from star to sta
   const picture = page.locator(".space__picture");
   await picture.focus();
   for (let i = 0; i < 9; i++) await page.keyboard.press("+");
+  // why wait: a tap ends a zoom that is still under way. On GitHub the first click came before the first step in, met a galaxy far behind, and left the view outside.
+  await expect(page.getByText("In the Andromeda Galaxy.")).toBeVisible({ timeout: 20_000 });
   const flyThere = page.getByRole("button", { name: "Fly there" });
   const title = page.locator(".space__card h2");
   let last = page.url();

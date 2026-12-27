@@ -17,8 +17,9 @@ Approach and trade-offs:
     surveys that have the whole sky as one picture.
 
     Stars are covered with the light round them: Gaia says where they stand. Where they are too
-    many or not in Gaia, colour tells them from gas (``red_only``, ``greener``), and seven
-    spots are covered by hand. That is our repair and no measurement, and the page has to say so.
+    many or not in Gaia, colour tells them from gas (``red_only``, ``greener``), and some
+    forty spots are covered by hand. That is our repair and no measurement, and the page has to
+    say so.
 
     Every picture comes out square, north up, in the screen's own curve, black at its edge, so that
     the cloud ends inside it. Where the edge of a cloud lies is a judgement for those that hang
@@ -171,6 +172,8 @@ class Photo(NamedTuple):
     bluer: float = 0.86  #: what a star is there: more blue than this share of the red
     gone: tuple[tuple[float, float, float], ...] = ()
     #: stars that none of the rules finds, covered by hand: right, down and radius, as shares of N
+    core: float = 0.0  #: what lies this close to the middle, minutes of arc, is no star
+    behind: bool = False  #: dust hides every star that Gaia knows there, so none is asked for
 
 
 PHOTOS = {
@@ -229,6 +232,92 @@ PHOTOS = {
         gone=((0.452, 0.39, 0.05), (0.187, 0.338, 0.02), (0.262, 0.63, 0.02), (0.21, 0.70, 0.02)),
     ),
     "NGC 3603": Photo("eso", "eso1425a", 9, 8.5, -3, size="publicationjpg", ends=True, red=60),
+    "Butterfly Nebula": Photo("hubble", "heic0910h", 1.15),
+    "Ant Nebula": Photo("hubble", "heic0101a", 0.8, core=0.3),
+    "Twin Jet Nebula": Photo("hubble", "heic1518a", 0.5),
+    "Red Spider Nebula": Photo("hubble", "heic0109a", 0.8, core=0.15),
+    "NGC 2440": Photo("hubble", "heic0703a", 0.62),
+    "Little Ghost Nebula": Photo("hubble", "opo0225a", 0.42),
+    "Hubble 5": Photo("hubble", "opo9738f", 0.5),
+    "Egg Nebula": Photo("hubble", "heic2604a", 0.6),
+    "Red Rectangle Nebula": Photo("hubble", "potw1007a", 0.26),
+    "Calabash Nebula": Photo(
+        "hubble",
+        "potw1705a",
+        0.65,
+        core=0.5,
+        gone=(
+            (0.184, 0.413, 0.03),
+            (0.368, 0.668, 0.025),
+            (0.632, 0.53, 0.02),
+            (0.503, 0.297, 0.012),
+        ),
+    ),
+    "Westbrook Nebula": Photo("hubble", "potw1110a", 0.17),
+    "Homunculus Nebula": Photo("hubble", "heic1912a", 0.3),
+    "M1-67": Photo(
+        "webb",
+        "weic2307a",
+        1.15,
+        gone=((0.389, 0.687, 0.035), (0.366, 0.816, 0.025), (0.374, 0.608, 0.02)),
+    ),
+    "Pillars of Creation": Photo(
+        "hubble", "heic1501a", 1.5, ends=True, gone=((0.508, 0.255, 0.04),)
+    ),
+    "Cosmic Cliffs": Photo(
+        "webb",
+        "weic2205a",
+        3.4,
+        ends=True,
+        gone=(
+            (0.255, 0.15, 0.03),
+            (0.337, 0.637, 0.035),
+            (0.297, 0.695, 0.025),
+            (0.766, 0.758, 0.02),
+            (0.27, 0.24, 0.012),
+        ),
+    ),
+    "Westerlund 2": Photo("hubble", "heic1509a", 3.8, ends=True),
+    "Celestial Snow Angel": Photo(
+        "hubble", "heic1118a", 1.6, gone=((0.745, 0.403, 0.035), (0.526, 0.08, 0.025))
+    ),
+    "Horsehead Nebula": Photo("eso", "eso0202a", 3.6, ends=True),
+    "Iris Nebula": Photo("hubble", "heic0915b", 11, ends=True),
+    "Messier 78": Photo(
+        "eso",
+        "eso1105a",
+        15,
+        ends=True,
+        gone=((0.805, 0.58, 0.025), (0.49, 0.28, 0.015), (0.2, 0.724, 0.02)),
+    ),
+    "NGC 1999": Photo("hubble", "potw2243a", 1.3, ends=True),
+    "Rho Ophiuchi Cloud": Photo(
+        "webb", "weic2316a", 3.4, ends=True, gone=((0.74, 0.19, 0.04), (0.716, 0.75, 0.04))
+    ),
+    "NGC 1333": Photo(
+        "webb",
+        "potm2408b",
+        2.6,
+        0.0,
+        -0.2,
+        ends=True,
+        gone=(
+            (0.887, 0.376, 0.03),
+            (0.666, 0.626, 0.05),
+            (0.776, 0.708, 0.05),
+            (0.605, 0.732, 0.02),
+            (0.9, 0.68, 0.02),
+            (0.632, 0.39, 0.02),
+            (0.68, 0.79, 0.015),
+            (0.513, 0.205, 0.015),
+        ),
+    ),
+    "Hubble's Variable Nebula": Photo("hubble", "opo9935c", 1.3),
+    "Serpens Nebula": Photo("webb", "weic2415a", 3.4, ends=True),
+    "L1527": Photo("webb", "weic2219a", 1.2, behind=True),
+    "HH 211": Photo(
+        "webb", "weic2322a", 1.0, floor=0.25, gone=((0.753, 0.666, 0.05), (0.442, 0.1, 0.04))
+    ),
 }
 
 
@@ -395,7 +484,9 @@ def read_page(text: str) -> Page:
     return Page(
         15 * (h + m / 60 + s / 3600), down * (float(d) + float(dm) / 60 + float(ds) / 3600),
         float(re.match(r"[\d.]+", said("Field of view"))[0]),
-        float(degrees) * (1 if side == "left" else -1), re.sub(r"^Credit:?\s*", "", words),
+        float(degrees) * (1 if side == "left" else -1),
+        # One page goes on with the names of everybody who planned the pictures.
+        re.sub(r"^Credit:?\s*", "", words).split(" The original observations")[0],
     )  # fmt: skip
 
 
@@ -713,9 +804,11 @@ def main(argv: list[str] | None = None) -> int:
         image = source.image(f"{shot.id}.jpg", f"{files}{shot.size}/{shot.id}.jpg")
         frame = turned(np.full((*image.shape[:2], 3), 255, np.uint8), page, ra, dec, shot.half)
         image = turned(image, page, ra, dec, shot.half)
-        image = uncrowded(
-            shot.id, image, ra, dec, shot.half, 0.6 if shot.place in ("hubble", "webb") else 1.2
-        )
+        if not shot.behind:
+            sharp = 0.6 if shot.place in ("hubble", "webb") else 1.2
+            bare = uncrowded(shot.id, image, ra, dec, shot.half, sharp)
+            near = np.clip((shot.core / shot.half - away()) / 0.04, 0, 1)[..., None]
+            image = (image * near + bare * (1 - near)).round().astype(np.uint8)
         if shot.red:
             image = red_only(image, shot.red, shot.bluer)
         if shot.gone:
@@ -725,17 +818,17 @@ def main(argv: list[str] | None = None) -> int:
             red, green, blue = np.moveaxis(light, 2, 0)
             light = np.dstack([np.clip(red - 0.6 * green, 0, None) + 0.15 * green, 0.8 * green,
                                np.maximum(blue, 0.95 * green)])  # fmt: skip
-        return ra, dec, light, peak, f"{shot.place}/{shot.id}", page.credit
+        return ra, dec, light, peak, f"{shot.place}/{shot.id}", page.credit, page.turn
 
     ways = {Shot: from_gas, Photo: from_photo, Rays: from_rays, Sky: from_sky}
 
     def make(one: tuple[int, dict, Shot | Photo]) -> list:
         _, c, shot = one
         name = "".join(ch if ch.isalnum() else "_" for ch in c["name"].lower())
-        ra, dec, light, peak, origin, credit = ways[type(shot)](name, c, shot)
+        ra, dec, light, peak, origin, credit, *turn = ways[type(shot)](name, c, shot)
         save(into / f"{name}.webp", to_screen(light)[..., ::-1], 88)
         return [c["name"], round(float(ra) % 360, 5), round(float(dec), 5), shot.half,
-                round(peak, 1), origin, credit]  # fmt: skip
+                round(peak, 1), origin, credit, *(round(t, 1) for t in turn)]  # fmt: skip
 
     with ThreadPoolExecutor(3) as pool:
         made = list(pool.map(make, todo))
@@ -745,7 +838,8 @@ def main(argv: list[str] | None = None) -> int:
         "format": "star-search-nebula-photos", "version": 1, "surveys": SURVEYS,
         "columns": ["name", "right ascension of the middle, degrees", "declination, degrees",
                     "half the width, minutes of arc", "brightest spot over the usual brightness",
-                    "survey, and the picture's id", "credit"],
+                    "survey, and the picture's id", "credit",
+                    "how far north was turned to the left as it was published, degrees"],
         "photos": made,
     }  # fmt: skip
     text = json.dumps(legend, ensure_ascii=False, separators=(",", ":")).replace("],[", "],\n[")

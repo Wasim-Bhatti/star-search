@@ -66,4 +66,4 @@ The margins in `distance.py` and `widths.py` come from the second command. If it
 
 - Benchmarks are mostly bright, well-studied stars. The faint red dwarfs that fill the map are tested only for their distances.
 - Beyond 33 light years nobody has an exhaustive list, so stars Gaia failed on between 33 and 100 light years may still be missing. CNS5 helps out to 82.
-- No one outside the project has reviewed any of it. Wasim is an astronomer and can judge the science, but he is also its author; an outside review needs somebody else.
+- No one outside the project has reviewed any of it. Wasim is an astronomer and can judge the science, but is also its author; an outside review needs somebody else.

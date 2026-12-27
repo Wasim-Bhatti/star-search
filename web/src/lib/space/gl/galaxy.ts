@@ -14,7 +14,7 @@
 //   The arms are logarithmic spirals: they cross every circle at the same angle, as most real ones
 //   nearly do. Clumps are looked up in coordinates that wind with the arms, so they are drawn out
 //   along them, as turning draws out real gas.
-//   Eight famous galaxies keep their own photograph for everything as big as its pixels, and take
+//   Galaxies that look wide in our sky keep their own photograph for everything as big as its pixels, and take
 //   from the model only what is finer. So the large shapes there are real.
 //   Single stars are points. Far off, they are a fair sample of the disc. Close in, space is cut
 //   into cubes round the eye, in several sizes at once, with at most one star in each: few big cubes for the
