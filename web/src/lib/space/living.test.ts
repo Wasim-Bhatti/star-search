@@ -5,11 +5,14 @@
 // Approach and trade-offs: the way from light to dark sides is checked by going forwards. We take the
 // answer, look at that half of the star that faces us at each moment, add up its light by brute force,
 // and must get the curve back.
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { dot, scaled, unit } from "./camera";
 import type { Vec3 } from "./frame";
-import { breath, coolerOf, darkness, glowOf, knownCouple, KNOWN_PAIRS, lifeOfOne, mannerOf, orbitBasis, pairKindOf, patches, repeatOf } from "./living";
+import { breath, coolerOf, darkness, FAR_PAIRS, farLife, glowOf, knownCouple, KNOWN_PAIRS, lifeOfOne, mannerOf, orbitBasis, pairKindOf, patches, repeatOf } from "./living";
 import { foldOf } from "./models/pair";
+import { LY_PER_AU } from "./planets";
+import { SUN_RADIUS_LY } from "./worlds";
 
 describe("why a star changes", () => {
   it("follows the catalogue's type, and makes nothing up for the others", () => {
@@ -113,5 +116,26 @@ describe("pairs that others have measured", () => {
     expect(dot(across, home)).toBeCloseTo(0, 9);
     expect(dot(towards, home)).toBeGreaterThan(0.9);
     expect(dot(across, pole)).toBeCloseTo(0, 9);
+  });
+});
+
+describe("the pairs in other galaxies", () => {
+  const { stars } = JSON.parse(readFileSync("public/data/space/far-stars/named.json", "utf8")) as { stars: { gaia: string | null; name: string }[] };
+  it.each(Object.entries(FAR_PAIRS))("%s is a star with a story, and its numbers obey Kepler's third law", (gaia, k) => {
+    expect(stars.filter((s) => s.gaia === gaia)).toHaveLength(1);
+    // Weights, time and distance come from different columns of a paper, so a wrong digit in any of them shows here.
+    const au = Math.cbrt((k.suns[0] + k.suns[1]) * (k.days / 365.25) ** 2);
+    expect((k.apart * SUN_RADIUS_LY) / LY_PER_AU / au).toBeCloseTo(1, 1);
+    expect(k.wide[0] + k.wide[1]).toBeLessThan(k.apart);
+  });
+  it("shows two stars, and the one behind loses its glare", () => {
+    const life = farLife("4690516883290136832", [0, 0, 1e5])!; // HD 5980, seen nearly along its orbit
+    const [from, far] = [[0, 0, 1] as const, life.radiusLy! * 4];
+    const side = life.both!([from[0] * far, from[1] * far, from[2] * far], 0.25);
+    expect(side.map((x) => x.open)).toEqual([1, 1]);
+    const dip = life.both!([0, 0, far], 0);
+    expect(dip[1].open).toBeLessThan(0.7);
+    expect(farLife("1", [1, 0, 0])).toBeNull();
+    expect(farLife(null, [1, 0, 0])).toBeNull();
   });
 });

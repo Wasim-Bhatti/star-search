@@ -8,7 +8,7 @@
 //   checked by looking from home again: the angles must come out as they went in.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { cross, dot, scaled, unit } from "../camera";
+import { cross, dot, lookOf, plus, scaled, unit } from "../camera";
 import { length, minus, type Vec3 } from "../frame";
 import { fromSky } from "../worlds";
 import { parseQuasars } from "../quasarstories";
@@ -88,5 +88,25 @@ describe("the list", () => {
   it("has the Twin Quasar's pictures 6.17 seconds of arc apart, as measured", () => {
     const [a, b] = KNOWN["Twin Quasar"].seen!.pictures;
     expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeCloseTo(6.17, 1);
+  });
+});
+
+describe("where one stops at a long jet", () => {
+  const fits = (ly: number) => ly / Math.tan(0.4); // half the height of the picture is 0.4 radians
+  it.each(["3C 273", "3C 279", "PKS 0637-752"])("%s: the jet that comes near lies whole in the right half", (name) => {
+    const m = { at: [3e9, -4e9, 1e9], radiusLy: 50_000 } as unknown as GalaxyModel;
+    const pose = art.stand(name, m, NORTH, fits)!;
+    const { eye, ahead, right, up } = lookOf(pose);
+    for (const [share, side] of [[1, 1], [-1, -1]]) {
+      const tip = minus(plus(m.at, scaled(art.way(name, m.at, NORTH)!, share * art.reach(name))), eye);
+      const [x, y] = [right, up].map((d) => dot(tip, d) / dot(tip, ahead) / Math.tan(0.4));
+      expect(Math.sign(x)).toBe(side);
+      expect(Math.abs(x)).toBeLessThan(1); // so it fits a square window too
+      expect(Math.abs(y)).toBeLessThan(0.4); // clear of the buttons below
+    }
+  });
+  it("is nothing special where the jet is shorter than the galaxy", () => {
+    expect(art.stand("Messier 87", { at: [3e7, 0, 0], radiusLy: 50_000 } as unknown as GalaxyModel, NORTH, fits)).toBeNull();
+    expect(art.stand("TON 618", { at: [3e9, 0, 0], radiusLy: 50_000 } as unknown as GalaxyModel, NORTH, fits)).toBeNull();
   });
 });

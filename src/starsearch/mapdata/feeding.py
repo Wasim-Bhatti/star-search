@@ -41,6 +41,7 @@ from astropy.coordinates import SkyCoord
 from starsearch.data import vizier
 from starsearch.mapdata.build import keeper
 from starsearch.mapdata.deep import LY_PER_PC
+from starsearch.mapdata.farnames import NAMED
 from starsearch.mapdata.measured import orbit_axes
 from starsearch.mapdata.nebulae import temperatures
 from starsearch.mapdata.spectral_type import teff_estimate
@@ -61,6 +62,11 @@ SOURCES = {
     "avakyan": "Avakyan et al. 2023, A&A 675, A199",
     "fortin": "Fortin et al. 2023, A&A 671, A149",
     "liu": "Liu et al. 2005, A&A 442, 1135",
+    "ramachandran": "Ramachandran et al. 2022, A&A 667, A77",
+    "orosz07": "Orosz et al. 2007, Nature 449, 872",
+    "gaia4": "Gaia DR4 303377286991610752, the star beside it",
+    # why not the 840 kpc of its paper: on our map it would then hang outside its own galaxy.
+    "m33": "The distance of its galaxy on our map",
 }
 #: The Sun's pull (G times its weight), m3/s2, and its radius in units of the Earth's distance.
 SUN_PULL = 1.32712440018e20
@@ -91,6 +97,9 @@ _MILLER = dict.fromkeys(("suns", "star", "ly", "tilt", "kelvin", "wide"), "mille
     "place": "fortin"
 }
 _LMC1 = {"kelvin": "orosz09", "wide": "orosz09", "place": "liu"}
+_M33 = dict.fromkeys(("suns", "star", "tilt", "kelvin", "wide"), "ramachandran") | {
+    "days": "orosz07", "ly": "m33", "place": "gaia4"
+}  # fmt: skip
 _LMC3 = {"kelvin": "orosz14", "wide": "orosz14", "place": "liu"}
 #: Famous first; the order is fixed, since links may count on it. New ones go at the end.
 HOLES = [
@@ -136,6 +145,10 @@ HOLES = [
          (10.48, 8.34, 15.13), (50.0, 1.0), 33_200.0, 17.0, _LMC1),
     Hole("LMC X-3", "", "1H 0538-641", 1.7048089, 241.1, (68.52, 69.96), (0.428, 0.611),
          (6.93, 6.07, 8.10), (50.0, 1.0), 15_500.0, 4.25, _LMC3),
+    # why not the 70 and 15.65 Suns that one still reads: those are of 2007, and the light in the
+    # ultraviolet has since shown a smaller star.
+    Hole("M33 X-7", "", "M33 X-7", 3.453014, 108.9, (64.5, 65.5), (3.333, 3.333),
+         (11.4, 9.7, 14.7), (853.0, 40.0), 31_000.0, 20.5, _M33),
 ]  # fmt: skip
 
 
@@ -220,6 +233,9 @@ def main(argv: list[str] | None = None) -> int:
         if r["Name"] in names:
             sky = SkyCoord(r["RAJ2000"], r["DEJ2000"], unit=(u.hourangle, u.deg))
             places[r["Name"]] = (sky, float(r["Porb"]))
+    far = next(s for s in NAMED if s.name == "M33 X-7")  # in none of the three lists
+    sky = SkyCoord(far.place, unit=(u.hourangle, u.deg))
+    places[far.name] = (sky, next(h.days for h in HOLES if h.name == far.name))
     types = temperatures(table("star_types", "J/ApJS/208/9/table5", "SpT,Teff"))
     rows = []
     for h in HOLES:

@@ -66,7 +66,7 @@ const direction = (x: unknown): Vec3 => {
 
 function besideStar(x: unknown): Sleeper {
   const r = record(x);
-  const ly = real(r.ly, 1, 1e6);
+  const ly = real(r.ly, 1, 1e7);
   const [a, b] = list(r.axes, 2);
   const [low, high] = list(r.between, 2);
   const [kelvin, radiusSuns] = [real(r.kelvin, 1000, 200_000), real(r.wide, 1e-3, 2000)];

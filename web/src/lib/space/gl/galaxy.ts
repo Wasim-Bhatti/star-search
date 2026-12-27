@@ -24,6 +24,7 @@
 import type { Vec3 } from "../frame";
 import { ALONG, CLOSEST_AT, CUBE_GAIN, SAMPLE, sampleShare, saltOf, sizesAt, type Cube } from "../models/invented";
 import type { GalaxyRecipe } from "../models/recipe";
+import { Glare } from "./glare";
 import { bind, NOISE, Program, SCREEN_VERTEX, type GL } from "./kit";
 
 /** Where the arms run; used by the gas and by the stars alike, or they would come apart. */
@@ -258,29 +259,6 @@ const DOT = `
 in vec4 vColour; out vec4 o;
 void main() { vec2 p = gl_PointCoord * 2.0 - 1.0; float r2 = dot(p, p); if (r2 > 1.0) discard; o = vec4(vColour.rgb * exp(-4.5 * r2) * 1.5, 1.0); }`;
 
-/** How wide the glare of a quasar is drawn, in pixels of the page, where its light is 9. A brighter one blinds farther out, as the root of its light. */
-const GLARE = 420;
-const HEART = `
-uniform vec3 uFrom, uRight, uUp, uAhead; uniform vec2 uFocal, uShift, uSize; uniform float uPixel, uLight; out vec2 vAt; out float vWide;
-void main() {
-  vec3 s = vec3(dot(-uFrom, uRight), dot(-uFrom, uUp), dot(-uFrom, uAhead));
-  // Two triangles and not a point: some cards draw no point over 511 pixels, and none whose middle has left the picture.
-  vec2 corner = vec2(gl_VertexID % 2, gl_VertexID / 2) * 2.0 - 1.0;
-  vWide = ${GLARE / 2}.0 * sqrt(max(uLight / 9.0, 1.0));
-  vAt = corner;
-  gl_Position = s.z > 0.0 ? vec4(s.xy * uFocal + uShift * s.z + corner * vWide * uPixel * 2.0 / uSize * s.z, 0.0, s.z) : vec4(2.0, 2.0, 2.0, 1.0);
-}`;
-const GLOW = `
-in vec2 vAt; in float vWide; uniform float uLight; uniform vec3 uTint; out vec4 o;
-void main() {
-  float r = length(vAt);
-  if (r > 1.0) discard;
-  float at = r * vWide; // pixels from the middle
-  // A point, and round it the glare that every eye and lens adds, which falls with the square of the distance.
-  float point = exp(-at * at / 5.0) * 2.5, glare = 0.9 / (1.0 + at * at / 60.0);
-  o = vec4((point + glare) * uLight * (1.0 - smoothstep(0.2, 1.0, r)) * mix(uTint, mix(uTint, vec3(1.0), 0.78), exp(-at / 6.0)), 1.0);
-}`;
-
 /** A photograph on the card, and the part of it that shows one galaxy: its corner and its width and height, from 0 to 1. */
 export type Own = { readonly picture: WebGLTexture; readonly part: readonly [number, number, number, number]; readonly pixels: number };
 /** A galaxy as the eye sees it: everything in the galaxy's own axes and in radii of its disc. */
@@ -312,7 +290,7 @@ export class Galaxies {
   private readonly gl: GL;
   private readonly light: Program;
   private readonly stars: Program;
-  private readonly heart: Program;
+  private readonly glare: Glare;
   private readonly noise: WebGLTexture;
   private readonly none: WebGLVertexArrayObject;
 
@@ -321,7 +299,7 @@ export class Galaxies {
     this.noise = noise;
     this.light = new Program(gl, SCREEN_VERTEX, LIGHT);
     this.stars = new Program(gl, STARS, DOT);
-    this.heart = new Program(gl, HEART, GLOW);
+    this.glare = new Glare(gl);
     this.none = gl.createVertexArray();
   }
 
@@ -346,11 +324,7 @@ export class Galaxies {
 
   /** The heart of a quasar: light from a place no wider than our solar system, so a point with glare from everywhere. */
   drawHeart(g: GalaxyShot): void {
-    if (g.heart <= 0) return;
-    this.gl.bindVertexArray(this.none);
-    this.heart.use({ uFrom: g.from, uRight: g.right, uUp: g.up, uAhead: g.ahead, uFocal: g.focal, uShift: g.shift, uPixel: g.pixel, uLight: g.heart, uTint: g.tint, uSize: [this.gl.drawingBufferWidth, this.gl.drawingBufferHeight] });
-    this.gl.drawArrays(this.gl.TRIANGLE_STRIP, 0, 4);
-    this.gl.bindVertexArray(null);
+    this.glare.draw({ look: { eye: g.from, right: g.right, up: g.up, ahead: g.ahead }, focal: g.focal, shift: g.shift, pixel: g.pixel }, [-g.from[0], -g.from[1], -g.from[2]], g.heart, g.tint);
   }
 
   /** The stars one by one: a sample of the whole from afar, and cubes of them round the eye (models/invented.ts has the same stars for the pointer). */

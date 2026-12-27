@@ -379,7 +379,8 @@
    "what": "Two stars that touch",
    "story": "Two hot giants so close that they share about a third of their gas. They go round each other in little more than a day.",
    "source": [
-    "https://www.eso.org/public/news/eso1540/"
+    "https://www.eso.org/public/news/eso1540/",
+    "https://arxiv.org/abs/1509.08940"
    ]
   },
   {
@@ -479,8 +480,8 @@
    "ly": 193216,
    "g": 11.45,
    "true": -7.37,
-   "kelvin": 15266,
-   "kelvin_from_spectrum": false,
+   "kelvin": 60000,
+   "kelvin_from_spectrum": true,
    "flags": 32,
    "cube": [
     "r",
@@ -491,7 +492,8 @@
    "what": "Giant stars that eclipse each other",
    "story": "Two giant stars circle each other in 19 days, and there may be a third. In 1994 one of them had a great outburst.",
    "source": [
-    "https://arxiv.org/abs/astro-ph/0208289"
+    "https://arxiv.org/abs/astro-ph/0208289",
+    "https://arxiv.org/abs/1408.0556"
    ]
   },
   {

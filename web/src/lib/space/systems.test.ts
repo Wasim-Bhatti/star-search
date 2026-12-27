@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { length } from "./frame";
 import { LY_PER_AU } from "./planets";
+import { dazzle } from "./starlook";
 import { widthOf } from "./worlds";
 import { hostNumbers, openingOrbit, orbitOf, parseHosts, systemOfHost, warmthOf } from "./systems";
 
@@ -58,6 +59,27 @@ it("gives a planet that was only weighed the usual width for its weight", () => 
   expect(wide(3000)).toBeLessThan(15); // the heaviest are no wider
   expect(wide(null)).toBe(2);
   expect(wide(318, 5)).toBe(5);
+});
+
+describe("how a star blinds the eye", () => {
+  const sun = { kelvin: 5772, radiusSuns: 1, lightSuns: 1 };
+  const proxima = { kelvin: 2900, radiusSuns: 0.154, lightSuns: 0.00155 };
+  it("follows the light that arrives, so four times as bright at half the distance", () => {
+    expect(dazzle(sun, 5).light / dazzle(sun, 10).light).toBeCloseTo(4 ** 0.42, 2);
+    expect(dazzle(proxima, 1).light).toBeLessThan(dazzle(sun, 1).light / 10);
+    // Seen from among its own planets a small star is still a sun: 250 times the full Moon and more.
+    expect(dazzle(proxima, 0.1).light).toBeGreaterThan(1);
+  });
+  it("closes the eye step by step, and never past what we chose", () => {
+    let last = 0;
+    for (let au = 1e5; au > 0.001; au /= 1.2) {
+      const { dim } = dazzle(sun, au);
+      expect(dim).toBeGreaterThanOrEqual(last);
+      expect(dim - last).toBeLessThan(0.1);
+      last = dim;
+    }
+    expect([dazzle(sun, 1e5).dim, last]).toEqual([0, 3]);
+  });
 });
 
 describe("the list the site ships", async () => {

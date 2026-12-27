@@ -17,11 +17,21 @@ export type StarNumbers = { readonly kelvin: number; readonly radiusSuns: number
 /** True brightness in Suns, in the yellow-green light that magnitudes here are measured in. */
 export const sunsOf = (M: number): number => 10 ** (-0.4 * (M - 4.83));
 /** All the light of a star in Suns, from its absolute magnitude: hot and cool stars give much of theirs where eyes see nothing. A fit to the usual correction, within about a fifth from 3,300 to 30,000 kelvin (Reed 1998, JRASC 92, 36). */
-export const allLight = (mag: number, kelvin: number): number => {
+export const allLight = (mag: number, kelvin: number): number => 10 ** (-0.4 * (mag + unseen(kelvin) - 4.74));
+const unseen = (kelvin: number): number => {
   const x = Math.log10(Math.max(3300, Math.min(50_000, kelvin))) - 4;
-  const unseen = -8.499 * x ** 4 + 13.421 * x ** 3 - 8.131 * x ** 2 - 3.901 * x - 0.438;
-  return 10 ** (-0.4 * (mag + unseen - 4.74));
+  return -8.499 * x ** 4 + 13.421 * x ** 3 - 8.131 * x ** 2 - 3.901 * x - 0.438;
 };
+/**
+ * What a star does to an eye that is `au` times as far from it as the Earth is from the Sun: how strong its glare looks (`light`,
+ * for gl/glare.ts), and by how many magnitudes the eye closes, so that faint stars sink into the dark. Both follow the visible light
+ * that arrives, the glare by the law of all our stars (USUAL in gl/points.ts). How strong they are in all is ours: a screen is no sun.
+ */
+export function dazzle(s: StarNumbers, au: number): { readonly light: number; readonly dim: number } {
+  const visible = sunsOf(4.74 - 2.5 * Math.log10(s.lightSuns) - unseen(s.kelvin)) / au ** 2; // 1 for the Sun seen from the Earth
+  // The full Moon gives a 400,000th of the Sun's light, and already hides most stars.
+  return { light: Math.min(11, 8 * visible ** 0.42), dim: 3 * between(Math.log10(visible), -6.5, 0) };
+}
 export type StarKind = "pulsar" | "white dwarf" | "red dwarf" | "orange dwarf" | "Sun-like star" | "white star" | "blue star" | "subgiant" | "giant" | "supergiant";
 
 /** Mass in Suns, estimated from light: L grows as about M to the 3.5 for hydrogen-burning stars. */

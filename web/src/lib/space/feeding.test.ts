@@ -21,13 +21,13 @@ const all = parseFeeding(JSON.parse(text));
 type Loose = ReturnType<typeof JSON.parse>;
 
 describe("the shipped file", () => {
-  it("holds 20 black holes, Cygnus X-1 first, each where its distance says", () => {
-    expect(all).toHaveLength(20);
+  it("holds 21 black holes, Cygnus X-1 first, each where its distance says", () => {
+    expect(all).toHaveLength(21);
     expect(all[0].name).toBe("Cygnus X-1");
     for (const s of all) expect(length(s.at) / s.ly).toBeCloseTo(1, 6);
   });
-  it("gives a wind to the two heavy hot stars, and a stream to the rest", () => {
-    expect(all.filter((s) => s.feeds!.wind).map((s) => s.name)).toEqual(["Cygnus X-1", "LMC X-1"]);
+  it("gives a wind to the three heavy hot stars, and a stream to the rest", () => {
+    expect(all.filter((s) => s.feeds!.wind).map((s) => s.name)).toEqual(["Cygnus X-1", "LMC X-1", "M33 X-7"]);
   });
   it.each<[string, (x: Loose) => void]>([
     ["another version", (x) => (x.version = 2)],

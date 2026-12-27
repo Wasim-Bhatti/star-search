@@ -14,7 +14,7 @@
 //   How a galaxy in front bends the light holds for the Earth alone: from another place the pictures
 //   would stand elsewhere. So they are shown as what they are, a view through a telescope at home, in
 //   a round window beside the quasar, and it goes when the eye leaves the line from home.
-import { cross, dot, plus, scaled, unit } from "../camera";
+import { anglesFor, basisFor, cross, dot, plus, scaled, unit, type Pose } from "../camera";
 import { length, minus, type Vec3 } from "../frame";
 import { Program, type GL } from "../gl/kit";
 import type { PointView } from "../gl/points";
@@ -176,6 +176,19 @@ export class QuasarArt {
   reach(name: string): number {
     const jet = this.known(name)?.jet;
     return jet === undefined ? 0 : jet.seen / Math.sin(jet.theta * RAD);
+  }
+
+  /**
+   * Where to stop at one whose jet is longer than its galaxy is wide, else null. `fits` says how far off something so long fills the picture.
+   * From its side, whole, and to the right, where no card covers it: from home it points almost at us.
+   */
+  stand(name: string, m: GalaxyModel, north: Vec3, fits: (ly: number) => number): Pose | null {
+    const long = this.reach(name), way = this.way(name, m.at, north);
+    if (way === null || long <= m.radiusLy) return null;
+    const aside = unit(cross(way, unit(m.at)));
+    const basis = basisFor(plus(cross(aside, way), scaled(way, 0.25)));
+    // why half its length more: its tip comes that much nearer to the eye.
+    return { focus: m.at, dist: 0.5 * long + fits(0.87 * long), ...anglesFor(plus(scaled(way, 0.5), scaled(aside, 0.87)), basis), basis };
   }
 
   /** How bright its middle is for this eye, beside what we see from home. `eye` is seen from it. */
