@@ -9,6 +9,9 @@ import { sayWhatWasThere } from "../evidence";
 
 test.use({ contextOptions: { reducedMotion: "reduce" }, launchOptions: { executablePath: process.env.CHROMIUM_PATH, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
 
+// GitHub draws in software, where one page can take half a minute to settle, also while the page of the test before is being closed. Tests that need still longer say so.
+test.describe.configure({ timeout: 120_000 });
+
 const HOME = "#scene-neighbours";
 /** Opens the lower half of the card, where the finer points are. */
 const more = (page: Page) => page.getByRole("button", { name: "More about it" }).click();

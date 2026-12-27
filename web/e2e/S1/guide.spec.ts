@@ -8,6 +8,9 @@ import { expect, test, type Page } from "@playwright/test";
 
 test.use({ timezoneId: "Asia/Karachi", permissions: ["clipboard-read", "clipboard-write"], contextOptions: { reducedMotion: "reduce" }, launchOptions: { executablePath: process.env.CHROMIUM_PATH, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
 
+// GitHub draws in software, where one page can take half a minute to settle, also while the page of the test before is being closed. Tests that need still longer say so.
+test.describe.configure({ timeout: 120_000 });
+
 async function open(page: Page, code: string, title: string): Promise<string[]> {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));

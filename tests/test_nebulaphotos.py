@@ -118,9 +118,10 @@ def test_the_list_fits_the_nebulae_and_the_files():
     legend = json.loads((DATA / "nebulae/photos.json").read_text("utf-8"))
     names = {c["name"] for c in json.loads((DATA / "nebulae.json").read_text("utf-8"))["list"]}
     assert len(legend["photos"]) >= 69
-    for name, ra, dec, half, peak, origin, credit in legend["photos"]:
+    for name, ra, dec, half, peak, origin, credit, *turn in legend["photos"]:
         assert name in names
         assert 0 <= ra < 360 and -90 <= dec <= 90 and half > 0 and peak >= 1
         assert origin.split("/")[0] in legend["surveys"] and credit
+        assert all(abs(t) <= 180 for t in turn)
         file = "".join(ch if ch.isalnum() else "_" for ch in name.lower()) + ".webp"
         assert (DATA / "nebulae" / file).exists(), file
