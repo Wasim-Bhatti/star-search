@@ -257,6 +257,7 @@ nothing else changed.
 | 185 | `web/src/lib/space/millions.ts` and `millions.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | Why a card can add up millions of stars faster than it can draw them as points, and how one times a card that works later than the page |
 | 186 | `web/src/lib/space/models/otherworlds.ts`, `otherworlds.test.ts` and `web/src/lib/space/gl/otherworlds.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [planet-faces.md](../data/sources/planet-faces.md) | | How heat alone says which clouds a planet can have, why some have an endless day, and how to test a drawing nobody can compare with a photograph |
 | 187 | `src/starsearch/mapdata/doubles.py`, `tests/test_doubles.py`, `web/src/lib/space/models/doubles.ts` and `doubles.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [double-stars.md](../data/sources/double-stars.md) | | How seven numbers describe an orbit in space, and how Kepler's third law weighs two stars and so finds a wrong distance |
+| 188 | `web/src/lib/space/gl/queue.ts` and `queue.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | How the page learns when the card is done with a picture, and why it must not hand over more than the card can take |
 
 Planned modules get a row when the package that writes them starts.
 

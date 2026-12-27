@@ -860,6 +860,22 @@ Each line further in crosses the outer skins too, and takes away what we believe
 The page only hands the work over and goes on. The card does it later. Only when it reports that everything handed over is done do we know the time, and with thirty the little waits at the start and the end count for less.
 </details>
 
+### When is a picture done? Fences
+
+**In one line.** Handing work to the graphics card and the work being done are two moments, and a fence tells you the second.
+
+**Picture it.** A kitchen takes orders on slips. The waiter puts a slip on the hook in a second, and believes the kitchen is quick. Ten slips later the guests wait for an hour. So the waiter puts a red slip after each order, and looks whether it is still on the hook before taking the next one.
+
+**Here.** `web/src/lib/space/gl/queue.ts`. Until December 2026 browsers held the page up when the hook was full, so nobody noticed. Chrome 160 does not do that on a computer without a graphics card: our page answered nothing for seven seconds, and the rule that draws fewer pixels on slow machines never woke, because it saw 60 pictures a second handed over.
+
+**The catch.** On a quick card the red slip is gone long before the next order, but the news takes a few refreshes to arrive. Whoever waits for the news each time halves the speed for nothing. So several pictures may be under way as long as the oldest is young.
+
+**Check yourself.** A picture was under way for 48 ms, on a card that needs 14 for each. How can that be?
+
+<details><summary>Answer</summary>
+It waited behind two others. Its own cost begins when the one before it was done. That is why the queue remembers that moment.
+</details>
+
 ### Still to add, as we reach them
 
 - API Gateway: the front door with an address

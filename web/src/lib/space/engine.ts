@@ -33,6 +33,7 @@ import { Lines } from "./gl/lines";
 import { asPoint, MOST_DRESSED, MOST_POWER, PointLayers, powerOf, USUAL, type Exposure, type PointView } from "./gl/points";
 import { Finisher } from "./gl/post";
 import { Glare } from "./gl/glare";
+import { Queue } from "./gl/queue";
 import { Warp } from "./gl/warp";
 import { fieldPlace, lyOf, STAR_FLAG, FIELD_COLUMNS, STRETCH, type Field } from "./field";
 import { listen } from "./input";
@@ -545,6 +546,7 @@ export class Universe {
   private lastDrawn = 0;
   private moving = true;
   private lost = false;
+  private readonly queue: Queue;
   private labels: Label[] = [];
   private readonly fades: Fades = new Map();
   private labelled = 0;
@@ -652,6 +654,7 @@ export class Universe {
       this.built = 0;
       this.wakeSoon();
     };
+    this.queue = new Queue(gl);
     this.bodies = new Bodies(gl, noise, this.small ? 6 : 12, () => this.wake());
     this.bodies.tiles.onReady = () => this.wake(); // the map of the world in front of you, and the next pieces are asked for by a picture
     this.warp = new Warp(gl);
@@ -1899,7 +1902,7 @@ export class Universe {
       if (performance.now() - this.pointedAt < 150) return this.refine();
       this.due = true;
       if (this.frame === 0 && !this.lost) this.frame = requestAnimationFrame(this.tick);
-    }, Math.max(48, this.cost));
+    }, Math.max(48, this.queue.cost));
   }
   private due = false;
   /** For files that arrive: each at once on the card, but a new picture only after `pause` times as long as one takes, or a slow machine does nothing but draw. Star cubes come by the hundred and wait longest. Three seconds at most, since the first picture of all is far slower than the rest. */
@@ -1909,15 +1912,13 @@ export class Universe {
     setTimeout(() => {
       this.soon = false;
       this.wake();
-    }, Math.min(3000, Math.max(150, pause * this.cost)));
+    }, Math.min(3000, Math.max(150, pause * this.queue.cost)));
   }
   private soon = false;
   /** Where the eye stood and looked in the last picture. */
   private seen: readonly number[] = [];
   /** The clock that a finer picture of the same view waits for, or 0. */
   private finer = 0;
-  /** How long the last picture took until the page could go on, in milliseconds. */
-  private cost = 0;
   stop(): void {
     cancelAnimationFrame(this.frame);
     this.frame = -1; // `wake` now does nothing
@@ -1925,6 +1926,7 @@ export class Universe {
 
   private readonly tick = (now: number): void => {
     this.frame = 0;
+    if (!this.queue.free) return void (this.frame = requestAnimationFrame(this.tick)); // the card still works on the last one
     const gone = Math.min(0.1, (now - this.lastTime) / 1000);
     this.lastTime = now;
     this.thrust(gone);
@@ -1952,14 +1954,13 @@ export class Universe {
       this.seen = seen;
       const from = performance.now();
       this.draw(now, before, gone);
-      // why not when `draw` returns: it only hands the work over. A slow card holds the page up after that, and the next frame comes when it is done.
-      requestAnimationFrame(() => (this.cost = performance.now() - from));
+      this.queue.add(from);
       this.lastDrawn = now;
     } else if (!this.inked || this.inkAlive) this.writeOver(this.pilot.look(), this.focal(), now, gone, false);
     this.inked = true;
     if (document.hidden) return;
-    if (this.frame === 0 && (alive || fading || this.moving || this.inkAlive || (lively && this.cost < 100))) this.frame = requestAnimationFrame(this.tick);
-    if (!alive && !fading && ((lively && this.cost >= 100) || this.show.busy || this.clouds?.busy || this.galactic?.busy || this.web?.busy)) this.refine();
+    if (this.frame === 0 && (alive || fading || this.moving || this.inkAlive || (lively && this.queue.cost < 100))) this.frame = requestAnimationFrame(this.tick);
+    if (!alive && !fading && ((lively && this.queue.cost >= 100) || this.show.busy || this.clouds?.busy || this.galactic?.busy || this.web?.busy)) this.refine();
   };
 
   /** A zoom that has come close to the thing under the pointer locks on to it. */
@@ -2027,7 +2028,7 @@ export class Universe {
   /** Fewer pixels when the device cannot keep up, and all of them again when it can. */
   private pace(ms: number, now: number): void {
     // why the wait: the first seconds are spent loading, and each change needs time to show.
-    if (now - this.settledAt >= 1500 && this.sharpness.after(ms, now, this.cost)) this.resize(this.width, this.height);
+    if (now - this.settledAt >= 1500 && this.sharpness.after(ms, now, this.queue.cost)) this.resize(this.width, this.height);
   }
 
   private closeUp(): boolean {
@@ -2081,7 +2082,7 @@ export class Universe {
 
   /** Draws one picture now. The loop calls this; so do the tests, which have no loop. */
   draw(now: number, before: Vec3 | null = null, gone = 0): void {
-    const rising = gone > 0 && rises(this.cost);
+    const rising = gone > 0 && rises(this.queue.cost);
     const { gl, finisher, pilot } = this;
     if (this.lost || finisher.light === null) return;
     const look = pilot.look();
@@ -2149,7 +2150,7 @@ export class Universe {
     if (eyeFar < 3e5) this.points.drawFamily("hosts", v, starlight, this.sunLike() ? this.alone.indexOf(this.target.kind === "host" ? this.target.index : this.target.kind === "world" ? this.target.host : -1) : -1);
     if (eyeFar < 3e5 && galactic !== null) {
       // Two milliseconds a picture, or a tenth of what one takes on a slow machine, which would else need hundreds of pictures.
-      galactic.drawStars(v, starlight, this.sunLike() ? this.tileRow(this.target) : null, gone === 0 ? Infinity : Math.max(2, 0.1 * this.cost), rising);
+      galactic.drawStars(v, starlight, this.sunLike() ? this.tileRow(this.target) : null, gone === 0 ? Infinity : Math.max(2, 0.1 * this.queue.cost), rising);
       if (galactic.late) this.moving = true;
     }
     // A fine ring round every star with planets, among the near stars, where one can tell them apart.
@@ -2220,7 +2221,7 @@ export class Universe {
       const lit = (r: number): number => 1.7 * cloudy * Math.min(1, (12 / r) ** 1.05) * Math.min(1, (1500 / r) ** 1.5) * 10 ** (-0.4 * squint.dim);
       const skip = target.kind === "far" && elsewhere(target) && this.sunLike() ? target : null;
       this.lit.strangers = { reach: R, gain: lit(R) };
-      if (this.strangers.draw(v, R, pixelAngle, lit, skip, gone, gone === 0 ? Infinity : Math.max(1, 0.05 * this.cost), rising)) this.moving = true;
+      if (this.strangers.draw(v, R, pixelAngle, lit, skip, gone, gone === 0 ? Infinity : Math.max(1, 0.05 * this.queue.cost), rising)) this.moving = true;
     }
     this.onStage?.("web");
     // Where galaxies crowd, where they are missing, and where nobody has looked.
@@ -2236,7 +2237,7 @@ export class Universe {
         { exposure: lit.behind, dressed: web?.dressed(0, true, deep), left: (at: Vec3) => web?.left(at, this.crowdedAt(at), 0, deep) ?? 1 },
       ].filter((s) => s.exposure.gain > DARK);
       this.lit.cosmos = shots;
-      const ms = gone === 0 ? Infinity : Math.max(1, 0.05 * this.cost); // half of what the stars get: a galaxy at the edge of sight can wait for the next picture
+      const ms = gone === 0 ? Infinity : Math.max(1, 0.05 * this.queue.cost); // half of what the stars get: a galaxy at the edge of sight can wait for the next picture
       const late = galaxies.draw("galaxies", v, shots, [1, 0.86, 0.68], ms, rising);
       this.lit.quasars = lit.quasars;
       if ((lit.quasars.gain > DARK && galaxies.draw("quasars", v, [{ exposure: lit.quasars }], [0.68, 0.78, 1], ms, rising)) || late) this.moving = true;
