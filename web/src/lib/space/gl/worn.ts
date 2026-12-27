@@ -41,8 +41,9 @@ vec3 glow(vec3 p, float wide) {
   vec3 seen = textureLod(uPhoto, at, max(0.0, log2(wide * 512.0))).rgb;
   if (seen.r + seen.g + seen.b < 0.012) return vec3(0.0);
   vec4 m = noise4(vec3(p.xy * 9.7, uSeed * 13.0 + 5.0));
-  // How much of it lies on the near sheet, and where the two sheets hang.
-  float before = smoothstep(0.25, 0.75, mix(n.x, m.x, 0.35)), thick = uThick * deep + 0.012;
+  // How much of it lies on the near sheet, and where the two sheets hang. A smooth shell shines on both sides. A thread hangs on one,
+  // or from the side each would be there twice, as in a mirror.
+  float even = mix(0.4, 0.05, min(1.0, 2.0 * uRagged)), before = smoothstep(0.5 - even, 0.5 + even, mix(n.x, m.x, 0.5)), thick = uThick * deep + 0.012;
   float front = deep * (1.0 - uRagged * (0.75 * n.y + 0.45 * m.y)), back = -deep * (1.0 - uRagged * (0.75 * n.z + 0.45 * m.z));
   float sheets = (before * gauss((p.z - front) / thick) + (1.0 - before) * gauss((p.z - back) / thick)) / thick;
   float body = smoothstep(deep, deep * 0.3, abs(p.z)) / (1.3 * deep);
