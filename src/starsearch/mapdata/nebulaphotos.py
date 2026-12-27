@@ -18,7 +18,8 @@ Approach and trade-offs:
 
     Stars are covered with the light round them: Gaia says where they stand. Where they are too
     many or not in Gaia, colour tells them from gas (``red_only``, ``greener``), and some
-    forty spots are covered by hand. That is our repair and no measurement, and the page has to say so.
+    forty spots are covered by hand. That is our repair and no measurement, and the page has to
+    say so.
 
     Every picture comes out square, north up, in the screen's own curve, black at its edge, so that
     the cloud ends inside it. Where the edge of a cloud lies is a judgement for those that hang
