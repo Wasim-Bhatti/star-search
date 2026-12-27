@@ -135,6 +135,16 @@ export function readings(t: Target, u: Universe, stars: Catalogue, days: number,
       if (v === undefined) return [];
       return [{ name: "Width", value: `${about(2 * v.radiusLy)} light years`, sure: "measured", draw: { kind: "line", at: wayAlong(2 * v.radiusLy), heat: false } }, light(v.ly, "measured")];
     }
+    case "site": {
+      const s = u.siteAt(t);
+      if (s === null) return [];
+      const { look } = s.real, across = look?.long != null ? 2 * s.radiusLy : look?.half != null ? 2 * look.half : null;
+      return [
+        ...(across === null ? [] : [{ name: look?.long != null ? "Width" : "Width of its bright half", value: `${about(across)} light years`, sure: "measured", draw: { kind: "line", at: wayAlong(across), heat: false } } as const]),
+        light(length(u.placeOf(t)), "measured"),
+        ...(look?.age == null ? [] : [{ name: "Age", value: spell(look.age), sure: "worked out", draw: { kind: "line", at: clamp(Math.log10(look.age) / 10), heat: false } } as const]),
+      ];
+    }
     case "nebula": {
       const c = u.cloud(t.index);
       if (c === null) return [];

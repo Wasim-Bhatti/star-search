@@ -106,7 +106,7 @@ export function SpaceApp() {
         u.setText(named);
         setNames(named);
       }, () => undefined);
-      u.stays.then(() => loadDeepSky(fetchSource(DEEP_BASE))).then(async (d) => { const n = await d.names(); if (live) { u.deepNames = n; setDeep(d); setDeepNames(n); } }, () => undefined);
+      u.stays.then(() => loadDeepSky(fetchSource(DEEP_BASE))).then(async (d) => { const n = await d.names(); if (live) { u.nameDeep(n); setDeep(d); setDeepNames(n); } }, () => undefined);
     };
     start().catch((e: unknown) => live && setProblem(plainMessage(e)));
     return () => {

@@ -111,6 +111,8 @@ export function axisOf(c: Cloud, r: Recipe): Vec3 {
 }
 
 const [FAINT, FULL] = [14, 40];
+/** How strongly a cloud of so many pixels from its middle to its edge is drawn. */
+export const sizeShare = (big: number): number => { const t = Math.max(0, Math.min(1, (big - FAINT) / (FULL - FAINT))); return t * t * (3 - 2 * t); };
 const COLOURS: Readonly<Record<CloudKind, readonly [number, number, number]>> = { hii: [255, 128, 134], remnant: [190, 160, 255], planetary: [110, 230, 205] };
 
 /** A cloud that is on no list of ours, drawn for whoever looks at its star (wrecks.ts). */
@@ -118,7 +120,7 @@ export type Guest = { readonly at: Vec3; readonly radiusLy: number; readonly see
 
 export class Clouds {
   /** What is drawn besides the list, and how strongly. */
-  guest: { readonly cloud: Guest; readonly share: number } | null = null;
+  guests: readonly { readonly cloud: Guest; readonly share: number }[] = [];
   readonly list: readonly Cloud[];
   readonly famous: number;
   private readonly gl: GL;
@@ -156,10 +158,10 @@ export class Clouds {
     this.list.forEach((c, index) => {
       const radius = cloudRadius(c);
       const big = (radius / Math.max(length(minus(c.at, eye)), radius * 0.2)) * perRadian;
-      const t = Math.max(0, Math.min(1, (big - FAINT) / (FULL - FAINT)));
+      const share = sizeShare(big);
       // Seen from home the sky is full of them, too faint for any eye. Only the famous show by themselves,
       // and dimly: they must not outshine what we came to see.
-      if (t > 0 && (index === mine || (others && index < this.famous))) found.push({ index, share: t * t * (3 - 2 * t) * (index === mine ? 1 : 0.35), big: index === mine ? 1e9 : big });
+      if (share > 0 && (index === mine || (others && index < this.famous))) found.push({ index, share: share * (index === mine ? 1 : 0.35), big: index === mine ? 1e9 : big });
     });
     this.chosen = found.sort((a, b) => b.big - a.big).slice(0, 3);
   }
@@ -167,7 +169,7 @@ export class Clouds {
   /** `from` says where the eye is seen from a place. */
   draw(v: PointView, into: Target, from: (at: Vec3) => Vec3, pixelAngle: number): void {
     const all = this.chosen.map(({ index, share }) => ({ cloud: this.cloudAt(index), share }));
-    if (this.guest !== null) all.push(this.guest);
+    all.push(...this.guests);
     if (all.length === 0) return this.patient.rest();
     const shots = all.map(({ cloud, share }) => this.shotOf(cloud, share, v, from, pixelAngle)).sort((a, b) => length(b.from) * b.radiusLy - length(a.from) * a.radiusLy);
     this.patient.draw(into, JSON.stringify([shots, into.width, into.height]), this.small ? 0.28 : 0.42, this.small ? 0.6 : 0.85, (sample, w, h) => {

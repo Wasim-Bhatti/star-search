@@ -37,6 +37,7 @@ export function toCode(t: Target, stars: Catalogue, listed: (t: Target) => Liste
       const known = listed(t); // a galaxy whose number here can change gives its own link
       return known !== null ? code(known) : `invented-${t.galaxy}-${[t.size, ...t.cube].map((n) => String(n).replace("-", "m")).join("-")}`;
     }
+    case "site": return `site-${t.galaxy}-${t.index}`;
     case "mark": return `mark-${t.index}`;
     case "nebula": return `nebula-${t.index}`;
     case "void": return `void-${t.index}`;
@@ -68,6 +69,7 @@ export function fromCode(code: string, stars: Catalogue, marks: number, planets:
     const [size, ...cube] = code.split("-").slice(2).map((s) => (/^m?\d{1,8}$/.test(s) ? Number(s.replace("m", "-")) : NaN));
     return cube.length === 3 && [size, ...cube].every(Number.isInteger) && Math.abs(size) < 20 ? { kind: "invented", galaxy: n, size, cube: [cube[0], cube[1], cube[2]] } : { kind: "deep", layer: "galaxies", index: n };
   }
+  if (kind === "site" && n >= 0 && n < count("galaxies") && /^\d{1,3}$/.test(b ?? "")) return { kind: "site", galaxy: n, index: Number(b) }; // its list comes later, and then says no to what is not in it
   if (kind === "mark" && n >= 0 && n < marks) return { kind: "mark", index: n };
   if ((kind === "galaxies" || kind === "clusters" || kind === "globulars") && n >= 0 && n < count(kind)) return { kind: "deep", layer: kind, index: n };
   if (kind === "far" && /^r[0-7]{0,12}$/.test(a ?? "") && /^\d{1,4}$/.test(b ?? "")) return { kind: "far", key: a, row: Number(b) }; // its cube comes later, and then says no to what is not in it

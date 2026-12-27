@@ -242,6 +242,7 @@ nothing else changed.
 | 170 | `web/src/components/space/realplaces.ts` and `realplaces.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | Saying in one breath what was measured and what we made up, where both stand in one picture |
 | 171 | `web/src/lib/space/models/wrecks.ts` and `wrecks.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | How three rings in space are found from a flat picture and the time their light took |
 | 172 | `src/starsearch/mapdata/starheat.py` and `tests/test_starheat.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [star-heat.md](../data/sources/star-heat.md) | | Why colour fails for hot stars, how dust is told from heat, and leaving one out to see how good a rule is |
+| 173 | `web/src/lib/space/models/sites.ts` and `sites.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | From an angle on the sky to a width in light years, and what a card must say when a number is a usual one and not its own |
 
 Planned modules get a row when the package that writes them starts.
 

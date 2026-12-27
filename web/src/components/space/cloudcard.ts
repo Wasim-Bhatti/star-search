@@ -8,6 +8,7 @@
 //   who have seen these clouds through a telescope know them as grey.
 import { formatLy } from "../../lib/render";
 import type { Cloud, CloudKind } from "../../lib/space/models/clouds";
+import type { Site } from "../../lib/space/models/sites";
 import type { Card } from "./facts";
 
 const WHAT: Record<CloudKind, string> = {
@@ -17,6 +18,18 @@ const WHAT: Record<CloudKind, string> = {
 };
 const FIELDS: readonly (readonly [string, string])[] = [["ly", "Distance"], ["long", "Width"], ["age", "Age"], ["kelvin", "Star"], ["shell", "Type of shell"]];
 const round = (x: number, digits = 2): string => formatLy(Number(x.toPrecision(digits)));
+
+/** A cloud, a wreck or a cluster inside another galaxy. Its story and what is guessed about its place are said by the list of places (Places.tsx). */
+export function siteCard(s: Site | null): Card {
+  if (s === null) return { title: "A place in another galaxy", what: "Looking up where it is…", lines: [], honest: "" };
+  const { real: { look, name, what }, guessed, stars, gas } = s, lines: string[] = [];
+  if (look?.long != null) lines.push(`${stars !== null && look.half != null ? "The glowing gas round it" : "It"} is about ${round(2 * s.radiusLy)} light years wide.`);
+  if (look?.half != null) lines.push(`Half of its light comes from within ${round(look.half)} light years of its middle.`);
+  if (look?.suns != null) lines.push(`Its stars weigh as much as about ${round(look.suns)} Suns together.`);
+  if (look?.age != null) lines.push(`It is about ${round(look.age)} years old.`);
+  const drawn = gas === null ? "Each star in it is drawn by dice, to fit those numbers." : `${stars === null ? "" : "The stars in it, its"} lumps, threads and colours are drawn, not photographed, and nobody knows how deep it is.`;
+  return { title: name, what: `${what}.`, lines, honest: `${guessed ? "We found no measured width, so a usual one is drawn. " : ""}${drawn.charAt(0).toUpperCase()}${drawn.slice(1)}` };
+}
 
 /** The year in which the list counted the ages. */
 const COUNTED = 2026;

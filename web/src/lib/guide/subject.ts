@@ -164,6 +164,6 @@ export function numbersOf(t: Target, w: World): Numbers {
   if (t.kind === "nebula") return { ...none, ly: w.universe.cloud(t.index)?.ly ?? NaN };
   if (t.kind === "void") return { ...none, ly: w.universe.voids[t.index]?.ly ?? NaN };
   if (t.kind === "galaxy") return { ...none, ly: w.universe.galaxyFacts(t)?.ly ?? NaN };
-  if (t.kind === "deep") return { ...none, ly: length(w.universe.placeOf(t)) };
+  if (t.kind === "deep" || t.kind === "site") return { ...none, ly: length(w.universe.placeOf(t)) };
   return none;
 }

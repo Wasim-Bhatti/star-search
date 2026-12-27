@@ -326,3 +326,26 @@ test("a famous quasar says what is measured of its beam, and what of its picture
   await more(page);
   await expect(page.locator(".space__honest").first()).toContainText("Homan and others 2021", { timeout: 20_000 });
 });
+
+test("the Tarantula Nebula is a glowing cloud inside the Large Magellanic Cloud, and its places are one press apart", async ({ page }) => {
+  test.setTimeout(120_000);
+  await open(page, "#site-3395-0", "Tarantula Nebula"); // the link waits for the names of the galaxies and for their lists
+  const card = page.locator(".space__card");
+  await expect(card).toContainText("920 light years");
+  // Hydrogen glows red. Without the cloud there are only blue-white stars here.
+  await expect.poll(async () => {
+    const png = (await page.screenshot({ clip: { x: 440, y: 120, width: 320, height: 300 } })).toString("base64");
+    return page.evaluate(async (src) => {
+      const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${src}`)).blob());
+      const c = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d")!;
+      c.drawImage(bitmap, 0, 0);
+      const { data } = c.getImageData(0, 0, bitmap.width, bitmap.height);
+      let red = 0;
+      for (let i = 0; i < data.length; i += 4) if (data[i] > 60 && data[i] > 1.5 * data[i + 2]) red++;
+      return red / (data.length / 4);
+    }, png);
+  }, { timeout: 60_000 }).toBeGreaterThan(0.05);
+  await card.getByRole("button", { name: "R136" }).click();
+  await expect(card.getByRole("heading", { level: 2 })).toHaveText("R136");
+  await expect(card).toContainText("The crowded heart of the Tarantula");
+});

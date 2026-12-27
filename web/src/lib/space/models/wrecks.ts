@@ -11,20 +11,14 @@
 //   not take over), the lumps in the wreck, the depth of the shell, and all brightness.
 //   The rings are strings of soft beads. Gas drawn by walking along each line of sight, as in `gas.ts`,
 //   steps right over a thread as thin as these. The shell is thick enough, so `Clouds` draws it.
-import { cross, dot, plus, scaled, unit } from "../camera";
-import { minus, type Vec3 } from "../frame";
+import { plus, scaled, skyFrame } from "../camera";
+import type { Vec3 } from "../frame";
 import { Program, type GL } from "../gl/kit";
 import type { PointView } from "../gl/points";
 import { chance } from "../worlds";
 import type { Guest } from "./clouds";
 
 const RAD = Math.PI / 180;
-/** The ways on the sky at a place, as seen from home: towards us, west and north, turned by `turn` degrees from north to west. */
-export function skyFrame(at: Vec3, north: Vec3, turn: number): readonly [near: Vec3, west: Vec3, north: Vec3] {
-  const home = unit(at), up = unit(minus(north, scaled(home, dot(north, home)))), east = cross(up, home);
-  const [c, s] = [Math.cos(turn * RAD), Math.sin(turn * RAD)];
-  return [scaled(home, -1), plus(scaled(east, -c), scaled(up, -s)), plus(scaled(up, c), scaled(east, -s))];
-}
 
 /** A ring of gas: its radius and its middle (towards us, west, north) in light years, and by how many degrees it leans from lying flat on the sky, its north side to us. */
 export type Ring = { readonly radius: number; readonly middle: Vec3; readonly lean: number; readonly thick: number; readonly light: number; readonly knots: number };

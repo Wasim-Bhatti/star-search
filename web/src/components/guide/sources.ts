@@ -140,6 +140,12 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
       ...(v.crowd === null ? [] : [line("Galaxies in it", `${Math.round(v.crowd * 100)}% of the usual number for its size`, "Our own count on this map, inside it and in a shell round it")]),
     ];
   }
+  if (t.kind === "site") {
+    const look = u.siteAt(t)?.real.look;
+    if (look == null) return [];
+    const lines = [["long", "Width", `${about(look.long ?? NaN, 3)}${look.short !== null && look.short !== look.long ? ` by ${about(look.short, 3)}` : ""} arcminutes on the sky`], ["half", "Holds half its light", `a circle ${about(2 * (look.half ?? NaN))} light years wide`], ["age", "Age", `about ${about(look.age ?? NaN)} years`], ["suns", "Weight", `about ${about(look.suns ?? NaN)} Suns`]] as const;
+    return lines.flatMap(([field, what, value]) => (look.from.has(field) ? [line(what, value, look.from.get(field)!, ...refsFor(look.from.get(field)!))] : []));
+  }
   if (t.kind === "galaxy") {
     const g = u.galaxyFacts(t);
     return g === null || g.who === null ? [] : [...quasarLines(u.quasarOf(t), u.measuredBy(t)), surveyLine(g.ly, g.who), ...lightLine(g), ...thenLine(g.ly), ...(g.quasar ? [] : shapeLines(g.guessed.size ? null : g.radiusLy, g.guessed.kind ? 0 : g.kind, u.faceOf(t)))];
