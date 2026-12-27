@@ -8,7 +8,7 @@ import { loadCatalogue, parsePlanets, type Source } from "../data";
 import { Universe, type NamedLayer3 } from "../space/engine";
 import { parsePlanetNames, renamed } from "../space/planetnames";
 import { byNumber, parseQuasars } from "../space/quasarstories";
-import { parseClouds } from "../space/models/clouds";
+import { Clouds, parseClouds } from "../space/models/clouds";
 import { parseHosts } from "../space/systems";
 import { loadSpace } from "../space/universe";
 import type { World } from "./subject";
@@ -30,7 +30,7 @@ export async function shippedWorld(): Promise<World> {
   const deepNames = readJson("deep/names.json") as { [k: string]: string[] };
   const layers = new Map<NamedLayer3, Uint16Array>(await Promise.all((["clusters", "globulars", "galaxies"] as const).map(async (l) => [l, await space.layer(l)] as const)));
   const universe = Object.assign(Object.create(Universe.prototype) as Universe, {
-    stars, space, planets, layers, deepNames, shapes: await space.shapes(), power: Float32Array.from(stars.column("lum_lsun")), text: names, markRows: new Map(), days: 0, filled: null, hosts: parseHosts(readJson("space/systems.json")), clouds: parseClouds(readJson("space/nebulae.json")),
+    stars, space, planets, layers, deepNames, shapes: await space.shapes(), power: Float32Array.from(stars.column("lum_lsun")), text: names, markRows: new Map(), days: 0, filled: null, hosts: parseHosts(readJson("space/systems.json")), clouds: Object.assign(Object.create(Clouds.prototype) as Clouds, parseClouds(readJson("space/nebulae.json")), { worn: null }),
     systems: new Map(), quasars: byNumber(parseQuasars(readJson("space/famous-quasars.json"))),
   });
   return { universe, stars, space, planets, source: sourceOf("map"), names, deepNames };

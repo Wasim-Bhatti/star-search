@@ -7,10 +7,10 @@
 //   text how far four spots on them are from the blast, and when the flash of light from two of them
 //   reached us. Those follow from our rings only if every radius, place and lean is right.
 import { describe, expect, it } from "vitest";
-import { cross, dot, scaled, unit } from "../camera";
+import { cross, dot, scaled, skyFrame, unit } from "../camera";
 import { length, minus, type Vec3 } from "../frame";
 import { fromSky } from "../worlds";
-import { beads, onRing, RINGS, shellOf, SHELL, skyFrame, wreckRadius } from "./wrecks";
+import { beads, onRing, RINGS, shellOf, SHELL, wreckRadius } from "./wrecks";
 
 const NORTH = fromSky(0, 90);
 const at = scaled(fromSky(83.8666, -69.2698), 159_362);

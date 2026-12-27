@@ -130,7 +130,7 @@ function smoothEdges(gl: GL, wrap: number = gl.CLAMP_TO_EDGE): void {
 
 /** Fetches a picture from this site and puts it on the card, with smaller copies for far away. */
 export async function loadPicture(gl: GL, path: string): Promise<WebGLTexture> {
-  if (!/^\/data\/(?:pictures\/[a-z0-9_]+|space\/photos\/(?:\d{1,6}|photos))\.webp$/.test(path)) throw new Error("not one of our pictures");
+  if (!/^\/data\/(?:pictures\/[a-z0-9_]+|space\/photos\/(?:\d{1,6}|photos)|space\/nebulae\/[a-z0-9_]+)\.webp$/.test(path)) throw new Error("not one of our pictures");
   const res = await fetch(stamped(path), { credentials: "same-origin", redirect: "error" });
   if (!res.ok) throw new Error(`${path}: the server answered ${res.status}`);
   const image = await createImageBitmap(await res.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });

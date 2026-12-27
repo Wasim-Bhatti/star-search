@@ -1,0 +1,157 @@
+// Study tier: SUPPORTING
+//
+// Clouds that wear their own photograph: where each photograph lies, how deep the cloud behind it is taken to be, and
+// when the picture is fetched.
+//
+// Approach and trade-offs:
+//   A photograph is all the light along each line of sight, added up. How that light is shared out along the line nobody
+//   can see from one side. So each pixel's light is shared out by a rule and the sum stays the photograph (gl/worn.ts).
+//   Seen from the Earth's side it is what the telescope saw, and from any other side the depth is ours.
+//   How deep: the outline of the cloud is blown up like a cushion. That is Poisson's equation, with nothing at the rim.
+//   For a round outline it gives a ball exactly, for an oval one a melon, and for an hourglass two bulbs, without anybody
+//   telling it which is which. Holes in the outline are filled first, since the dark middle of a shell is still inside it.
+//   Then a kind says where in that body the light sits: on its skin, all through it, or along a tube that points at us.
+//   The kinds come from what is written about each cloud, and where nothing is, from the sort of cloud that it is.
+import { DataError } from "../../data";
+import { scaled, skyFrame } from "../camera";
+import type { Vec3 } from "../frame";
+import { loadPicture, type GL } from "../gl/kit";
+import { fromSky } from "../worlds";
+import type { Cloud, Guest } from "./clouds";
+
+export const PHOTOS_FILE = "nebulae/photos.json";
+/** The surveys that the pictures come from, and what each asks to be written beside them. */
+export type Photo = { readonly name: string; readonly ra: number; readonly dec: number; /** Half its width in minutes of arc. */ readonly half: number; readonly credit: string; readonly survey: string; readonly licence: string };
+/** Where the light sits in the body of the cloud. */
+export type Build = {
+  /** Which share of the light fills the body; the rest is on two uneven sheets, one before and one behind. */ readonly fill: number;
+  /** How thick those are, and how far they wander from the skin, both as a share of the depth there. */ readonly thick: number; readonly ragged: number;
+  /** How deep it is for its width. */ readonly deep: number;
+  /** Half the length of a tube that we look into, in half widths of the picture; 0 for all else. */ readonly tube: number;
+};
+const SHELL: Build = { fill: 0.12, thick: 0.13, ragged: 0.35, deep: 1, tube: 0 }, RAGGED: Build = { fill: 0.35, thick: 0.25, ragged: 1.1, deep: 0.85, tube: 0 };
+const THREADS: Build = { fill: 0.45, thick: 0.12, ragged: 0.9, deep: 1, tube: 0 }, TUBE: Build = { fill: 0.6, thick: 0.3, ragged: 0.8, deep: 1, tube: 0.7 };
+const BUILDS: Readonly<Record<string, Build>> = {
+  "Bubble Nebula": SHELL, "Crescent Nebula": SHELL, "Rosette Nebula": { ...RAGGED, tube: 0.45 },
+  "Ring Nebula": TUBE, "Helix Nebula": { ...TUBE, tube: 0.55 }, "Southern Ring Nebula": TUBE, "Eskimo Nebula": TUBE, "Crab Nebula": THREADS,
+  // These two and the Crab are filled with a wind from the crushed star in their middle.
+  "3C 58": THREADS, "Kes 75": THREADS, "W49B": { ...THREADS, fill: 0.7 }, "Vela Supernova Remnant": { ...SHELL, ragged: 0.8 },
+  // Abell 39 is the roundest there is. SuWt 2 is a ring and no ball, and of Abell 30 one sees the knots inside.
+  "Abell 39": { ...SHELL, fill: 0.05, ragged: 0.03 }, "SuWt 2": { ...SHELL, deep: 0.25 }, "Abell 30": RAGGED,
+};
+export const buildOf = (c: Cloud): Build => BUILDS[c.name] ?? (c.kind === "hii" ? RAGGED : SHELL);
+
+export function parsePhotos(json: unknown): ReadonlyMap<string, Photo> {
+  const bad = (why: string): never => { throw new DataError(PHOTOS_FILE, "shape", why); };
+  const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
+  if (!isRecord(json) || json.format !== "star-search-nebula-photos" || json.version !== 1 || !isRecord(json.surveys) || !Array.isArray(json.photos) || json.photos.length > 500) return bad("not a version 1 star-search-nebula-photos file");
+  const { surveys } = json;
+  const text = (v: unknown, most: number): string => (typeof v === "string" && v.length > 0 && v.length <= most ? v : bad("a text"));
+  const real = (v: unknown, lo: number, hi: number): number => (typeof v === "number" && v >= lo && v <= hi ? v : bad("a number out of range"));
+  return new Map(json.photos.map((p: unknown) => {
+    if (!Array.isArray(p)) return bad("a photograph");
+    const name = text(p[0], 80), of = surveys[text(p[5], 80).split("/")[0]];
+    if (!isRecord(of)) return bad(`${name}: which survey`);
+    return [name, { name, ra: real(p[1], 0, 360), dec: real(p[2], -90, 90), half: real(p[3], 0.01, 600), credit: text(p[6], 400), survey: text(of.name, 120), licence: text(of.licence, 60) }] as const;
+  }));
+}
+/** The name of its file, made from a name on our own list. */
+export const fileOf = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/_$/, "");
+/** Half the width of the picture at the cloud, in light years. */
+export const photoRadius = (p: Photo, ly: number): number => Math.tan((p.half / 60) * (Math.PI / 180)) * ly;
+/** The cloud as its photograph lays it: its middle, and its own axes to the west, to the north and to us. */
+export function bodyOf(c: Cloud, p: Photo, north: Vec3): Pick<Guest, "at" | "radiusLy" | "axes"> {
+  const way = fromSky(p.ra, p.dec), [near, west, up] = skyFrame(way, north, 0);
+  return { at: scaled(way, c.ly), radiusLy: photoRadius(p, c.ly), axes: [west, up, near] };
+}
+
+/** Pixels along one side of every photograph, and fields along one side of the map of depths. */
+export const [PIXELS, DEPTHS] = [1024, 64] as const;
+/**
+ * How deep a cloud is behind each field of its picture, in half widths of the picture: `light` is how bright each field
+ * is, 0 to 255, line by line. Successive over-relaxation: each field moves past the mean of its four neighbours, which
+ * settles in about as many rounds as there are fields along a side.
+ */
+export function blownUp(light: ArrayLike<number>, n = DEPTHS): Float32Array {
+  const most = Math.max(...Array.from(light)), rim = Math.max(4, 0.07 * most);
+  // Outside is what can be reached from the edge of the picture without crossing light.
+  const outside = new Uint8Array(n * n), todo: number[] = [];
+  const reach = (i: number): void => { if (outside[i] === 0 && light[i] < rim) { outside[i] = 1; todo.push(i); } };
+  for (let k = 0; k < n; k++) for (const i of [k, n * (n - 1) + k, n * k, n * k + n - 1]) { outside[i] = 1; todo.push(i); }
+  for (let i = todo.pop(); i !== undefined; i = todo.pop()) {
+    const x = i % n;
+    if (x > 0) reach(i - 1);
+    if (x < n - 1) reach(i + 1);
+    if (i >= n) reach(i - n);
+    if (i < n * (n - 1)) reach(i + n);
+  }
+  const u = new Float32Array(n * n), push = 4 * (2 / n) ** 2, over = 2 / (1 + Math.PI / n);
+  for (let round = 0; round < 2.5 * n; round++) for (let i = n; i < n * (n - 1); i++) if (outside[i] === 0) u[i] += over * ((u[i - 1] + u[i + 1] + u[i - n] + u[i + n] + push) / 4 - u[i]);
+  return u.map((v) => Math.sqrt(Math.max(0, v)));
+}
+
+type Kept = { texture: WebGLTexture; depth: WebGLTexture; at: number; used: number };
+/** At most so many photographs stay on the card. */
+const KEEP = 5;
+/** Milliseconds that one takes to come up. */
+const RISE = 500;
+
+/** The photographs on the card. */
+export class Photos {
+  private readonly gl: GL;
+  private readonly kept = new Map<string, Kept | "wait" | "lost">();
+  private readonly here: () => void;
+  constructor(gl: GL, here: () => void) {
+    this.gl = gl;
+    this.here = here;
+  }
+  /** The photograph of a cloud and how far it has come up, "lost" if there is none to be had, and null while it is on its way. */
+  of(name: string): { readonly texture: WebGLTexture; readonly depth: WebGLTexture; readonly share: number } | "lost" | null {
+    const have = this.kept.get(name);
+    if (have === "lost") return have;
+    if (have === undefined) this.fetch(name);
+    if (have === undefined || have === "wait") return null;
+    have.used = performance.now();
+    return { ...have, share: Math.min(1, (have.used - have.at) / RISE) };
+  }
+  /** True while one is coming up. */
+  get rising(): boolean {
+    const now = performance.now();
+    return [...this.kept.values()].some((k) => typeof k !== "string" && now - k.at < RISE + 50 && now - k.used < 200);
+  }
+  private fetch(name: string): void {
+    this.kept.set(name, "wait");
+    loadPicture(this.gl, `/data/space/nebulae/${fileOf(name)}.webp`).then((texture) => {
+      const now = performance.now();
+      this.kept.set(name, { texture, depth: this.depthOf(texture), at: now, used: now });
+      const all = [...this.kept].flatMap(([k, v]) => (typeof v === "string" ? [] : [{ k, v }])).sort((a, b) => b.v.used - a.v.used);
+      for (const { k, v } of all.slice(KEEP)) {
+        this.gl.deleteTexture(v.texture);
+        this.gl.deleteTexture(v.depth);
+        this.kept.delete(k);
+      }
+      this.here();
+    }, (e: unknown) => {
+      console.warn(`the photograph of the ${name} is not here`, e); // the drawn cloud stands in its place
+      this.kept.set(name, "lost");
+      this.here();
+    });
+  }
+  /** Reads the smaller copy with `DEPTHS` pixels to a side back from the card, and makes the map of depths of it. */
+  private depthOf(texture: WebGLTexture): WebGLTexture {
+    const { gl } = this, frame = gl.createFramebuffer(), before = gl.getParameter(gl.FRAMEBUFFER_BINDING) as WebGLFramebuffer | null, pixels = new Uint8Array(4 * DEPTHS * DEPTHS);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, Math.log2(PIXELS / DEPTHS));
+    gl.readPixels(0, 0, DEPTHS, DEPTHS, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, before);
+    gl.deleteFramebuffer(frame);
+    const deep = blownUp(Array.from({ length: DEPTHS * DEPTHS }, (_, i) => Math.max(pixels[4 * i], pixels[4 * i + 1], pixels[4 * i + 2])));
+    const depth = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, depth);
+    // why 16 bits: whole bytes would leave steps on the skin, and 32 the card cannot blend.
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, DEPTHS, DEPTHS, 0, gl.RED, gl.FLOAT, deep);
+    for (const [what, how] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, what, how);
+    return depth;
+  }
+}

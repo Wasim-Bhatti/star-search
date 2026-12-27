@@ -38,6 +38,8 @@ export type RealPlace = {
   /** The article it was read in, the sentence it rests on, and the day; null for a star that blew up and is only on the list. */
   readonly source: { readonly page: string; readonly quote: string; readonly read: string } | null;
 };
+/** The kinds that have a width, and so something to draw. A star that blew up long ago left nothing that we could see. */
+export const isSite = (p: RealPlace): boolean => p.kind === "cloud" || p.kind === "cluster" || p.kind === "remnant";
 type ByGalaxy = ReadonlyMap<string, readonly RealPlace[]>;
 
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);

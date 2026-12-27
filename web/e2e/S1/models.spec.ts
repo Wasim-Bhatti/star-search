@@ -342,3 +342,46 @@ test("a famous quasar says what is measured of its beam, and what of its picture
   await more(page);
   await expect(page.locator(".space__honest").first()).toContainText("Homan and others 2021", { timeout: 20_000 });
 });
+
+test("the Tarantula Nebula is a glowing cloud inside the Large Magellanic Cloud, and its places are one press apart", async ({ page }) => {
+  test.setTimeout(120_000);
+  await open(page, "#site-3395-0", "Tarantula Nebula"); // the link waits for the names of the galaxies and for their lists
+  const card = page.locator(".space__card");
+  await expect(card).toContainText("920 light years");
+  // Hydrogen glows red. Without the cloud there are only blue-white stars here.
+  await expect.poll(async () => {
+    const png = (await page.screenshot({ clip: { x: 440, y: 120, width: 320, height: 300 } })).toString("base64");
+    return page.evaluate(async (b64) => {
+      const bitmap = await createImageBitmap(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: "image/png" }));
+      const c = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d")!;
+      c.drawImage(bitmap, 0, 0);
+      const { data } = c.getImageData(0, 0, bitmap.width, bitmap.height);
+      let red = 0;
+      for (let i = 0; i < data.length; i += 4) if (data[i] > 60 && data[i] > 1.5 * data[i + 2]) red++;
+      return red / (data.length / 4);
+    }, png);
+  }, { timeout: 60_000 }).toBeGreaterThan(0.05);
+  await card.getByRole("button", { name: "R136" }).click();
+  await expect(card.getByRole("heading", { level: 2 })).toHaveText("R136");
+  await expect(card).toContainText("The crowded heart of the Tarantula");
+});
+
+test("the Ring Nebula wears its photograph: blue inside, orange round it, and its card says what is a guess", async ({ page }) => {
+  const list = JSON.parse(readFileSync("public/data/space/nebulae.json", "utf8")) as { list: { name: string }[] };
+  await open(page, `#nebula-${list.list.findIndex((c) => c.name === "Ring Nebula")}`, "Ring Nebula");
+  // How much more red than blue there is among the lit pixels: in the reddest tenth and in the bluest.
+  const range = async (): Promise<number> => {
+    const png = (await page.screenshot({ clip: { x: 400, y: 100, width: 380, height: 400 } })).toString("base64");
+    return page.evaluate(async (b64) => {
+      const bitmap = await createImageBitmap(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: "image/png" }));
+      const c = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d")!;
+      c.drawImage(bitmap, 0, 0);
+      const { data } = c.getImageData(0, 0, bitmap.width, bitmap.height);
+      const red = Array.from({ length: data.length / 4 }, (_, i) => [data[4 * i], data[4 * i + 2]]).filter(([r, b]) => r + b > 160).map(([r, b]) => r - b).sort((p, q) => p - q);
+      return red.length < 2000 ? 0 : Math.min(-red[Math.floor(red.length * 0.1)], red[Math.floor(red.length * 0.9)]);
+    }, png);
+  };
+  await expect.poll(range, { timeout: 40_000 }).toBeGreaterThan(40);
+  await more(page);
+  await expect(page.getByText("From the Earth's side you see its photograph")).toBeVisible();
+});

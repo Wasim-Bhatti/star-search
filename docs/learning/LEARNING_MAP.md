@@ -245,7 +245,10 @@ nothing else changed.
 | 173 | `src/starsearch/mapdata/starheat.py` and `tests/test_starheat.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [star-heat.md](../data/sources/star-heat.md) | | Why colour fails for hot stars, how dust is told from heat, and leaving one out to see how good a rule is |
 | 174 | `src/starsearch/mapdata/planetlimits.py` and `tests/test_planetlimits.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [far-planets.md](../data/sources/far-planets.md) | | Why "not heavier than" is not a weight, and how one flag in a table can turn a small world into a giant |
 | 175 | `web/src/lib/guide/clash.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | How a test reads plain sentences to catch a card that contradicts itself |
-| 176 | `src/starsearch/mapdata/nebulaphotos.py` and `tests/test_nebulaphotos.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [nebula-photos.md](../data/sources/nebula-photos.md) | | How a star is told from a knot of gas, and why light of one colour shows a cloud without its stars |
+| 176 | `web/src/lib/space/models/sites.ts` and `sites.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | From an angle on the sky to a width in light years, and what a card must say when a number is a usual one and not its own |
+| 177 | `web/src/lib/space/models/worn.ts`, `worn.test.ts` and `web/src/lib/space/gl/worn.ts` | SUPPORTING | 2026-12-27 | Their "Approach and trade-offs" headers | | How one flat photograph gets a depth: the outline blown up with Poisson's equation, and light shared out along each line so that the sum stays what was measured |
+| 178 | `web/src/lib/space/models/king.ts` and `king.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | How a cluster's two measured widths fix where all its stars stand |
+| 179 | `src/starsearch/mapdata/nebulaphotos.py` and `tests/test_nebulaphotos.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [nebula-photos.md](../data/sources/nebula-photos.md) | | How a star is told from a knot of gas, and why light of one colour shows a cloud without its stars |
 
 Planned modules get a row when the package that writes them starts.
 

@@ -6,7 +6,7 @@
 // Approach and trade-offs:
 //   Size on the screen is the only rule, so nothing depends on what was clicked: fly past a galaxy
 //   and it becomes solid as well. A model fades in between 26 and 60 pixels while the picture of the
-//   same thing fades out, which hides the change. At most three galaxies and two clusters are built at
+//   same thing fades out, which hides the change. At most three galaxies and five clusters are built at
 //   once. In a crowd more than three can be large, so a model also comes and goes by the clock, in a third of a second:
 //   which ones have a model is looked at a few times a second, but how large and how strong each is, in every picture.
 //   Places come in relative to the eye from the pilot, which can say them exactly. The difference
@@ -25,8 +25,8 @@ import type { Tree } from "../tree";
 import { chance } from "../worlds";
 import type { Face } from "./faces";
 import { worth, type Finder } from "../pointing";
-import { depthIn, SAMPLE, SAMPLED, sampled, sampleShare, starIn, starsAlong, type Cube, type Invented } from "./invented";
-import { family } from "./population";
+import { depthIn, SAMPLED, sampled, sampleOf, sampleShare, starIn, starsAlong, type Cube, type Invented } from "./invented";
+import { family, type Packing } from "./population";
 import { bentShare, dazzle, discHeat, galaxyRecipe, HOLE_REACH, holeRadiusLy, type GalaxyRecipe } from "./recipe";
 import type { Solid } from "./solid";
 
@@ -70,7 +70,7 @@ export const heartOf = (times: number): { readonly light: number; readonly round
 export type Lamp = { readonly times: number; readonly tint: Vec3 };
 const PLAIN_LAMP: Vec3 = [0.36, 0.58, 1];
 export type GalaxyModel = { readonly index: number; readonly at: Vec3; readonly radiusLy: number; readonly axis: Vec3; readonly recipe: GalaxyRecipe; readonly seed: number; /** How many times the light of all its stars its middle sends: 0 but for quasars. */ readonly heart: number };
-export type Cluster = { readonly id: string; readonly at: Vec3; readonly halfLy: number; readonly years: number; readonly count: number; /** Invent no star with more light than this, in Suns: our list of real ones would have it. */ readonly most: number };
+export type Cluster = { readonly id: string; readonly at: Vec3; readonly halfLy: number; readonly years: number; readonly count: number; /** Invent no star with more light than this, in Suns: our list of real ones would have it. */ readonly most: number; /** How strongly it is drawn, 1 if left out. */ readonly share?: number } & Packing;
 export type Hole = { readonly at: Vec3; readonly suns: number; readonly fed: number; /** It stands in a disc that reaches far beyond what gl/hole.ts draws. */ readonly wide?: boolean; readonly axis: Vec3; readonly seed: number };
 /** Where the eye is, seen from a place: exact even when both are far from home. */
 export type EyeFrom = (at: Vec3) => Vec3;
@@ -126,7 +126,9 @@ const outOf = (m: GalaxyModel, [a, b, c]: Vec3): Vec3 => {
 export class Show {
   heroes: readonly Hero[] = [];
   private wanted: readonly GalaxyModel[] = [];
-  private clusters: readonly Cluster[] = [];
+  clusters: readonly Cluster[] = [];
+  /** How far the eye is narrowed for a bright cloud that we look at, 0 to 1. Points of light are drawn that much weaker. */
+  hush = 1;
   private readonly gl: GL;
   /** The renderers of galaxies and holes: a file of their own, fetched when the first is near. */
   private solid: Solid | null = null;
@@ -199,7 +201,7 @@ export class Show {
   choose(models: readonly GalaxyModel[], clusters: readonly Cluster[]): void {
     if (models.length > 0) this.fetch();
     this.wanted = models.slice(0, MOST);
-    this.clusters = clusters.slice(0, 2);
+    this.clusters = clusters.slice(0, 5);
   }
   /** Sizes every model for this picture. `perRadian` is how many pixels of the page one radian covers, `away` how far what we look at is, `gone` the seconds since the last picture; 0 is no time passing, and then nothing fades. */
   measure(from: EyeFrom, perRadian: number, away: number, gone: number): void {
@@ -271,8 +273,10 @@ export class Show {
     const inside = scaled(own(eye), 1 / radiusLy);
     const [far, depth] = [length(inside), depthIn(m.recipe, inside)];
     const dir = unit(m.at);
-    // A dwarf is a ghost beside a big galaxy. The eye gets used to its light only when nothing else fills the view.
-    const pale = m.recipe.pale + (1 - m.recipe.pale) * Math.max(depth, fade(-reach / radiusLy, -6, -3.2));
+    // A dwarf is a ghost beside a big galaxy. The eye gets used to it only when nothing else fills the view, and then it sees a
+    // swarm of single stars. The glow between them stays faint: the Draco Dwarf was found on plates, by counting stars.
+    const used = Math.max(depth, fade(-reach / radiusLy, -10, -3.2));
+    const { pale } = m.recipe, starry = pale + (1 - pale) * used, haze = pale < 1 ? pale * (1 - 0.6 * used) : 1;
     // The eye closes before a quasar, so the galaxy round it grows faint. Close by, its light comes apart into the disc round the hole (gl/hole.ts).
     const lamp = this.lamp(m, eye);
     const heart = heartOf(lamp.times);
@@ -281,7 +285,7 @@ export class Show {
     return {
       recipe: m.recipe, seed: m.seed, radiusLy, from: inside, right: own(look.right), up: own(look.up), ahead: own(look.ahead),
       focal: v.focal, shift: v.shift, pixelAngle, pixel: v.pixel,
-      share: share * pale * heart.round * squint(m.recipe, far) * banded(depth, far), starShare: share * pale * heart.round * (1 + (AMONG - 1) * filling(m.recipe, inside)),
+      share: share * haze * heart.round * squint(m.recipe, far) * banded(depth, far), starShare: this.hush * share * starry * heart.round * (1 + (AMONG - 1) * filling(m.recipe, inside)),
       apart: this.apart(m.at), skip: this.ball?.galaxy === m.index ? this.ball : null, heart: lit * heart.light * fade(Math.log10(length(eye)), -1.5, 0.3), tint: lamp.tint,
       own: shown === null ? null : {
         ...shown.own, wide: (length(m.at) * Math.tan(shown.half)) / m.radiusLy, east: own(unit(cross(north, dir))), north: own(up), tilt: Math.max(0.12, Math.abs(dot(m.axis, dir))),
@@ -311,7 +315,7 @@ export class Show {
   private sampleOf(m: GalaxyModel) {
     const known = this.samples.get(m);
     if (known !== undefined) return known;
-    const all = Array.from({ length: SAMPLE }, (_, id) => ({ id, star: sampled({ ...m, apart: null }, id) })).flatMap(({ id, star }) => (star === null ? [] : [{ id, star }]));
+    const all = Array.from({ length: sampleOf(m) }, (_, id) => ({ id, star: sampled({ ...m, apart: null }, id) })).flatMap(({ id, star }) => (star === null ? [] : [{ id, star }]));
     const sample = {
       at: Float32Array.from(all.flatMap(({ star }) => scaled(outOf(m, star.at), m.radiusLy))), light: Float32Array.from(all, ({ star }) => star.light), ids: Int32Array.from(all, ({ id }) => id), tree: null as Tree | null,
     };
@@ -329,7 +333,7 @@ export class Show {
   drawClusters(v: PointView, from: EyeFrom, reach: number): void {
     for (const c of this.clusters) {
       if (!this.points.hasFamily(c.id)) {
-        const stars = family({ halfLy: c.halfLy, years: c.years, count: this.small ? Math.ceil(c.count / 2) : c.count, seed: Math.floor(chance(c.id, 1) * 2 ** 31), lightest: c.years > 5e9 ? 0.55 : 0.3 }).filter((s) => s.light < c.most);
+        const stars = family({ ...c, count: this.small ? Math.ceil(c.count / 2) : c.count, seed: Math.floor(chance(c.id, 1) * 2 ** 31), lightest: c.years > 5e9 ? 0.55 : 0.3 }).filter((s) => s.light < c.most);
         const colour = new Uint8Array(stars.length * 4);
         stars.forEach((s, i) => writeStarColour(colour, i * 4, s.kelvin));
         // Light is counted in that of the 60th brightest star, so old faint clusters and young bright ones both show.
@@ -337,7 +341,7 @@ export class Show {
         this.points.setFamily(c.id, new Float32Array(stars.flatMap((s) => s.at)), colour, new Float32Array(stars.map((s) => s.light / bright)));
       }
       const eye = from(c.at);
-      this.points.drawFamily(c.id, { ...v, look: { ...v.look, eye } }, { reach, gain: 0.9 * Math.min(1, (c.halfLy * 14) / reach) ** 2, most: 6 });
+      this.points.drawFamily(c.id, { ...v, look: { ...v.look, eye } }, { reach, gain: 0.9 * (c.share ?? 1) * Math.sqrt(this.hush) * Math.min(1, (c.halfLy * 14) / reach) ** 2, most: 6 });
     }
   }
 

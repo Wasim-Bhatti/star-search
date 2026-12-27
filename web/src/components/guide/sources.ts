@@ -99,7 +99,11 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
     if (c === null) return [];
     const wide = c.long === null ? "" : `${about(c.long, 3)}${c.short !== null && c.short !== c.long ? ` by ${about(c.short, 3)}` : ""} arcminutes on the sky`;
     const lines = [["ly", "How far away", `${lightYears(c.ly)}, give or take ${Math.max(1, Math.round(c.off * 100))}%`], ["long", "Width", wide], ["age", "Age", `about ${about(c.age ?? NaN)} years`], ["kelvin", "Its hottest star", `about ${about(c.kelvin ?? NaN, 3)} K`], ["shell", "Kind of shell", c.shell === "F" ? "filled by the wind of a dead star" : c.shell === "C" ? "a shell with a dead star's wind in it" : "a hollow shell"]] as const;
-    return lines.flatMap(([field, what, value]) => (c.from.has(field) ? [line(what, value, c.from.get(field)!, ...refsFor(c.from.get(field)!))] : []));
+    const photo = u.cloudPhoto(t.index);
+    return [
+      ...lines.flatMap(([field, what, value]) => (c.from.has(field) ? [line(what, value, c.from.get(field)!, ...refsFor(c.from.get(field)!))] : [])),
+      ...(photo === null ? [] : [line("Its photograph", photo.survey, `${photo.credit}. ${photo.licence}. Stars painted over, and depth added, by us`)]),
+    ];
   }
   const abroad = u.farStarFacts(t);
   if (abroad !== null) return abroadLines(abroad);
@@ -141,6 +145,12 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
       line("Width", lightYears(2 * v.radiusLy), v.source, ...refsFor(v.source)),
       ...(v.crowd === null ? [] : [line("Galaxies in it", `${Math.round(v.crowd * 100)}% of the usual number for its size`, "Our own count on this map, inside it and in a shell round it")]),
     ];
+  }
+  if (t.kind === "site") {
+    const look = u.siteAt(t)?.real.look;
+    if (look == null) return [];
+    const lines = [["long", "Width", `${about(look.long ?? NaN, 3)}${look.short !== null && look.short !== look.long ? ` by ${about(look.short, 3)}` : ""} arcminutes on the sky`], ["half", "Holds half its light", `a circle ${about(2 * (look.half ?? NaN))} light years wide`], ["age", "Age", `about ${about(look.age ?? NaN)} years`], ["suns", "Weight", `about ${about(look.suns ?? NaN)} Suns`]] as const;
+    return lines.flatMap(([field, what, value]) => (look.from.has(field) ? [line(what, value, look.from.get(field)!, ...refsFor(look.from.get(field)!))] : []));
   }
   if (t.kind === "galaxy") {
     const g = u.galaxyFacts(t);
@@ -221,7 +231,7 @@ function deepLines(t: Target & { kind: "deep" | "mark" }, w: World, layer: DeepL
       ...(n.half > 0 ? [line("Half its stars lie within", lightYears(n.half), by, ref)] : []),
       ...(n.suns > 0 ? [line("Weight", `about ${about(n.suns)} Suns`, by, ref)] : []),
       ...(n.age > 0 ? [line("Age", `about ${about(10 ** n.age)} years`, n.ageBy, ...(n.ageBy === by ? [ref] : refsFor(n.ageBy)))] : []),
-      ...(n.core > 0 ? [line("Its core reaches out to", lightYears(n.core), by, ref)] : []),
+      ...(n.core > 0 ? [line("Its core reaches out to", lightYears(n.core), by, ref), line("How its stars are spread", "crowded in the core, and ending where the Milky Way pulls them away", "King 1962. The edge is worked out by us from the two widths", "kingLaw")] : []),
       ...(n.flat > 0 ? [line("Shape on our sky", `${Math.round(100 * n.flat)}% shorter one way than the other`, "Cruz Reyes & Anderson 2024; White & Shawl 1987", ...refsFor("Cruz Reyes"))] : []),
     ];
   }

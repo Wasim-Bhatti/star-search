@@ -56,10 +56,10 @@ export default function Places({ universe, landmarks, title, at, go, onSigns }: 
   const told = real.filter((p) => p.real.source !== null).map((p) => star(p) ?? p);
   const places: (Place | Real)[] = [...told, ...stars.filter((p) => !told.includes(p)), ...real.filter((p) => p.real.source === null), ...spots];
   if (places.length === 0) return null;
-  const inside = at.kind === "far" || at.kind === "invented";
+  const inside = at.kind === "far" || at.kind === "invented" || at.kind === "site";
   const code = JSON.stringify(at);
   const sign = SIGNS.get(code)?.name ?? "imagined";
-  const isHere = ({ name, target }: Place): boolean => (target.kind === "invented" ? JSON.stringify(target) === code && name === sign : at.kind === "far" && name === universe.nameOf(at));
+  const isHere = ({ name, target }: Place): boolean => (target.kind === "site" ? JSON.stringify(target) === code : target.kind === "invented" ? JSON.stringify(target) === code && name === sign : at.kind === "far" && name === universe.nameOf(at));
   // Whoever is at one of them sees the ones after it, so that pressing the first again and again goes through them all.
   const from = places.findIndex(isHere) + 1;
   const shown = all ? places : [...places.slice(from), ...places.slice(0, from)].slice(0, FIRST);
@@ -67,7 +67,7 @@ export default function Places({ universe, landmarks, title, at, go, onSigns }: 
   const galaxy = home === null && / (Galaxy|Cloud)$/.test(called) ? `the ${called}` : called;
   const here = real.find(isHere);
   const visit = (p: Place) => {
-    if ("real" in p) SIGNS.set(JSON.stringify(p.target), p);
+    if ("real" in p && p.target.kind === "invented") SIGNS.set(JSON.stringify(p.target), p);
     go(p.target);
   };
   return (

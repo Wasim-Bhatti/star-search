@@ -80,6 +80,10 @@ export function auraOf(t: Target, u: Universe, near: boolean): Rgb {
       if (style.look === "lava") return MOLTEN;
       return legible(style.colourB.map((c) => Math.round(255 * Math.min(1, c) ** (1 / 2.2))) as unknown as Rgb);
     }
+    case "site": {
+      const s = u.siteAt(t);
+      return s?.stars == null || s.real.kind === "cloud" ? CLOUDS[s?.real.kind === "remnant" ? "remnant" : "hii"] : s.stars.years > 1e9 ? OLD : YOUNG;
+    }
     case "nebula": return CLOUDS[u.cloud(t.index)?.kind ?? "hii"];
     case "deep": return t.layer === "globulars" ? OLD : t.layer === "clusters" ? YOUNG : GALAXIES[u.galaxyType(t.index)] ?? FAINT;
     case "galaxy": {

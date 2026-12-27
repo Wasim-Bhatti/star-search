@@ -18,7 +18,7 @@ import type { Space } from "../../lib/space/universe";
 import { bodyNamed, bodyPlace, EARTH_RADIUS_LY, KM_PER_LY, orbitLy } from "../../lib/space/worlds";
 import { orbitOf, warmthOf } from "../../lib/space/systems";
 import { LY_PER_AU } from "../../lib/space/planets";
-import { cloudCard } from "./cloudcard";
+import { cloudCard, siteCard } from "./cloudcard";
 import { bodyCard, FAR_HOMES, famousQuasarCard, farStarCard, fieldCard, galaxyCard, insideCard, inventedStarCard, planetCard, farGalaxyCard, SCENE_WORDS, spunCard, starCard, SUN_CARD, type Card, clusterCard, holeCard, sleeperCard } from "./facts";
 import type { Stop } from "./journeys";
 
@@ -127,7 +127,8 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
       honest: "The Gaia spacecraft measured where it is, how bright and what colour. Its size is a guess from those two, and its surface is drawn as such stars look.",
     };
   }
-  if (t.kind === "nebula") return cloudCard(u.cloud(t.index));
+  if (t.kind === "nebula") return cloudCard(u.cloud(t.index), u.cloudPhoto(t.index));
+  if (t.kind === "site") return siteCard(u.siteAt(t));
   if (t.kind === "own") return { title: u.nameOf(t), what: `About ${formatLy(Number(length(u.placeOf(t)).toPrecision(3)))} light years from the Sun.`, lines: [], honest: "This comes from the table you opened. We have not checked it." };
   if (t.kind === "field") return fieldCard(u.nameOf(t), u.fieldFacts(t.index));
   if (t.kind === "host" || t.kind === "world") {

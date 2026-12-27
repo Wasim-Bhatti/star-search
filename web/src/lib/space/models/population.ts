@@ -19,8 +19,8 @@
 //   ten times heavier is about 20 times rarer, less steeply under half a Sun.
 //
 // Alternatives considered:
-//   King's law fits real globular clusters better at the edge, but has no formula to turn round, so
-//   each cluster would need a table. Throwing away random tries until one fits (rejection) works
+//   King's law fits real globular clusters better, but has no formula to turn round, so each cluster
+//   needs a table. It is used where the core was measured too (king.ts). Throwing away random tries until one fits (rejection) works
 //   for any law; the tests use it as the slow, obviously right answer. Tables of real star models
 //   (isochrones) would give better colours, and weigh megabytes.
 //
@@ -30,7 +30,14 @@
 //
 // Cost: time and space grow in step with the number of stars; nothing is thrown away or sorted.
 
-export type Family = { /** Projected half-light radius, light years. */ readonly halfLy: number; readonly years: number; readonly count: number; readonly seed: number; /** The lightest star drawn, in Suns. */ readonly lightest: number };
+import { kingRadius } from "./king";
+
+export type Family = { /** Projected half-light radius, light years. */ readonly halfLy: number; readonly years: number; readonly count: number; readonly seed: number; /** The lightest star drawn, in Suns. */ readonly lightest: number } & Packing;
+/** What only some balls of old stars have measured. */
+export type Packing = {
+  /** Width of the core, light years. With it the stars follow King's law (king.ts), without it Plummer's. */ readonly coreLy?: number;
+  /** The short way through a flattened cluster, and how much shorter it is than the long one. */ readonly pressed?: { readonly along: readonly [number, number, number]; readonly by: number };
+};
 export type Star = { readonly at: readonly [number, number, number]; readonly suns: number; readonly light: number; readonly kelvin: number };
 
 const HEAVIEST = 100;
@@ -82,17 +89,23 @@ export function lifeOf(suns: number, years: number): { light: number; kelvin: nu
 
 export function family(f: Family): Star[] {
   const next = series(f.seed);
+  const radius = f.coreLy === undefined ? (u: number): number => plummerRadius(u * 0.985, f.halfLy) : kingRadius(f.coreLy, f.halfLy); // Plummer's last stars would lie absurdly far out
+  // why the root: longer one way and shorter the other, it still covers as much sky as was measured.
+  const short = 1 - (f.pressed?.by ?? 0), wide = 1 / Math.sqrt(short);
   const out: Star[] = [];
   // why a cap on the tries: with an absurd age every star would be burnt out, and this would not end.
   for (let tries = 0; out.length < f.count && tries < f.count * 20; tries++) {
     const suns = newbornMass(next(), f.lightest);
     const life = lifeOf(suns, f.years);
     if (life === null) continue;
-    const r = plummerRadius(next() * 0.985, f.halfLy); // the last stars would lie absurdly far out
+    const r = radius(next());
     const z = 2 * next() - 1; // even in height is even over a ball (Archimedes)
     const turn = 2 * Math.PI * next();
     const flat = r * Math.sqrt(1 - z * z);
-    out.push({ at: [flat * Math.cos(turn), flat * Math.sin(turn), r * z], suns, ...life });
+    const [x, y, up] = [flat * Math.cos(turn), flat * Math.sin(turn), r * z];
+    const [a, b, c] = f.pressed?.along ?? [0, 0, 1];
+    const less = (1 - short) * (x * a + y * b + up * c);
+    out.push({ at: [wide * (x - less * a), wide * (y - less * b), wide * (up - less * c)], suns, ...life });
   }
   return out;
 }

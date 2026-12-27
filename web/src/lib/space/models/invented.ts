@@ -134,8 +134,10 @@ export function starIn(g: Home, k: number, [i, j, l]: Cube): Invented | null {
 
 /** From above a galaxy so many of its bright stars are drawn one by one, a fair sample of the whole. As the "size" of a cube, `SAMPLED` means these, and the first number of the cube says which. */
 export const [SAMPLE, SAMPLED] = [36_000, 20];
+/** How many of the sample are drawn: a pale dwarf has few bright stars, and the fewer the smaller it is. Its area says how many, since dwarfs are about equally pale. */
+export const sampleOf = (g: Pick<Home, "recipe" | "radiusLy">): number => (g.recipe.pale < 1 ? Math.round(SAMPLE * Math.max(0.01, Math.min(1, (g.radiusLy / 9000) ** 2))) : SAMPLE);
 /** How much of the sample is drawn from so far off the middle: close by the cubes take over. As `drawStars` in gl/galaxy.ts has it. */
-export const sampleShare = (g: Home, far: number): number => (g.apart === null ? 0.012 * smooth(0.15, 0.6, far) : 0);
+export const sampleShare = (g: Home, far: number): number => (g.apart === null ? (g.recipe.pale < 1 ? 0.06 : 0.012) * smooth(0.15, 0.6, far) : 0); // the eye is wide open before a pale one
 /** One star of the sample, as STARS places it; null for one that the dice leave out. */
 export function sampled(g: Home, id: number): Invented | null {
   const { recipe: r } = g;

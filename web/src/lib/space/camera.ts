@@ -100,3 +100,10 @@ export function flyTo(from: Pose, to: Pose): { length: number; at(t: number): Po
     },
   };
 }
+
+/** The ways on the sky at a place, as seen from home: towards us, west and north, turned by `turn` degrees from north to west. */
+export function skyFrame(at: Vec3, north: Vec3, turn: number): readonly [near: Vec3, west: Vec3, north: Vec3] {
+  const home = unit(at), up = unit(minus(north, scaled(home, dot(north, home)))), east = cross(up, home);
+  const [c, s] = [Math.cos(turn * (Math.PI / 180)), Math.sin(turn * (Math.PI / 180))];
+  return [scaled(home, -1), plus(scaled(east, -c), scaled(up, -s)), plus(scaled(up, c), scaled(east, -s))];
+}

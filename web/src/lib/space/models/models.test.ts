@@ -13,6 +13,7 @@ import { Pilot } from "../pilot";
 import type { Vec3 } from "../frame";
 import { KM_PER_LY } from "../worlds";
 import { BEND } from "../gl/hole";
+import { SAMPLE, sampleOf } from "./invented";
 import { discKelvin, galaxyRecipe, guessType, holeRadiusLy } from "./recipe";
 import { fillGaps } from "./gaps";
 import { followed, heartOf, nextHeroes, outshines, reachesIn, squint, type GalaxyModel, type Hero } from "./show";
@@ -196,5 +197,16 @@ describe("passing one galaxy on the way to another", () => {
     expect(outside.near).toBe(4000 * (12 - 0.9)); // the companion shifts against it
     expect(inside).toEqual({ of: -1, near: 0.02 * 76_000 });
     expect(followed([{ ...companion, share: 0 }, { radiusLy: 76_000, far: 2, share: 1 }]).near).toBe(76_000 * 4); // one that is not drawn says nothing
+  });
+});
+
+describe("pale dwarf galaxies", () => {
+  const plain = { recipe: { pale: 1 }, radiusLy: 2000 } as Parameters<typeof sampleOf>[0];
+  it("have fewer bright stars the smaller they are, and other galaxies all of them", () => {
+    const [small, large] = [1500, 9000].map((radiusLy) => sampleOf({ recipe: { ...plain.recipe, pale: 0.05 }, radiusLy }));
+    expect(large).toBe(SAMPLE);
+    expect(small).toBeLessThan(SAMPLE / 20);
+    expect(small).toBeGreaterThan(300);
+    expect(sampleOf(plain)).toBe(SAMPLE);
   });
 });
