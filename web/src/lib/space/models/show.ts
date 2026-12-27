@@ -224,13 +224,13 @@ export class Show {
     // How far the eye may move before what it saw has shifted: a share of the way to the galaxy, or inside one of the way to its nearest gas.
     // How bright it all is follows the eye from picture to picture. What is remembered must not have that in it, or a turn would lay old light beside new.
     const strength = Math.max(...shots.map((s) => s.share));
-    const flat = (s: GalaxyShot): number => s.own?.flat ?? 0;
-    const { of, near } = followed(heroes.map((h, i) => ({ radiusLy: h.radiusLy, far: length(shots[i].from), share: h.share * (1 - flat(shots[i])) })));
+    const laid = (s: GalaxyShot): number => s.own?.laid ?? 0;
+    const { of, near } = followed(heroes.map((h, i) => ({ radiusLy: h.radiusLy, far: length(shots[i].from), share: h.share * (1 - laid(shots[i])) })));
     const sheet = of < 0 ? null : { at: scaled(from(heroes[of].model.at), -1), up: heroes[of].model.recipe.form === "round" ? unit(from(heroes[of].model.at)) : heroes[of].model.axis };
     // Beside the black hole in its heart a galaxy is an even glow all round, and a few pixels say all there is to say.
     const deep = Math.min(...shots.map((s) => length(s.from))) < 0.004;
-    // Nothing to work out where every galaxy is a flat photograph.
-    if (shots.every((s) => flat(s) === 1)) solid.slow.rest();
+    // Nothing to work out where every galaxy is a photograph laid down as it is.
+    if (shots.every((s) => laid(s) === 1)) solid.slow.rest();
     else solid.slow.draw(into, v, shots.map((s, i) => `${heroes[i].model.index} ${s.own?.pixels ?? 0}`).join(), small ? 0.75 : 1, deep ? 0.18 : small ? 0.4 : 0.5, near, strength, (nudge, shake, w, h) => {
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -238,22 +238,31 @@ export class Show {
       gl.blendFunc(gl.ONE, gl.ONE);
       for (const s of shots) {
         fence(gl, s.from, 1.5, s, v, w, h);
-        const [light, flat] = [s.share / strength, s.own?.flat ?? null];
-        if (flat === null) solid.galaxies.paint({ ...s, share: light }, this.blank, nudge, shake);
-        if (flat !== null && flat < 1) solid.galaxies.paint({ ...s, own: null, share: light * (1 - flat) }, this.blank, nudge, shake);
+        // One whose photograph only faces our home has an invented disc for all other sides.
+        if (laid(s) < 1) solid.galaxies.paint({ ...s, own: s.own?.faces ? null : s.own, share: (s.share / strength) * (1 - laid(s)) }, this.blank, nudge, shake);
       }
       gl.disable(gl.SCISSOR_TEST);
       gl.disable(gl.BLEND);
     }, sheet);
-    // A flat photograph costs next to nothing, so it is laid down at once and with every pixel: the slow way would blur its dust.
-    for (const s of shots) if (flat(s) > 0) {
+    // A photograph as it is costs next to nothing, so it is laid down at once and with every pixel: the slow way would blur its arms and its dust.
+    for (const s of shots) if (laid(s) > 0) {
       fence(gl, s.from, 1.5, s, v, into.width, into.height);
-      solid.galaxies.paint({ ...s, share: s.share * flat(s) }, this.blank, [0, 0], 0);
+      solid.galaxies.paint({ ...s, share: s.share * laid(s) }, this.blank, [0, 0], 0, true);
       gl.disable(gl.SCISSOR_TEST);
     }
     // Its own photograph has its true stars in it. The invented ones would lie over the dust that crosses a galaxy seen from its edge.
-    for (const s of shots) solid.galaxies.drawStars({ ...s, starShare: s.starShare * (1 - flat(s)) });
+    for (const s of shots) solid.galaxies.drawStars({ ...s, starShare: s.starShare * (1 - laid(s)) });
     for (const { shot } of all) solid.galaxies.drawHeart(shot);
+  }
+
+  /**
+   * How much of its photograph is laid down as it is. Close by one is among the stars, and a picture would stand between them. And
+   * from its edge a sheet is a line, but a disc is thick. `far` is in radii.
+   */
+  private laid(m: GalaxyModel, eye: Vec3, far: number): number {
+    const shown = this.ownOf(m.index);
+    if (shown === null) return 0;
+    return (shown.flat ? facing(dot(unit(eye), unit(m.at))) : fade(Math.abs(dot(unit(eye), m.axis)), 0.12, 0.28)) * fade(far, 1.3, 2.6);
   }
 
   private shotOf({ model: m, share, radiusLy, lit }: Hero, v: PointView, eye: Vec3, reach: number, pixelAngle: number, north: Vec3): GalaxyShot {
@@ -276,7 +285,7 @@ export class Show {
       apart: this.apart(m.at), skip: this.ball?.galaxy === m.index ? this.ball : null, heart: lit * heart.light * fade(Math.log10(length(eye)), -1.5, 0.3), tint: lamp.tint,
       own: shown === null ? null : {
         ...shown.own, wide: (length(m.at) * Math.tan(shown.half)) / m.radiusLy, east: own(unit(cross(north, dir))), north: own(up), tilt: Math.max(0.12, Math.abs(dot(m.axis, dir))),
-        flat: shown.flat ? facing(dot(unit(eye), dir)) * fade(far, 1.3, 2.6) : null, // close by one is among the stars, and a picture would stand between them
+        faces: shown.flat, laid: this.laid(m, eye, far),
       },
     };
   }
@@ -287,7 +296,8 @@ export class Show {
     for (const { model: m, share, radiusLy } of this.heroes) {
       if (share <= 0 || m.index < 0) continue; // the farthest galaxy (farthest.ts) is a thing to look at, without places in it
       const eye = scaled(inAxes(m, from(m.at)), 1 / radiusLy);
-      const strength = share * heartOf(this.lamp(m, from(m.at)).times).round * (1 + (AMONG - 1) * filling(m.recipe, eye));
+      const strength = share * (1 - this.laid(m, from(m.at), length(eye))) * heartOf(this.lamp(m, from(m.at)).times).round * (1 + (AMONG - 1) * filling(m.recipe, eye));
+      if (strength <= 0) continue; // its own photograph has its true stars in it, and these are not drawn
       finder.looked += starsAlong({ ...m, radiusLy, apart: this.apart(m.at) }, eye, inAxes(m, finder.way), finder.wide, ({ k }, cube, star, light) => {
         const off = outOf(m, [star.at[0] - eye[0], star.at[1] - eye[1], star.at[2] - eye[2]]);
         finder.offer(plus(finder.look.eye, scaled(off, radiusLy)), 0, worth(strength * light), () => make(m.index, k, cube));

@@ -31,6 +31,7 @@ import { TILES } from "../startiles";
 import { FACING, type Portrait } from "../models/portraits";
 import { grow, nearestIn, walk, type Tree } from "../tree";
 import { bind, Program, type GL } from "./kit";
+import { UNFILMED } from "./post";
 import type { PointView } from "./points";
 
 /** The spaces between galaxies are some 20 times their size, so from a few million light years true ones would be specks. */
@@ -130,7 +131,7 @@ void main() {
 const FRAGMENT = `
 in vec3 vSpot; flat in vec3 vCentre, vAxis, vEast, vTop; flat in vec4 vLook; flat in float vRadius, vPhoto, vTurn, vWorn; flat in ivec2 vOwn; out vec4 o;
 uniform sampler2D uTypical, uFamous, uSmall; uniform float uLines;
-vec3 linear(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
+vec3 linear(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }${UNFILMED}
 vec3 typical(vec2 at, float lod) {
   if (dot(at, at) >= 0.98) return vec3(0.0);
   vec2 cell = vec2(mod(vPhoto, 8.0), floor(vPhoto / 8.0));
@@ -141,8 +142,8 @@ vec3 mine(vec3 p, float wide) {
   if (dot(at, at) >= 0.98) return vec3(0.0);
   bool first = (vOwn.x & 3) == 1; int across = first ? 4 : 16;
   vec2 place = vec2(float(vOwn.y % across), float(vOwn.y / across)) + 0.5 + at * 0.49;
-  if (first) return linear(textureLod(uFamous, place / vec2(4.0, 2.0), max(0.0, log2(wide * 251.0) - 0.4)).rgb);
-  return linear(textureLod(uSmall, place / vec2(16.0, uLines), clamp(log2(wide * 31.0) - 0.4, 0.0, 4.0)).rgb);
+  if (first) return unfilmed(linear(textureLod(uFamous, place / vec2(4.0, 2.0), max(0.0, log2(wide * 251.0) - 0.4)).rgb));
+  return unfilmed(linear(textureLod(uSmall, place / vec2(16.0, uLines), clamp(log2(wide * 31.0) - 0.4, 0.0, 4.0)).rgb));
 }
 void main() {
   vec3 ray = normalize(vSpot);
