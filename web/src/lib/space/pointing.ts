@@ -27,6 +27,13 @@ const COVERS = 4;
 const [SCENE, AROUND] = [0.35, 12];
 /** How many pixels farther from the pointer a thing in the backdrop counts. */
 const BEHIND = 8;
+/** Who circles something nearer than this many light years flies among the stars of a galaxy, */
+export const AMONG_STARS = 3e4;
+/**
+ * and what is farther away than this lies outside that galaxy. The view must not circle it from in there: what is drawn and what
+ * can be picked goes by how far one is from what one circles, so all stars round the eye would give way to galaxies.
+ */
+export const beyondTheStars = (reach: number, away: number): boolean => reach < AMONG_STARS && away > 1.5e5;
 
 export type Near<T> = { readonly target: T; readonly at: Vec3; readonly score: number };
 /** The picture that is pointed at: its size, and where its middle is, in CSS pixels. */

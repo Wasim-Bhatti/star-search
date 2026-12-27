@@ -87,7 +87,7 @@ describe("readings and colours", () => {
     }
   });
   it("say how long light needs, in the unit one would use", () => {
-    expect([spell(1.3 / 31_557_600), spell(499 / 31_557_600), spell(4.2e-4 * 4), spell(4.24), spell(2.5e6)]).toEqual(["1.3 seconds", "8.3 minutes", "15 hours", "4.2 years", "2.5 million years"]);
+    expect([spell(1.3 / 31_557_600), spell(499 / 31_557_600), spell(4.2e-4 * 4), spell(4.24), spell(2.5e6), spell(1.353e10), spell(1.2e10)]).toEqual(["1.3 seconds", "8.3 minutes", "15 hours", "4.2 years", "2.5 million years", "13.5 billion years", "12 billion years"]);
     expect([against(1, "Sun", "Suns"), against(1.7, "Sun", "Suns"), against(0.15, "Sun", "Suns"), against(0.0084, "Sun", "Suns")]).toEqual(["1 Sun", "1.7 Suns", "15% of the Sun", "1/120 of the Sun"]);
   });
   it("never call a guess measured", () => {

@@ -34,6 +34,10 @@ const THREADS: Build = { fill: 0.45, thick: 0.12, ragged: 0.9, deep: 1, tube: 0 
 const BUILDS: Readonly<Record<string, Build>> = {
   "Bubble Nebula": SHELL, "Crescent Nebula": SHELL, "Rosette Nebula": { ...RAGGED, tube: 0.45 },
   "Ring Nebula": TUBE, "Helix Nebula": { ...TUBE, tube: 0.55 }, "Southern Ring Nebula": TUBE, "Eskimo Nebula": TUBE, "Crab Nebula": THREADS,
+  // These two and the Crab are filled with a wind from the crushed star in their middle.
+  "3C 58": THREADS, "Kes 75": THREADS, "W49B": { ...THREADS, fill: 0.7 }, "Vela Supernova Remnant": { ...SHELL, ragged: 0.8 },
+  // Abell 39 is the roundest there is. SuWt 2 is a ring and no ball, and of Abell 30 one sees the knots inside.
+  "Abell 39": { ...SHELL, fill: 0.05, ragged: 0.03 }, "SuWt 2": { ...SHELL, deep: 0.25 }, "Abell 30": RAGGED,
 };
 export const buildOf = (c: Cloud): Build => BUILDS[c.name] ?? (c.kind === "hii" ? RAGGED : SHELL);
 

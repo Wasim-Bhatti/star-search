@@ -248,6 +248,8 @@ nothing else changed.
 | 176 | `web/src/lib/space/models/sites.ts` and `sites.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | From an angle on the sky to a width in light years, and what a card must say when a number is a usual one and not its own |
 | 177 | `web/src/lib/space/models/worn.ts`, `worn.test.ts` and `web/src/lib/space/gl/worn.ts` | SUPPORTING | 2026-12-27 | Their "Approach and trade-offs" headers | | How one flat photograph gets a depth: the outline blown up with Poisson's equation, and light shared out along each line so that the sum stays what was measured |
 | 178 | `web/src/lib/space/models/king.ts` and `king.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | How a cluster's two measured widths fix where all its stars stand |
+| 179 | `src/starsearch/mapdata/nebulaphotos.py` and `tests/test_nebulaphotos.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [nebula-photos.md](../data/sources/nebula-photos.md) | | How a star is told from a knot of gas, and why light of one colour shows a cloud without its stars |
+| 180 | `web/src/lib/space/models/gasdisc.ts` and `gasdisc.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | How the look of a flat disc on the sky gives its tilt in space, and what a width on the sky says beside the star's own |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -325,6 +327,8 @@ above.
 ## Tier changes
 
 Newest first. Date, file, old tier, new tier, who decided, why.
+- **2026-12-27** `gasdisc.ts` and its test, new: SUPPORTING (they decide the disc of gas round nine stars from published
+  numbers). Proposed by the experience work; Wasim to confirm or raise.
 - **2026-12-27** `planetlimits.py` with its test and `clash.test.ts`, new: SUPPORTING (they decide what a planet weighs, and
   that no fact contradicts its card). Proposed by Claude; Wasim to confirm or raise.
 - **2026-12-27** `spun.ts` and its test, new: SUPPORTING (they decide the shape of eight stars from published
@@ -336,6 +340,8 @@ Newest first. Date, file, old tier, new tier, who decided, why.
 
 - **2026-12-27** `supernovae.py` and `placed.ts` with their tests, new: SUPPORTING (the first decides which galaxy a
   star blew up in, the second where in it a place stands). Proposed by Claude; Wasim to confirm or raise.
+- **2026-12-27** `nebulaphotos.py` with its test, new: SUPPORTING (it decides what a nebula looks like, and which
+  light is a star's). Proposed by the experience thread; Wasim to confirm or raise.
 - **2026-12-27** `ownphotos.py` and `spoken.py` with their tests, new: SUPPORTING (the first decides what a galaxy
   looks like and corrects 69 tilts, the second what a card is called). Proposed by Claude; Wasim to confirm or raise.
 - **2026-12-26** `famousquasars.py` and its two tests, new: SUPPORTING (they decide which point of the map gets

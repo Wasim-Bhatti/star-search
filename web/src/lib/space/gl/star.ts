@@ -8,7 +8,10 @@
 //   gas (limb darkening). Its surface boils in cells: about a million small ones on the Sun, a
 //   handful of giant ones on a red supergiant, because a cell is as wide as the gas is "tall"
 //   (its scale height), and that grows as gravity falls. Hot stars have no boiling skin and stay
-//   smooth. Dark spots are common on cool, small stars and rare on hot ones. The pattern itself
+//   smooth at first sight. A layer that boils under their skin and waves from deep inside reach
+//   it as broad, faint patches. The brightest blow off gas in a wind, which winds up into spiral
+//   arms as the star turns; those arms are read from the light of most such stars, and where they
+//   lie on this one is ours. Around some, gas circles in a disc. Dark spots are common on cool, small stars and rare on hot ones. The pattern itself
 //   is ours: nobody has photographed the surface of any but a few dozen stars. The page labels
 //   it "drawn from its numbers".
 //   The Sun is the exception: where its spots and bright patches are is measured, from NASA's
@@ -24,7 +27,7 @@ ${NOISE}
 ${INSIDE}
 uniform sampler2D uField; uniform float uHasField, uUltra;
 uniform vec3 uColour, uPole, uWaist; uniform vec2 uBright; uniform float uCells, uBoil, uSpots, uDark, uTime, uSeed, uCorona, uLight, uRagged;
-uniform vec4 uSpotAt[14]; uniform float uStain, uWave, uBeat;
+uniform vec4 uSpotAt[14]; uniform float uStain, uWave, uBeat, uHot, uWind, uDisc;
 void main() {
   bool hit = meet();
   vec3 c = vec3(0.0);
@@ -79,6 +82,11 @@ void main() {
     }
     // Waves: two warm sides and two cool ones run round the star. How many there really are is not known.
     float rock = uWave * sin(2.0 * atan(n.y, n.x) - 2.0 * PI * uBeat) * (1.0 - n.z * n.z);
+    if (uHot > 0.0) {
+      // Two sets of waves cross each other, and where they meet the skin is hotter.
+      float swell = fbm(n * 2.1 + uSeed + drift * 0.12, 3), rise = fbmFine(n * vec3(7.0, 7.0, 11.0) + swell * 2.2 - uSeed + drift * 0.25, 4, wide * 11.0);
+      rock += uHot * (0.13 * smoothstep(-0.2, 0.45, swell) - 0.075 + 0.10 * rise);
+    }
     float heat = 1.0 + rock + boil * 0.20 - spot * 0.36 + faculae * 0.12;
     float limb = 1.0 - uDark * (1.0 - mu) - uDark * 0.22 * (1.0 - mu) * (1.0 - mu);
     // A star that spins fast is cooler and darker at its waist (models/spun.ts). In others both are the same.
@@ -105,6 +113,23 @@ void main() {
     float gas = uCorona * max(beams, 0.05) * (0.30 * exp(-h * 9.0) + 0.05 * exp(-h * 1.9) + 0.006 / (1.0 + h * h * 0.8));
     float loops = uCorona * uRagged * smoothstep(0.35, 0.62, fbm(normal * 5.0 + uSeed * 2.0 + uTime * 0.02, 4) + 0.36 - h * 5.0) * exp(-h * 14.0) * step(1.0, miss);
     c += (uColour * gas + vec3(1.0, 0.33, 0.16) * loops * 0.7) * uLight * (hit ? 1.0 - edge : 1.0);
+  }
+  if (uWind + uDisc > 0.0 && abs(ray.z) > 1e-4) {
+    // The plane of its waist: what leaves the star or circles it is thickest there.
+    float to = uCentre.z / ray.z;
+    vec3 p = ray * to - uCentre; float r = length(p.xy);
+    if (to > 0.0 && r > 1.0 && !(hit && to > reach)) {
+      float slant = min(1.0 / abs(ray.z), 4.0), turn = atan(p.y, p.x), rough = fbm(vec3(p.xy * 1.3, uTime * 0.05) + uSeed, 3);
+      float arms = pow(0.5 + 0.5 * cos(2.0 * turn + 1.5 * (r - 1.0) - uTime * 0.16 + rough * 1.4 + uSeed), 3.0);
+      float rim = smoothstep(15.0, 9.0, r);
+      c += uColour * uWind * 0.72 * slant * rim * smoothstep(1.0, 1.7, r) * (0.04 + 0.36 * arms) * (0.8 + rough) * exp(-0.30 * (r - 1.0)) / r * uLight;
+      if (uDisc > 0.0) {
+        // Star-coloured near the star, the red of glowing hydrogen farther out. Its one thick side goes round in years.
+        float lane = 0.75 + 0.35 * cos(turn - 0.6 * r + uSeed - uTime * 0.02) + 0.5 * fbm(vec3(r * 5.0 + uSeed, p.xy / r * 0.9), 3);
+        float gas = smoothstep(1.02, 1.35, r) * smoothstep(uDisc, uDisc * 0.45, r) * pow(r, -1.5) * max(lane, 0.1);
+        c += mix(uColour, vec3(1.0, 0.16, 0.13), smoothstep(1.0, 2.6, r)) * gas * slant * 0.62 * uLight;
+      }
+    }
   }
   if (uUltra > 0.5 && miss >= 1.0) c = c.r * vec3(1.6, 0.42, 0.07);
   o = vec4(c, hit ? edge : 0.0);

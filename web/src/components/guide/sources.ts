@@ -54,6 +54,8 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
     const lines = starLines(w, t.row, data);
     const spun = u.spunOf(t);
     if (spun !== null) return [line("Its shape, and the heat of its poles and its waist", `${spun.waist} Suns wide at the waist, ${spun.pole} from pole to pole; ${spun.kelvin[0]} and ${spun.kelvin[1]} kelvin`, spun.by, ...refsFor(spun.by)), ...lines];
+    const disc = u.discOf(t);
+    if (disc !== null) return [line("Its disc of gas", `${disc.wide} times as wide as the star; its short side ${Math.round(disc.round * 100)}% of its long side on the sky`, disc.by, ...refsFor(disc.by)), ...lines];
     if (pair === null) return lines;
     const by = pair.known?.by ?? "The International Variable Star Index (VSX)";
     return [line("That there are two", pair.days === null ? pair.sure ? "sure" : "doubtful" : `${pair.sure ? "" : "doubtful, "}once round in ${about(pair.days, 3)} days`, by, ...refsFor(by)), ...lines.map((l) => (l.what === "Width" ? { ...l, from: `${l.from}. Worked out as if they were one star` } : l))];

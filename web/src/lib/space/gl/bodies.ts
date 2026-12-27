@@ -11,7 +11,9 @@ import { STAR } from "./star";
 import { Tiles, type TileSet } from "./tiles";
 import { LOOKS, WORLD, type WorldLook } from "./world";
 
-export type StarLook = { colour: Vec3; cells: number; boil: number; spots: number; dark: number; seed: number; corona: number; ragged: number; light: number; readonly life?: StarLife; readonly spun?: SpunLook };
+export type StarLook = { colour: Vec3; cells: number; boil: number; spots: number; dark: number; seed: number; corona: number; ragged: number; light: number;
+  /** Hot stars alone: how much their skin stirs, how much gas they blow off, and how wide the disc of gas round one is, in its own radii. */ readonly hot?: number; readonly wind?: number; readonly disc?: number;
+  readonly life?: StarLife; readonly spun?: SpunLook };
 /** A star that bulges: its height over its width, and the colour and brightness of its poles and its waist. */
 export type SpunLook = { readonly flat: number; readonly pole: Vec3; readonly waist: Vec3; readonly bright: readonly [pole: number, waist: number] };
 /** What changes on a star: up to 14 patches (direction, radius), how dark they are, and a wave that has run round `beat` times. */
@@ -130,7 +132,7 @@ export class Bodies {
     this.star.use({
       ...this.common(s, b, l.spun?.flat ?? 1).values, ...inside(cut), uPole: l.spun?.pole ?? l.colour, uWaist: l.spun?.waist ?? l.colour, uBright: l.spun?.bright ?? [1, 1], uField: bind(this.gl, 1, field ?? this.black), uHasField: field === null ? 0 : 1, uUltra: ultra && field !== null ? 1 : 0,
       uColour: l.colour, uCells: l.cells, uBoil: l.boil, uSpots: l.spots, uDark: l.dark, uTime: s.time, uSeed: l.seed, uCorona: l.corona, uRagged: l.ragged, uLight: l.light,
-      uSpotAt: l.life?.spots ?? NO_SPOTS, uStain: l.life?.spots ? l.life.stain : 0, uWave: l.life?.wave ?? 0, uBeat: l.life?.beat ?? 0,
+      uSpotAt: l.life?.spots ?? NO_SPOTS, uStain: l.life?.spots ? l.life.stain : 0, uWave: l.life?.wave ?? 0, uBeat: l.life?.beat ?? 0, uHot: l.hot ?? 0, uWind: l.wind ?? 0, uDisc: l.disc ?? 0,
     });
     this.done();
   }

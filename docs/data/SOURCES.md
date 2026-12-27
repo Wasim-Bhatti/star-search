@@ -63,6 +63,7 @@ checks. What the sky map needs from the data is in [MAP_DATA.md](MAP_DATA.md).
 | [star-clusters.md](sources/star-clusters.md) | How old, wide and heavy 4,084 open clusters are, and how packed and flat 161 globular ones | In use since 2026-12-27 |
 | [star-heat.md](sources/star-heat.md) | Published heats of 5,800 of our stars (PASTEL), eleven single papers, and how width and light follow from them | In use since 2026-12-27 |
 | [own-photos.md](sources/own-photos.md) | Own photographs of 248 galaxies, from raw light (Legacy Surveys, SDSS, Digitized Sky Survey; Gaia for the stars in front). 36 of them are not for profit | Built 2026-12-27 |
+| [nebula-photos.md](sources/nebula-photos.md) | Pictures of 69 nebulae without their stars (Northern Sky Narrowband Survey, Hubble, Webb, ESO, NOIRLab, Chandra and others; Gaia for the stars). 24 of them are not for profit | Built 2026-12-27 |
 | [galaxy-cubes.md](sources/galaxy-cubes.md) | 1.48 million galaxies and 173,000 quasars of nine surveys, each once, in cubes (DESI, SDSS, 2MRS, 6dFGS, 2dFGRS, GAMA, HIZOA, Quaia, Milliquas) | In use since 2026-12-26 |
 | [planet-names.md](sources/planet-names.md) | 160 official names of planets and known names for 261 of their stars (NASA Exoplanet Archive, IAU), and 28 famous stars named by hand | Built 2026-12-26; the search is being taught to use it |
 | [quasar-looks.md](sources/quasar-looks.md) | Jets, beams, dust and the several pictures of the famous quasars, from nine papers and the CASTLES survey | In use since 2026-12-27 |
