@@ -157,6 +157,19 @@ def test_discs_look_like_discs_and_point_every_way():
     assert 0.5 < np.median(np.abs(np.sum(axis / 127 * AT[measured], axis=1))) < 0.8
 
 
+def test_a_colour_is_borrowed_from_a_galaxy_of_the_same_sort():
+    kind = np.tile([10, 34], 200)
+    colour = np.where(kind == 10, 0.8, 0.5)
+    same = np.full(400, -21.0)
+    donors = tiles.Donors(same, colour, np.full(400, 50), kind, np.full(400, 1e8))
+    ask = np.array([10, 32, 34] * 20)
+    n = len(ask)
+    _, lent, _ = donors.lend(
+        np.full(n, -21.0), np.full(n, np.nan), np.full(n, 50), ask, np.arange(n, dtype=np.uint64)
+    )
+    assert np.array_equal(lent, np.where(ask == 10, 0.8, 0.5))
+
+
 def test_what_was_borrowed_is_flagged():
     for r in "rq":
         assert (LOOKS[r]["radius"] > 0).all() and (LOOKS[r]["kind"] > 0).all()

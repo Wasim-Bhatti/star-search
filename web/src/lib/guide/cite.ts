@@ -86,6 +86,7 @@ const NAMED: readonly (readonly [RegExp, readonly RefId[]])[] = [
   [/^Baumgardt/, ["globulars"]],
   [/^Cosmicflows/, ["flows"]],
   [/^Drlica-Wagner/, ["satellites", "localGroup"]], // the small galaxies near us come from both lists
+  [/^HECATE/, ["hecate", "phangsDistances"]],
   [/^GRAVITY/, ["heart"]],
   [/^Naidu/, ["farthest"]],
 ];

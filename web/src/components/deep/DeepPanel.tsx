@@ -4,6 +4,7 @@
 // where the figure comes from.
 import { useEffect, useRef, useState } from "react";
 import type { DeepSky } from "../../lib/deep";
+import { broughtBy } from "../../lib/deep/deep";
 import { formatLy } from "../../lib/render";
 import { Panel } from "../frame";
 import type { DeepHit } from "../map/controller";
@@ -40,8 +41,7 @@ export function DeepPanel({ choice, sky, onClose }: { choice: DeepChoice; sky: D
   const [name, setName] = useState(choice.name ?? "");
   const root = useRef<HTMLDivElement>(null);
   const info = KINDS[choice.layer];
-  const added = sky.index.layers.get(choice.layer)?.added;
-  const other = added !== undefined && choice.index >= added.from ? added.source : null;
+  const other = broughtBy(sky.index.layers.get(choice.layer), choice.index);
   useEffect(() => {
     let live = true;
     setName(choice.name ?? "");

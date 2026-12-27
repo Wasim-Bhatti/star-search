@@ -31,7 +31,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from starsearch.data import datalab, galaxylists
-from starsearch.mapdata import deep, galaxylist, galaxyshapes, space, startiles
+from starsearch.mapdata import deep, galaxylist, galaxyshapes, moregalaxies, space, startiles
 from starsearch.mapdata.build import keeper
 from starsearch.mapdata.galaxyfaces import ELLIPSES, FACE, SIDE_KNOWN, Atlas, improved
 from starsearch.mapdata.galaxylist import CODE, LISTS, Galaxies
@@ -115,7 +115,7 @@ class Donors:
         self.near = cKDTree(np.column_stack([self.red * 2, self.colour * 20]))
         self.by_size = cKDTree(self.radius[:, None] + lots(np.arange(ok.sum()), 5)[:, None])
 
-    def lend(self, red, colour, radius, ids):
+    def lend(self, red, colour, radius, kind, ids):
         """Brightness and colour with their gaps filled, and for each galaxy its donor."""
         red, colour = red.copy(), colour.copy()
         pick = np.minimum((lots(ids, 3) * ALIKE).astype(int), ALIKE - 1)
@@ -126,10 +126,16 @@ class Donors:
             _, near = self.by_size.query(sized[:, None].astype(float), k=ALIKE)
             red[dark] = self.red[near[np.arange(dark.sum()), pick[dark]]]
         grey = ~np.isfinite(colour)
-        if grey.any():
-            order = np.argsort(self.red, kind="stable")
-            at = np.searchsorted(self.red[order], red[grey]) + pick[grey] - ALIKE // 2
-            colour[grey] = self.colour[order[np.clip(at, 0, len(order) - 1)]]
+        for sort in np.unique(kind[grey] // 10):
+            # Unknown colour: from one as bright and, where that is known, of the same sort. Round
+            # ones are red and spirals bluer. Without this, Andromeda's hung on a throw of dice.
+            alike = np.flatnonzero(self.kind // 10 == sort)
+            if len(alike) < ALIKE:
+                alike = np.arange(len(self.red))
+            order = alike[np.argsort(self.red[alike], kind="stable")]
+            mine = grey & (kind // 10 == sort)
+            at = np.searchsorted(self.red[order], red[mine]) + pick[mine] - ALIKE // 2
+            colour[mine] = self.colour[order[np.clip(at, 0, len(order) - 1)]]
         _, near = self.near.query(np.column_stack([red * 2, colour * 20]), k=ALIKE)
         return red, colour, near[np.arange(len(red)), pick]
 
@@ -142,7 +148,7 @@ def filled(
     no_tilt = (radius == 0) | (np.abs(shapes[:, :3].astype(int)).sum(axis=1) == 0)
     # A named galaxy without a survey's number is told apart by its row.
     ids = np.where(g.id > 0, g.id, np.maximum(g.row, 0).astype(np.uint64))
-    red, colour, lent = donors.lend(g.red, g.colour, radius, ids)
+    red, colour, lent = donors.lend(g.red, g.colour, radius, kind, ids)
     said = {
         "size_typical": radius == 0, "tilt_typical": no_tilt, "kind_typical": kind == 0,
         "quasar": np.full(len(g), quasar), "distance_rough": g.error > ROUGH,
@@ -240,11 +246,14 @@ def write(sets: dict[str, tuple], out: Path) -> dict:
     return index
 
 
-def named(folder: Path, cf4: list[dict[str, str]]) -> tuple[Galaxies, np.ndarray, np.ndarray]:
-    """Our galaxies with a name, each one's redshift, and how far round it to look for pieces."""
+def named(
+    folder: Path, cf4: list[dict[str, str]], more: list[dict]
+) -> tuple[Galaxies, np.ndarray, np.ndarray]:
+    """Our galaxies with a name, each one's redshift, and how far round it to look for pieces.
+    ``more``: the last of them, as ``moregalaxies.py`` has added them."""
     rows = np.fromfile(folder / "galaxies.bin", "<u2").reshape(-1, 3)
     size = np.fromfile(folder / "shapes.bin", np.int8).reshape(-1, 5)[:, 3].astype(float)
-    listed = [r for r in cf4 if deep._f(r.get("DM")) and deep._f(r.get("GLON")) is not None]
+    listed = deep.placed(cf4)
     count, first = len(rows), len(listed)
     if not 50_000 < first <= count:
         raise ValueError(f"{first:,} galaxies in Cosmicflows-4, but {count:,} in our file")
@@ -259,6 +268,14 @@ def named(folder: Path, cf4: list[dict[str, str]]) -> tuple[Galaxies, np.ndarray
     speed = [deep._f(r["Vcmb"]) for r in listed]
     z[:first] = [np.nan if v is None else v / galaxylists.SPEED_OF_LIGHT for v in speed]
     error[:first] = [0.4605 * (deep._f(r["e_DM"]) or 0.4) for r in listed]
+    if more:
+        last = slice(count - len(more), count)
+        if np.abs((np.array([r["l"] for r in more]) - l[last] + 180) % 360 - 180).max() > 0.01:
+            raise ValueError("the galaxies of HECATE are not at the end of our file")
+        pgc[last] = [int(r["PGC"]) for r in more]
+        speed = np.array([float(r["HRV"] or "nan") for r in more])
+        z[last] = space.without_our_motion(l[last], b[last], speed / galaxylists.SPEED_OF_LIGHT)
+        error[last] = [float(r["e_D"]) / float(r["D"]) for r in more]
     radius = np.where(size > 0, 100 * 10 ** (size / 20), 0)
     reach = np.clip(np.degrees(radius / ly) * 3600, 2 * galaxylist.BIG_LEAST, galaxylist.BIG_MOST)
     nothing = np.full(count, np.nan)
@@ -303,6 +320,8 @@ def main(argv: list[str] | None = None) -> int:
     a = p.parse_args(argv)
     keep: Callable = keeper(a.cache)
     cf4 = galaxylists.table(keep, "cf4", "J/ApJ/944/94/table2", deep.CF4_COLUMNS)
+    numbers = [int(r["PGC"]) for r in deep.placed(cf4)]
+    more = moregalaxies.chosen(a.space.parent, moregalaxies.hecate(keep), numbers)
     readers = {
         "2mrs": lambda: galaxylists.two_mass(keep),
         "desi": lambda: galaxylists.desi(a.cache, "BGS_BRIGHT"),
@@ -315,13 +334,11 @@ def main(argv: list[str] | None = None) -> int:
     near = galaxylist.placed(galaxylists.two_mass(keep), "2mrs", least_z=-1)
     near.colour[:] = np.nan
     radio = galaxylist.placed(galaxylists.hizoa(keep), "hizoa")
-    g, lost = galaxylist.build(*named(a.space, cf4), surveys, near, radio)
+    g, lost = galaxylist.build(*named(a.space, cf4, more), surveys, near, radio)
     for why, count in lost.items():
         print(f"  {count:,} left out: {why}")
 
-    ask = {"-source": "VII/237/pgc", "-out": galaxyshapes.COLUMNS, "-out.max": "unlimited",
-           "logD25": ">-9"}  # fmt: skip
-    leda = keep("leda_all", lambda: galaxyshapes.ask_leda(ask), ask)
+    leda = galaxyshapes.hyperleda(keep)
     atlas = Atlas(
         keep("siena", lambda: datalab.query(ELLIPSES), ELLIPSES),
         keep("siena_zoobot", lambda: datalab.query("select * from sga2020.zoobot")),
@@ -329,13 +346,15 @@ def main(argv: list[str] | None = None) -> int:
     shapes, faces = shaped(g, a.space, leda, atlas)
 
     quaia = galaxylists.quaia(keep)
-    known, blazar = galaxylists.milliquas(keep)
-    lone = galaxylist.lacking(known, quaia)
+    known, kind = galaxylists.milliquas(keep)
+    lone = galaxylist.lacking(known, quaia) & galaxylist.outshining(known, kind)
     rows = galaxylists.in_gaia(known[lone], keep)
     seen = rows["id"] > 0
+    kind = kind[lone][seen]
     more = galaxylist.placed(rows[seen], "milliquas", quasars=True)
     more.list[:] = CODE["quaia"]  # Gaia's number, as for all quasars
-    out, stay = galaxylist.settled(g, more, blazar[lone][seen])
+    out, stay = galaxylist.settled(g, more, kind == "B")
+    stay &= (kind != "A") | (more.red < galaxylist.QUASAR)
     g, shapes, faces = g.pick(~out), shapes[~out], faces[~out]
     exact = {
         "desi": galaxylist.placed(galaxylists.desi(a.cache, "QSO"), "desi", quasars=True),

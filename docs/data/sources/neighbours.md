@@ -18,7 +18,7 @@ The map takes its galaxies from Cosmicflows-4. That list has 55,877 of them, but
 
 ## Rules
 
-- **No row moves.** A link to a galaxy is its row. The new ones stand at the end, from row 55,877; places and distances of the others are untouched. `deep.json` says where the new ones start and whom to name for them.
+- **No row moves.** A link to a galaxy is its row. The new ones stand at the end, from row 55,877; places and distances of the others are untouched. `added` in `deep.json` says where the new ones start and whom to name for them. Galaxies from another list follow after these ([more-galaxies.md](more-galaxies.md)).
 - **One galaxy, one dot.** Two entries are the same galaxy if they lie within 2 minutes of arc and at about the same distance. The same direction at quite another distance is a contradiction: we add nothing (HIZSS 3, a pair behind the Milky Way's dust).
 - **Confirmed galaxies only.** Of the 61 satellites in the list, the motions of their stars confirm 39 as galaxies. The others may be star clusters. Canis Major is left out, because it may be no galaxy at all.
 - **No good distance, no place.** More than 30% off, or no error given: left out.

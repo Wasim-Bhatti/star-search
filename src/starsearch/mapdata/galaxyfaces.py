@@ -142,8 +142,9 @@ class Atlas:
 def undone(shapes: np.ndarray, faces: np.ndarray) -> np.ndarray:
     """The shapes without what an earlier run of this step put in."""
     out = shapes.copy()
-    out[faces["flags"] & (KIND_LISTED | KIND_JUDGED) > 0, 4] = 0
-    out[faces["flags"] & WIDTH_HERE > 0] = 0
+    before = out[: len(faces)]  # a view; galaxies added since then have nothing to take back
+    before[faces["flags"] & (KIND_LISTED | KIND_JUDGED) > 0, 4] = 0
+    before[faces["flags"] & WIDTH_HERE > 0] = 0
     return out
 
 

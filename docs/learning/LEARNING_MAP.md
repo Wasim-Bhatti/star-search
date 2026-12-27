@@ -228,6 +228,7 @@ nothing else changed.
 | 156 | `web/src/lib/space/models/invented.ts` and `invented.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; STUDY: "A world from dice" | | Billions of stars that take no memory, because each is worked out from where it stands |
 | 157 | `web/src/lib/space/planetnames.ts` and `planetnames.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [planet-names.md](../data/sources/planet-names.md) | | One thing with many names: which of them is its title, which only finds it |
 | 158 | `web/src/lib/space/models/spots.ts` and `spots.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | Finding a place that fits a wish by trying places in a fixed order |
+| 159 | `src/starsearch/mapdata/moregalaxies.py` and `tests/test_moregalaxies.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [more-galaxies.md](../data/sources/more-galaxies.md) | | How to notice that a trusted list has holes; joining two lists without counting anything twice or moving a row |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -324,6 +325,8 @@ Newest first. Date, file, old tier, new tier, who decided, why.
 - **2026-12-26** `galaxyfaces.py` and its test, new: SUPPORTING (they decide what kind a galaxy is drawn
   as, and when a program's judgement counts). `datalab.py`, new: PLUMBING. Proposed; Wasim to confirm
   or raise.
+- **2026-12-27** `moregalaxies.py` and its test, new: SUPPORTING (they decide which galaxies are on the
+  map and how far). Proposed; Wasim to confirm or raise.
 - **2026-12-26** `planetnames.py` and its test, new: SUPPORTING (they decide which name a visitor reads for a
   planet or its star). Proposed; Wasim to confirm or raise.
 - **2026-12-26** `nasaplanets.py` and its test, new: SUPPORTING (they decide which planets exist on the

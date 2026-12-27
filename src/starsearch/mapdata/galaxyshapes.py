@@ -21,6 +21,7 @@ Approach and trade-offs:
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
@@ -89,13 +90,18 @@ def ask_leda(ask: dict[str, str]) -> list[dict[str, str]]:
     return leda
 
 
+def hyperleda(keep: Callable) -> list[dict[str, str]]:
+    """All of HyperLEDA's galaxies that have a width."""
+    ask = {"-source": "VII/237/pgc", "-out": COLUMNS, "-out.max": "unlimited", "logD25": ">-9"}
+    return keep("leda_all", lambda: ask_leda(ask), ask)
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--space", type=Path, default=Path("web/public/data/space"))
     p.add_argument("--cache", type=Path, required=True)
     a = p.parse_args(argv)
-    ask = {"-source": "VII/237/pgc", "-out": COLUMNS, "-out.max": "unlimited", "logD25": ">-9"}
-    leda = keeper(a.cache)("leda_all", lambda: ask_leda(ask), ask)
+    leda = hyperleda(keeper(a.cache))
     named = np.fromfile(a.space / "galaxies.bin", "<u2").reshape(-1, 3)
     # Those that space.py found no width for: it asks only for those over 21 seconds of arc.
     have = np.fromfile(a.space / "shapes.bin", np.int8).reshape(-1, 5)

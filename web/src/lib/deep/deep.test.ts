@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Source } from "../data";
-import { deepPlace, loadDeepSky, pack, parseDeepIndex, parseDeepNames, unpack } from "./deep";
+import { deepPlace, broughtBy, loadDeepSky, pack, parseDeepIndex, parseDeepNames, unpack } from "./deep";
 
 const good = () => ({
   format: "star-search-deep", version: 1, log10_min_ly: 1, log10_max_ly: 11, oldest_light_ly: 4.5e10,
@@ -26,11 +26,11 @@ describe("the index", () => {
   });
   it("knows which rows came from another list", () => {
     const g = good();
-    expect(parseDeepIndex(g).layers.get("galaxies")?.added).toBeUndefined();
-    Object.assign(g.layers[2], { added: { from: 0, source: "a second paper" } });
-    expect(parseDeepIndex(g).layers.get("galaxies")?.added).toEqual({ from: 0, source: "a second paper" });
-    Object.assign(g.layers[2], { added: { from: 2, source: "a second paper" } });
-    expect(() => parseDeepIndex(g)).toThrow(/added/);
+    const from = (...rows: number[]) => { Object.assign(g.layers[2], { count: 5, bytes: 20, added: rows.map((r) => ({ from: r, source: `a paper for ${r}` })) }); return parseDeepIndex(g).layers.get("galaxies"); };
+    expect(broughtBy(parseDeepIndex(g).layers.get("galaxies"), 0)).toBeNull();
+    expect([0, 1, 2, 3, 4].map((row) => broughtBy(from(1, 3), row))).toEqual([null, "a paper for 1", "a paper for 1", "a paper for 3", "a paper for 3"]);
+    expect(() => from(6)).toThrow(/added/);
+    expect(() => from(3, 1)).toThrow(/order/);
   });
   const spoil: [string, (g: ReturnType<typeof good>) => void][] = [
     ["another format", (g) => (g.format = "x")],

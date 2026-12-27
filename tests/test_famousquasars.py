@@ -72,6 +72,20 @@ def test_the_shipped_file_is_what_the_shipped_cubes_give():
     assert json.loads(json.dumps(fq.build(SPACE / "galaxies"))) == FILE
 
 
+@pytest.mark.parametrize(
+    ("name", "at", "z"),
+    [
+        # Places and redshifts from Milliquas v8. It files all four as galaxies with a bright core.
+        ("PDS 456", (262.08246, -14.26552), 0.184), ("PHL 1811", (328.75630, -9.37343), 0.192),
+        ("Markarian 205", (185.43363, 75.31062), 0.07), ("3C 249.1", (166.05776, 76.98283), 0.313),
+    ],
+)  # fmt: skip
+def test_a_quasar_whose_galaxy_shows_round_it_stands_where_it_should(name, at, z):
+    # Until 2026-12-27 the first two were missing and the others at redshifts 2.15 and 0.39.
+    known = Famous(name, at, z, "quasar", "A test", "A test.", ("https://a.b",))
+    assert len(fq.build(SPACE / "galaxies", [known])["quasars"][0]["listed"]) == 1
+
+
 def test_every_quasar_has_a_story_with_a_source():
     names = [name for q in FILE["quasars"] for name in (q["name"], *q["also"])]
     assert len(names) == len({n.casefold() for n in names})
