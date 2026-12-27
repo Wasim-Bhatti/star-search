@@ -62,6 +62,10 @@ export const SEEN: Readonly<Record<string, Seen>> = {
   "WASP-17 b": { words: "The Webb telescope found clouds of tiny quartz crystals high in its air.", by: ["quartz"] },
 };
 
+/** Two worlds that crumble (docs/data/sources/planet-faces.md): how long their tail of dust is and how far their star is, in half their own widths. The first
+ * flies ahead of its planet, with a weaker one behind; the second, below zero, trails. */
+const TAILS: Readonly<Record<string, readonly [number, number]>> = { "K2-22 b": [29, 290], "Kepler-1520 b": [-94, 430] };
+
 /** The weight in Earths that a planet of this width usually has, where nobody weighed it (Chen & Kipping 2017, turned round). */
 const usualWeight = (r: number): number => (r < 1.23 ? (r / 1.008) ** 3.58 : r < 14.3 ? (r / 0.808) ** 1.7 : 300);
 /** Whether tides have had time to stop its days: near its star, and nearer still where the star is heavy. A rule of thumb. */
@@ -115,7 +119,7 @@ export function impression(p: Known, usual: number, starKelvin = 5500): Impressi
   const height = Math.min(0.045, Math.max(0.0035, (8.314 * warmth) / (light * 9.81 * (weight / wide ** 2)) / (wide * 6.371e6)));
   const base: WorldStyle = {
     ...PLAIN_STYLE, seed: dice(2) * 40, gain: 1.4, heat: [heat[0], heat[1], own ? 0 : starKelvin, warmth],
-    shift: locked ? ((seen?.shift ?? (solid ? 0 : 18)) * Math.PI) / 180 : null,
+    tail: TAILS[name] ?? null, shift: locked ? ((seen?.shift ?? (solid ? 0 : 18)) * Math.PI) / 180 : null,
   };
   const made = (words: string, style: Partial<WorldStyle>): Impression => ({ words, seen, style: { ...base, ...style } });
   const tinted = (look: Partial<WorldStyle>, [colourA, colourB, colourC]: Three): Partial<WorldStyle> => ({ ...look, colourA, colourB, colourC });
@@ -123,6 +127,8 @@ export function impression(p: Known, usual: number, starKelvin = 5500): Impressi
   const shade = seen?.albedo === undefined ? 1 : Math.min(1.8, Math.max(0.16, (seen.albedo / 0.12) ** 0.7));
   const shaded = (t: Three): Three => t.map((c) => dimmed(c, shade)) as unknown as Three;
 
+  // Denser than any planet: Bailes and others 2011 (Science 333, 1717).
+  if (name === "PSR J1719-1438 b") return made("the heart of a star that a pulsar ate, probably carbon pressed into crystal", tinted({ look: "ice", limb: 0.35 }, [[0.10, 0.13, 0.17], [0.42, 0.50, 0.58], [0.03, 0.04, 0.06]]));
   if (wide > 6) {
     const giant: Partial<WorldStyle> = { look: "gas", limb: 1.4, storms: storms(name, 5, 0.10 + 0.12 * dice(4)), bands: locked ? 2.2 + 1.6 * dice(3) : 6 + 6 * dice(3), stir: 0.7 + 0.6 * dice(5) };
     if (own) {

@@ -276,7 +276,7 @@ function planetLines(p: Planet, width: string, weight: string, year: string): Ci
   const byRule = ". Not measured: a rule of the archive gives it";
   const row = (what: string, x: number | null, unit: string, from: string, more = ""): Cited[] => (x === null ? [] : [line(what, `${about(x, 3)} ${unit}`, from + more, ...refsFor(from))]);
   return [
-    ...row("Width", p.radiusEarth, "times the Earth's", width, p.widthByRule ? byRule : ""),
+    ...row("Width", p.radiusEarth, "times the Earth's", width, p.widthByRule ? byRule : p.atMost ? ". The most it can be" : ""),
     ...row("Weight", p.massEarth, "times the Earth's", weight, p.weightByRule ? byRule : p.atLeast ? ". The least it can weigh: its star's wobble tells no more" : ""),
     ...row("Its year", p.periodD, "days", year),
     ...row(p.warmSeen ? "Warmth of its glow" : "Warmth without air", p.kelvin, "K", p.warmSeen ? weight : "Its star's light"),

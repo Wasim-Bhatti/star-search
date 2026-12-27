@@ -24,6 +24,13 @@ The catalogue is a work of the US government. It asks for this line: "This resea
 - A size on the sky becomes a size in space with our own distance. Kepler's third law then gives the weight of the pair. Pairs that come out under 0.3 or over 150 Suns are left out, and pairs in which the second star alone would usually weigh more than both. 478 remain, and the middle one weighs 3.2 Suns.
 - A second star that is not on our map gets its heat and width from its brightness, by Mamajek's table of ordinary stars. One about as bright as the first gets the first one's heat.
 
+## Two pairs that touch the other list
+
+Mizar and Menkalinan are in the catalogue too, without the brightness of the second star. They are so close (20.5 and 4.0 days) that both stars fill the view, so they are drawn like Spica and Capella, from `KNOWN_PAIRS` in `web/src/lib/space/living.ts`:
+
+- **Menkalinan:** widths, weights, heat, distance, tilt and time of a round from [Southworth and others 2007](https://arxiv.org/abs/astro-ph/0703634).
+- **Mizar:** weights, speeds, stretch and time of a round from [Behr and others 2011](https://arxiv.org/abs/1104.1447). The distance (52 Suns' half widths) follows from the speeds and the tilt, and agrees with Kepler's third law. Tilt, widths and heat are from Hummel and others 1998 ([doi](https://doi.org/10.1086/300602)). We could not open that paper: the tilt is as Behr quotes it, the widths and heat as Wikipedia does.
+
 ## Checked
 
 `tests/test_doubles.py` asks where our drawn orbits put a pair on the sky and compares that with what people measured: Alula Australis and Gliese 667 in 2025, Rigil Kentaurus in 2000, Sirius in 2025 and Porrima at its closest in 2005 all agree within 3%, or 0.12 seconds of arc.

@@ -113,6 +113,13 @@ describe("the words", () => {
     expect(said({ doubt: true })).toContain("Not every astronomer is sure");
     expect(said({ method: "Imaging" })).not.toContain("Without any air");
     expect(said({ method: "Imaging", warmSeen: true })).toContain("Its own glow shows that it is about -43 °C");
+    expect(said({ method: "Transit", radiusEarth: 0.71, atMost: true })).toContain("It is at most about 0.71 times as wide as the Earth.");
+  });
+  it("say that nobody has seen the rings we draw, and only where we draw some", () => {
+    const honest = (name: string): string => planetCard({ ...planets.get(70890)![0], name, radiusEarth: 12, massEarth: 100, periodD: 5000, method: "Radial Velocity" }, 120, 6, "A").honest;
+    const all = Array.from({ length: 12 }, (_, i) => `world ${i}`).map((n) => [honest(n).includes("Nobody has seen rings there."), impression({ name: n, radiusEarth: 12, massEarth: 100, periodD: 5000 }, 120).style.rings]);
+    expect(all.every(([said, drawn]) => said === drawn)).toBe(true);
+    expect(new Set(all.map(([said]) => said)).size).toBe(2);
   });
   it("give the light of a far galaxy fewer years than the galaxy has light years, and the same near us", () => {
     expect(galaxyCard("M", 3, 7e4, 2.5e6).lines[0]).toBe("It is about 2.5 million light years away, so we see it as it was about 2.5 million years ago.");

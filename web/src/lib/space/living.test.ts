@@ -100,10 +100,21 @@ describe("pairs that others have measured", () => {
     expect(kind).toBe("one fills its lobe");
   });
   it("Spica and Capella do not hide each other", () => {
-    for (const hip of [65474, 24608]) {
+    for (const hip of [65474, 24608, 65378]) {
       const { hot, cool, tilt } = knownCouple(KNOWN_PAIRS[hip]).pair;
       expect(tilt).toBeGreaterThan(hot + cool);
     }
+  });
+  it("a pair's weights, distance and year agree by Kepler's third law", () => {
+    for (const [hip, k] of Object.entries(KNOWN_PAIRS)) {
+      const years = k.days / 365.25, apart = k.apart / 215.03; // from Suns' half widths to the Earth's distance
+      expect(apart ** 3 / years ** 2 / (k.suns[0] + k.suns[1]), hip).toBeCloseTo(1, 1);
+    }
+  });
+  it("Menkalinan's two stars pass before each other, by a little", () => {
+    const { hot, cool, tilt } = knownCouple(KNOWN_PAIRS[28360]).pair;
+    expect(tilt).toBeLessThan(hot + cool);
+    expect(tilt).toBeGreaterThan(hot - cool);
   });
   it("the heat of the cool star follows from its glow, and back", () => {
     for (const cool of [3500, 5000, 9000]) expect(coolerOf(glowOf(cool, 12_000), 12_000)).toBeCloseTo(cool, 3);

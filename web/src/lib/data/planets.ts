@@ -20,6 +20,8 @@ export type Planet = {
   readonly weightByRule?: true;
   /** Its weight is the least it can have: from its star's wobble alone one learns no more. */
   readonly atLeast?: true;
+  /** Its width is the most it can have: nobody saw the planet itself, or a wider one would be pulled apart. */
+  readonly atMost?: true;
   /** A published paper questions this planet. */
   readonly doubt?: true;
   /** `kelvin` was seen in the planet's own glow. */

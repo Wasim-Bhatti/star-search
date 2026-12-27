@@ -2478,7 +2478,7 @@ export class Universe {
       system.planets.forEach((p, i) => {
         const w = orbitOf(system, i);
         const { style } = impression(p, warmthOf(system, i), system.numbers.kelvin);
-        add(plus(at, w.from), w.radiusLy, 1.2, (ball) => this.bodies.drawWorld(s, { ...ball, axes: basisFor(w.up) }, style, style.rings ? { rings: this.wear("rings") } : {}, unit(scaled(w.from, -1)), soft, 1, null));
+        add(plus(at, w.from), w.radiusLy, style.tail === null ? 1.2 : 60, (ball) => this.bodies.drawWorld(s, { ...ball, axes: basisFor(w.up) }, style, style.rings ? { rings: this.wear("rings") } : {}, unit(scaled(w.from, -1)), soft, 1, null));
       });
     }
     if (t.kind === "far" || t.kind === "invented") {

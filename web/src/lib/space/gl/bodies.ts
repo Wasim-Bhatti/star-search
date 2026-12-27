@@ -44,8 +44,10 @@ export type WorldStyle = {
   readonly colourC: Vec3; readonly stir: number; readonly veil: number;
   /** Up to five: the way to its middle, and its size. */
   readonly storms: Float32Array | null;
+  /** Dust that streams off it along its orbit: how long, below zero behind it, and how far its star is, both in its own radii. */
+  readonly tail: readonly [number, number] | null;
 };
-export const PLAIN_STYLE: WorldStyle = { look: "ground", colourA: [0.2, 0.2, 0.2], colourB: [0.3, 0.3, 0.3], air: null, bands: 4, seed: 5, rings: false, flat: 1, limb: 0.6, steep: 0, gain: 1, heat: [0, 0, 0, 0], shift: null, colourC: [0.4, 0.4, 0.4], stir: 1, veil: 0, storms: null };
+export const PLAIN_STYLE: WorldStyle = { look: "ground", colourA: [0.2, 0.2, 0.2], colourB: [0.3, 0.3, 0.3], air: null, bands: 4, seed: 5, rings: false, flat: 1, limb: 0.6, steep: 0, gain: 1, heat: [0, 0, 0, 0], shift: null, colourC: [0.4, 0.4, 0.4], stir: 1, veil: 0, storms: null, tail: null };
 export type Ball = { /** From the eye to the middle, in light years. */ from: Vec3; /** The widest radius. */ radiusLy: number; /** The ball's own x, y and z (pole) in space. */ axes: readonly [Vec3, Vec3, Vec3] };
 export type Layer = { /** Outer radius, 1 at the surface. */ readonly to: number; readonly colour: Vec3; readonly glow: number; readonly flow: number };
 /** A ball cut open: 0 shut, 1 wide. */
@@ -77,6 +79,7 @@ export class Bodies {
   private readonly star: Program;
   private readonly world: Program;
   /** The planets' shader with the faces of worlds nobody has seen, once one of them was asked for. */ private faces: Program | null = null;
+  /** The dust that streams off some of them. It comes with the faces. */ private tail: Program | null = null;
   private asked = false;
   /** Called when something came that changes the picture. */ private readonly news: () => void;
   readonly noise: WebGLTexture;
@@ -154,8 +157,9 @@ export class Bodies {
   private bringFaces(): void {
     if (this.asked) return;
     this.asked = true;
-    import("./otherworlds").then(async ({ OTHER_WORLDS }) => {
+    import("./otherworlds").then(async ({ OTHER_WORLDS, TAIL }) => {
       const faces = new Program(this.gl, SCREEN_VERTEX, worldWith(OTHER_WORLDS));
+      this.tail = new Program(this.gl, SCREEN_VERTEX, TAIL);
       await built(this.gl);
       this.faces = faces;
       this.news();
@@ -165,8 +169,13 @@ export class Bodies {
   /** `sun` is the direction to the world's star. */
   drawWorld(s: Shot, b: Ball, w: WorldStyle, p: Pictures, sun: Vec3, sunColour: Vec3, cloudy: number, cut: Cut | null): void {
     const { gl } = this;
-    if (!this.frame(s, b, w.rings ? 2.4 : 1.02 + 14 * (w.air?.height ?? 0))) return;
     const { own, values } = this.common(s, b, w.flat);
+    const dust = (): void => {
+      if (w.tail === null || this.tail === null || !this.frame(s, b, Math.abs(w.tail[0]) * 4)) return;
+      this.tail.use({ ...values, uTail: w.tail, uSun: own(sun), uSunColour: sunColour, uTime: s.time });
+      this.done();
+    };
+    if (!this.frame(s, b, w.rings ? 2.4 : 1.02 + 14 * (w.air?.height ?? 0))) return dust();
     const look = LOOKS.indexOf(w.look), invented = look > LOOKS.indexOf("haze");
     if (invented) this.bringFaces();
     ((invented ? this.faces : null) ?? this.world).use({
@@ -179,5 +188,6 @@ export class Bodies {
       uLimb: w.limb, uHeat: w.heat, uHot: hottest(w.shift, own(sun)), uColourC: w.colourC, uStir: w.stir, uVeil: w.veil, uStorms: w.storms ?? NO_STORMS, uSteep: p.relief ? w.steep : 0, uCloudy: cloudy,
     });
     this.done();
+    dust();
   }
 }

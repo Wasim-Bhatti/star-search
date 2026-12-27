@@ -106,7 +106,7 @@ export function starCard(name: string, n: StarNumbers, ly: number, planets: numb
 
 export function planetCard(p: Planet, warmth: number, orbitAu: number, starName: string, called: readonly string[] = [], starKelvin = 0): Card {
   const size = widthOf(p);
-  const { words, seen } = impression(p, warmth, starKelvin);
+  const { words, seen, style } = impression(p, warmth, starKelvin);
   const year = p.periodD === null ? null : p.periodD < 2 ? `${about(p.periodD * 24)} hours` : p.periodD < 700 ? `${about(p.periodD)} days` : `${about(p.periodD / 365.25)} of our years`;
   return {
     title: p.name,
@@ -114,14 +114,14 @@ export function planetCard(p: Planet, warmth: number, orbitAu: number, starName:
     lines: [
       ...called,
       ...(seen === null ? [] : [seen.words]),
-      p.radiusEarth === null ? `Nobody has measured its width.${p.massEarth === null ? "" : ` A planet of its weight is usually about ${about(size)} times as wide as the Earth.`}` : `It is about ${about(p.radiusEarth)} times as wide as the Earth.${widthSeen(p) ? "" : p.widthByRule ? " Nobody has measured that. It is the usual width for its weight." : " That is worked out from its glow."}`,
+      p.radiusEarth === null ? `Nobody has measured its width.${p.massEarth === null ? "" : ` A planet of its weight is usually about ${about(size)} times as wide as the Earth.`}` : `It is ${p.atMost ? "at most " : ""}about ${about(p.radiusEarth)} times as wide as the Earth.${widthSeen(p) || p.atMost ? "" : p.widthByRule ? " Nobody has measured that. It is the usual width for its weight." : " That is worked out from its glow."}`,
       ...(p.massEarth === null || p.weightByRule ? [] : [`It weighs ${p.atLeast ? "at least" : "about"} ${about(p.massEarth)} times as much as the Earth.`]),
       ...(year !== null ? [`Its year lasts about ${year}. It is about ${about(orbitAu)} times as far from its star as we are from the Sun.`] : []),
       // why: a planet seen by its own glow is young and still hot from its birth, so what its star's light alone would do says nothing.
       ...(p.warmSeen ? [`Its own glow shows that it is about ${about(warmth - 273.15)} °C.`] : p.method === "Imaging" ? [] : [`Without any air to warm it, it would be about ${about(warmth - 273.15)} °C.`]),
       ...(p.year !== null ? [`Found in ${Math.round(p.year)}.`] : []),
     ],
-    honest: `Artist's impression. ${seen === null ? "Its size and orbit are measured or worked out. Its face is invented, because nobody has a picture of it," : "Its size and orbit are measured or worked out, and its face is made to fit what telescopes found. The rest of its face is invented, because nobody has a picture of it,"} and so are the tilt of its orbit and where it is on it today.`,
+    honest: `Artist's impression. ${seen === null ? "Its size and orbit are measured or worked out. Its face is invented, because nobody has a picture of it," : "Its size and orbit are measured or worked out, and its face is made to fit what telescopes found. The rest of its face is invented, because nobody has a picture of it,"} and so are the tilt of its orbit and where it is on it today.${style.rings ? " Nobody has seen rings there." : ""}`,
   };
 }
 

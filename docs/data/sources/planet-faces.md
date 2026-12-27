@@ -68,6 +68,20 @@ Heats are those of the glow at 4.5 micrometres or longer waves, as an average ov
 share of light is the geometric albedo in the band the telescope saw. Bell 2021 names for each
 planet the paper whose observations it used again.
 
+## Three worlds that are something else
+
+| Planet | What is drawn | Paper |
+| --- | --- | --- |
+| K2-22 b | At most 0.71 Earths wide (NASA's list says 2.3, a limit from 2015). Rock boils off it, and most of the dust flies ahead of it: it thins out over 0.19 to 0.48 of its star's half width, and we take the middle | Sanchis-Ojeda 2015 (tail, [arXiv 1504.04379](https://arxiv.org/abs/1504.04379)); Schlawin 2021 (width, [arXiv 2106.07648](https://arxiv.org/abs/2106.07648)) |
+| Kepler-1520 b | At most 0.72 Earths wide (NASA's list says 5.77, as if all the light were blocked by a ball). Its dust trails behind and thins out over 10 to 15 degrees of the orbit | van Lieshout and Rappaport 2017 (tail, [arXiv 1708.00633](https://arxiv.org/abs/1708.00633), table 1); van Werkhoven 2014 (width, [arXiv 1311.5688](https://arxiv.org/abs/1311.5688)) |
+| PSR J1719-1438 b | At most 4.4 Earths wide: a wider one would be pulled apart by its pulsar. Denser than any planet, so it is probably the carbon heart of a star | Bailes 2011 ([arXiv 1108.5201](https://arxiv.org/abs/1108.5201)) |
+
+**Not known of the tails:** how thick the dust is, its colour, its clumps, and how it spreads sideways. By
+[van Lieshout and others 2016](https://arxiv.org/abs/1609.00275) the first few Earth widths behind Kepler-1520 b may be
+opaque and the rest is thin. We draw it so that the world still shows through. The weaker tail behind K2-22 b is one of two pictures that fit:
+Sanchis-Ojeda and others need none behind it, and allow one. The 4.4 Earths of the pulsar's planet hold for the
+least weight it can have. If its orbit is tilted it is heavier, and may be a little wider.
+
 ## Terms
 
 Single numbers read from open papers (arXiv), each cited. No table is copied whole.

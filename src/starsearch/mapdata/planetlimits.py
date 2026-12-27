@@ -14,7 +14,15 @@ Approach and trade-offs:
     it. We could have written "at most", but 2,058 Earths tells nobody anything.
 
     The flag -1 is the other way round, "not lighter than", and is marked as such, like the
-    weights from a star's wobble. A width that is only a limit is taken out as well.
+    weights from a star's wobble. A width that is only a limit is taken out as well, but for
+    three worlds that we draw with their paper in hand (`MOST`): two that crumble to dust, whose
+    width NASA's table gives as three to eight times too much, and one so near a pulsar that a
+    wider one would be pulled apart. Their cards say "at most".
+
+    Some weights break no limit and are still no measurement. Two planets that tug at each other
+    say little when the tug is hardly seen: 2.4 Earths wide and 750 Earths heavy, as the table has
+    Kepler-203 c, nothing can be. What would be 2.5 times as heavy as a ball of pure iron of its
+    width loses its weight. The margin is ours and wide, since both numbers have errors.
 
     It mends the two files in place, after the two programs that make them, and a second run
     changes nothing. That is simpler than teaching both the same thing, and it can be run alone.
@@ -48,6 +56,13 @@ PAPERS = (
 )
 #: A weight that may be off by more than this share of itself is no measurement to us.
 WORST = 0.5
+#: Three worlds whose width is known to be at most this, in Earths. The pulsar's planet: the
+#: least that its pull reaches at the least weight, 28,000 km, "just 40% of that of Jupiter".
+MOST = {
+    "Kepler-1520 b": (0.72, "van Werkhoven et al. 2014, arXiv 1311.5688"),
+    "K2-22 b": (0.71, "Schlawin et al. 2021, arXiv 2106.07648"),
+    "PSR J1719-1438 b": (4.4, "Bailes et al. 2011, 2011Sci...333.1717B"),
+}
 
 
 def measured(limits: Iterable[Mapping], papers: Iterable[Mapping]) -> dict[str, dict]:
@@ -77,6 +92,23 @@ def is_limit(weight: float | None, got: dict | None) -> bool:
     return None not in (weight, got) and abs(weight - got["limit"]) <= 0.006 * got["limit"]
 
 
+def too_heavy(wide: float | None, weight: float | None) -> bool:
+    """Whether a planet would be far heavier than a ball of iron of its width.
+
+    A ball of iron as heavy as the Earth is 0.79 Earths wide (Fortney and others 2007, ApJ 659,
+    1661, equation 8). Heavier ones we let grow as worlds of rock do, by the power 1/3.7 (Zeng
+    and others 2019, PNAS 116, 9723).
+    """
+    return None not in (wide, weight) and weight > 2.5 * (wide / 0.79) ** 3.7
+
+
+def cite(file: dict, planet: dict, source: str) -> None:
+    if source not in file["sources"]:
+        file["sources"].append(source)
+    n = file["sources"].index(source)
+    planet["from"] = list(dict.fromkeys([*planet["from"], n]))
+
+
 def mend_far(file: dict, found: Mapping[str, dict], least: set[str], narrow: set[str]):
     """Mend ``space/systems.json``. Returns how many weights went, came and were marked."""
     gone = new = 0
@@ -84,24 +116,25 @@ def mend_far(file: dict, found: Mapping[str, dict], least: set[str], narrow: set
         for p in host["planets"]:
             if p["name"] in narrow:
                 p["radiusEarth"] = None
+            if p["name"] in MOST:
+                p["radiusEarth"], source = MOST[p["name"]]
+                p["atMost"] = True
+                cite(file, p, source)
             if p["name"] in least and p["massEarth"] is not None:
                 p["atLeast"] = True
             got = found.get(p["name"])
-            if not is_limit(p["massEarth"], got):
-                continue
-            p.pop("atLeast", None)
-            p["massEarth"] = got["weight"]
-            if got["weight"] is None:
+            if is_limit(p["massEarth"], got):
+                p.pop("atLeast", None)
+                p["massEarth"] = got["weight"]
+                gone, new = gone + (got["weight"] is None), new + (got["weight"] is not None)
+                if got.get("least"):
+                    p["atLeast"] = True
+                if got.get("paper"):
+                    cite(file, p, got["paper"])
+            if "atMost" not in p and too_heavy(p["radiusEarth"], p["massEarth"]):
+                p["massEarth"] = None
+                p.pop("atLeast", None)
                 gone += 1
-                continue
-            new += 1
-            if got["least"]:
-                p["atLeast"] = True
-            if got["paper"]:
-                if got["paper"] not in file["sources"]:
-                    file["sources"].append(got["paper"])
-                n = file["sources"].index(got["paper"])
-                p["from"] = list(dict.fromkeys([*p["from"], n]))
     return gone, new
 
 
@@ -114,13 +147,18 @@ def mend_near(file: dict, found: Mapping[str, dict], least: set[str], narrow: se
         if p["name"] in least and p["mass_earth"] is not None:
             p["mass_at_least"] = True
         got = found.get(p["name"])
-        if p.get("mass_by_rule") or not is_limit(p["mass_earth"], got):
+        if p.get("mass_by_rule"):
             continue
-        p.pop("mass_at_least", None)
-        p["mass_earth"] = got["weight"]
-        gone, new = gone + (got["weight"] is None), new + (got["weight"] is not None)
-        if got.get("least"):
-            p["mass_at_least"] = True
+        if is_limit(p["mass_earth"], got):
+            p.pop("mass_at_least", None)
+            p["mass_earth"] = got["weight"]
+            gone, new = gone + (got["weight"] is None), new + (got["weight"] is not None)
+            if got.get("least"):
+                p["mass_at_least"] = True
+        if not p.get("radius_by_rule") and too_heavy(p["radius_earth"], p["mass_earth"]):
+            p["mass_earth"] = None
+            p.pop("mass_at_least", None)
+            gone += 1
     return gone, new
 
 

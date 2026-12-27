@@ -16,7 +16,9 @@
 //   first such world. Until it is here, a second or so, the world is a plain ball in its own colour.
 //   Everything finer than what heat explains (belts, craters, coasts) is made up, and the same on every visit.
 
+import { BALL } from "./ball";
 import { STORMS } from "./bodies";
+import { NOISE } from "./kit";
 
 export const OTHER_WORLDS = `
 uniform vec3 uColourC, uHot; uniform vec4 uHeat; uniform vec4 uStorms[${STORMS}]; uniform float uStir, uVeil;
@@ -204,4 +206,41 @@ Face face(vec3 p, float fine, float mu, float day, vec3 ray) {
   if (uLook == 7) return molten(p, fine);
   if (uLook == 8) return watery(p, fine, day, ray);
   return misty(p, fine, mu);
+}`;
+
+
+/** Dust that streams off a crumbling world, along its orbit. The line of sight is walked in steps that lie closest where it passes the
+ * stream nearest, so that few are enough, from far off and from within. */
+export const TAIL = `${BALL}
+${NOISE}
+uniform vec3 uSun, uSunColour; uniform vec2 uTail; uniform float uTime;
+void main() {
+  meet();
+  float size = abs(uTail.x), s = 0.0, thin, middle, dust = 0.0;
+  vec3 ahead = cross(uSun, vec3(0.0, 0.0, 1.0)) * sign(uTail.x), star = uCentre + uTail.y * uSun;
+  for (int i = 0; i < 5; i++) {
+    float turn = s / uTail.y;
+    vec3 way = cos(turn) * ahead + sin(turn) * uSun, off = star + uTail.y * (sin(turn) * ahead - cos(turn) * uSun);
+    float lean = dot(way, ray);
+    thin = max(1.0 - lean * lean, 0.03);
+    middle = max(dot(off, ray), 0.0);
+    // Nearest to each other of two straight lines: the line of sight, and the orbit as it runs here.
+    s = clamp(s + (lean * dot(off, ray) - dot(off, way)) / thin, -size * 3.0, size * 3.0);
+  }
+  // Along the stream itself nothing is nearest: there the steps begin at the eye and widen, as what they show grows smaller.
+  float sure = smoothstep(0.03, 0.35, thin), scale = mix(8.0, (1.2 + 0.05 * abs(s)) / sqrt(thin), sure);
+  middle *= sure;
+  float from = atan(-middle / scale);
+  float each = (atan(((edge > 0.5 ? reach : middle + size * 4.0) - middle) / scale) - from) / 40.0; // the world hides what is behind it
+  for (float i = 0.5; i < 40.0; i++) {
+    float a = from + i * each, c = cos(a);
+    vec3 q = ray * (middle + scale * tan(a)) - star;
+    float along = atan(dot(q, ahead), -dot(q, uSun)) * uTail.y, d = abs(along), wide = 1.2 + 0.05 * d;
+    vec2 side = vec2(length(q.xy) - uTail.y, q.z) / wide;
+    float here = exp(-d / size - dot(side, side) - (along > 0.0 ? 0.0 : uTail.x > 0.0 ? min(d, 1.0) : d * d)) / (wide * wide);
+    if (here > 1e-5) dust += here * max(0.0, 1.0 + (0.4 + 2.2 * sure) * fbm(vec3(d * 0.2 - uTime * 0.12, side * 1.7), 4)) * scale / (c * c);
+  }
+  // Such dust sends most light onwards, so it is brightest when its star is behind it.
+  float part = 1.0 - exp(-0.4 * dust * each);
+  o = vec4(vec3(1.0, 0.80, 0.62) * uSunColour * (0.55 + 1.6 * pow(max(dot(ray, uSun), 0.0), 6.0)) * part, part);
 }`;

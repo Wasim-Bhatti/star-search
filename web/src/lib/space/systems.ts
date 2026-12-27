@@ -75,7 +75,7 @@ export function parseHosts(json: unknown): readonly Host[] {
         return {
           name: text(p.name, "a planet's name"), method: text(p.method, "a method"), year: maybe(p.year, "year", 3000), periodD: maybe(p.periodD, "periodD", 1e9),
           radiusEarth: maybe(p.radiusEarth, "radiusEarth", 1e4), massEarth: maybe(p.massEarth, "massEarth", 1e6), kelvin: maybe(p.warmK, "warmK", 1e5), au: maybe(p.au, "au", 1e5), from: cited(p.from),
-          atLeast: mark(p.atLeast), doubt: mark(p.doubt), warmSeen: mark(p.warmSeen),
+          atLeast: mark(p.atLeast), atMost: mark(p.atMost), doubt: mark(p.doubt), warmSeen: mark(p.warmSeen),
         };
       }),
     };

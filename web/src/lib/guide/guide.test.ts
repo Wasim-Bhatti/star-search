@@ -401,7 +401,14 @@ describe("double stars", () => {
   it("promise a dip only where one hides the other", () => {
     expect(card("Capella").lines[0]).toBe("They go round each other once every 104 days.");
     expect(card("Menkalinan").lines[0]).toContain("their light dips");
-    expect(card("Menkalinan").honest).toContain("Variable Star Index");
+    expect(card("Mizar").lines[0]).toBe("They go round each other once every 20.5 days.");
+    // One that nobody measured by itself, only its light:
+    expect(card("Alsephina").lines[0]).toContain("their light dips");
+    expect(card("Alsephina").honest).toContain("Variable Star Index");
+  });
+  it("say that a picture may show one star only where it may", () => {
+    expect(card("Alsephina").honest).toContain("shows them as one star");
+    expect(card("Mizar").honest).not.toContain("shows them as one star");
   });
   it("say perhaps where the index does, and leave single stars alone", () => {
     expect(card("Acamar").what).toMatch(/^Perhaps two stars/);

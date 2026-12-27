@@ -62,6 +62,10 @@ export const KNOWN_PAIRS: Readonly<Record<number, Known>> = {
   14576: { days: 2.867328, wide: [2.73, 3.48], suns: [3.17, 0.7], kelvin: [12_550, 4900], apart: 13.3, tilt: 98.7, squash: 0, kind: "one fills its lobe", by: "Baron et al. 2012, ApJ 752, 20; temperatures: Kolbas et al. 2015, MNRAS 451, 4150", eye: { range: [2.1, 3.4], by: "AAVSO" /* V magnitudes; archive.aavso.org/vsots_betaper, read 2026-12-25 */ } },
   65474: { days: 4.0145, wide: [7.47, 3.74], suns: [11.43, 7.21], kelvin: [25_300, 20_900], apart: 28.2, tilt: 63.1, squash: 0, kind: "apart", by: "Tkachenko et al. 2016, MNRAS 458, 1964" },
   24608: { days: 104.02128, wide: [8.83, 11.98], suns: [2.4828, 2.5687], kelvin: [5730, 4970], apart: 0.74272 * AU_IN_SUNS, tilt: 137.156, squash: 0, kind: "apart", by: "Torres et al. 2015, ApJ 807, 26" },
+  // Menkalinan
+  28360: { days: 3.96004673, wide: [2.762, 2.568], suns: [2.376, 2.291], kelvin: [9350, 9200], apart: 17.6, tilt: 76.8, squash: 0, kind: "apart", by: "Southworth et al. 2007, A&A 467, 1215" },
+  // Mizar. How far apart follows from both speeds and the tilt.
+  65378: { days: 20.5385, wide: [2.4, 2.4], suns: [2.2224, 2.2381], kelvin: [9000, 9000], apart: 51.95, tilt: 60.5, squash: 0.5415, kind: "apart", by: "Behr et al. 2011, AJ 142, 6; widths, heat and tilt: Hummel et al. 1998, AJ 116, 2536", guess: "The two look alike, so both were given the same width and heat." },
 };
 /** The same for pairs in other galaxies, by their number in Gaia's fourth release. */
 export const FAR_PAIRS: Readonly<Record<string, Known>> = {

@@ -42,7 +42,7 @@ def test_the_newest_real_measurement_wins_and_the_rest_do_not_count():
 def test_mending_changes_only_what_is_the_limit_and_does_nothing_twice():
     found = pl.measured(LIMITS, [row("A b", "8", "1", "2021-01", kind="Msini")])
     planets = [
-        {"name": "A b", "massEarth": 100.0, "radiusEarth": 1.0, "from": [0]},
+        {"name": "A b", "massEarth": 100.0, "radiusEarth": 2.0, "from": [0]},
         {"name": "B b", "massEarth": 100.0, "radiusEarth": 2.0, "from": [0]},
         {"name": "C b", "massEarth": 12.0, "radiusEarth": 3.0, "from": [0]},  # another list's
         {"name": "D b", "massEarth": 5.0, "radiusEarth": 4.0, "from": [0]},
@@ -56,6 +56,23 @@ def test_mending_changes_only_what_is_the_limit_and_does_nothing_twice():
     assert pl.mend_far(file, found, {"D b"}, {"C b"}) == (0, 0) and json.dumps(file) == once
 
 
+def test_a_planet_far_heavier_than_iron_has_no_weight():
+    assert pl.too_heavy(2.42, 750.0)  # Kepler-203 c, as the archive has it
+    assert not pl.too_heavy(0.71, 0.63)  # GJ 367 b, nearly all iron
+    assert not pl.too_heavy(11.3, 6810.0)  # CoRoT-3 b, almost a star
+    assert not pl.too_heavy(None, 750.0) and not pl.too_heavy(2.42, None)
+
+
+def test_the_worlds_of_dust_and_the_pulsars_planet_are_at_most_this_wide():
+    planet = {"name": "K2-22 b", "massEarth": None, "radiusEarth": 2.3, "from": [0]}
+    file = {"sources": ["old"], "hosts": [{"planets": [planet]}]}
+    pl.mend_far(file, {}, set(), {"K2-22 b"})
+    assert (planet["radiusEarth"], planet["atMost"], planet["from"]) == (0.71, True, [0, 1])
+    far = json.loads((DATA / "space" / "systems.json").read_text(encoding="utf-8"))["hosts"]
+    most = {p["name"]: p["radiusEarth"] for h in far for p in h["planets"] if p.get("atMost")}
+    assert most == {name: wide for name, (wide, _) in pl.MOST.items()}
+
+
 def test_the_shipped_files_hold_no_limit_as_a_weight():
     near = json.loads((DATA / "map" / "planets.json").read_text(encoding="utf-8"))["stars"]
     weights = {p["name"]: p["mass_earth"] for planets in near.values() for p in planets}
@@ -65,7 +82,9 @@ def test_the_shipped_files_hold_no_limit_as_a_weight():
     heavy = {p["name"]: p["massEarth"] for h in far for p in h["planets"]}
     # 1.5 times as wide as the Earth and 35 times as heavy, nothing like it can be.
     assert heavy["Kepler-62 f"] is None and heavy["K2-22 b"] is None
-    solid = [n for h in far for p in h["planets"] for n in [p["name"]]
-             if p["radiusEarth"] and p["massEarth"] and p["radiusEarth"] < 2.5
-             and p["massEarth"] > 60 * p["radiusEarth"] ** 3]  # fmt: skip
+    solid = [p["name"] for h in far for p in h["planets"]
+             if "atMost" not in p and pl.too_heavy(p["radiusEarth"], p["massEarth"])]  # fmt: skip
+    solid += [p["name"] for planets in near.values() for p in planets
+              if not p.get("radius_by_rule") and not p.get("mass_by_rule")
+              and pl.too_heavy(p["radius_earth"], p["mass_earth"])]  # fmt: skip
     assert solid == []

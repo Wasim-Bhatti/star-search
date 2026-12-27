@@ -56,6 +56,8 @@ export function pairCard(one: Card, stars: Catalogue, row: number): Card {
       ...(known === null && kelvin > 0 ? [`Their light, mixed, has the colour of a surface of about ${about(kelvin - 273.15)} °C.`] : []),
       ...one.lines.filter((l) => l.startsWith("We know of ")),
     ],
-    honest: `${known === null ? "That there are two, and how long a round takes, is read from their light, by the Variable Star Index. Nobody we know of has measured each by itself." : `Sizes, warmth and the time of a round: ${known.by}.`} Their place and brightness are measured. Where we have no good light curve, the picture shows them as one star.`,
+    honest: known === null
+      ? "That there are two, and how long a round takes, is read from their light, by the Variable Star Index. Nobody we know of has measured each by itself. Their place and brightness are measured. Where we have no good light curve, the picture shows them as one star."
+      : `Sizes, warmth and the time of a round: ${known.by}. Their place and brightness are measured.`,
   };
 }
