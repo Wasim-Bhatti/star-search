@@ -11,10 +11,11 @@
 //   gives the same picture twice. So nothing is compared with a stored picture here, only each picture with its neighbours:
 //     blink   picture 2 differs from 1 and from 3, but 1 and 3 are alike. Nothing in space does that.
 //     pop     on the way in, one step changes far more than the steps before and after it.
-//     dark, burnt, cut   judged from one picture alone.
+//     dark, burnt, cut, washed   judged from one picture alone.
 //     twice   the page says it has arrived, and then flies again.
 //   The page's clock is ours: each step is a tenth of a second for the page, however long this computer needs to draw it.
 //   So a slow machine films the same scene as a fast one, and a find can be repeated.
+//   Fine ripples across a galaxy are still for the eye: two ways to measure them could not tell them from dust and arms.
 //   The numbers under LIMITS were set by looking at what they caught. They are meant to call a person, not to replace one: the
 //   pictures of each find are kept side by side in one sheet.
 import { createServer } from "node:http";
@@ -23,7 +24,7 @@ import { dirname, extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
-const LIMITS = { blink: 6, pop: 9, dark: 2.5, burnt: 0.3, cut: 0.5 };
+const LIMITS = { blink: 6, pop: 9, dark: 2.5, burnt: 0.3, cut: 0.5, washed: 0.4 };
 /** The window, and the piece of it round the thing we look at that is filmed. */
 const WINDOW = { width: 960, height: 600 }, WIDE = 480, HIGH = 400;
 /** What the page is given for each picture, in milliseconds of its own clock. */
@@ -153,6 +154,7 @@ async function film({ name, target }) {
     ...(numbers.dark < LIMITS.dark ? ["dark"] : []),
     ...(numbers.burnt > LIMITS.burnt ? ["burnt out"] : []),
     ...(numbers.cut > LIMITS.cut ? ["a straight cut"] : []),
+    ...(numbers.washed > LIMITS.washed ? ["washed out: light everywhere and nothing in it"] : []),
   ];
   const sheet = await judge.evaluate((s) => window.sheet(s), shots);
   writeFileSync(join(out, `${name.replace(/[^A-Za-z0-9]+/g, "-")}.jpg`), Buffer.from(sheet, "base64"));
@@ -194,6 +196,16 @@ function prepareJudge() {
     run(h, w, (y, x) => a[y * w + x]);
     return most;
   };
+  /** How much of the picture is bright and smooth: tiles with light in them and nothing to see. */
+  const washed = (a) => {
+    let plain = 0;
+    for (let tile = 0; tile < 30; tile++) {
+      const mine = a.filter((_, i) => Math.floor((i % W) / 20) + 6 * Math.floor(i / W / 20) === tile);
+      const mean = mine.reduce((x, y) => x + y, 0) / mine.length;
+      if (mean > 90 && Math.sqrt(mine.reduce((x, y) => x + (y - mean) ** 2, 0) / mine.length) < 9) plain++;
+    }
+    return plain / 30;
+  };
   window.judge = async (shots) => {
     const [rest, way, turn] = await Promise.all([shots.rest, shots.way, shots.turn].map((list) => Promise.all(list.map(unpack))));
     const small = (list) => list.map((x) => lightOf(x, W, H));
@@ -205,7 +217,7 @@ function prepareJudge() {
     const n = (x) => Number(x.toFixed(2));
     return {
       blink: n(blink(r)), wayBlink: n(blink(v)), turnBlink: n(blink(t)), pop: n(Math.max(...pops)), popAt: pops.indexOf(Math.max(...pops)) + 1,
-      dark: n(middle.reduce((a, b) => a + b, 0) / middle.length), burnt: n(last.filter((x) => x > 250).length / last.length), cut: n(cut(last, rest[0].width, rest[0].height)),
+      dark: n(middle.reduce((a, b) => a + b, 0) / middle.length), burnt: n(last.filter((x) => x > 250).length / last.length), cut: n(cut(last, rest[0].width, rest[0].height)), washed: n(washed(r[r.length - 1])),
     };
   };
   window.sheet = async (shots) => {
