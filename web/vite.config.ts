@@ -55,14 +55,17 @@ const version: Plugin = {
   },
 };
 
-/** Shaders travel as text, so their comments and indents would too: this leaves them out of the built files. */
+/** The spaces round signs, which only people need. A line with # keeps them, since "A (b)" and "A(b)" differ there; so does what is filled in. */
+const tight = (shader: string): string =>
+  shader.split("\n").map((line) => (line.startsWith("#") ? line : line.split(/(\$\{[^}]*\})/).map((part, i) => (i % 2 === 1 ? part : part.replace(/ *([=*/,;(){}<>?:]) */g, "$1").replace(/(?<![-+]) ([-+]) (?![-+])/g, "$1"))).join(""))).join("\n");
+/** Shaders travel as text, so their comments, indents and spaces would too: this leaves them out of the built files. */
 const bareShaders: Plugin = {
   name: "bare-shaders",
   apply: "build",
   transform(code, id) {
     if (!/\/lib\/space\/gl\/\w+\.ts$/.test(id)) return null;
     // Only text between backticks that holds shader code; none of ours has a // that is not a comment.
-    return code.replace(/`[^`]*`/g, (s) => (/\bvoid \w+\(|\bvec[234] \w+\(/.test(s) ? s.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "").replace(/\s*\n\s*/g, "\n") : s));
+    return code.replace(/`[^`]*`/g, (s) => (/\bvoid \w+\(|\bvec[234] \w+\(/.test(s) ? tight(s.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "").replace(/\s*\n\s*/g, "\n")) : s));
   },
 };
 
