@@ -11,6 +11,8 @@
 //   gives the same picture twice. So nothing is compared with a stored picture here, only each picture with its neighbours:
 //     blink   picture 2 differs from 1 and from 3, but 1 and 3 are alike. Nothing in space does that.
 //     pop     on the way in, one step changes far more than the steps before and after it.
+//     core    on the way in, the bright middle of the thing grows or shrinks in one step and not in the steps round it. A star
+//             can lose its shine at once while its surroundings brighten, and then "pop", which adds light up, sees nothing.
 //     dark, burnt, cut, washed   judged from one picture alone.
 //     twice   the page says it has arrived, and then flies again.
 //   The page's clock is ours: each step is a tenth of a second for the page, however long this computer needs to draw it.
@@ -24,7 +26,7 @@ import { dirname, extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
-const LIMITS = { blink: 6, pop: 9, dark: 2.5, burnt: 0.3, cut: 0.5, washed: 0.4 };
+const LIMITS = { blink: 6, pop: 9, core: 1.25, dark: 2.5, burnt: 0.3, cut: 0.5, washed: 0.4 };
 /** The window, and the piece of it round the thing we look at that is filmed. */
 const WINDOW = { width: 960, height: 600 }, WIDE = 480, HIGH = 400;
 /** What the page is given for each picture, in milliseconds of its own clock. */
@@ -182,6 +184,7 @@ async function film({ name, target, heart }) {
     ...(numbers.wayBlink > LIMITS.blink ? ["blinks on the way in"] : []),
     ...(numbers.turnBlink > LIMITS.blink ? ["blinks while turning"] : []),
     ...(numbers.pop > LIMITS.pop ? [`pops on the way in, at step ${numbers.popAt}`] : []),
+    ...(numbers.core > LIMITS.core ? [`its bright middle changes at once on the way in, at step ${numbers.coreAt}`] : []),
     ...(numbers.dark < LIMITS.dark ? ["dark"] : []),
     ...(numbers.burnt > LIMITS.burnt ? ["burnt out"] : []),
     ...(numbers.cut > LIMITS.cut ? ["a straight cut"] : []),
@@ -210,6 +213,11 @@ function prepareJudge() {
     return Math.max(...tiles);
   };
   const blink = (s) => Math.max(0, ...s.slice(2).map((c, i) => Math.min(change(s[i], s[i + 1]), change(s[i + 1], c)) - change(s[i], c)));
+  /** How wide the bright middle is, as the root of its area in points of a picture of 198 by 165. A point counts by degrees from 120 to 240, so that a wide glow that grows slowly makes no step. */
+  const core = (image) => {
+    const [w, h] = [198, 165], a = lightOf(image, w, h);
+    return Math.sqrt(a.reduce((sum, light, i) => sum + (Math.abs((i % w) - w / 2) < 30 && Math.abs(Math.floor(i / w) - h / 2) < 30 ? Math.min(1, Math.max(0, (light - 120) / 120)) : 0), 0));
+  };
   /** The longest straight edge along a column or a row, as a share of the picture's height or width. */
   const cut = (a, w, h) => {
     let most = 0;
@@ -243,11 +251,15 @@ function prepareJudge() {
     const [r, v, t] = [small(rest), small(way), small(turn)];
     const steps = v.slice(1).map((b, i) => change(v[i], b));
     const pops = steps.map((d, i) => d - 1.5 * Math.max(...[steps[i - 1], steps[i + 1]].filter((x) => x !== undefined)));
+    const cores = way.map(core), widths = cores.slice(1).map((b, i) => Math.abs(b - cores[i]));
+    // Two steps on either side: a star that comes near grows faster and faster, and that is no fault.
+    // The first step is left out: the film's own leap to the start of the way can still shine through in picture 1.
+    const jumps = widths.map((d, i) => (i === 0 ? 0 : d - 1.5 * Math.max(...[-2, -1, 1, 2].map((by) => widths[i + by] ?? 0))));
     const last = lightOf(rest[rest.length - 1], rest[0].width, rest[0].height);
     const middle = r[r.length - 1].filter((_, i) => i % W > 30 && i % W < 90 && i / W > 20 && i / W < 80);
     const n = (x) => Number(x.toFixed(2));
     return {
-      blink: n(blink(r)), wayBlink: n(blink(v)), turnBlink: n(blink(t)), pop: n(Math.max(...pops)), popAt: pops.indexOf(Math.max(...pops)) + 1,
+      blink: n(blink(r)), wayBlink: n(blink(v)), turnBlink: n(blink(t)), pop: n(Math.max(...pops)), popAt: pops.indexOf(Math.max(...pops)) + 1, core: n(Math.max(...jumps)), coreAt: jumps.indexOf(Math.max(...jumps)) + 1,
       dark: n(middle.reduce((a, b) => a + b, 0) / middle.length), burnt: n(last.filter((x) => x > 250).length / last.length), cut: n(cut(last, rest[0].width, rest[0].height)), washed: n(washed(r[r.length - 1])),
     };
   };
