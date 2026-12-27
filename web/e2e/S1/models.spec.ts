@@ -222,6 +222,25 @@ test("a star with planets opens with its planets in the picture, and each answer
   }
 });
 
+test("a galaxy shows its photograph in its own colours and with its arms", async ({ page }) => {
+  // Until 2026-12-27 its orange middle came out nearly white and its arms as smoke: it was spread through a thick disc with a quarter of the pixels, and went through a film curve twice.
+  await open(page, "#galaxies-13412", "NGC 6744");
+  await page.locator(".space__names").evaluate((e) => { (e as HTMLElement).style.visibility = "hidden"; });
+  const warmth = async (): Promise<number> => {
+    const png = (await page.screenshot({ clip: { x: 440, y: 180, width: 300, height: 240 } })).toString("base64");
+    return page.evaluate(async (b64) => {
+      const bitmap = await createImageBitmap(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: "image/png" }));
+      const c = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d")!;
+      c.drawImage(bitmap, 0, 0);
+      const { data } = c.getImageData(0, 0, bitmap.width, bitmap.height);
+      // The brightest hundredth of the picture: how much more red than blue it has.
+      const bright = Array.from({ length: data.length / 4 }, (_, i) => [data[4 * i], data[4 * i + 2]]).sort((p, q) => q[0] - p[0]).slice(0, data.length / 400);
+      return bright.reduce((sum, [r]) => sum + r, 0) / bright.reduce((sum, [, b]) => sum + b, 0);
+    }, png);
+  };
+  await expect.poll(warmth, { timeout: 30_000 }).toBeGreaterThan(1.24); // 1.30 now and 1.17 before, white stars in front of it included
+});
+
 test("a star keeps its bright core where it changes from a point into a sun", async ({ page }) => {
   // Until 2026-12-27 the core was 17 pixels wide as a point and 4 as a sun, so every star shrank at once on the way in.
   test.setTimeout(120_000);

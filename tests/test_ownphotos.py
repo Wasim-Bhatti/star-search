@@ -63,6 +63,15 @@ def test_a_star_of_ours_is_painted_out_and_one_of_theirs_stays():
     assert not ownphotos.in_front(DISC, [theirs], "sloan").any()
 
 
+def test_a_painted_out_place_leaves_no_spot_where_the_other_side_has_dust():
+    y, x = np.mgrid[: ownphotos.N, : ownphotos.N] - ownphotos.N / 2
+    disc = (100 * np.exp(-np.hypot(x, y) / 150))[None].repeat(3, axis=0).astype(np.float32)
+    disc[:, np.abs(x + 60) < 8] *= 0.3  # a lane of dust on the far side of the middle
+    ours = np.hypot(x - 60, y) < 9
+    mended = ownphotos.repaired(np.where(ours, 900, disc).astype(np.float32), ours)
+    assert mended[:, ours] == pytest.approx(disc[:, ours], rel=0.05)
+
+
 def test_a_burnt_out_middle_is_filled_and_a_healthy_one_is_left_alone():
     healthy = disc(0.5, 40) - 0.2
     assert (ownphotos.unburnt(healthy) == healthy).all()
@@ -106,4 +115,14 @@ def test_a_photograph_lies_as_its_disc_does():
         assert ours[0] == pytest.approx(max(flat, space.DISC_THICKNESS), abs=0.03), row
         if flat < 0.9:
             assert abs((ours[1] - pa + 90) % 180 - 90) < 3, row
-        assert faces["flags"][row] & galaxyfaces.TILT_PHOTO, row
+        assert faces["flags"][row] & (galaxyfaces.TILT_PHOTO | galaxyfaces.SIDE_KNOWN), row
+
+
+def test_a_photograph_does_not_overrule_a_tilt_from_motions():
+    rows = np.fromfile(DATA / "space/galaxies.bin", "<u2").reshape(-1, 3)
+    names = dict(enumerate(json.loads((DATA / "deep/names.json").read_text("utf-8"))["galaxies"]))
+    shapes = np.fromfile(DATA / "space/shapes.bin", np.int8).reshape(-1, 5)
+    faces = np.fromfile(DATA / "space/faces.bin", galaxyfaces.FACE)
+    found = ownphotos.chosen(rows, shapes, faces, names)
+    sculptor = next(g for g in found if g.name == "Sculptor Galaxy")
+    assert sculptor.held and sculptor.flat == pytest.approx(0.31, abs=0.01)

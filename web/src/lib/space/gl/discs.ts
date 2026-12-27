@@ -31,6 +31,7 @@ import { TILES } from "../startiles";
 import { FACING, type Portrait } from "../models/portraits";
 import { grow, nearestIn, walk, type Tree } from "../tree";
 import { bind, Program, type GL } from "./kit";
+import { UNFILMED } from "./post";
 import type { PointView } from "./points";
 
 /** The spaces between galaxies are some 20 times their size, so from a few million light years true ones would be specks. */
@@ -77,7 +78,7 @@ const VERTEX = `
 #define ACROSS ${ACROSS}
 uniform highp usampler2D uAll; uniform int uFirst;
 uniform vec3 uEye, uRight, uUp, uAhead, uNorth; uniform vec2 uFocal, uShift; uniform float uGain, uPixelAngle, uReach, uAway, uFade, uDots; uniform int uHero[3]; uniform float uGone[3]; uniform vec2 uWorn; // how far each sheet of photographs has come over the borrowed ones
-out vec2 vAt; flat out vec3 vCentre, vAxis, vEast, vTop; flat out vec4 vLook; flat out float vRadius, vPhoto, vTurn, vWorn; flat out ivec2 vOwn;
+out vec3 vSpot; flat out vec3 vCentre, vAxis, vEast, vTop; flat out vec4 vLook; flat out float vRadius, vPhoto, vTurn, vWorn; flat out ivec2 vOwn;
 void main() {
   gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   int one = uFirst + gl_InstanceID;
@@ -114,8 +115,8 @@ void main() {
   // The square faces the eye, so it covers the galaxy at any tilt.
   vec3 ahead = c / far, side = normalize(cross(ahead, vec3(0.0, 1.0, 0.0))), top = cross(side, ahead);
   vec3 p = c + (corner.x * side + corner.y * top) * size * 1.12;
-  if (p.z < 1e-6 * far) return;
-  vAt = p.xy / p.z;
+  // A corner may lie behind the eye when one is in the galaxy: the card cuts there. Leaving out that corner alone would draw the rest with a width of nothing, which is no number.
+  vSpot = p;
   vCentre = c; vRadius = size;
   vAxis = normalize(vec3(dot(aAxis, uRight), dot(aAxis, uUp), dot(aAxis, uAhead)));
   float any = fract(sin(float(int(aId)) * 78.233) * 43758.5453), kind = floor(aKind.y / 10.0), stage = mod(aKind.y, 10.0);
@@ -128,9 +129,9 @@ void main() {
   gl_Position = vec4(p.xy * uFocal + uShift * p.z, 0.0, p.z);
 }`;
 const FRAGMENT = `
-in vec2 vAt; flat in vec3 vCentre, vAxis, vEast, vTop; flat in vec4 vLook; flat in float vRadius, vPhoto, vTurn, vWorn; flat in ivec2 vOwn; out vec4 o;
+in vec3 vSpot; flat in vec3 vCentre, vAxis, vEast, vTop; flat in vec4 vLook; flat in float vRadius, vPhoto, vTurn, vWorn; flat in ivec2 vOwn; out vec4 o;
 uniform sampler2D uTypical, uFamous, uSmall; uniform float uLines;
-vec3 linear(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
+vec3 linear(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }${UNFILMED}
 vec3 typical(vec2 at, float lod) {
   if (dot(at, at) >= 0.98) return vec3(0.0);
   vec2 cell = vec2(mod(vPhoto, 8.0), floor(vPhoto / 8.0));
@@ -141,17 +142,18 @@ vec3 mine(vec3 p, float wide) {
   if (dot(at, at) >= 0.98) return vec3(0.0);
   bool first = (vOwn.x & 3) == 1; int across = first ? 4 : 16;
   vec2 place = vec2(float(vOwn.y % across), float(vOwn.y / across)) + 0.5 + at * 0.49;
-  if (first) return linear(textureLod(uFamous, place / vec2(4.0, 2.0), max(0.0, log2(wide * 251.0) - 0.4)).rgb);
-  return linear(textureLod(uSmall, place / vec2(16.0, uLines), clamp(log2(wide * 31.0) - 0.4, 0.0, 4.0)).rgb);
+  if (first) return unfilmed(linear(textureLod(uFamous, place / vec2(4.0, 2.0), max(0.0, log2(wide * 251.0) - 0.4)).rgb));
+  return unfilmed(linear(textureLod(uSmall, place / vec2(16.0, uLines), clamp(log2(wide * 31.0) - 0.4, 0.0, 4.0)).rgb));
 }
 void main() {
-  vec3 ray = normalize(vec3(vAt, 1.0));
+  vec3 ray = normalize(vSpot);
   float along = dot(vCentre, ray);
   vec3 near = ray * along - vCentre;           // the line of sight's closest point to the middle
   float r = length(near) / vRadius, kind = vLook.y;
   if (r > 1.0) discard;
   // How many pixels of the photograph fall on one of the screen's.
-  float wide = length(fwidth(vAt)) * vCentre.z / vRadius;
+  // why max: inside a galaxy its middle may lie behind the eye. The logarithm of less than nothing is no number, and the glow of bright things would spread it over the whole picture.
+  float wide = length(fwidth(vSpot.xy / vSpot.z)) * max(vCentre.z, 0.02 * vRadius) / vRadius;
   vec3 c;
   if (vLook.w > 0.5) c = exp(-3.0 * r * r) * (kind < 2.5 ? vec3(0.5, 0.38, 0.26) : vec3(0.45, 0.42, 0.36));
   else {

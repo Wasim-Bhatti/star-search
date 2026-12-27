@@ -6,6 +6,19 @@
 // and last the whole range is squeezed into what a screen can show, the way film does it.
 import { bind, freeTarget, makeTarget, Program, SCREEN_VERTEX, type GL, type Target } from "./kit";
 
+/** The curve of a film: bright light fades to white instead of being cut off (Narkowicz 2016, after ACES). */
+const FILM = "vec3 film(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }";
+const EXPOSED = "0.8";
+/**
+ * The light that comes out of that curve as `c`. A photograph has been through one already, and a second would wash out its
+ * colours. Its brightest places stop short of white, or they would need so much light that they glow over all the rest.
+ */
+export const UNFILMED = `
+vec3 unfilmed(vec3 c) {
+  c *= min(1.0, 0.88 / max(max(c.r, c.g), max(c.b, 1e-4)));
+  vec3 a = 2.51 - 2.43 * c, b = 0.59 * c - 0.03;
+  return (b + sqrt(b * b + 0.56 * a * c)) / (2.0 * a) / ${EXPOSED};
+}`;
 const SHRINK = `
 in vec2 vUv; out vec4 o;
 uniform sampler2D uFrom; uniform vec2 uStep; uniform float uFirst;
@@ -27,7 +40,7 @@ void main() {
 const FINISH = `
 in vec2 vUv; out vec4 o;
 uniform sampler2D uLight; uniform sampler2D uGlow; uniform float uGlowShare; uniform float uFade; uniform vec2 uMiddle; uniform float uWarp;
-vec3 film(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
+${FILM}
 float grain(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 void main() {
   vec3 c = texture(uLight, vUv).rgb + texture(uGlow, vUv).rgb * uGlowShare;
@@ -35,7 +48,7 @@ void main() {
   if (uWarp > 0.0) for (int i = 1; i <= 8; i++) c += texture(uGlow, mix(vUv, uMiddle * 0.5 + 0.5, float(i) * 0.045 * uWarp)).rgb * 0.035 * uWarp;
   vec2 q = vUv - 0.5;
   c *= 1.0 - 0.35 * dot(q, q);
-  c = film(c * 0.8 * uFade);
+  c = film(c * ${EXPOSED} * uFade);
   c = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
   // why the grain: 256 steps are too few for a faint, wide glow; without it the glow has rings.
   o = vec4(c + (grain(gl_FragCoord.xy) - 0.5) / 255.0, 1.0);

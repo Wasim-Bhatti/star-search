@@ -14,8 +14,9 @@ Approach and trade-offs:
     deep round large galaxies in the north, which would turn their outskirts cyan.
 
     Stars of the Milky Way stand in front. Gaia knows which they are: they move, or are near. Each
-    is covered with what lies opposite to it across the galaxy's middle, fitted to the brightness
-    round it. This is our repair and no measurement, and the page has to say so.
+    is filled evenly from the light at its edge. (We first took the texture of the opposite side
+    of the galaxy. Where a lane of dust lay there it left dark round spots, as in NGC 891.) This is
+    our repair and no measurement, and the page has to say so.
 
     The photograph also says how the galaxy lies. Where nobody published its tilt
     (``galaxyfaces.py``), the outer edge is measured here and written to ``shapes.bin``, since
@@ -34,7 +35,8 @@ from typing import NamedTuple
 
 import cv2
 import numpy as np
-from scipy import ndimage
+from scipy import ndimage, sparse
+from scipy.sparse import linalg
 
 from starsearch.data import vizier
 from starsearch.data.http import fetch
@@ -42,6 +44,7 @@ from starsearch.mapdata import space
 from starsearch.mapdata.build import keeper
 from starsearch.mapdata.galaxyfaces import (
     FACE,
+    SIDE_KNOWN,
     TILT_HERE,
     TILT_PHOTO,
     TILT_SPITZER,
@@ -150,7 +153,9 @@ def chosen(rows: np.ndarray, shapes: np.ndarray, faces: np.ndarray, names: dict)
             continue
         x, y, z = away[k] @ space.ICRS_TO_GALACTIC
         ra, dec = np.degrees(np.arctan2(y, x)) % 360, np.degrees(np.arcsin(z))
-        held = faces["flags"][k] & TILT_PHOTO in (TILT_SPITZER, TILT_TURNING)
+        held = bool(faces["flags"][k] & SIDE_KNOWN) or (
+            faces["flags"][k] & TILT_PHOTO in (TILT_SPITZER, TILT_TURNING)
+        )
         flat, pa = lies(shapes[k, :3].astype(float), away[k])
         out.append(Galaxy(int(k), name, ra, dec, wide[k], flat, pa, shapes[k, 4] // 10, held))
     return out
@@ -267,35 +272,35 @@ def in_front(g: Galaxy, stars: list[dict[str, str]], survey: str) -> np.ndarray:
     return mask > 0
 
 
-def smooth(image: np.ndarray, known: np.ndarray, *scales: float) -> np.ndarray:
-    """The light round each pixel, from the known ones only; wider where few are near."""
-    out, sure = np.zeros_like(image), np.zeros_like(image)
-    for scale in scales:
-        # Wide blurs are done on a small copy: the same to the eye and much faster.
-        step = max(1, int(scale // 6))
-        size = (N // step, N // step)
-        part = [cv2.resize(x, size, interpolation=cv2.INTER_AREA) for x in (image * known, known)]
-        light, weight = (cv2.GaussianBlur(x, (0, 0), scale / step) for x in part)
-        light, weight = (cv2.resize(x, (N, N)) for x in (light, weight))
-        take = np.clip(weight / 0.25, 0, 1) * (1 - sure)
-        out += take * light / np.maximum(weight, 1e-6)
-        sure += take
-    return out / np.maximum(sure, 1e-6)
-
-
 def repaired(light: np.ndarray, mask: np.ndarray) -> np.ndarray:
-    """Covered places get the texture of the opposite side, at the brightness round them."""
-    known, scales = (~mask).astype(np.float32), (N / 90, N / 30, N / 10, N / 4)
-    turned_known = known[::-1, ::-1]
-    out = []
-    for band in light:
-        turned = band[::-1, ::-1]
-        texture = np.clip(turned / np.maximum(smooth(turned, turned_known, *scales), 1e-9), 0.4, 2)
-        fill = smooth(band, known, *scales)
-        soft = cv2.GaussianBlur(mask.astype(np.float32), (0, 0), 1.0) if mask.any() else 0
-        whole = np.where(mask, fill * np.where(turned_known > 0, texture, 1), band)
-        out.append(np.where(mask, whole, whole * (1 - soft) + soft * fill))
-    return np.stack(out)
+    """Covered places are filled as heat would spread into them: evenly, from their edge inwards.
+
+    Each covered pixel becomes the mean of its four neighbours, which is one set of equations."""
+    hole = ndimage.binary_dilation(mask)
+    ys, xs = np.nonzero(hole)
+    count = len(ys)
+    at = np.full(hole.shape, -1)
+    at[ys, xs] = np.arange(count)
+    neighbours, known = np.zeros(count), np.zeros((count, len(light)))
+    links = []
+    for down, right in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        y, x = ys + down, xs + right
+        k = np.flatnonzero((y >= 0) & (y < hole.shape[0]) & (x >= 0) & (x < hole.shape[1]))
+        neighbours[k] += 1
+        other = at[y[k], x[k]]
+        links.append(np.stack([k[other >= 0], other[other >= 0]]))
+        edge_of = k[other < 0]
+        known[edge_of] += light[:, y[edge_of], x[edge_of]].T
+    row, column = np.hstack(links)
+    each = np.arange(count)
+    equations = sparse.csc_matrix(
+        (np.r_[neighbours, -np.ones(len(row))], (np.r_[each, row], np.r_[each, column])),
+        shape=(count, count),
+    )
+    out = light.copy()
+    if count:
+        out[:, ys, xs] = linalg.spsolve(equations, known).reshape(count, -1).T
+    return out
 
 
 def ellipse(flat: float, pa: float) -> np.ndarray:

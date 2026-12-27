@@ -15,7 +15,7 @@ import { KM_PER_LY } from "../worlds";
 import { BEND } from "../gl/hole";
 import { discKelvin, galaxyRecipe, guessType, holeRadiusLy } from "./recipe";
 import { fillGaps } from "./gaps";
-import { heartOf, nextHeroes, outshines, squint, type GalaxyModel, type Hero } from "./show";
+import { followed, heartOf, nextHeroes, outshines, reachesIn, squint, type GalaxyModel, type Hero } from "./show";
 import { drawnWidth } from "../gl/discs";
 
 const even = (n: number): number => (n * 0.618034) % 1;
@@ -180,5 +180,21 @@ describe("models that come and go", () => {
     const near = nextHeroes(far, [a], () => 1.9e6, 1000, 1.9e6, 1 / 60);
     expect(near[0].radiusLy / 1.9e6).toBeGreaterThan(far[0].radiusLy / 2e6);
     expect(far[0].grown).toBe(1); // no time passes, so nothing fades
+  });
+});
+
+describe("passing one galaxy on the way to another", () => {
+  it("keeps the model of a galaxy that one is in, wherever one looks", () => {
+    expect(reachesIn(-1, 0.7, 1 / 0.85)).toBe(true); // in Andromeda, with its middle behind the eye. Its model went, and its flat picture was a fog
+    expect(reachesIn(-1, 0.7, 0.5)).toBe(false);
+    expect(reachesIn(Math.cos(0.9), 0.7, 0.2)).toBe(true); // its middle is just outside the picture
+  });
+  it("follows the widest in view and not the one that is looked at, and nothing from inside", () => {
+    const companion = { radiusLy: 4000, far: 12, share: 1 };
+    const [outside, inside] = [2, 0.9].map((far) => followed([companion, { radiusLy: 76_000, far, share: 1 }]));
+    expect(outside.of).toBe(1);
+    expect(outside.near).toBe(4000 * (12 - 0.9)); // the companion shifts against it
+    expect(inside).toEqual({ of: -1, near: 0.02 * 76_000 });
+    expect(followed([{ ...companion, share: 0 }, { radiusLy: 76_000, far: 2, share: 1 }]).near).toBe(76_000 * 4); // one that is not drawn says nothing
   });
 });

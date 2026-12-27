@@ -21,10 +21,12 @@
 //   rare bright stars, many small ones for the common faint ones. As you move in, smaller cubes
 //   take over, so there are always new stars ahead, at no cost in memory. All of them are invented;
 //   nobody has a list of the stars in another galaxy but for the brightest of the nearest few.
+import { cross } from "../camera";
 import type { Vec3 } from "../frame";
 import { ALONG, CLOSEST_AT, CUBE_GAIN, SAMPLE, sampleShare, saltOf, sizesAt, type Cube } from "../models/invented";
 import type { GalaxyRecipe } from "../models/recipe";
 import { Glare } from "./glare";
+import { UNFILMED } from "./post";
 import { bind, NOISE, Program, SCREEN_VERTEX, type GL } from "./kit";
 
 /** Where the arms run; used by the gas and by the stars alike, or they would come apart. */
@@ -46,7 +48,7 @@ const LIGHT = `
 in vec2 vUv; out vec4 o;
 ${NOISE}
 ${SHAPE}
-uniform vec3 uRight, uUp, uAhead, uEast, uTop; uniform vec2 uFocal, uShift, uNudge; uniform float uPixelAngle, uShare, uShake, uBulge, uFlat, uDust, uGas, uOwn, uOwnWide, uOwnPixels, uTilt; uniform vec4 uOwnPart;
+uniform vec3 uRight, uUp, uAhead, uEast, uTop, uSheet; uniform vec2 uFocal, uShift, uNudge; uniform float uPixelAngle, uShare, uShake, uBulge, uFlat, uDust, uGas, uOwn, uOwnWide, uOwnPixels, uTilt; uniform vec4 uOwnPart;
 uniform sampler2D uFamous;
 float upTo(float t, float A) { return t * (3.0 * A + 2.0 * t * t) / (3.0 * A * A * pow(A + t * t, 1.5)); }
 /** The middle's light between two places on the line. */
@@ -62,11 +64,11 @@ float ball(vec3 d, float from, float to) {
   }
   return sum / k;
 }
-vec3 linear(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
+vec3 linear(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }${UNFILMED}
 vec3 photo(vec3 p, float wide) {
   vec2 at = vec2(-dot(p, uEast), -dot(p, uTop)) / uOwnWide;
   if (dot(at, at) >= 0.98) return vec3(0.0);
-  return linear(textureLod(uFamous, uOwnPart.xy + (0.5 + at * 0.49) * uOwnPart.zw, max(0.0, log2(wide / uOwnWide * uOwnPixels * 0.49))).rgb) * smoothstep(0.98, 0.7, dot(at, at));
+  return unfilmed(linear(textureLod(uFamous, uOwnPart.xy + (0.5 + at * 0.49) * uOwnPart.zw, max(0.0, log2(wide / uOwnWide * uOwnPixels * 0.49))).rgb)) * smoothstep(0.98, 0.7, dot(at, at));
 }
 /** What is finer than the photograph's pixels, made up: uneven gas, dark threads of dust, and clusters of new stars where the photograph is blue. */
 vec3 finer(vec3 c, vec3 p, float wide) {
@@ -89,10 +91,12 @@ void main() {
   if (gap > R * R) { o = vec4(0.0); return; }
   float half_ = sqrt(R * R - gap), t0 = max(mid - half_, 0.0), t1 = mid + half_;
   if (t1 <= 0.0) { o = vec4(0.0); return; }
-  if (uOwn > 0.5) { // a flat picture that faces our home
+  if (uOwn > 0.5) { // the photograph as it is, on a sheet in the disc or on one that faces our home
+    float t = -dot(uFrom, uSheet) / dot(d, uSheet);
     vec3 home = cross(uEast, uTop);
-    float t = -dot(uFrom, home) / dot(d, home);
-    o = vec4(t > 0.0 ? photo(uFrom + d * t, uPixelAngle * t) * 0.95 * uShare : vec3(0.0), 0.0);
+    // One looks through more of a disc the flatter one looks along it.
+    float more = min(abs(dot(home, uSheet) / dot(d, uSheet)), 2.0);
+    o = vec4(t > 0.0 ? photo(uFrom + d * t, uPixelAngle * t) * more * uShare : vec3(0.0), 0.0);
     return;
   }
   vec3 old = vec3(1.0, 0.66, 0.36);
@@ -139,7 +143,7 @@ void main() {
       float wide = max(uPixelAngle * t, within ? dt * 0.05 : 0.0);
       vec3 shown = vec3(0.0);
       // Its own photograph spread through the disc, with only what is finer than its pixels added.
-      if (uOwn >= 0.0) shown = finer(photo(p, wide), p, wide) * exp(-z / (uThick * 0.6)) / (1.2 * uThick) * uTilt * 0.95;
+      if (uOwn >= 0.0) shown = finer(photo(p, wide), p, wide) * exp(-z / (uThick * 0.6)) / (1.2 * uThick) * uTilt;
       bool clear = z > uThick * 1.3; // too high for dust
       if (uOwn >= 0.0 && clear) {
         light += through * shown * dt;
@@ -282,8 +286,8 @@ export type GalaxyShot = {
   readonly apart: number | null;
   /** An invented star that is drawn as a ball instead. */
   readonly skip: { readonly size: number; readonly cube: Cube } | null;
-  /** For one with a photograph: the picture and the part of it, how many pixels wide that is, half its width in radii, and east and north there. `flat` is null for one laid on the disc; one that only faces our home takes so much of the model's place, 0 to 1. */
-  readonly own: Own & { readonly wide: number; readonly east: Vec3; readonly north: Vec3; readonly tilt: number; readonly flat: number | null } | null;
+  /** For one with a photograph: the picture and the part of it, how many pixels wide that is, half its width in radii, and east and north there. `laid` is how much of it is laid down as it is, 0 to 1: in the plane of the disc, or where it says nothing of the disc on a sheet that `faces` our home. The rest is spread through the thick disc, or is an invented one. */
+  readonly own: Own & { readonly wide: number; readonly east: Vec3; readonly north: Vec3; readonly tilt: number; readonly faces: boolean; readonly laid: number } | null;
 };
 
 export class Galaxies {
@@ -312,12 +316,12 @@ export class Galaxies {
     };
   }
 
-  /** One sample of the gas and the unresolved stars, into whatever is being drawn. `nudge` moves it by a part of a pixel, `shake` (0 to 1) moves the walk's steps. */
-  paint(g: GalaxyShot, blank: WebGLTexture, nudge: readonly [number, number], shake: number): void {
+  /** One sample of the gas and the unresolved stars, or with `laid` the photograph alone, into whatever is being drawn. `nudge` moves it by a part of a pixel, `shake` (0 to 1) moves the walk's steps. */
+  paint(g: GalaxyShot, blank: WebGLTexture, nudge: readonly [number, number], shake: number, laid = false): void {
     this.light.use({
       ...this.shape(g), uNoise: bind(this.gl, 0, this.noise, this.gl.TEXTURE_3D), uFamous: bind(this.gl, 1, g.own?.picture ?? blank), uShare: g.share, uShake: shake,
       uNudge: nudge, uPixelAngle: g.pixelAngle,
-      uOwn: g.own === null ? -1 : g.own.flat === null ? 0 : 1, uOwnWide: g.own?.wide ?? 1, uOwnPart: g.own?.part ?? [0, 0, 1, 1], uOwnPixels: g.own?.pixels ?? 1, uEast: g.own?.east ?? [1, 0, 0], uTop: g.own?.north ?? [0, 1, 0], uTilt: g.own?.tilt ?? 1,
+      uOwn: g.own === null ? -1 : laid ? 1 : 0, uSheet: g.own?.faces ? cross(g.own.east, g.own.north) : [0, 0, 1], uOwnWide: g.own?.wide ?? 1, uOwnPart: g.own?.part ?? [0, 0, 1, 1], uOwnPixels: g.own?.pixels ?? 1, uEast: g.own?.east ?? [1, 0, 0], uTop: g.own?.north ?? [0, 1, 0], uTilt: g.own?.tilt ?? 1,
     });
     this.gl.drawArrays(this.gl.TRIANGLES, 0, 3);
   }
