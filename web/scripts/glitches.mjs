@@ -4,7 +4,7 @@
 // picture, and says where something blinks, pops, goes dark, burns out or shows a straight cut.
 //
 //   npm run build:look
-//   node scripts/glitches.mjs [--only "Algol,Spica"] [--part 1/4] [--out folder]
+//   node scripts/glitches.mjs [--only "Algol,Spica"] [--part 1/4] [--out folder] [--list]
 //
 // Approach and trade-offs:
 //   A person sees a blink at once and a test that compares with a stored picture does not, since a universe that moves never
@@ -70,9 +70,22 @@ await page.goto(`${address}#body-Earth`);
 await page.waitForFunction(() => window.universe && window.wonders?.length > 50, null, { timeout: 90_000 });
 await page.addStyleTag({ content: ".space > *:not(canvas) { visibility: hidden !important } .space__names { visibility: hidden !important }" });
 await page.waitForLoadState("networkidle");
+// The list grows while the map loads. Parts that each cut a list of another length once filmed 13 wonders twice and 16 never.
+for (let was = -1, same = 0; same < 6; ) {
+  const now = await page.evaluate(() => window.wonders.length);
+  same = now === was ? same + 1 : 0;
+  was = now;
+  await new Promise((r) => setTimeout(r, 500));
+}
 await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
 
-const wonders = (await page.evaluate(() => window.wonders.map((w) => ({ name: w.name, target: w.target })))).filter((w, i) => (only.length > 0 ? only.includes(w.name) : i % parts === part - 1));
+const wonders = (await page.evaluate(() => window.wonders.map((w) => ({ name: w.name, target: w.target })))).sort((a, b) => (a.name < b.name ? -1 : 1))
+  .filter((w, i) => (only.length > 0 ? only.includes(w.name) : i % parts === part - 1));
+if (process.argv.includes("--list")) {
+  console.log(wonders.map((w) => w.name).join("\n"));
+  await browser.close();
+  process.exit(0);
+}
 const report = [];
 for (const wonder of wonders) {
   const began = Date.now();
