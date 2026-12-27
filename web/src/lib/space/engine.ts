@@ -1718,7 +1718,7 @@ export class Universe {
   }
   private inkAlive = false;
   /** How the eye has adapted to the stars it sees, and how it should (galactic.ts). */
-  private readonly adapted: { now: Adapted; want: Adapted } = { now: { power: USUAL, dim: 0 }, want: { power: USUAL, dim: 0 } };
+  private readonly adapted: { now: Adapted; want: Adapted; /** The view was cut to another place, so there is nothing to ease from. */ cut?: boolean } = { now: { power: USUAL, dim: 0 }, want: { power: USUAL, dim: 0 } };
 
   /** Fewer pixels when the device cannot keep up, and all of them again when it can. */
   private pace(ms: number, now: number): void {
@@ -1828,7 +1828,8 @@ export class Universe {
     const seen = this.adapted;
     const bare = { reach: R, gain: pilot.standing ? 2.2 : starGain * travel, most: 11 };
     seen.want = (eyeFar < 3e5 ? galactic?.adapt(v, bare, FULL_SKY * this.width * this.height) : null) ?? { power: USUAL, dim: 0 };
-    if (gone === 0) seen.now = seen.want; // no time passes, so there is nothing to ease
+    if (gone === 0 || seen.cut === true) seen.now = seen.want; // no time passes, so there is nothing to ease
+    seen.cut = false;
     const starlight = { ...bare, gain: bare.gain * 10 ** (-0.4 * seen.now.dim), power: seen.now.power };
     this.points.drawStars(v, starlight, this.hiddenRow());
     this.lit.stars = starlight;
@@ -2616,6 +2617,7 @@ export class Universe {
     const goal = this.goalFor(t);
     this.pilot.arrive({ ...goal, pose: { ...goal.pose, ...change }, standing: change.dist === 0 });
     this.labelled = this.built = 0;
+    this.adapted.cut = true;
     this.wake();
   }
 }

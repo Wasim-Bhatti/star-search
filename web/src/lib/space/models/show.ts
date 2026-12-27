@@ -193,9 +193,12 @@ export class Show {
     // How bright it all is follows the eye from picture to picture. What is remembered must not have that in it, or a turn would lay old light beside new.
     const strength = Math.max(...shots.map((s) => s.share));
     const near = Math.min(...heroes.map((h, i) => h.radiusLy * Math.max(0.02, length(shots[i].from) - 0.9)));
+    // From outside, the first of them (the one we look at) is a sheet that one can go round (gl/steady.ts), and only its thickness shifts.
+    const [first, far] = [heroes[0], length(shots[0].from)];
+    const sheet = far > 1.3 ? { at: scaled(from(first.model.at), -1), up: first.model.recipe.form === "round" ? unit(from(first.model.at)) : first.model.axis } : null;
     // Beside the black hole in its heart a galaxy is an even glow all round, and a few pixels say all there is to say.
     const deep = Math.min(...shots.map((s) => length(s.from))) < 0.004;
-    solid.slow.draw(into, v, `${heroes.map((h) => h.model.index).join()} ${famous !== null}`, small ? 0.75 : 1, deep ? 0.18 : small ? 0.4 : 0.5, near, strength, (nudge, shake, w, h) => {
+    solid.slow.draw(into, v, `${heroes.map((h) => h.model.index).join()} ${famous !== null}`, small ? 0.75 : 1, deep ? 0.18 : small ? 0.4 : 0.5, sheet === null ? near : first.radiusLy * far * far, strength, (nudge, shake, w, h) => {
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.BLEND);
@@ -206,7 +209,7 @@ export class Show {
       }
       gl.disable(gl.SCISSOR_TEST);
       gl.disable(gl.BLEND);
-    });
+    }, sheet);
     for (const s of shots) {
       solid.galaxies.drawStars(s);
       solid.galaxies.drawHeart(s);

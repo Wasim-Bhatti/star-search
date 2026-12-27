@@ -95,11 +95,12 @@ const along = (x: number, a: number, b: number): number => Math.min(1, Math.max(
 /**
  * How far the eye closes before the bright middle of our galaxy: 1 where it is small in the picture or hidden by dust, 0.3 where it
  * fills it. Without this everything within 20,000 light years of it is one white sheet, with no bar and no lanes of dust.
+ * Nearer than 3,000 it goes down to 0.05: there the light is even all round and shows nothing, and it hid the black hole.
  */
 export function squintHome(eye: Vec3): number {
   const far = Math.hypot(eye[0] - MILKY_WAY.sunToCentre, eye[1], eye[2]);
   const over = along(Math.max(Math.abs(eye[2]), 1), 1000, 5000); // from within the disc the dust hides the middle until we are close
-  return 1 - 0.7 * (1 - along(far, 12_000, 24_000 + 26_000 * over));
+  return (1 - 0.7 * (1 - along(far, 12_000, 24_000 + 26_000 * over))) * (0.17 + 0.83 * along(Math.max(far, 1), 30, 3000));
 }
 
 /** The arm a place is in, as one says it ("Local Arm"), if it is in a stretch that somebody measured, or null. */
@@ -206,7 +207,10 @@ export class Galactic {
     }
     this.askDust();
     this.milky.prepare();
-    this.steady.draw(into, v, "", fine, 0.34, near, share * squintHome(eye), (nudge, shake) => this.milky.paint(v, nudge, shake, pixelAngle / fine, this.small ? 48 : 72));
+    // From above or outside, the disc is a sheet that one can go round, about 1,500 light years thick each way.
+    const [middle, above] = [[MILKY_WAY.sunToCentre - eye[0], -eye[1], -eye[2]] as Vec3, Math.abs(eye[2])];
+    const sheet = above > 3000 || length(middle) > 70_000 ? { at: middle, up: [0, 0, 1] as Vec3 } : null;
+    this.steady.draw(into, v, "", fine, 0.34, sheet === null ? near : Math.max(near, (above * above) / 1500), share * squintHome(eye), (nudge, shake) => this.milky.paint(v, nudge, shake, pixelAngle / fine, this.small ? 48 : 72), sheet);
   }
   rest(): void {
     this.steady.rest();
