@@ -214,18 +214,19 @@ Face face(vec3 p, float fine, float mu, float day, vec3 ray) {
 export const TAIL = `${BALL}
 ${NOISE}
 uniform vec3 uSun, uSunColour; uniform vec2 uTail; uniform float uTime;
+const mat3 LEAN = mat3(0.36, 0.48, -0.80, -0.80, 0.60, 0.0, 0.48, 0.64, 0.60); // or the grid of the noise would show as edges across the stream
 void main() {
   meet();
   float size = abs(uTail.x), s = 0.0, thin, middle, dust = 0.0;
   vec3 ahead = cross(uSun, vec3(0.0, 0.0, 1.0)) * sign(uTail.x), star = uCentre + uTail.y * uSun;
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < 6; i++) {
     float turn = s / uTail.y;
     vec3 way = cos(turn) * ahead + sin(turn) * uSun, off = star + uTail.y * (sin(turn) * ahead - cos(turn) * uSun);
     float lean = dot(way, ray);
     thin = max(1.0 - lean * lean, 0.03);
     middle = max(dot(off, ray), 0.0);
     // Nearest to each other of two straight lines: the line of sight, and the orbit as it runs here.
-    s = clamp(s + (lean * dot(off, ray) - dot(off, way)) / thin, -size * 3.0, size * 3.0);
+    s = clamp(s + (lean * dot(off, ray) - dot(off, way)) / thin, -size * 4.0, size * 4.0);
   }
   // Along the stream itself nothing is nearest: there the steps begin at the eye and widen, as what they show grows smaller.
   float sure = smoothstep(0.03, 0.35, thin), scale = mix(8.0, (1.2 + 0.05 * abs(s)) / sqrt(thin), sure);
@@ -238,7 +239,7 @@ void main() {
     float along = atan(dot(q, ahead), -dot(q, uSun)) * uTail.y, d = abs(along), wide = 1.2 + 0.05 * d;
     vec2 side = vec2(length(q.xy) - uTail.y, q.z) / wide;
     float here = exp(-d / size - dot(side, side) - (along > 0.0 ? 0.0 : uTail.x > 0.0 ? min(d, 1.0) : d * d)) / (wide * wide);
-    if (here > 1e-5) dust += here * max(0.0, 1.0 + (0.4 + 2.2 * sure) * fbm(vec3(d * 0.2 - uTime * 0.12, side * 1.7), 4)) * scale / (c * c);
+    if (here > 1e-5) dust += here * max(0.0, 1.0 + (0.4 + 2.2 * sure) * fbm(LEAN * vec3(d * 0.2 - uTime * 0.12, side * 1.7), 4)) * scale / (c * c);
   }
   // Such dust sends most light onwards, so it is brightest when its star is behind it.
   float part = 1.0 - exp(-0.4 * dust * each);
