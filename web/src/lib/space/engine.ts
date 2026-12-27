@@ -2300,9 +2300,12 @@ export class Universe {
   /** Whether the star we look at, or whose planet we look at, is near enough to be drawn as a sun, with its disc and glare, and no longer as one point among the others. */
   private sunLike(): boolean {
     const t = this.target;
-    const [system, far] = [this.systemOf(t), t.kind === "far" ? this.farNumbers(t) : null];
-    const [numbers, at] = [system?.numbers ?? far, system?.at ?? this.placeOf(t)];
-    return numbers !== null && sunLike(numbers.radiusSuns * SUN_RADIUS_LY, length(minus(at, this.pilot.look().eye)), at);
+    const [system, stray] = [this.systemOf(t), t.kind === "far" ? this.farNumbers(t) : null];
+    const [numbers, at] = [system?.numbers ?? stray, system?.at ?? this.placeOf(t)];
+    const far = length(minus(at, this.pilot.look().eye));
+    // why: on the map the second star stands still. As soon as one can tell the two apart it has to move, or it would jump to its place on the way in.
+    if ((this.lifeOf(t)?.beside?.reach ?? 0) / far > 3e-4) return true;
+    return numbers !== null && sunLike(numbers.radiusSuns * SUN_RADIUS_LY, far, at);
   }
 
   private drawLines(v: PointView, reach: number, eyeFar: number): void {
@@ -2452,7 +2455,7 @@ export class Universe {
       const { at, numbers } = system;
       const pair = this.lifeOf(t);
       if (pair?.draw) two(at, pair);
-      else star(at, numbers, chance(system.id.replace("star", "s"), 3) * 30, t.kind === "star");
+      else star(at, numbers, chance(system.id.replace("star", "s"), 3) * 30, t.kind === "star", this.besideOf(t) === null ? undefined : true);
       const other = this.besideOf(t);
       // As a point until its disc is as wide, like the star we came to: else it would come in weaker than it was on the map.
       if (other !== null) star(plus(at, other.from), other.star, chance(`${system.id}b`, 3) * 30, false, true);

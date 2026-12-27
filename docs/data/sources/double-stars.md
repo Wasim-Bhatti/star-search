@@ -32,3 +32,5 @@ The catalogue is a work of the US government. It asks for this line: "This resea
 
 - Which end of an orbit is nearer to us. The mirror image fits what is seen just as well. The catalogue marks the answer for seven orbits only.
 - The page shows a round in 14 seconds, starting from today. The strip under the card says so.
+- While you are at one star of a pair, the other moves on its orbit from as far away as the two can be
+  told apart. The place on the map, where it stands still, is only for a look from elsewhere.
