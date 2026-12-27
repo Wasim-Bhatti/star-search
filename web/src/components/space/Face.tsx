@@ -351,7 +351,8 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
         )}
         <p className="space__where"><span role="status">{lost ? "Nothing we know of is there. Try a point of light." : ""}</span>{report === null || lost ? "" : where(report)}{crowded ? <Crowd around={report.around} /> : null}</p>
       </footer>
-      <div id="atlas" className="atlas" role="dialog" aria-label="Atlas" {...popover} onToggle={(e) => setAtlas(e.newState === "open")}>
+      {/* why the target: React hands on the opening and shutting of a chapter inside too, and one that shut emptied the whole Atlas. */}
+      <div id="atlas" className="atlas" role="dialog" aria-label="Atlas" {...popover} onToggle={(e) => { if (e.target === e.currentTarget) setAtlas(e.newState === "open"); }}>
         <RoundButton className="space__shut" label="Close the Atlas" onClick={() => document.getElementById("atlas")?.hidePopover()}><Icon name="close" /></RoundButton>
         {!atlas ? null : guide === null || world === null ? <p>One moment…</p> : (
           <guide.Atlas world={world} wonders={wonders} go={hop} target={target} tab={tab} onTab={setTab} onJourney={visit} setTime={(days) => { hop({ kind: "body", name: "Earth" }); universe?.setTime(days, 1 / 24); }} />

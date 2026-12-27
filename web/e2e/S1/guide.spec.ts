@@ -158,6 +158,19 @@ test("the game asks, answers with the numbers and their source, and keeps the sc
   await expect(game.getByText("Both are known well enough to tell.")).toBeVisible();
 });
 
+test("a second chapter of the Atlas opens, with a few riddles and then all of them", async ({ page }) => {
+  // Until 2026-12-27 the first chapter shut the Atlas's inside as it shut itself, and an empty panel was left.
+  await page.goto("/#body-Earth");
+  await page.getByRole("button", { name: "Atlas" }).click({ timeout: 40_000 });
+  const chapter = page.locator(".chapter", { hasText: "Worlds of other suns" });
+  await chapter.locator("summary").click({ timeout: 40_000 });
+  await expect(chapter.locator("li")).toHaveCount(8);
+  await chapter.getByRole("button", { name: /more to find/ }).click();
+  expect(await chapter.locator("li").count()).toBeGreaterThan(20);
+  await chapter.getByRole("button", { name: "Show fewer" }).click();
+  await expect(chapter.locator("li")).toHaveCount(8);
+});
+
 test("everything fits a phone", async ({ page }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 390, height: 844 });

@@ -9,7 +9,7 @@
 //   order you made them, which makes every visitor's chart different. What you have not found is a
 //   faint dot and a riddle, never a lock: pressing a riddle flies there. One chapter is open at a time, since
 //   a list of seventy is a chore to anybody and a list of ten is not.
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import * as Tabs from "@radix-ui/react-tabs";
 import type { Target } from "../../lib/space/engine";
 import type { World } from "../../lib/guide/subject";
@@ -52,8 +52,12 @@ const MARKS = [["Home", 0], ["The Sun", 1.58e-5], ["Nearest star", 4.2], ["Middl
 /** Spreads the dots over the height so that neighbours do not touch: each stands 0.618 of it further on than the last. */
 const height = (i: number): number => 12 + 72 * ((i * 0.618) % 1);
 
+/** How many wonders still to find a chapter shows at first. */
+const RIDDLES = 8;
+
 function Finds({ world, wonders, go }: Props) {
   const { found, farLy } = useProgress();
+  const [whole, setWhole] = useState<ReadonlySet<string>>(new Set());
   if (wonders.length === 0) return <p>Fetching the stories…</p>;
   const has = new Set(found);
   const seat = new Map(wonders.map((x, i) => [x.name, [100 * outward(x.ly), height(i)] as const]));
@@ -73,11 +77,14 @@ function Finds({ world, wonders, go }: Props) {
       {CHAPTERS.map((c) => {
         const list = wonders.filter((x) => x.chapter === c.id);
         const got = list.filter((x) => has.has(x.name)).length;
+        // why: a hundred riddles at once are a wall. The nearest few to find come first, and the rest for who asks.
+        const next = new Set(list.filter((x) => !has.has(x.name)).slice(0, RIDDLES));
+        const shown = whole.has(c.id) ? list : list.filter((x) => has.has(x.name) || next.has(x));
         return (
           <details key={c.id} name="chapter" className="chapter" open={c.id === open}>
             <summary><strong>{c.name}</strong><span>{c.line}</span><em>{got} of {list.length}</em></summary>
             <ul>
-              {list.map((x) => (
+              {shown.map((x) => (
                 <li key={x.name} data-found={has.has(x.name)} style={{ "--aura": colour(x) } as React.CSSProperties}>
                   <button type="button" onClick={() => go(x.target)}>
                     {has.has(x.name) ? <><strong>{x.name}</strong><span>{x.chapter === "worlds" ? `light takes ${spell(x.ly)}` : `${formatLy(Number(x.ly.toPrecision(2)))} light years`}</span></>
@@ -87,6 +94,7 @@ function Finds({ world, wonders, go }: Props) {
                 </li>
               ))}
             </ul>
+            {list.length - got > RIDDLES ? <button type="button" className="chapter__more" aria-expanded={whole.has(c.id)} onClick={() => setWhole(whole.has(c.id) ? new Set([...whole].filter((x) => x !== c.id)) : new Set([...whole, c.id]))}>{whole.has(c.id) ? "Show fewer" : `Show ${list.length - shown.length} more to find`}</button> : null}
           </details>
         );
       })}
