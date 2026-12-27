@@ -22,6 +22,7 @@ import { bind, freeTarget, makeTarget, Program, SCREEN_VERTEX, type GL, type Tar
 import type { PointView } from "./points";
 
 const MERGE = `
+#define SURE 8.0
 in vec2 vUv; out vec4 o;
 uniform sampler2D uFresh, uPast; uniform vec3 uRight, uUp, uAhead, uRightWas, uUpWas, uAheadWas; uniform vec2 uFocal, uShift, uFocalWas, uShiftWas, uNudge, uSize; uniform float uKeep, uMost; uniform vec3 uMoved, uSheet;
 void main() {
@@ -34,16 +35,24 @@ void main() {
   float n = min(past.a * uKeep, uMost);
   // The new samples nearest to this pixel, each with its own weight: they were taken a little off their pixels' middles.
   vec2 at = vUv * uSize - 0.5 - uNudge, base = floor(at);
-  vec3 sum = vec3(0.0), wide = vec3(0.0); float weight = 0.0, all = 0.0;
+  vec3 sum = vec3(0.0); float weight = 0.0;
   for (int y = 0; y <= 1; y++) for (int x = 0; x <= 1; x++) {
     vec2 cell = base + vec2(x, y), off = cell - at;
-    vec3 c = texelFetch(uFresh, ivec2(clamp(cell, vec2(0.0), uSize - 1.0)), 0).rgb;
-    float w = exp(-4.5 * dot(off, off)), v = exp(-1.1 * dot(off, off));
-    sum += w * c; weight += w; wide += v * c; all += v;
+    float w = exp(-4.5 * dot(off, off));
+    sum += w * texelFetch(uFresh, ivec2(clamp(cell, vec2(0.0), uSize - 1.0)), 0).rgb; weight += w;
   }
-  // With nothing remembered a pixel takes the smooth mean of its neighbours, and sharpens from there.
-  if (n < 0.5) { o = vec4(wide / all, 0.6); return; }
-  o = vec4((past.rgb * n + sum) / (n + weight), n + weight);
+  if (n >= SURE) { o = vec4((past.rgb * n + sum) / (n + weight), n + weight); return; }
+  // With little remembered a pixel takes the smooth mean of its neighbours, and sharpens from there. Each neighbour began its
+  // steps at another place, in a pattern whose mean over three by three is even: over fewer it shows as a fine grid.
+  vec3 wide = vec3(0.0);
+  for (int y = -1; y <= 2; y++) for (int x = -1; x <= 2; x++) {
+    vec2 cell = base + vec2(x, y), v = clamp(2.0 - abs(cell - at), 0.0, 1.0);
+    wide += v.x * v.y * texelFetch(uFresh, ivec2(clamp(cell, vec2(0.0), uSize - 1.0)), 0).rgb;
+  }
+  float trust = n / SURE;
+  vec3 fresh = mix(wide / 9.0, sum / weight, trust * trust);
+  weight = max(weight, 0.6);
+  o = vec4((past.rgb * n + fresh * weight) / (n + weight), n + weight);
 }`;
 const LAY = `
 in vec2 vUv; out vec4 o; uniform sampler2D uFrom; uniform float uShare;
