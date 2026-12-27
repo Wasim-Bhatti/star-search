@@ -3,7 +3,9 @@
 // The far end of the map in a real browser: every point of light among the galaxies answers a tap, one can be
 // flown to, zooming goes where the pointer is, a tap on nothing says so, and a number finds a far galaxy.
 import { expect, test, type Page } from "@playwright/test";
+import { sayWhatWasThere } from "../evidence";
 
+sayWhatWasThere();
 test.use({ contextOptions: { reducedMotion: "reduce" }, launchOptions: { executablePath: process.env.CHROMIUM_PATH, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
 
 const line = (page: Page) => page.locator(".space__where");

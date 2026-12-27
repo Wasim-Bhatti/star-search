@@ -5,7 +5,9 @@
 // reload; and the game. The sums behind them are tested in `src/lib/guide`.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { sayWhatWasThere } from "../evidence";
 
+sayWhatWasThere();
 test.use({ timezoneId: "Asia/Karachi", permissions: ["clipboard-read", "clipboard-write"], contextOptions: { reducedMotion: "reduce" }, launchOptions: { executablePath: process.env.CHROMIUM_PATH, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
 
 // GitHub draws in software, where one page can take half a minute to settle, also while the page of the test before is being closed. Tests that need still longer say so.

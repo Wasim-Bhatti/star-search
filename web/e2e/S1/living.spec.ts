@@ -4,7 +4,9 @@
 // strip can be worked with the keyboard, and the cards say what is measured.
 // The numbers in the addresses are those of the 50 sample stars, which these tests are served.
 import { expect, test, type Page } from "@playwright/test";
+import { sayWhatWasThere } from "../evidence";
 
+sayWhatWasThere();
 test.use({ viewport: { width: 900, height: 600 }, contextOptions: { reducedMotion: "reduce" }, launchOptions: { executablePath: process.env.CHROMIUM_PATH, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
 
 const open = async (page: Page, code: string, title: string): Promise<void> => {
