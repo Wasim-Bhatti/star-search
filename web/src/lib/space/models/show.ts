@@ -140,7 +140,7 @@ export class Show {
   /** An invented star that we are so near to that it is drawn as a ball. */
   ball: { readonly galaxy: number; readonly size: number; readonly cube: Cube } | null = null;
   /** The photograph of a galaxy that has one of its own, once it is on the card (portraits.ts). */
-  ownOf: (index: number) => { readonly own: Own; readonly half: number; readonly flat: boolean } | null = () => null;
+  ownOf: (index: number) => { readonly own: Own; readonly half: number; readonly flat: boolean; readonly crash?: true } | null = () => null;
   /** How bright the middle of a galaxy is for an eye there, beside what we see from home (quasars.ts). */
   lamp: (m: GalaxyModel, eye: Vec3) => Lamp = (m) => ({ times: m.heart, tint: PLAIN_LAMP });
   /** How much one galaxy is the whole scene (`filling`): then no eye sees the faint far ones behind it. */
@@ -248,7 +248,7 @@ export class Show {
     }, sheet);
     // A photograph as it is costs next to nothing, so it is laid down at once and with every pixel: the slow way would blur its arms and its dust.
     for (const s of shots) if (laid(s) > 0) {
-      fence(gl, s.from, 1.5, s, v, into.width, into.height);
+      fence(gl, s.from, Math.max(1.5, s.own!.wide), s, v, into.width, into.height);
       solid.galaxies.paint({ ...s, share: s.share * laid(s) }, this.blank, [0, 0], 0, true);
       gl.disable(gl.SCISSOR_TEST);
     }
@@ -259,12 +259,13 @@ export class Show {
 
   /**
    * How much of its photograph is laid down as it is. Close by one is among the stars, and a picture would stand between them. And
-   * from its edge a sheet is a line, but a disc is thick. `far` is in radii.
+   * from its edge a sheet is a line, but a disc is thick. `far` is in radii. Of a crash our model knows nothing but its name, so the
+ * photograph stays until the eye is all but in it.
    */
   private laid(m: GalaxyModel, eye: Vec3, far: number): number {
     const shown = this.ownOf(m.index);
     if (shown === null) return 0;
-    return (shown.flat ? facing(dot(unit(eye), unit(m.at))) : fade(Math.abs(dot(unit(eye), m.axis)), 0.12, 0.28)) * fade(far, 1.3, 2.6);
+    return (shown.flat ? facing(dot(unit(eye), unit(m.at))) : fade(Math.abs(dot(unit(eye), m.axis)), 0.12, 0.28)) * (shown.crash ? fade(far, 0.4, 0.9) : fade(far, 1.3, 2.6));
   }
 
   private shotOf({ model: m, share, radiusLy, lit }: Hero, v: PointView, eye: Vec3, reach: number, pixelAngle: number, north: Vec3): GalaxyShot {
