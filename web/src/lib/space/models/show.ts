@@ -237,7 +237,7 @@ export class Show {
   offer<T>(finder: Finder<T>, from: EyeFrom, make: (galaxy: number, size: number, cube: Cube) => T): void {
     if (this.solid === null) return;
     for (const { model: m, share, radiusLy } of this.heroes) {
-      if (share <= 0) continue;
+      if (share <= 0 || m.index < 0) continue; // the farthest galaxy (farthest.ts) is a thing to look at, without places in it
       const eye = scaled(inAxes(m, from(m.at)), 1 / radiusLy);
       const strength = share * heartOf(m.heart).round * (1 + (AMONG - 1) * filling(m.recipe, eye));
       finder.looked += starsAlong({ ...m, radiusLy, apart: this.apart(m.at) }, eye, inAxes(m, finder.way), finder.wide, ({ k }, cube, star, light) => {

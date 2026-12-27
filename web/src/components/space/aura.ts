@@ -10,6 +10,7 @@
 //   through what an explosion left. A galaxy's says how old its stars are. Only a planet of
 //   another star has a guess, the same one its face is drawn with. Each colour is then mixed
 //   with white until words in it can be read on our panels, which keeps the hue and gives up depth.
+import { FARTHEST } from "../../lib/space/models/farthest";
 import { writeStarColour } from "../../lib/data/derive";
 import type { SceneId, Target, Universe } from "../../lib/space/engine";
 import { discHeat } from "../../lib/space/models/recipe";
@@ -91,6 +92,7 @@ export function auraOf(t: Target, u: Universe, near: boolean): Rgb {
       const row = u.clusterRow(t.index);
       if (row !== null) return row.layer === "globulars" ? OLD : YOUNG;
       const galaxy = u.galaxyRow(t.index);
+      if (u.nameOf(t) === FARTHEST) return YOUNG;
       return galaxy === null ? OLD : GALAXIES[u.galaxyType(galaxy)] ?? FAINT;
     }
     case "void": return HOLLOW;

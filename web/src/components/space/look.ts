@@ -6,6 +6,7 @@
 // Approach and trade-offs:
 //   Kept apart from the components so that the card, the journeys and the line at the bottom ask
 //   the same questions in one place, and so that none of it is loaded before the first picture.
+import { FARTHEST } from "../../lib/space/models/farthest";
 import { namesLine } from "../../lib/space/planetnames";
 import { DIST_ROUGH, type Catalogue, type Planets, type Source } from "../../lib/data";
 import { formatLy } from "../../lib/render";
@@ -57,6 +58,7 @@ export function where(r: Report): string {
   return `You are ${formatLy(ly)} light years from the Sun.`;
 }
 
+const FARTHEST_WORDS = " Its size, its long shape and its blue colour are measured too. Where its bright patches lie is our own guess. Space has stretched its light to infrared on the way to us, so we show it as it would look from beside it.";
 export const isCluster = (t: Target, u: Universe): boolean => (t.kind === "deep" && (t.layer === "clusters" || t.layer === "globulars")) || (t.kind === "mark" && u.clusterRow(t.index) !== null);
 
 export function resolve(stop: Stop, ready: Ready): Target | null {
@@ -90,7 +92,7 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
     if (row !== null) return clusterCard(m.name, row.layer === "globulars", m.ly, u.clusterNumbers(row.layer, row.index));
     const galaxy = /Cluster$/.test(m.name) ? null : u.galaxyRow(t.index);
     if (galaxy !== null) return { ...galaxyCard(m.name, u.galaxyType(galaxy), u.galaxyRadius(galaxy), m.ly, u.faceOf(t)), what: `${m.what[0].toUpperCase()}${m.what.slice(1)}.` };
-    return { title: m.name, what: `${m.what[0].toUpperCase()}${m.what.slice(1)}.`, lines: [`About ${formatLy(Number(m.ly.toPrecision(2)))} light years away.`], honest: `Distance from ${m.source}.` };
+    return { title: m.name, what: `${m.what[0].toUpperCase()}${m.what.slice(1)}.`, lines: [`About ${formatLy(Number(m.ly.toPrecision(2)))} light years away.`], honest: `Distance from ${m.source}.${m.name === FARTHEST ? FARTHEST_WORDS : ""}` };
   }
   if (t.kind === "deep") {
     const name = u.nameOf(t) || deepNames?.[t.layer]?.[t.index] || "A galaxy";
