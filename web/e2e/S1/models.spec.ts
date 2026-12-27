@@ -3,6 +3,7 @@
 // What has no photograph sharp enough for a close look: a galaxy, a ball of stars and a black hole stay
 // solid on the way in, and their cards say where each fact comes from. Until 2026-12-25 a galaxy
 // went out to a black dot when you came near it, and a link to one opened somewhere else.
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
 test.use({ viewport: { width: 900, height: 600 }, contextOptions: { reducedMotion: "reduce" }, launchOptions: { executablePath: process.env.CHROMIUM_PATH, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
@@ -207,4 +208,12 @@ test("on the way to our own black hole one stops among the stars that go round i
   await page.getByRole("button", { name: "Back out" }).click();
   await expect(page.getByRole("heading", { name: "Centre of the Milky Way", exact: true })).toBeVisible({ timeout: 60_000 });
   await expect(page.getByRole("group", { name: "Time" })).toHaveCount(0);
+});
+
+test("a famous quasar says what is measured of its beam, and what of its picture is ours", async ({ page }) => {
+  const [quasar] = (JSON.parse(readFileSync("public/data/space/famous-quasars.json", "utf8")) as { quasars: { name: string; listed: { list: string; number: string; way?: string }[] }[] }).quasars.filter((q) => q.name === "3C 273");
+  const { list, number, way } = quasar.listed[0];
+  await open(page, `#${list}-${number}-${way}`, "3C 273");
+  await more(page);
+  await expect(page.locator(".space__honest").first()).toContainText("Homan and others 2021", { timeout: 20_000 });
 });

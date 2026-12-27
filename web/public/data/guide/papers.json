@@ -143,5 +143,15 @@
  "quasarFrontiers": {"authors":"Berry, G.","year":1965,"title":"Extending the Frontiers of Space","where":"Engineering and Science 28, 11","url":"https://calteches.library.caltech.edu/249/1/berry.pdf"},
  "radioAstronomy": {"authors":"Shaffer, R. D. & Gulkis, S.","year":1982,"title":"Radio astronomy","where":"NASA Technical Reports Server, 19820022362","url":"https://ntrs.nasa.gov/citations/19820022362"},
  "heartStars": {"authors":"Gillessen, S., et al.","year":2017,"title":"An Update on Monitoring Stellar Orbits in the Galactic Center","where":"ApJ 837, 30","doi":"10.3847/1538-4357/aa5c41"},
- "mrk231Pair": {"authors":"NASA","year":2015,"title":"Hubble Finds That the Nearest Quasar Is Powered by a Double Black Hole","where":"NASA Science, 27 August 2015","url":"https://science.nasa.gov/missions/hubble/hubble-finds-that-the-nearest-quasar-is-powered-by-a-double-black-hole/"}
+ "mrk231Pair": {"authors":"NASA","year":2015,"title":"Hubble Finds That the Nearest Quasar Is Powered by a Double Black Hole","where":"NASA Science, 27 August 2015","url":"https://science.nasa.gov/missions/hubble/hubble-finds-that-the-nearest-quasar-is-powered-by-a-double-black-hole/"},
+ "blazarBeams": {"authors":"Homan, D. C., et al.","year":2021,"title":"MOJAVE. XIX. Brightness Temperatures and Intrinsic Properties of Blazar Jets","where":"ApJ 923, 67","doi":"10.3847/1538-4357/ac27af"},
+ "blazarWays": {"authors":"Lister, M. L., et al.","year":2021,"title":"Monitoring Of Jets in Active Galactic Nuclei with VLBA Experiments. XVIII. Kinematics and Inner Jet Evolution of Bright Radio-loud Active Galaxies","where":"ApJ 923, 30","doi":"10.3847/1538-4357/ac230f"},
+ "jet273": {"authors":"Meyer, E. T., et al.","year":2016,"title":"An HST Proper-motion Study of the Large-scale Jet of 3C273","where":"ApJ 818, 195","doi":"10.3847/0004-637X/818/2/195"},
+ "jet279": {"authors":"Cheung, C. C.","year":2002,"title":"Detection of Optical Synchrotron Emission from the Radio Jet of 3C 279","where":"ApJL 581, L15","doi":"10.1086/345926"},
+ "jet0637": {"authors":"Schwartz, D. A., et al.","year":2000,"title":"Chandra Discovery of a 100 kpc X-Ray Jet in PKS 0637-752","where":"ApJL 540, L69","doi":"10.1086/312875"},
+ "jet87": {"authors":"Marshall, H. L., et al.","year":2002,"title":"A High-Resolution X-Ray Image of the Jet in M87","where":"ApJ 564, 683","doi":"10.1086/324396"},
+ "jet87Lean": {"authors":"Walker, R. C., et al.","year":2018,"title":"The Structure and Dynamics of the Subparsec Jet in M87 Based on 50 VLBA Observations over 17 Years at 43 GHz","where":"ApJ 855, 128","doi":"10.3847/1538-4357/aaafcc"},
+ "mrk231Dust": {"authors":"Leighly, K. M., et al.","year":2014,"title":"Evidence for AGN Feedback in the Broad Absorption Lines and Reddening of Mrk 231","where":"ApJ 788, 123","doi":"10.1088/0004-637X/788/2/123"},
+ "blazarHosts": {"authors":"Hyvönen, T., et al.","year":2007,"title":"The stellar content of low redshift BL Lacertae host galaxies from multicolour imaging","where":"A&A 476, 723","doi":"10.1051/0004-6361:20078202"},
+ "lenses": {"authors":"Kochanek, C. S., Falco, E. E., Impey, C., Lehar, J., McLeod, B. & Rix, H.-W.","year":2026,"title":"CASTLES Survey: Gravitational Lens Data Base (read in December 2026)","where":"Center for Astrophysics, Harvard & Smithsonian","url":"https://lweb.cfa.harvard.edu/castles/"}
 }}

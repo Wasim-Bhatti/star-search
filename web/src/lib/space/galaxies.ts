@@ -127,7 +127,8 @@ export class Galaxies {
       return (n.wide * drawnWidth(gap + n.half, away)) / (gap * pixel);
     };
     const size = new Map<GalaxyNode, number>();
-    for (const side of Object.values(this.sides)) for (const key of side.shelf.held.keys()) {
+    // Not those of the quasars: beside such a light the galaxy round it cannot be seen, so it stays a point until its model comes.
+    for (const key of this.sides.galaxies.shelf.held.keys()) {
       const node = this.nodes.get(key)!;
       const pixels = wide(node);
       if (pixels > (this.worn.has(key) ? LOST : WORTH)) size.set(node, pixels);

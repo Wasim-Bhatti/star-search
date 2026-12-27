@@ -61,6 +61,7 @@ checks. What the sky map needs from the data is in [MAP_DATA.md](MAP_DATA.md).
 | [galaxy-shapes.md](sources/galaxy-shapes.md) | Measured size and tilt for 142,000 galaxies, and arms, bars and mergers (HyperLEDA, Siena Galaxy Atlas, Zoobot) | In use since 2026-12-26 |
 | [galaxy-cubes.md](sources/galaxy-cubes.md) | 1.48 million galaxies and 173,000 quasars of nine surveys, each once, in cubes (DESI, SDSS, 2MRS, 6dFGS, 2dFGRS, GAMA, HIZOA, Quaia, Milliquas) | In use since 2026-12-26 |
 | [planet-names.md](sources/planet-names.md) | 160 official names of planets and known names for 261 of their stars (NASA Exoplanet Archive, IAU) | Built 2026-12-26; the search is being taught to use it |
+| [quasar-looks.md](sources/quasar-looks.md) | Jets, beams, dust and the several pictures of the famous quasars, from nine papers and the CASTLES survey | In use since 2026-12-27 |
 | [famous-quasars.md](sources/famous-quasars.md) | Names, stories and weights for 29 famous quasars and blazars (Milliquas for their places, a paper for each story) | Built 2026-12-26; the search is being taught to use it |
 | [next-catalogues.md](sources/next-catalogues.md) | Fifteen open catalogues and four that are locked or worth asking about | Survey of 2026-12-25, in the order to add them. Numbers 2 to 5 are in use |
 
