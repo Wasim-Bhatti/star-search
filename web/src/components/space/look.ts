@@ -6,7 +6,7 @@
 // Approach and trade-offs:
 //   Kept apart from the components so that the card, the journeys and the line at the bottom ask
 //   the same questions in one place, and so that none of it is loaded before the first picture.
-import { FARTHEST } from "../../lib/space/models/farthest";
+import { FARTHEST, FARTHEST_WORDS } from "../../lib/space/models/farthest";
 import { namesLine } from "../../lib/space/planetnames";
 import { DIST_ROUGH, type Catalogue, type Planets, type Source } from "../../lib/data";
 import { formatLy } from "../../lib/render";
@@ -58,7 +58,6 @@ export function where(r: Report): string {
   return `You are ${formatLy(ly)} light years from the Sun.`;
 }
 
-const FARTHEST_WORDS = " Its size, its long shape and its blue colour are measured too. Where its bright patches lie is our own guess. Space has stretched its light to infrared on the way to us, so we show it as it would look from beside it.";
 export const isCluster = (t: Target, u: Universe): boolean => (t.kind === "deep" && (t.layer === "clusters" || t.layer === "globulars")) || (t.kind === "mark" && u.clusterRow(t.index) !== null);
 
 export function resolve(stop: Stop, ready: Ready): Target | null {

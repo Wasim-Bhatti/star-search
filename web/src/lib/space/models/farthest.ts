@@ -14,6 +14,8 @@ import type { Vec3 } from "../frame";
 import type { GalaxyModel } from "./show";
 
 export const FARTHEST = "MoM-z14";
+/** What its card says after whom the distance is from. */
+export const FARTHEST_WORDS = " So are its size, its long shape and its blue colour. Where its bright patches lie is our guess. It is shown as from beside it: on the way to us its light became infrared.";
 /** Its number among the galaxies: one that no row of a list can have. */
 export const FARTHEST_ID = -2;
 /** Half the light of our ragged model lies within 0.67 of its radius, and half of this galaxy's within 480 light years: 100 × 10^(17/20) is 708. */
