@@ -119,6 +119,7 @@ export function shortSource(label: string | null | undefined): string {
   if (/^Fifth Catalogue\b/.test(label)) return "CNS5";
   if (/\(JMDC\b/.test(label)) return "Measured (JMDC)";
   if (/\(JSDC\b/.test(label)) return "Colours (JSDC)";
+  if (/^Published papers/.test(label)) return "Papers (PASTEL)";
   if (/^derived from\b/i.test(label)) return /colou?r|BT-VT|B-V|Tycho/i.test(label) ? "Derived from colours" : "Derived";
   if (/^derived\b/i.test(label)) return "Derived";
   if (/^estimate/i.test(label)) return /spectral type/i.test(label) ? "Spectral type" : "Estimated";

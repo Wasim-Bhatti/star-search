@@ -46,10 +46,15 @@ Wasim, on the first version: "The Earth model doesn't look like the Earth even o
 - **This is a comparison by eye**, unlike the scores on the public page. What is tested by machine: which land faces the Sun at a given time (`where_are_the_planets`), sizes, tilts and flattening, and that the insides in the code match [`../data/INTERIORS.md`](../data/INTERIORS.md).
 - **Flicker is measured.** Turn a little for 14 frames and count the points that jump in one frame and are back in the next. On the Earth, the Moon, Jupiter and Saturn that is at most two points in 350,000 by more than 40 of 255 steps (at most 17 by more than 20, on the Moon). The stars behind were switched off for this, because a star that moves by one point counts as a jump. Not measured: real graphics cards, and the first version, which would not run beside the new one.
 
+## How hot are the hot stars? (2026-12-27)
+
+Side by side, thirty hot stars of our wonders looked the same. Their heat came from their colour, which stops telling anything above 10,000 K. The public check on heat had passed all along, because it holds only stars like the Sun and cooler ones, and says so. Now 5,800 stars have the heat that papers give them, and a test holds that no star of type O or B takes its heat from its colour (`tests/test_starheat.py`, [`../data/sources/star-heat.md`](../data/sources/star-heat.md)).
+
 ## How it was run
 
 ```sh
 python -m starsearch.mapdata.build --out /tmp/map --cache /tmp/map-cache
+python -m starsearch.mapdata.starheat --cache /tmp/map-cache   # after copying /tmp/map to web/public/data/map
 python -m starsearch.mapdata.calibrate --cache /tmp/map-cache --out benchmarks/calibration.json
 python -m starsearch.mapdata.deep --out /tmp/deep --cache /tmp/deep-cache
 python -m starsearch.truth.score --data web/public/data --write

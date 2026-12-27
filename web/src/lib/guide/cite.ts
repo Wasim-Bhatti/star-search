@@ -46,6 +46,19 @@ const NAMED: readonly (readonly [RegExp, readonly RefId[]])[] = [
   [/\(JSDC\b/, ["jsdc"]],
   [/^TIC\b/, ["tic"]],
   [/Ballesteros/, ["blackbody"]],
+  [/PASTEL/, ["starPapers"]],
+  [/^Derived from width and temperature/, ["starPapers"]], // our own sum, on the heat they published
+  [/^Woodruff/, ["mira"]], // single stars, as starheat.py names their papers
+  [/^Ohnaka et al. 2019/, ["rDoradus"]],
+  [/^Simon-Diaz/, ["trapezium"]],
+  [/^Hummel/, ["alnitak"]],
+  [/^North/, ["gammaVelorum"]],
+  [/^Tkachenko/, ["spica"]],
+  [/^Ohnaka et al. 2013/, ["antares"]],
+  [/^Domiciano/, ["sargas"]],
+  [/^de Almeida/, ["pCygni"]],
+  [/^von Braun/, ["gliese876"]],
+  [/^Levenhagen/, ["achernar"]],
   [/^NASA/, ["exoplanets"]],
   [/^Berger and others 2020/, ["keplerSizes"]], // planets of far stars, as systems.json names its sources
   [/^Bonomo/, ["giants"]],
@@ -95,6 +108,11 @@ const NAMED: readonly (readonly [RegExp, readonly RefId[]])[] = [
   [/^Gillessen/, ["heartStars"]],
 ];
 export const refsFor = (label: string): readonly RefId[] => NAMED.find(([rule]) => rule.test(label))?.[1] ?? [];
+
+/** How a star's heat, width or light is known, by the label of its source: from the star's own light in a
+ * paper or by joined telescopes, by a sum from such numbers, or by what others of its type are like. */
+export const howKnown = (label: string | null): "measured" | "worked out" | "guessed" =>
+  label === null || label === "" || label === "unknown" || /^estimate/.test(label) ? "guessed" : /^Published papers|^Measured|et al\. \d{4}$|& \w+ \d{4}$/.test(label) ? "measured" : "worked out";
 
 /** One line of the card's list of sources. */
 export type Cited = { readonly what: string; readonly value: string; readonly from: string; readonly refs: readonly RefId[] };

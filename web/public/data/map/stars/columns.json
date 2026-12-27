@@ -314,12 +314,25 @@
    "unit": "",
    "description": "where the temperature came from",
    "categories": [
+    "Domiciano de Souza et al. 2018",
     "Gaia DR3 GSP-Phot",
+    "Hummel et al. 2013",
+    "Levenhagen & Leister 2006",
+    "North et al. 2007",
+    "Ohnaka et al. 2013",
+    "Ohnaka et al. 2019",
+    "Published papers, middle value (PASTEL, Soubiran et al. 2016)",
+    "Simon-Diaz et al. 2006",
     "TIC (version 20190415)",
+    "Tkachenko et al. 2016",
+    "Woodruff et al. 2004",
+    "de Almeida et al. 2022",
     "derived from B-V (Ballesteros 2012)",
     "estimate from Gaia BP-RP colour (Mamajek dwarf sequence 2022.04.16)",
     "estimate from spectral type (Mamajek dwarf sequence 2022.04.16; Pecaut & Mamajek 2013)",
-    "unknown"
+    "estimate from spectral type, by published stars of that type (PASTEL)",
+    "unknown",
+    "von Braun et al. 2014"
    ],
    "bytes": 17837
   },
@@ -356,10 +369,20 @@
    "unit": "",
    "categories": [
     "Derived (absolute magnitude, Mamajek bolometric correction, Stefan-Boltzmann)",
+    "Derived (brightness without dust, Mamajek bolometric correction, Stefan-Boltzmann)",
+    "Domiciano de Souza et al. 2018",
     "From colours (JSDC v2, Bourges et al. 2017)",
     "Gaia DR3 FLAME",
     "Measured directly (JMDC, Duvert 2016)",
-    "TIC (version 20190415)"
+    "North et al. 2007",
+    "Ohnaka et al. 2013",
+    "Ohnaka et al. 2019",
+    "Simon-Diaz et al. 2006",
+    "TIC (version 20190415)",
+    "Tkachenko et al. 2016",
+    "Woodruff et al. 2004",
+    "de Almeida et al. 2022",
+    "von Braun et al. 2014"
    ],
    "bytes": 17837
   },
@@ -370,6 +393,7 @@
    "unit": "",
    "categories": [
     "Derived (absolute magnitude, Mamajek bolometric correction, Stefan-Boltzmann)",
+    "Derived from width and temperature (Stefan-Boltzmann)",
     "Gaia DR3 FLAME",
     "TIC (version 20190415)"
    ],
