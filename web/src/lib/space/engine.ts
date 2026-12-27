@@ -65,6 +65,7 @@ import { everyPortrait, FAMOUS, loadPortraits, Portraits, type Portrait } from "
 import type { QuasarArt } from "./models/quasars";
 import type { Rings, shellOf } from "./models/wrecks";
 import type { Site } from "./models/sites";
+import type { Photo } from "./models/worn";
 import { pathAt, starBeside, starsIn, type Sleeper } from "./models/measured";
 import { faceOf, NO_FACE, type Face } from "./models/faces";
 import type { RefId } from "../guide/cite";
@@ -507,7 +508,7 @@ export class Universe {
     if (this.source === null || this.asked) return;
     this.asked = true;
     const { Clouds } = await import("./models/clouds");
-    const clouds = await Clouds.bring(this.gl, this.bodies.noise, this.small, this.source);
+    const clouds = await Clouds.bring(this.gl, this.bodies.noise, this.small, this.source, NORTH, () => this.wakeSoon(5));
     await built(this.gl);
     this.clouds = clouds;
     this.points.setFamily("clouds", ...this.clouds.points());
@@ -518,6 +519,10 @@ export class Universe {
   /** One cloud of the list, once it is here. */
   cloud(index: number): Cloud | null {
     return this.clouds?.list[index] ?? null;
+  }
+  /** The photograph that a cloud wears; null for one that is drawn from its numbers alone. */
+  cloudPhoto(index: number): Photo | null {
+    return this.clouds?.photoOf(index) ?? null;
   }
   /** How far the ball we look at is cut open, and how far it should be. */
   private open = { share: 0, want: 0, push: 0, last: 0 };
@@ -1001,7 +1006,7 @@ export class Universe {
         return thing === null ? this.space.index.landmarks[t.index].at : this.space.placeOf(this.layers.get(thing.layer)!, thing.index);
       }
       case "own": return this.own === null ? [0, 0, 0] : [this.own.at[3 * t.index], this.own.at[3 * t.index + 1], this.own.at[3 * t.index + 2]];
-      case "nebula": return this.cloud(t.index)?.at ?? [0, 0, 0];
+      case "nebula": return this.cloud(t.index) === null ? [0, 0, 0] : this.clouds!.place(t.index);
       case "void": return this.voids[t.index]?.at ?? [0, 0, 0];
       case "field": return this.field === null ? [0, 0, 0] : fieldPlace(this.field.data, t.index, STRETCH).at;
       case "scene": return t.id === "galaxy" ? this.space.index.landmarks[0].at : t.id === "group" ? this.between() : [0, 0, 0];
@@ -1220,7 +1225,7 @@ export class Universe {
     if (t.kind === "own") return { focus, dist: Math.max(length(focus) * 0.12, 1e-7), yaw: this.pilot?.pose.yaw ?? 2.6, pitch: 0.3, basis };
     // Things beyond the stars are shown from our side, so they look as they do from here.
     const back = anglesFor(scaled(focus, -1), GALAXY_UP);
-    if (t.kind === "nebula") return { focus, dist: Math.min(this.clouds === null ? 60 : Math.max(this.clouds.radius(t.index) * 3.6, this.fitting(this.clouds.radius(t.index))), length(focus) * 0.8), yaw: back.yaw, pitch: back.pitch, basis };
+    if (t.kind === "nebula") return { focus, dist: Math.min(this.clouds === null ? 60 : Math.max(this.clouds.radius(t.index) * (this.clouds.photoOf(t.index) === null ? 3.6 : 2.7), this.fitting(this.clouds.radius(t.index) * (this.clouds.photoOf(t.index) === null ? 1 : 0.8))), length(focus) * 0.8), yaw: back.yaw, pitch: back.pitch, basis };
     const site = this.siteAt(t);
     if (site !== null) return { focus, dist: site.gas !== null ? Math.max(site.radiusLy * 3, this.fitting(site.radiusLy)) : site.stars!.halfLy * 12, yaw: back.yaw, pitch: back.pitch, basis };
     if (t.kind === "void") {

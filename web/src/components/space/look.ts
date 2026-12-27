@@ -127,7 +127,7 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
       honest: "The Gaia spacecraft measured where it is, how bright and what colour. Its size is a guess from those two, and its surface is drawn as such stars look.",
     };
   }
-  if (t.kind === "nebula") return cloudCard(u.cloud(t.index));
+  if (t.kind === "nebula") return cloudCard(u.cloud(t.index), u.cloudPhoto(t.index));
   if (t.kind === "site") return siteCard(u.siteAt(t));
   if (t.kind === "own") return { title: u.nameOf(t), what: `About ${formatLy(Number(length(u.placeOf(t)).toPrecision(3)))} light years from the Sun.`, lines: [], honest: "This comes from the table you opened. We have not checked it." };
   if (t.kind === "field") return fieldCard(u.nameOf(t), u.fieldFacts(t.index));

@@ -14,6 +14,7 @@
 //   reaches before the red of hydrogen takes over: only light from stars hotter than about 35,000
 //   degrees can make it. The threads and lumps are drawn, from a seed that belongs to the cloud.
 //   A few famous ones have a known build (we look down the barrel of the Ring Nebula), and get it.
+//   Those with a photograph of their own wear it (worn.ts), and what is said above holds for the others.
 //   As with galaxies, at most three are drawn as gas at one time. The others are soft points.
 import { DataError, type Source } from "../../data";
 import { basisFor, dot, scaled, unit, type Look } from "../camera";
@@ -23,7 +24,9 @@ import type { GL, Target } from "../gl/kit";
 import { Gas, type GasShot } from "../gl/gas";
 import { Patient } from "../gl/patient";
 import type { PointView } from "../gl/points";
+import type { Worn, WornShot } from "../gl/worn";
 import { chance } from "../worlds";
+import type * as Wearing from "./worn";
 
 export type CloudKind = "hii" | "remnant" | "planetary";
 export type Cloud = {
@@ -116,7 +119,9 @@ export const sizeShare = (big: number): number => { const t = Math.max(0, Math.m
 const COLOURS: Readonly<Record<CloudKind, readonly [number, number, number]>> = { hii: [255, 128, 134], remnant: [190, 160, 255], planetary: [110, 230, 205] };
 
 /** A cloud that is on no list of ours, drawn for whoever looks at its star (wrecks.ts). */
-export type Guest = { readonly at: Vec3; readonly radiusLy: number; readonly seed: number; readonly axes: readonly [Vec3, Vec3, Vec3]; readonly recipe: Recipe };
+export type Guest = { readonly at: Vec3; readonly radiusLy: number; readonly seed: number; readonly axes: readonly [Vec3, Vec3, Vec3]; readonly recipe: Recipe; /** The name of its photograph, and how it is laid in depth. */ readonly photo?: { readonly name: string; readonly build: Wearing.Build } };
+/** What draws those that have a photograph. */
+type Wardrobe = { readonly of: typeof Wearing; readonly list: ReadonlyMap<string, Wearing.Photo>; readonly photos: Wearing.Photos; readonly gas: Worn; readonly north: Vec3 };
 
 export class Clouds {
   /** What is drawn besides the list, and how strongly. */
@@ -130,7 +135,10 @@ export class Clouds {
   private chosen: readonly { readonly index: number; readonly share: number }[] = [];
   private readonly made = new Map<number, Guest>();
 
-  constructor(gl: GL, noise: WebGLTexture, small: boolean, clouds: CloudList) {
+  private readonly worn: Wardrobe | null;
+
+  constructor(gl: GL, noise: WebGLTexture, small: boolean, clouds: CloudList, worn: Wardrobe | null) {
+    this.worn = worn;
     this.list = clouds.list;
     this.famous = clouds.famous;
     this.small = small;
@@ -138,26 +146,42 @@ export class Clouds {
     this.gas = new Gas(gl, noise);
     this.patient = new Patient(gl);
   }
-  static async bring(gl: GL, noise: WebGLTexture, small: boolean, source: Source): Promise<Clouds> {
-    return new Clouds(gl, noise, small, parseClouds(await source.json(CLOUDS_FILE, 1_500_000)));
+  /** `north` is the Earth's, by which the photographs are laid; `here` is called when one of them has come. */
+  static async bring(gl: GL, noise: WebGLTexture, small: boolean, source: Source, north: Vec3, here: () => void): Promise<Clouds> {
+    const wardrobe = async (): Promise<Wardrobe> => {
+      const [of, { Worn }] = await Promise.all([import("./worn"), import("../gl/worn")]);
+      return { of, list: of.parsePhotos(await source.json(of.PHOTOS_FILE, 200_000)), photos: new of.Photos(gl, here), gas: new Worn(gl, noise), north };
+    };
+    const [file, worn] = await Promise.all([source.json(CLOUDS_FILE, 1_500_000), wardrobe().catch((e: unknown) => (console.warn("the clouds are drawn without their photographs", e), null))]);
+    return new Clouds(gl, noise, small, parseClouds(file), worn);
   }
 
   get busy(): boolean {
-    return this.patient.busy;
+    return this.patient.busy || (this.worn?.photos.rising ?? false);
   }
   /** What the point layer needs to show them from far off: places, colours and light. */
   points(): readonly [Float32Array, Uint8Array, Float32Array] {
-    return [new Float32Array(this.list.flatMap((c) => [...c.at])), new Uint8Array(this.list.flatMap((c) => [...COLOURS[c.kind], 255])), Float32Array.from(this.list, (c, i) => (i < this.famous ? 2 : c.kind === "planetary" ? 0.35 : 0.7))];
+    return [new Float32Array(this.list.flatMap((_, i) => [...this.place(i)])), new Uint8Array(this.list.flatMap((c) => [...COLOURS[c.kind], 255])), Float32Array.from(this.list, (c, i) => (i < this.famous ? 2 : c.kind === "planetary" ? 0.35 : 0.7))];
   }
   radius(index: number): number {
-    return cloudRadius(this.list[index]);
+    const c = this.list[index], photo = this.photoOf(index);
+    return photo === null ? cloudRadius(c) : this.worn!.of.photoRadius(photo, c.ly);
+  }
+  /** Where it is. A photograph says it better than the list, whose places are rounded. */
+  place(index: number): Vec3 {
+    return this.photoOf(index) === null ? this.list[index].at : this.cloudAt(index).at;
+  }
+  /** The photograph that it wears; null for one that is drawn from its numbers alone. */
+  photoOf(index: number): Wearing.Photo | null {
+    return this.worn?.list.get(this.list[index]?.name ?? "") ?? null;
   }
   /** `mine` is the one we look at, or -1; `others` is whether those round it may show too. */
   choose(mine: number, others: boolean, eye: Vec3, perRadian: number): void {
+    if (mine >= 0 && this.photoOf(mine) !== null) this.worn!.photos.of(this.list[mine].name); // asked for as the trip begins
     const found: { index: number; share: number; big: number }[] = [];
-    this.list.forEach((c, index) => {
-      const radius = cloudRadius(c);
-      const big = (radius / Math.max(length(minus(c.at, eye)), radius * 0.2)) * perRadian;
+    this.list.forEach((_, index) => {
+      const radius = this.radius(index);
+      const big = (radius / Math.max(length(minus(this.place(index), eye)), radius * 0.2)) * perRadian;
       const share = sizeShare(big);
       // Seen from home the sky is full of them, too faint for any eye. Only the famous show by themselves,
       // and dimly: they must not outshine what we came to see.
@@ -171,17 +195,23 @@ export class Clouds {
     const all = this.chosen.map(({ index, share }) => ({ cloud: this.cloudAt(index), share }));
     all.push(...this.guests);
     if (all.length === 0) return this.patient.rest();
-    const shots = all.map(({ cloud, share }) => this.shotOf(cloud, share, v, from, pixelAngle)).sort((a, b) => length(b.from) * b.radiusLy - length(a.from) * a.radiusLy);
+    const shots = all.flatMap(({ cloud, share }): (GasShot | WornShot)[] => {
+      const shot = this.shotOf(cloud, share, v, from, pixelAngle);
+      const photo = cloud.photo === undefined ? "lost" : this.worn!.photos.of(cloud.photo.name);
+      return photo === "lost" ? [shot] : photo === null ? [] : [{ ...shot, share: share * photo.share, worn: { ...photo, build: cloud.photo!.build } }];
+    }).sort((a, b) => length(b.from) * b.radiusLy - length(a.from) * a.radiusLy);
     this.patient.draw(into, JSON.stringify([shots, into.width, into.height]), this.small ? 0.28 : 0.42, this.small ? 0.6 : 0.85, (sample, w, h) => {
-      for (const s of shots) if (fence(this.gl, s.from, 1.3, s, v, w, h)) this.gas.paint(s, sample, w, h);
+      for (const s of shots) if (fence(this.gl, s.from, "worn" in s ? 1.5 : 1.3, s, v, w, h)) "worn" in s ? this.worn!.gas.paint(s, sample, w, h) : this.gas.paint(s, sample, w, h);
       this.gl.disable(this.gl.SCISSOR_TEST);
     });
   }
   private cloudAt(index: number): Guest {
     let made = this.made.get(index);
     if (made === undefined) {
-      const c = this.list[index], recipe = recipeOf(c);
-      this.made.set(index, (made = { at: c.at, radiusLy: cloudRadius(c), seed: chance(c.name, 9), axes: basisFor(axisOf(c, recipe)), recipe }));
+      const c = this.list[index], recipe = recipeOf(c), photo = this.photoOf(index), seed = chance(c.name, 9);
+      // In a photograph the stars that light a cloud where stars are born stand where our own map has them.
+      this.made.set(index, (made = photo === null ? { at: c.at, radiusLy: cloudRadius(c), seed, axes: basisFor(axisOf(c, recipe)), recipe }
+        : { ...this.worn!.of.bodyOf(c, photo, this.worn!.north), seed, recipe: { ...recipe, star: c.kind === "planetary" ? recipe.star : 0 }, photo: { name: c.name, build: this.worn!.of.buildOf(c) } }));
     }
     return made;
   }
