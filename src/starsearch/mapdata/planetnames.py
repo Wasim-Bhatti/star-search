@@ -9,7 +9,8 @@ Approach and trade-offs:
     near list and for each far one that has an official name. Matching is by NASA's own planet
     name, never by a likeness of names. What it cannot tell is which of forty names a person
     knows, so that is a rule: NASA's own choice for the star, spelled out ("tau Cet" becomes
-    "Tau Ceti").
+    "Tau Ceti"). A few famous stars have no planet, or a better name than NASA's choice. Those
+    stand in ``KNOWN``, by hand.
 
     Official names are those that the International Astronomical Union accepted. The archive
     does not mark them, but they are the only ones without a digit that belong to a planet
@@ -87,6 +88,17 @@ GENITIVES = dict(
 UNION = {"Ditsö": "Ditsö̀", "Koyopa̕": "Koyopaʼ", "Ixbalanque": "Ixbalanqué", "Kua'kua": "Kuaꞌkua"}
 #: Kinds of number that people do type, the best known first.
 WORTH = ["HR", "GJ", "Ross", "Wolf", "HD", "LHS", "TOI", "Kepler", "K2", "WASP"]
+#: What people call some famous stars, by their number in the Hipparcos catalogue.
+KNOWN = {
+    3829: "Van Maanen's Star", 8102: "Tau Ceti", 21479: "R Doradus", 24186: "Kapteyn's Star",
+    24575: "AE Aurigae", 26221: "Theta1 Orionis C", 26549: "Sigma Orionis",
+    27204: "Mu Columbae", 27321: "Beta Pictoris", 29295: "Gliese 229", 39953: "Gamma Velorum",
+    54035: "Lalande 21185", 57939: "Groombridge 1830", 64924: "61 Virginis", 67261: "HR 5171",
+    77442: "R Coronae Borealis", 79672: "18 Scorpii", 81377: "Zeta Ophiuchi",
+    88601: "70 Ophiuchi", 89825: "Gliese 710", 91009: "BY Draconis", 100044: "P Cygni",
+    104214: "61 Cygni", 107259: "Garnet Star", 108870: "Epsilon Indi", 110991: "Delta Cephei",
+    112460: "EV Lacertae", 117863: "Rho Cassiopeiae",
+}  # fmt: skip
 LETTER = re.compile(r" [a-i]$|\.\d\d$")
 
 
@@ -157,6 +169,22 @@ def build(near: dict[str, list[str]], far: dict[str, list[str]], numbered: set[s
     }  # fmt: skip
 
 
+def famous(stars: dict[str, dict], web: Path) -> dict[str, dict]:
+    """``stars`` with the names in ``KNOWN``. The name that a star had still finds it."""
+    text = json.loads((web / "map/stars/text.json").read_text("utf-8"))["name"]
+    ids = np.fromfile(web / "map/stars/star_id.bin", "<u4").tolist()
+    rows = {h: i for i, h in enumerate(np.fromfile(web / "map/stars/hip.bin", "<u4").tolist())}
+    out = dict(stars)
+    for hip, name in KNOWN.items():
+        key, listed = str(ids[rows[hip]]), text[rows[hip]]
+        had = stars.get(key, {})
+        # why: a HIP number is always searched for, so it needs no place here.
+        also = [spelled(listed), listed, had.get("name"), *had.get("also", [])]
+        also = [a for a in dict.fromkeys(also) if a and a != name and not a.startswith("HIP ")]
+        out[key] = {"name": name, **({"also": also} if also else {})}
+    return out
+
+
 def ours(web: Path) -> tuple[dict[str, list[str]], dict[str, list[str]], set[str]]:
     """Our near stars, our far ones, and the near ones that have only a number."""
     near = json.loads((web / "map/planets.json").read_text("utf-8"))["stars"]
@@ -181,6 +209,7 @@ def main(argv: list[str] | None = None) -> int:
     with ThreadPoolExecutor(3) as pool:  # why: three at once is what the service answers calmly
         told = keeper(a.cache)("planet_names", lambda: list(pool.map(ask, asked)), asked)
     out = build(near, far, numbered, dict(zip(asked, told, strict=True)))
+    out["stars"] = famous(out["stars"], a.web)
     text = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
     (a.web / "map/planet-names.json").write_text(text + "\n", "utf-8")
     given = sum("official" in p for p in out["planets"].values())

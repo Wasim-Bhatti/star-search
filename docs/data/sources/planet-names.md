@@ -1,6 +1,6 @@
 # Names of planets and their stars
 
-Made 2026-12-26 by `python -m starsearch.mapdata.planetnames --cache ...` into `web/public/data/map/planet-names.json` (31 KB). The first run asks NASA about 554 star systems, some 15 minutes with three questions at once; later runs use the cache.
+Made 2026-12-26 by `python -m starsearch.mapdata.planetnames --cache ...` into `web/public/data/map/planet-names.json` (32 KB). The first run asks NASA about 554 star systems, some 15 minutes with three questions at once; later runs use the cache.
 
 | Item | Value | Source |
 |---|---|---|
@@ -16,7 +16,7 @@ Made 2026-12-26 by `python -m starsearch.mapdata.planetnames --cache ...` into `
 | `stars` | The number of a near star, as in `planets.json` | `name`, the one people know ("HR 8799"), and `also`, up to four others to search by |
 | `hosts` | The name of a far star, as in `systems.json` | Its official name ("Hunor") |
 
-`stars` has only the 261 near stars that our map calls by a HIP number. Six of them keep it, because no better name is known.
+`stars` has the 261 near stars with planets that our map calls by a HIP number. Six of them keep it, because no better name is known. With them stand 28 famous stars whose names are written by hand in `KNOWN` ("Tau Ceti", "Kapteyn's Star", "P Cygni"), three of which were among the 261. That makes 286.
 
 ## What to know
 

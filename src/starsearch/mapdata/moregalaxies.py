@@ -47,6 +47,8 @@ from starsearch.mapdata import deep, galaxyshapes, space
 from starsearch.mapdata.build import keeper
 from starsearch.mapdata.galaxyfaces import FACE
 from starsearch.mapdata.neighbours import MOST_OFF, listed_name
+from starsearch.mapdata.spoken import number as catalogued
+from starsearch.mapdata.spoken import spoken as say
 
 SOURCE = "HECATE (Kovlakas and others 2021); 23 distances from Anand and others 2021"
 CREDIT = (
@@ -212,7 +214,8 @@ def write(data: Path, rows: list[dict], numbers: list[int], leda: list[dict]) ->
     shapes = np.vstack([read("space/shapes.bin", "i1", 5), shape])
     path = data / "deep/names.json"
     listed = json.loads(path.read_text("utf-8"))
-    listed["galaxies"] = names(listed["galaxies"][:first], numbers, new, rows)
+    had = [catalogued("galaxies", n) for n in listed["galaxies"][:first]]
+    listed["galaxies"] = [say("galaxies", n) for n in names(had, numbers, new, rows)]
 
     flat.astype("<u2").tofile(data / "deep/galaxies.bin")
     solid.astype("<u2").tofile(data / "space/galaxies.bin")

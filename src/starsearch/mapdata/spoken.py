@@ -1,4 +1,4 @@
-"""The names people say, for star clusters and nebulae: "Messier 2", not "NGC 7089".
+"""The names people say, for clusters, nebulae and galaxies: "Messier 2", not "NGC 7089".
 
 Study tier: SUPPORTING
 
@@ -8,7 +8,8 @@ Approach and trade-offs:
     or the nickname where nearly everybody uses one. The number is not lost, since the guide's
     list of other names keeps it, and that is where the search looks.
 
-    One table serves the three steps that write names (``deep.py``, ``nebulae.py``, ``guide.py``).
+    One table serves the steps that write names (``deep.py``, ``moregalaxies.py``, ``nebulae.py``,
+    ``guide.py``).
     Inside, those steps go on working with the numbers, for that is how one catalogue is matched
     with another; only what they write carries the spoken name.
 """
@@ -42,6 +43,16 @@ SPOKEN["nebulae"] = {
     "NGC 2346": "Crimson Butterfly Nebula", "NGC 6751": "Glowing Eye Nebula",
     "IC 4406": "Retina Nebula", "Abell 21": "Medusa Nebula", "Sh 2-101": "Tulip Nebula",
     "W50": "Manatee Nebula", "NGC 2264": "Cone Nebula", "RCW 86": "Supernova 185",
+}  # fmt: skip
+#: Galaxies with a number of Messier keep it: people say "Messier 64" as often as its nickname.
+SPOKEN["galaxies"] = {
+    "NGC 253": "Sculptor Galaxy", "NGC 1275": "Perseus A", "NGC 1313": "Topsy Turvy Galaxy",
+    "NGC 1316": "Fornax A", "NGC 1365": "Great Barred Spiral Galaxy",
+    "NGC 2841": "Tiger's Eye Galaxy", "NGC 3115": "Spindle Galaxy",
+    "NGC 3521": "Bubble Galaxy", "NGC 3628": "Hamburger Galaxy", "NGC 4038": "Antennae Galaxies",
+    "NGC 4565": "Needle Galaxy", "NGC 4622": "Backward Galaxy", "NGC 4631": "Whale Galaxy",
+    "NGC 5907": "Splinter Galaxy", "NGC 6822": "Barnard's Galaxy", "NGC 6946": "Fireworks Galaxy",
+    "NGC 7742": "Fried Egg Galaxy", "UGC 2885": "Rubin's Galaxy", "IC 342": "Hidden Galaxy",
 }  # fmt: skip
 #: Numbers that people say too, for the things that go by a nickname.
 ALSO = {
