@@ -26,6 +26,8 @@ import { DOT, LAW, common, type Dressed, type Exposure, type PointView } from ".
 
 /** The dress of cubes whose places are given inside each: none. */
 export const BOXED = "void dress(vec3 at, inout vec3 colour, inout float power) {}";
+/** How long a cube takes to its full light, milliseconds. */
+const RISE = 450;
 /** The least light worth a point under the usual law: a star with less is a fourteenth of white on the screen. */
 export const LEAST_SEEN = 2e-3;
 
@@ -84,7 +86,7 @@ export class Dusty {
 /** From where an eye looks that sees down to `limit`; what is picked for it stays right until it has moved by `slack`. */
 type Asked = { readonly eye: Vec3; readonly limit: number; readonly slack: number };
 /** A cube's place in the buffers, and which of its stars were to be seen when it was last sifted: so many from the front, and so many in its part of the list. */
-type Slot = { readonly slot: number; readonly tile: Tile; sure: number; more: number; when: Asked | null };
+type Slot = { readonly slot: number; readonly tile: Tile; sure: number; more: number; when: Asked | null; readonly came: number };
 /** How many magnitudes fainter than asked we pick, so that a small change of the exposure changes nothing. */
 const SPARE = 0.25;
 
@@ -103,6 +105,8 @@ export class Crowd {
   private asked: Asked | null = null;
   /** The cube the next picture starts to sift with. */
   private turn = 0;
+  /** When the last cube came. */
+  private latest = -Infinity;
   /** How many stars the last picture had, for measuring. */
   drawn = 0;
 
@@ -139,7 +143,8 @@ export class Crowd {
     if (slot === undefined) return; // cannot happen while the shelf has as many places as we do
     gl.bindBuffer(gl.ARRAY_BUFFER, this.rows);
     gl.bufferSubData(gl.ARRAY_BUFFER, slot * TILES.most * TILES.bytes, tile.bytes);
-    const s: Slot = { slot, tile, sure: 0, more: 0, when: null };
+    const s: Slot = { slot, tile, sure: 0, more: 0, when: null, came: performance.now() };
+    this.latest = s.came;
     this.slots.set(tile.node.key, s);
     if (tile.dims !== null) this.dim(tile.node.key, tile.dims);
     if (this.asked === null) return;
@@ -175,7 +180,7 @@ export class Crowd {
    * Picks out anew the stars of those cubes whose pick is getting old, for `ms` milliseconds at most, and goes on with the rest
    * in the next picture. All 300 at once take 10 ms, which is a jolt in every third picture of a flight. A cube is taken in
    * hand when half its slack is used up, so that it is seldom late; those round the eye come first and are never late, since
-   * near stars are the ones whose absence would show. True when some are late.
+   * near stars are the ones whose absence would show. True when some are late, or not yet at their full light.
    */
   sift(eye: Vec3, limit: number, slack: number, ms: number): boolean {
     const now = (this.asked = { eye: [...eye], limit, slack });
@@ -199,7 +204,7 @@ export class Crowd {
     }
     if (next >= 0) this.turn = next;
     this.gl.bindVertexArray(null);
-    return late;
+    return late || performance.now() - this.latest < RISE;
   }
   private pick(s: Slot, asked: Asked): void {
     const { gl, found } = this;
@@ -215,9 +220,12 @@ export class Crowd {
     const hidden = skip === null ? undefined : this.slots.get(skip.key);
     program.use({ ...common(v, e), ...values, uHeat: bind(gl, 0, this.heat), uSkip: hidden === undefined ? -1 : hidden.slot * TILES.most + skip!.row });
     this.bindAll();
-    for (const { slot, tile, sure, more } of this.slots.values()) {
+    const now = performance.now();
+    for (const { slot, tile, sure, more, came } of this.slots.values()) {
       if (sure + more === 0 || !inSight(tile.node.middle, tile.node.half, v)) continue;
       const { middle, half } = tile.node, { eye } = v.look;
+      // A cube that came all at once would show its straight sides for a moment.
+      program.set("uGain", e.gain * Math.min(1, (now - came) / RISE) ** 2);
       program.set("uBox", [middle[0] - eye[0], middle[1] - eye[1], middle[2] - eye[2], half]);
       if (sure > 0) gl.drawArrays(gl.POINTS, slot * TILES.most, sure);
       if (more > 0) gl.drawElements(gl.POINTS, more, gl.UNSIGNED_INT, 4 * slot * TILES.most);
