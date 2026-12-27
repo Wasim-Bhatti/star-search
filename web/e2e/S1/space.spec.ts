@@ -84,8 +84,9 @@ test("goes to a planet, looks at the sky from there, and steps back", async ({ p
   await page.getByRole("button", { name: "Step back" }).click();
   await expect(page.getByRole("button", { name: "See the sky from here" })).toBeVisible();
   await page.getByRole("button", { name: "Earth", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Earth" })).toBeVisible();
-  await expect(page).toHaveURL(/#body-Earth$/);
+  // why 20 seconds: on GitHub the first picture of the Earth twice held the page for over five, once before its name came and once before its address.
+  await expect(page.getByRole("heading", { name: "Earth" })).toBeVisible({ timeout: 20_000 });
+  await expect(page).toHaveURL(/#body-Earth$/, { timeout: 20_000 });
   expect(errors).toEqual([]);
 });
 
