@@ -196,6 +196,39 @@ test("a star with planets opens with its planets in the picture, and each answer
   }
 });
 
+test("the sky behind a star with planets sinks into the dark by degrees on the way in", async ({ page }) => {
+  // Until 2026-12-27 it lost 40% of its light in one step, where the star's disc grew wider than a few pixels.
+  await open(page, "#host-359", "Kepler-90");
+  await page.locator(".space__names").evaluate((e) => { (e as HTMLElement).style.visibility = "hidden"; });
+  const sky = async (): Promise<number> => {
+    const png = (await page.screenshot({ clip: { x: 400, y: 70, width: 400, height: 90 } })).toString("base64");
+    return page.evaluate(async (b64) => {
+      const bitmap = await createImageBitmap(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: "image/png" }));
+      const c = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d")!;
+      c.drawImage(bitmap, 0, 0);
+      return c.getImageData(0, 0, bitmap.width, bitmap.height).data.reduce((sum, x, i) => sum + (i % 4 === 3 ? 0 : x), 0);
+    }, png);
+  };
+  await page.mouse.move(590, 300);
+  const light = [await sky()];
+  for (let i = 0; i < 14; i++) {
+    await page.mouse.wheel(0, -120);
+    await page.waitForTimeout(250);
+    light.push(await sky());
+  }
+  const least = Math.min(...light.slice(1).map((now, i) => now / light[i]));
+  expect(least, light.map((x) => Math.round(x / 1000)).join(" ")).toBeGreaterThan(0.75);
+});
+
+test("a pair in another galaxy opens as two stars, and a star with a black hole opens at the hole", async ({ page }) => {
+  // Until 2026-12-27 both stood there as one single star with a guessed width.
+  await open(page, "#lmc-4657678216202797440", "VFTS 352");
+  await expect(page.getByText("Two stars that touch, once round every 27 hours")).toBeVisible({ timeout: 30_000 });
+  await page.goto("about:blank");
+  await open(page, "#lmc-4657637156283982336", "LMC X-1");
+  await expect(page.getByText("A black hole that pulls gas from a star.")).toBeVisible({ timeout: 20_000 });
+});
+
 test("on the way to our own black hole one stops among the stars that go round it, and the clock runs there", async ({ page }) => {
   test.setTimeout(240_000);
   await page.emulateMedia({ reducedMotion: "no-preference" }); // without motion the clock stands still

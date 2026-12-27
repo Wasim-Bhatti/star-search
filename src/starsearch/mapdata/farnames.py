@@ -126,7 +126,8 @@ NAMED = [
         "VFTS 352", "lmc", "05 38 28.456 -69 11 19.18", "Two stars that touch",
         "Two hot giants so close that they share about a third of their gas. They go round each "
         "other in little more than a day.",
-        "https://www.eso.org/public/news/eso1540/", 4657678216202797440, kelvin=40_300,
+        ("https://www.eso.org/public/news/eso1540/", "https://arxiv.org/abs/1509.08940"),
+        4657678216202797440, kelvin=40_300,
     ),
     Named(
         "Melnick 34", "lmc", "05 38 44.26 -69 06 05.9", "Two of the heaviest stars known",
@@ -150,7 +151,8 @@ NAMED = [
         "HD 5980", "smc", "00 59 26.569 -72 09 53.91", "Giant stars that eclipse each other",
         "Two giant stars circle each other in 19 days, and there may be a third. In 1994 one of "
         "them had a great outburst.",
-        "https://arxiv.org/abs/astro-ph/0208289", 4690516883290136832,
+        ("https://arxiv.org/abs/astro-ph/0208289", "https://arxiv.org/abs/1408.0556"),
+        4690516883290136832, kelvin=60_000,
     ),
     Named(
         "HV 2112", "smc", "01 10 03.858 -72 36 52.62", "A red giant that puzzled astronomers",

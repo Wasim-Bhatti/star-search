@@ -23,7 +23,7 @@ import { basisFor, cross, dot, plus, scaled, unit } from "./camera";
 import type { Vec3 } from "./frame";
 import type { Bodies, Shot, StarLook } from "./gl/bodies";
 import { Pairs, type PairShape } from "./gl/pair";
-import { fitPair, foldOf, lobe, pairPlace, STARTS, type Pair, type PairKind } from "./models/pair";
+import { fitPair, foldOf, lobe, pairPlace, sharedArea, STARTS, type Pair, type PairKind } from "./models/pair";
 import { series } from "./models/population";
 import { LY_PER_AU } from "./planets";
 import { massGuess, type StarNumbers } from "./starlook";
@@ -50,22 +50,36 @@ export type Couple = {
   readonly pair: Pair; readonly kind: PairKind; readonly kelvin: readonly [number, number];
   /** How far apart the stars are on average, in light years. */ readonly apartLy: number;
   /** Who measured the shape; null when it is our own fit to one light curve. */ readonly by: string | null;
+  /** What of the shape is not measured, although the rest is, as a sentence. */ readonly guess?: string;
   /** Magnitudes at its brightest and dimmest in the light the eye sees best, where somebody lists them. */ readonly eye?: Eye;
   /** How far our fit is off the light it was made from, as a share of the light. */ readonly off: number;
 };
 
-type Known = { readonly days: number; readonly wide: readonly [number, number]; readonly suns: readonly [number, number]; readonly kelvin: readonly [number, number]; readonly apart: number; readonly tilt: number; readonly squash: number; readonly kind: PairKind; readonly by: string; readonly eye?: Eye };
+type Known = { readonly days: number; readonly wide: readonly [number, number]; readonly suns: readonly [number, number]; readonly kelvin: readonly [number, number]; readonly apart: number; readonly tilt: number; readonly squash: number; readonly kind: PairKind; readonly by: string; readonly eye?: Eye; readonly guess?: string };
 /** By Hipparcos number. Widths and distance in Suns' radii; `tilt` is the angle of the orbit to the sky; the hotter star first. */
 export const KNOWN_PAIRS: Readonly<Record<number, Known>> = {
   14576: { days: 2.867328, wide: [2.73, 3.48], suns: [3.17, 0.7], kelvin: [12_550, 4900], apart: 13.3, tilt: 98.7, squash: 0, kind: "one fills its lobe", by: "Baron et al. 2012, ApJ 752, 20; temperatures: Kolbas et al. 2015, MNRAS 451, 4150", eye: { range: [2.1, 3.4], by: "AAVSO" /* V magnitudes; archive.aavso.org/vsots_betaper, read 2026-12-25 */ } },
   65474: { days: 4.0145, wide: [7.47, 3.74], suns: [11.43, 7.21], kelvin: [25_300, 20_900], apart: 28.2, tilt: 63.1, squash: 0, kind: "apart", by: "Tkachenko et al. 2016, MNRAS 458, 1964" },
   24608: { days: 104.02128, wide: [8.83, 11.98], suns: [2.4828, 2.5687], kelvin: [5730, 4970], apart: 0.74272 * AU_IN_SUNS, tilt: 137.156, squash: 0, kind: "apart", by: "Torres et al. 2015, ApJ 807, 26" },
 };
+/** The same for pairs in other galaxies, by their number in Gaia's fourth release. */
+export const FAR_PAIRS: Readonly<Record<string, Known>> = {
+  // VFTS 352
+  "4657678216202797440": { days: 1.1241452, wide: [7.22, 7.25], suns: [28.63, 28.85], kelvin: [42_540, 41_120], apart: 17.55, tilt: 55.6, squash: 0, kind: "touching", by: "Almeida et al. 2015, ApJ 812, 102" },
+  // Melnick 34. How far apart follows from the two weights and the time of a round (Kepler's third law): 266 Suns, 154.55 days.
+  "4657685534828257792": { days: 154.55, wide: [19.3, 18.2], suns: [139, 127], kelvin: [53_000, 53_000], apart: 3.62 * AU_IN_SUNS, tilt: 50, squash: 0.68, kind: "apart", by: "Tehrani et al. 2019, MNRAS 484, 2692", guess: "The tilt is not measured directly: at 50 degrees the two ways of weighing these stars agree." },
+  // HD 5980
+  "4690516883290136832": { days: 19.2656, wide: [24, 16], suns: [61, 66], kelvin: [60_000, 60_000], apart: 151, tilt: 86, squash: 0.27, kind: "apart", by: "Koenigsberger et al. 2014, AJ 148, 62; widths: Perrier et al. 2009, as given there", guess: "The heat is measured for the bigger star only, and the other is given the same. A third star seen in the same spot is left out." },
+};
+export function farLife(gaia: string | null, place: Vec3): Life | null {
+  const known = gaia !== null && Object.hasOwn(FAR_PAIRS, gaia) ? FAR_PAIRS[gaia] : null;
+  return known === null ? null : lifeOfPair(knownCouple(known), place, gaia!, known.days, "", null);
+}
 export function knownCouple(k: Known): Couple {
   const { wide, suns, apart, tilt } = k;
   const weights = suns[1] / suns[0];
   return {
-    kind: k.kind, kelvin: k.kelvin, apartLy: apart * SUN_RADIUS_LY, by: k.by, eye: k.eye, off: 0,
+    kind: k.kind, kelvin: k.kelvin, apartLy: apart * SUN_RADIUS_LY, by: k.by, eye: k.eye, guess: k.guess, off: 0,
     pair: { hot: wide[0] / apart, cool: Math.min(wide[1] / apart, k.kind === "one fills its lobe" ? lobe(weights) : 1), tilt: Math.abs(Math.cos((tilt * Math.PI) / 180)), glow: glowOf(k.kelvin[1], k.kelvin[0]), squash: k.squash, weights },
   };
 }
@@ -161,6 +175,8 @@ export type Life = {
   readonly days: number; readonly type: string; readonly couple: Couple | null;
   /** Draws the pair; null for a single star, which `look` changes. `from` leads from the eye to the middle of the pair. */
   readonly draw: ((s: Shot, bodies: Bodies, from: Vec3, phase: number) => void) | null;
+  /** The two stars of a pair, each with the way to it from the eye and how much of it the other leaves open; null for a single star. `middle` leads from the eye to the middle of the pair. */
+  readonly both: ((middle: Vec3, phase: number) => readonly { readonly from: Vec3; readonly star: StarNumbers; readonly open: number }[]) | null;
   readonly look: (look: StarLook, star: StarNumbers, phase: number) => { readonly look: StarLook; readonly star: StarNumbers; /** Turns since the dimmest moment, for a star that shows its rotation. */ readonly turn: number | null };
 };
 
@@ -194,6 +210,17 @@ export function lifeOfPair(couple: Couple, place: Vec3, id: string, days: number
       // Both stars go round their common middle, the lighter one farther out.
       drawer.draw(s, { from: plus(from, scaled(along, (-size * pair.weights) / (1 + pair.weights))), radiusLy: size, axes: [along, cross(basis[2], along), basis[2]] }, now);
     },
+    both(middle, phase) {
+      const [x, z] = pairPlace(pair.squash, phase);
+      const to = plus(scaled(basis[0], x * apartLy), scaled(basis[1], z * apartLy));
+      const own = (share: number, wide: number, k: number) => {
+        const [from, radiusSuns] = [plus(middle, scaled(to, share)), (wide * apartLy) / SUN_RADIUS_LY];
+        return { from, far: Math.hypot(...from), wide: (wide * apartLy) / Math.hypot(...from), star: { kelvin: k, radiusSuns, lightSuns: radiusSuns ** 2 * (k / 5772) ** 4 } };
+      };
+      const [near, back] = [own(-pair.weights / (1 + pair.weights), pair.hot, kelvin[0]), own(1 / (1 + pair.weights), pair.cool, kelvin[1])].sort((a, b) => a.far - b.far);
+      const between = Math.hypot(...plus(scaled(near.from, 1 / near.far), scaled(back.from, -1 / back.far)));
+      return [{ ...near, open: 1 }, { ...back, open: 1 - sharedArea(near.wide, back.wide, between) / (Math.PI * back.wide ** 2) }];
+    },
     look: (look, star) => ({ look, star, turn: null }),
   };
 }
@@ -208,7 +235,7 @@ export function lifeOfOne(manner: "patches" | "breath" | "waves", light: readonl
   const spots = dark === null ? null : patches(dark, Math.floor(chance(id, 41) * 2 ** 31), metals ? 0.62 : 0.34);
   const stain = metals ? 0.36 : 1;
   return {
-    manner, radiusLy: null, basis: null, couple: null, days, type, measured: true, light: light.map((v) => v / most), draw: null,
+    manner, radiusLy: null, basis: null, couple: null, days, type, measured: true, light: light.map((v) => v / most), draw: null, both: null,
     look(look, star, phase) {
       if (spots !== null) return { look: { ...look, spots: 0, life: { spots, stain, wave: 0, beat: 0 } }, star, turn: phase };
       if (manner === "waves") return { look: { ...look, spots: 0, life: { spots: null, stain: 0, wave: 0.12, beat: phase }, light: look.light * 0.8 }, star, turn: null };

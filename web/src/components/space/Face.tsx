@@ -107,7 +107,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
 
   const target = report?.target ?? null;
   const picked = report?.picked ?? null;
-  const alive = useLife(ready, target?.kind === "star" && report?.standing === false ? target.row : -1);
+  const alive = useLife(ready, (target?.kind === "star" || target?.kind === "far") && report?.standing === false ? target : null);
   useEffect(() => { if (picked !== null) { setTrip(null); setShut(false); setFresh(false); } }, [picked]);
   useEffect(() => {
     // A file may be dropped anywhere on the page.

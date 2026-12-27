@@ -73,6 +73,9 @@ const NAMED: readonly (readonly [RegExp, readonly RefId[]])[] = [
   [/^Rocha et al/, ["feeders"]], // the black holes that feed, as feeding.json names its sources
   [/^Miller-Jones/, ["cygnus"]],
   [/Nagarajan/, ["holesPlaced"]],
+  [/^Orosz et al. 2007/, ["m33x7orbit"]],
+  [/^Ramachandran/, ["m33x7"]],
+  [/^The distance of its galaxy/, ["flows"]],
   [/^Orosz et al. 2009/, ["lmcx1"]],
   [/^Orosz et al. 2014/, ["lmcx3"]],
   [/^Mata Sanchez/, ["maxi"]],

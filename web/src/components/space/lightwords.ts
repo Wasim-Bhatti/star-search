@@ -49,6 +49,7 @@ export function lightWords(life: Life): LightWords {
       honest: [
         couple.by !== null ? `Sizes, heat, distance and tilt as measured: ${couple.by}.`
           : `We worked this shape out from the curve alone (it fits to ${shareWords(couple.off)}). Another pair could give nearly the same curve. The distance between them, about ${apart < 0.1 ? `${short(couple.apartLy / SUN_RADIUS_LY)} times the Sun's radius` : `${short(apart)} times the Earth's from the Sun`}, rests on a guess of their weight.`,
+        couple.guess ?? "",
         couple.kind === "one fills its lobe" ? "The cooler star spills gas. Its way is worked out from gravity, its brightness is drawn." : "",
         life.measured ? SEEN : "The curve is worked out, not measured.",
         "Which way the orbit lies on the sky is drawn.", pace,
