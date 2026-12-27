@@ -187,7 +187,7 @@ test("the riddle of a black hole leads to its stars and then to the hole, and a 
   await page.locator(".chapter", { hasText: "Far galaxies that shine" }).locator("summary").click();
   await page.getByRole("button", { name: /It looks like a faint star/ }).click();
   await expect(title).toHaveText("3C 273", { timeout: 60_000 });
-  await expect(page.locator(".space__find")).toContainText(/Your find number 2 of \d+ wonders/, { timeout: 20_000 });
+  await expect(page.locator(".space__find")).toContainText(/Your find number 3 of \d+ wonders/, { timeout: 20_000 }); // the Earth, where one began, is the first
 });
 
 test("everything fits a phone", async ({ page }) => {

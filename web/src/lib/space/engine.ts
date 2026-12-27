@@ -1221,6 +1221,8 @@ export class Universe {
       }
     }
     this.labelled = this.built = 0;
+    // why now: the card names the place as soon as somebody asks for it. The first picture of it can take a slow machine seconds.
+    this.report(length(this.pilot.look().eye));
     this.wake();
   }
   /** Asks for a world's pictures as we set off, so that they are there when we arrive. */

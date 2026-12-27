@@ -77,8 +77,8 @@ function Finds({ world, wonders, go }: Props) {
       {CHAPTERS.map((c) => {
         const list = wonders.filter((x) => x.chapter === c.id);
         const got = list.filter((x) => has.has(x.name)).length;
-        // why: a hundred riddles at once are a wall. The nearest few to find come first, and the rest for who asks.
-        const next = new Set(list.filter((x) => !has.has(x.name)).slice(0, RIDDLES));
+        // why: a hundred riddles at once are a wall. The great black holes and the nearest few to find come first, and the rest for who asks.
+        const next = new Set(list.filter((x) => !has.has(x.name)).sort((a, b) => Number(b.heart) - Number(a.heart)).slice(0, RIDDLES));
         const shown = whole.has(c.id) ? list : list.filter((x) => has.has(x.name) || next.has(x));
         return (
           <details key={c.id} name="chapter" className="chapter" open={c.id === open}>

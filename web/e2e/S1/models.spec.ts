@@ -5,6 +5,7 @@
 // went out to a black dot when you came near it, and a link to one opened somewhere else.
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { sayWhatWasThere } from "../evidence";
 
 test.use({ viewport: { width: 900, height: 600 }, contextOptions: { reducedMotion: "reduce" }, launchOptions: { executablePath: process.env.CHROMIUM_PATH, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
 
@@ -30,6 +31,7 @@ const more = (page: Page) => page.getByRole("button", { name: "More about it" })
 /** Bytes of a picture of the middle of the view, between the card and the rail: a black one takes about 1,000. */
 const seen = async (page: Page): Promise<number> => (await page.screenshot({ clip: { x: 400, y: 120, width: 380, height: 300 } })).length;
 
+sayWhatWasThere();
 test("a link to a galaxy opens there, and it never goes black on the way in", async ({ page }) => {
   // One picture took over 20 seconds on GitHub, which draws in software. Slow is allowed here; dark is not.
   test.setTimeout(360_000);
@@ -141,17 +143,19 @@ test("inside another galaxy a star can be picked, and one flies from star to sta
   await picture.focus();
   for (let i = 0; i < 9; i++) await page.keyboard.press("+");
   const flyThere = page.getByRole("button", { name: "Fly there" });
+  const title = page.locator(".space__card h2");
   let last = page.url();
   for (let trip = 0; trip < 2; trip++) {
     let round = 0;
     await expect(async () => {
-      // Between the stars of Andromeda a click can meet a galaxy far behind it. That is right, and no star, so the next spot is tried, and in each round others,
+      // Between the stars of Andromeda a click can meet one of its small neighbours or a galaxy far behind it. That is right, and no star, so the next spot is tried, and in each round others,
+      // (the title tells: the text of a small galaxy's card speaks of stars as well),
       // all between the card and the rail (400 to 760 across): farther right a click presses a step of the rail and leaves for the planets.
       const off = 23 * round++;
-      const starPicked = async () => (await flyThere.isVisible()) && /star/i.test(await page.locator(".space__card").innerText());
+      const starPicked = async () => (await flyThere.isVisible()) && /star/i.test(await title.innerText());
       for (let i = 0; i < 12 && !(await starPicked()); i++) await page.mouse.click(430 + (i % 4) * 90 + (off % 40), 170 + Math.floor(i / 4) * 80 + (off % 80));
       await expect(flyThere).toBeVisible({ timeout: 3000 });
-      await expect(page.locator(".space__card")).toContainText(/star/i, { timeout: 100 });
+      await expect(title).toContainText(/star/i, { timeout: 100 });
     }).toPass({ timeout: 90_000 });
     await flyThere.click();
     await expect(flyThere).toBeHidden({ timeout: 20_000 });
