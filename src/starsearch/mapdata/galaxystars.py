@@ -12,7 +12,10 @@ Approach and trade-offs:
 
     A disc is no sheet of paper. Each star gets a height above or below it by lot, always the
     same lot for the same star, 300 light years in the middle. It moves along its line of sight
-    to get there, so that this too leaves its direction alone.
+    to get there, so that this too leaves its direction alone. Young stars get a third of that:
+    they are born in the thin layer of gas and have had no time to leave it. We take the layer of
+    our own galaxy, since nobody has measured it for single stars there. With one height for all,
+    a cluster of young stars became a column that points at the Earth.
 
     The Small Cloud has no disc. It is long and points at us, and its Cepheids show that: how
     fast such a star beats says how bright it truly is, and so how far, to about 3 percent. They
@@ -65,6 +68,9 @@ OF_THE_GALAXY, ITS_OWN, BY_ITS_CEPHEIDS = 8, 16, 32
 MAG_LOW, MAG_SPAN = -12.0, 16.0
 #: Half of a disc's stars lie nearer to its middle plane than this, in light years.
 HEIGHT = 300.0
+#: The same for young stars. Associations of hot stars near us thin out by e every 45 parsecs
+#: (Bobylev and Bajkova 2016, arXiv 1511.08438, table 3), so half lie within 100 light years.
+HEIGHT_YOUNG = 45 * startiles.LY_PER_PC * float(np.log(2))
 #: A parallax this many times its error belongs to a star of ours in front.
 IN_FRONT = 5.0
 #: Colour takes the dust out of a Cepheid's light: G - 1.90 (BP - RP) (Ripepi and others 2019).
@@ -135,9 +141,16 @@ def on_disc(to: np.ndarray, middle: np.ndarray, axis: np.ndarray, height=0.0) ->
     return np.where((ly > 0) & np.isfinite(ly), ly, np.nan)
 
 
-def heights(ids: np.ndarray) -> np.ndarray:
-    """Above (+) or below (-) a disc, by lot: many near the plane, fewer and fewer away from it."""
-    return HEIGHT / np.log(2) * -np.log(1 - lots(ids, 11)) * np.where(lots(ids, 12) < 0.5, -1, 1)
+def young(true: np.ndarray, colour: np.ndarray) -> np.ndarray:
+    """Whether a star of this true brightness and colour must be young, a few hundred million
+    years at most: a blue star brighter than a B8 star, or any star brighter than old ones get."""
+    return ((colour < 0.2) & (true < -0.5)) | (true < -5)
+
+
+def heights(ids: np.ndarray, half: np.ndarray | float = HEIGHT) -> np.ndarray:
+    """Above (+) or below (-) a disc, by lot: many near the plane, fewer and fewer away from it.
+    Half of them are nearer than ``half``."""
+    return half / np.log(2) * -np.log(1 - lots(ids, 11)) * np.where(lots(ids, 12) < 0.5, -1, 1)
 
 
 def in_a_ball(to: np.ndarray, middle: np.ndarray, ly: float, ids: np.ndarray) -> np.ndarray:
@@ -363,7 +376,9 @@ def settled(key: str, m: np.ndarray, c: np.ndarray, folder: Path) -> dict[str, n
         axis = disc_axis(g)
         # why not to_middle: the file's angles are rounded, by up to 120 light years at Andromeda.
         # Seen as slantwise as its disc, that would push every star six times as far.
-        ly = on_disc(to, true_middle(g) * ly_middle, axis, heights(ids))
+        new = young(startiles.absolute(m["phot_g_mean_mag"], ly_middle), m["bp_rp"])
+        half = np.where(new, HEIGHT_YOUNG, HEIGHT)
+        ly = on_disc(to, true_middle(g) * ly_middle, axis, heights(ids, half))
         inside = apart(to, true_middle(g)) < g.ball
         ly[inside] = in_a_ball(to[inside], true_middle(g), ly_middle, ids[inside])
         whose, error = np.full(len(to), OF_THE_GALAXY), np.full(len(to), g.error)

@@ -30,15 +30,16 @@ STORIES = json.loads((FOLDER / "named.json").read_text("utf-8"))["stars"]
 
 
 def shipped(key: str):
-    """Place from the galaxy's middle, true brightness and identity of every star."""
-    places, true, who = [], [], []
+    """Place from the galaxy's middle, true brightness, identity and heat of every star."""
+    places, true, who, heat = [], [], [], []
     for name, *_ in INDEX[key]["nodes"]:
         rows = np.fromfile(FOLDER / key / f"{name}.bin", gs.STAR)
-        at, magnitude, _ = gs.decode(rows, name, INDEX[key]["half"])
+        at, magnitude, kelvin = gs.decode(rows, name, INDEX[key]["half"])
+        heat.append(kelvin)
         places.append(at)
         true.append(magnitude)
         who.append(np.fromfile(FOLDER / key / f"{name}.ids.bin", startiles.IDENTITY))
-    return np.concatenate(places), np.concatenate(true), np.concatenate(who)
+    return tuple(np.concatenate(x) for x in (places, true, who, heat))
 
 
 ALL = {k: shipped(k) for k in gs.GALAXIES}
@@ -116,6 +117,12 @@ def test_heights_are_as_thin_as_we_say():
     assert lots(np.array([1], np.uint64), 11) != lots(np.array([1], np.uint64), 12)
 
 
+def test_only_blue_or_very_bright_stars_count_as_young():
+    true = np.array([-3.0, -3.0, -6.0, 1.0, -3.0])
+    colour = np.array([0.0, 1.0, 1.5, 0.0, np.nan])
+    assert gs.young(true, colour).tolist() == [True, False, True, False, False]
+
+
 def test_a_place_survives_packing():
     rng = np.random.default_rng(1)
     middle, half = gs.cube("r52", 1024.0)
@@ -133,7 +140,7 @@ def test_a_place_survives_packing():
 
 @pytest.mark.parametrize("key", gs.GALAXIES)
 def test_the_files_go_together(key):
-    index, (at, true, who) = INDEX[key], ALL[key]
+    index, (at, true, who, _) = INDEX[key], ALL[key]
     assert index["version"] == 2 and np.log2(index["half"]) % 1 == 0
     assert index["stars"] == len(at) == len(who) == sum(n[1] for n in index["nodes"])
     assert len(list((FOLDER / key).glob("*.bin"))) == 2 * len(index["nodes"])
@@ -158,7 +165,7 @@ def test_all_of_it_is_as_small_as_was_agreed():
 
 @pytest.mark.parametrize(("key", "about"), [("m31", 44_800), ("m33", 28_000), ("lmc", 409_800)])
 def test_stars_lie_in_the_disc_and_say_whose_distance_it_is(key, about):
-    at, _, who = ALL[key]
+    at, true, who, kelvin = ALL[key]
     assert len(at) == pytest.approx(about, rel=0.01)
     assert (who["flags"] & 56 == gs.OF_THE_GALAXY).all()
     g = gs.GALAXIES[key]
@@ -166,7 +173,11 @@ def test_stars_lie_in_the_disc_and_say_whose_distance_it_is(key, about):
     height = (at + ly - gs.true_middle(g) * np.linalg.norm(ly)) @ gs.disc_axis(g)
     outside = gs.apart((at + ly) / np.linalg.norm(at + ly, axis=1)[:, None], gs.true_middle(g))
     flat = outside > g.ball
-    assert np.median(np.abs(height[flat])) == pytest.approx(gs.HEIGHT, rel=0.03)
+    young = flat & (kelvin > 12_000) & (true < -1.5)  # hot and bright: surely young
+    old = flat & (kelvin < 6000) & (true > -2)
+    # why so wide: Triangulum has only 535 old ones, and Andromeda is seen almost from its edge.
+    assert np.median(np.abs(height[young])) == pytest.approx(gs.HEIGHT_YOUNG, rel=0.12)
+    assert np.median(np.abs(height[old])) == pytest.approx(gs.HEIGHT, rel=0.15)
 
 
 def test_the_large_cloud_is_as_deep_as_its_disc():
@@ -176,7 +187,7 @@ def test_the_large_cloud_is_as_deep_as_its_disc():
 
 
 def test_andromedas_middle_is_round_and_not_a_bar():
-    at, _, _ = ALL["m31"]
+    at, *_ = ALL["m31"]
     away = np.array(INDEX["m31"]["origin"]) / np.linalg.norm(INDEX["m31"]["origin"])
     depth = at @ away
     beside = np.linalg.norm(at - depth[:, None] * away, axis=1)
@@ -237,7 +248,7 @@ def test_every_star_with_a_story_is_where_its_source_says():
 
 def test_a_star_with_a_story_is_not_there_twice():
     for s in STORIES:
-        at, _, who = ALL[s["galaxy"]]
+        at, _, who, _ = ALL[s["galaxy"]]
         row = np.flatnonzero(who["id"] == np.uint64(s["gaia"] or 0))
         assert len(row) == (s["cube"] is not None), s["name"]
         if s["cube"]:
