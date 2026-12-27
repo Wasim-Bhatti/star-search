@@ -241,6 +241,7 @@ nothing else changed.
 | 169 | `src/starsearch/mapdata/supernovae.py` and `tests/test_supernovae.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | Matching by name and then checking by place, because either alone goes wrong |
 | 170 | `web/src/components/space/realplaces.ts` and `realplaces.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | Saying in one breath what was measured and what we made up, where both stand in one picture |
 | 171 | `web/src/lib/space/models/wrecks.ts` and `wrecks.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | How three rings in space are found from a flat picture and the time their light took |
+| 172 | `web/src/lib/space/models/spun.ts` and `spun.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | Why a star that spins fast is wide, cool and dark at its waist |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -318,6 +319,8 @@ above.
 ## Tier changes
 
 Newest first. Date, file, old tier, new tier, who decided, why.
+- **2026-12-27** `spun.ts` and its test, new: SUPPORTING (they decide the shape of eight stars from published
+  measurements). Proposed by Claude; Wasim can change it.
 - **2026-12-27** `realplaces.ts` and its test, new: SUPPORTING (they decide what the card says is real). Proposed by Claude;
   Wasim to confirm or raise.
 

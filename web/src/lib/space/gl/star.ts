@@ -23,7 +23,7 @@ export const STAR = `${BALL}
 ${NOISE}
 ${INSIDE}
 uniform sampler2D uField; uniform float uHasField, uUltra;
-uniform vec3 uColour; uniform float uCells, uBoil, uSpots, uDark, uTime, uSeed, uCorona, uLight, uRagged;
+uniform vec3 uColour, uPole, uWaist; uniform vec2 uBright; uniform float uCells, uBoil, uSpots, uDark, uTime, uSeed, uCorona, uLight, uRagged;
 uniform vec4 uSpotAt[14]; uniform float uStain, uWave, uBeat;
 void main() {
   bool hit = meet();
@@ -81,10 +81,12 @@ void main() {
     float rock = uWave * sin(2.0 * atan(n.y, n.x) - 2.0 * PI * uBeat) * (1.0 - n.z * n.z);
     float heat = 1.0 + rock + boil * 0.20 - spot * 0.36 + faculae * 0.12;
     float limb = 1.0 - uDark * (1.0 - mu) - uDark * 0.22 * (1.0 - mu) * (1.0 - mu);
+    // A star that spins fast is cooler and darker at its waist (models/spun.ts). In others both are the same.
+    float high = n.z * n.z; vec3 own = mix(uWaist, uPole, high);
     // Cooler gas is dimmer by the fourth power of its temperature, and redder.
-    vec3 tint = pow(uColour, mix(vec3(1.0, 1.35, 1.9), vec3(1.9, 1.35, 1.0), step(uColour.r, uColour.b)) + (1.0 - heat * limb) * vec3(0.2, 1.5, 3.4));
+    vec3 tint = pow(own, mix(vec3(1.0, 1.35, 1.9), vec3(1.9, 1.35, 1.0), step(uColour.r, uColour.b)) + (1.0 - heat * limb) * vec3(0.2, 1.5, 3.4));
     // The edge is darker still in blue than in red, so it turns golden.
-    c = tint * pow(vec3(max(limb, 0.02)), vec3(0.0, 0.40, 1.05) * clamp(uDark * 2.2 - 0.66, 0.0, 1.0)) * pow(max(heat, 0.05), 4.0) * limb * uLight * edge;
+    c = tint * pow(vec3(max(limb, 0.02)), vec3(0.0, 0.40, 1.05) * clamp(uDark * 2.2 - 0.66, 0.0, 1.0)) * pow(max(heat, 0.05), 4.0) * limb * uLight * mix(uBright.y, uBright.x, high) * edge;
     if (uUltra > 0.5) {
       // In ultraviolet the thin, million-degree gas shines, and it is brightest where the magnetic
       // field is strong. Where, is measured; the fine threads are drawn. The colour is the one

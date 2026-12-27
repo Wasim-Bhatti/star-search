@@ -135,6 +135,22 @@ test("a famous galaxy near us wears its own photograph when a link opens there",
   expect((await picture).ok()).toBe(true);
 });
 
+test("who flies into a galaxy before the list of galaxies has come is not thrown back out by it", async ({ page }) => {
+  // Until 2026-12-27 the list gave the landmark its row, and with it a new trip to where one had started from.
+  let bring = () => {};
+  const asked = new Promise<void>((r) => (bring = r));
+  await page.route(/\/data\/space\/galaxies\.bin/, async (route) => { await asked; await route.continue(); });
+  await page.goto("/#mark-10"); // not by `open`, which waits until no file is on its way
+  await expect(page.getByRole("heading", { name: "Andromeda Galaxy", exact: true })).toBeVisible({ timeout: 40_000 });
+  await page.locator(".space__picture").focus();
+  for (let i = 0; i < 9; i++) await page.keyboard.press("+");
+  await expect(page).toHaveURL(/#mark-10$/);
+  bring();
+  await expect(page).toHaveURL(/#galaxies-\d+$/, { timeout: 40_000 });
+  await expect(page.locator(".space__card h2")).toHaveText("Andromeda Galaxy");
+  await expect(page.getByText("In the Andromeda Galaxy.")).toBeVisible({ timeout: 20_000 });
+});
+
 test("inside another galaxy a star can be picked, and one flies from star to star", async ({ page }) => {
   // Until 2026-12-26 every click in there meant the whole galaxy, which filled the picture, and never one of its stars.
   test.setTimeout(240_000);

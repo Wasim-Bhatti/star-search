@@ -8,12 +8,12 @@
 //   checked by looking from home again: the angles must come out as they went in.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { cross, dot, lookOf, plus, scaled, unit } from "../camera";
+import { cross, dot, lookOf, plus, scaled, unit, wayOf } from "../camera";
 import { length, minus, type Vec3 } from "../frame";
 import { fromSky } from "../worlds";
 import { parseQuasars } from "../quasarstories";
 import type { GalaxyModel } from "./show";
-import { doppler, KNOWN, QuasarArt, wayOf } from "./quasars";
+import { doppler, KNOWN, QuasarArt } from "./quasars";
 
 const NORTH = fromSky(0, 90);
 const art = Object.create(QuasarArt.prototype) as QuasarArt;

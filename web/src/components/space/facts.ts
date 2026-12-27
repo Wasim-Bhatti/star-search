@@ -21,6 +21,7 @@ import type { Interior } from "../../lib/space/interiors";
 import { NO_FACE, type Face } from "../../lib/space/models/faces";
 import { holeRadiusLy } from "../../lib/space/models/recipe";
 import type { Feeds, Sleeper } from "../../lib/space/models/measured";
+import { bulge, type Spun } from "../../lib/space/models/spun";
 import { LY_PER_AU } from "../../lib/space/planets";
 import { impression, KM_PER_LY, type Body, widthOf } from "../../lib/space/worlds";
 import { kindOf, KIND_WORDS, sunsOf as sunsToTheEye, type StarNumbers } from "../../lib/space/starlook";
@@ -58,6 +59,16 @@ export function lightWords(lightSuns: number): string {
   if (lightSuns > 1.4) return `It gives out about ${about(lightSuns)} times as much light as the Sun.`;
   if (lightSuns > 0.7) return "It gives out about as much light as the Sun.";
   return `The Sun gives out about ${about(1 / lightSuns)} times as much light.`;
+}
+
+/** The card of a star whose bulging shape somebody has measured. */
+export function spunCard(card: Card, s: Spun): Card {
+  const [pole, waist] = s.kelvin.map((k) => about(k - 273.15));
+  return {
+    ...card,
+    lines: [`It spins so fast that it bulges: it is ${bulge(s)}% wider at its waist than from pole to pole. Its poles are about ${pole} °C hot. Its waist is cooler, about ${waist} °C, and darker.`, ...card.lines.filter((l) => !l.startsWith("Its surface"))],
+    honest: `Its shape, the heat of its poles and its waist, and the way it leans were measured with telescopes that work as one (${s.by.replace(" et al.", " and others")}). How the heat falls between them is worked out, and we draw the dark waist about twice as strong as it is. The rays around it are drawn.`,
+  };
 }
 
 export function starCard(name: string, n: StarNumbers, ly: number, planets: number, rough: boolean, year: number): Card {

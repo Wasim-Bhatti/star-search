@@ -73,6 +73,7 @@ import { Sharpness } from "./sharpness";
 import { nearestIn, type Tree } from "./tree";
 import { Helper } from "./helper";
 import { SHAPE_BYTES } from "./models/gaps";
+import { poleOf, SPUN, spunLook, type Spun } from "./models/spun";
 import type { Space, SpaceLayer } from "./universe";
 import { EARTH_RADIUS_LY, axesNow, axesOf, BODIES, bodyNamed, bodyPlace, chance, ECLIPTIC_POLE, fromSky, impression, KM_PER_LY, SUN_RADIUS_LY, widestKm, type Body, widthOf } from "./worlds";
 
@@ -329,7 +330,7 @@ export class Universe {
         return art.lamp(this.artName(t), m, this.quasarOf(t)?.hole?.suns ?? USUAL_HOLE, eye, NORTH);
       };
       this.answers++; // the card has more to say
-      if (this.quasarOf(this.target) !== null && !this.pilot.travelling && art.reach(this.artName(this.target)) > 0) this.go(this.target);
+      if (this.quasarOf(this.target) !== null && !this.pilot.travelling && !this.pilot.steered && art.reach(this.artName(this.target)) > 0) this.go(this.target);
       this.wake();
     }, (e: unknown) => console.warn("quasars are drawn without what is special about them", e)).finally(() => (this.artAnswered = true));
   }
@@ -749,7 +750,11 @@ export class Universe {
       if (id !== "hot" && id !== "galaxies") this.helper.ask("layer", { rows, log: [this.space.index.logMin, this.space.index.logMax], most: MOST_POWER }).then((grown) => this.trees.set(id, { ...grown, light: powerOf }), (e: unknown) => console.warn("these can be seen and not pointed at", e));
       // A link can ask for a thing before the file that says where it is has come.
       const t = this.target;
-      if ((t.kind === "deep" && t.layer === id) || (t.kind === "invented" && id === "galaxies") || (t.kind === "mark" && this.rowAt(t.index)?.layer === id)) this.go(t);
+      if ((t.kind === "deep" && t.layer === id) || (t.kind === "invented" && id === "galaxies") || (t.kind === "mark" && this.rowAt(t.index)?.layer === id)) {
+        // Who has moved since they came stays where they are. Until 2026-12-27 one who zoomed into Andromeda at once was thrown back out here.
+        if (t.kind === "mark" && this.pilot.steered && this.placed) this.rename(this.asKnown(t));
+        else this.go(t);
+      }
       this.wakeSoon();
     };
     await this.bringGalaxy().catch((e: unknown) => console.warn("the galaxy's own file is not here", e)); // the photograph and the first list stand without it
@@ -794,6 +799,11 @@ export class Universe {
     this.labelled = this.built = 0;
     this.wakeSoon();
   }
+  /** The measured shape of a star that bulges as it spins, or null. */
+  spunOf(t: Target): Spun | null {
+    const name = t.kind === "star" ? (this.text?.proper[t.row] ?? "") : "";
+    return Object.hasOwn(SPUN, name) ? SPUN[name] : null;
+  }
 
   // ---- what things are and where -----------------------------------------------------------
 
@@ -806,7 +816,7 @@ export class Universe {
     const kelvin = T > 0 ? T : 5500;
     const L = this.stars.column("lum_lsun")[row];
     const lightSuns = L > 0 ? L : Math.max(this.power[row], 1e-5);
-    const R = this.stars.column("radius_rsun")[row];
+    const R = this.spunOf({ kind: "star", row })?.waist ?? this.stars.column("radius_rsun")[row];
     return { kelvin, lightSuns, radiusSuns: R > 0 ? R : Math.sqrt(lightSuns) * (5772 / kelvin) ** 2 };
   }
   planetsOf(row: number): readonly Planet[] {
@@ -877,6 +887,7 @@ export class Universe {
   }
   /** The galaxy that a target is or stands in, as a place with places of its own. Null for ours, and where even its type is a guess, since its arms would be one too. */
   galaxyRound(t: Target): { readonly model: GalaxyModel; readonly whole: Target } | null {
+    if (t.kind === "mark" && / Cluster$/.test(this.space.index.landmarks[t.index].name)) return null; // a cluster of galaxies has no arms; its biggest galaxy is a place of its own
     const model = t.kind === "invented" ? (this.inventedStar(t)?.home ?? null) : this.galaxyModel(t);
     if (model === null || model.index === FARTHEST_ID) return null; // nobody has seen an arm or a middle in the farthest one
     const whole = this.galaxyTarget(model.index);
@@ -1136,6 +1147,9 @@ export class Universe {
     const wide = worlds === null ? null : openingOrbit(worlds);
     // Slantwise from above, so that nobody takes a star with planets for a bare one.
     if (wide !== null) return { focus, dist: Math.max(this.radiusOf(t) * 5, this.fitting(wide.orbit * 0.85)), yaw: this.pilot?.pose.yaw ?? 2.6, pitch: 0.6, basis: basisFor(wide.up) };
+    // Upright and a little from above, so that one sees the bulge of its waist and one bright pole.
+    const spun = this.spunOf(t);
+    if (spun !== null) return { focus, dist: Math.max(this.radiusOf(t) * 5, this.fitting(this.radiusOf(t))), yaw: this.pilot?.pose.yaw ?? 2.6, pitch: 0.48, basis: basisFor(poleOf(spun, unit(focus), NORTH)) };
     const story = this.storyOf(t);
     // From our side and with north up, as in every photograph of it.
     if (story !== null && story.remains !== null) return { focus, dist: this.fitting(story.remains), ...anglesFor(scaled(focus, -1), basisFor(NORTH)), basis: basisFor(NORTH) };
@@ -1240,6 +1254,14 @@ export class Universe {
     // why now: the card names the place as soon as somebody asks for it. The first picture of it can take a slow machine seconds.
     this.report(length(this.pilot.look().eye));
     this.wake();
+  }
+  /** The thing we look at gets its better name, and the eye stays where it is. */
+  private rename(t: Target): void {
+    const { pose, radius, floor } = this.goalFor(t);
+    this.target = this.locked = t;
+    if (!this.pilot.loose) this.pilot.adopt(pose.focus, radius, floor); // who circles nothing looks elsewhere, and is not turned back
+    this.labelled = this.built = 0;
+    this.report(length(this.pilot.look().eye));
   }
   /** Asks for a world's pictures as we set off, so that they are there when we arrive. */
   private pack(t: Target): void {
@@ -2246,13 +2268,15 @@ export class Universe {
       if (big * glowReach > 0.8 && (room || far > radiusLy * 1.0001 || this.open.share === 1)) jobs.push({ far, draw: () => draw({ from, radiusLy }, big) });
     };
     const star = (at: Vec3, plain: StarNumbers, seed: number, mine: boolean) => {
+      const spun = mine ? this.spunOf(t) : null;
       const sun = plain === SUN_LOOK;
       const now = mine ? (this.lifeOf(t)?.look(this.lookFor(plain, seed), plain, this.beat) ?? null) : null;
       const numbers = now?.star ?? plain;
-      const look = now?.look ?? this.lookFor(plain, seed);
+      const usual = now?.look ?? this.lookFor(plain, seed);
+      const look = spun === null ? usual : { ...usual, spun: spunLook(spun) };
       const turned = (): Ball["axes"] => {
         if (sun) return axesOf({ spin: SUN_SPIN }, this.even);
-        const axes = basisFor([chance(`t${seed}`, 1) - 0.5, chance(`t${seed}`, 2) - 0.5, 1]);
+        const axes = basisFor(spun !== null ? poleOf(spun, unit(at), NORTH) : [chance(`t${seed}`, 1) - 0.5, chance(`t${seed}`, 2) - 0.5, 1]);
         // A star that shows its turning keeps to its own light: the side that faced the Earth in its dimmest moment comes round with the beat.
         const a = typeof now?.turn === "number" ? Math.atan2(-dot(at, axes[1]), -dot(at, axes[0])) + now.turn * 2 * Math.PI : time * 0.012;
         const mix = (p: Vec3, q: Vec3): Vec3 => plus(scaled(p, Math.cos(a)), scaled(q, Math.sin(a)));
@@ -2260,7 +2284,7 @@ export class Universe {
       };
       add(at, numbers.radiusSuns * SUN_RADIUS_LY, 15, (b, big) => {
         const axes = turned();
-        this.bodies.drawStar(s, { ...b, axes }, sun ? { ...look, light: 0.98, ragged: look.ragged * 0.5, dark: 0.66, colour: [1, 0.93, 0.80] } : look, sun && big > 8 ? this.wear("sun_field") : null, sun && this.ultra, mine ? this.cut(axes, at, 1) : null);
+        this.bodies.drawStar(s, { ...b, axes }, sun ? { ...look, light: 0.98, ragged: look.ragged * 0.5, dark: 0.66, colour: [1, 0.93, 0.80] } : look, sun && big > 8 ? this.wear("sun_field") : null, sun && this.ultra, mine ? this.cut(axes, at, look.spun?.flat ?? 1) : null);
       });
       shine(minus(at, eye), at, numbers, look.colour);
     };

@@ -14,8 +14,8 @@
 //   How a galaxy in front bends the light holds for the Earth alone: from another place the pictures
 //   would stand elsewhere. So they are shown as what they are, a view through a telescope at home, in
 //   a round window beside the quasar, and it goes when the eye leaves the line from home.
-import { anglesFor, basisFor, cross, dot, plus, scaled, unit, type Pose } from "../camera";
-import { length, minus, type Vec3 } from "../frame";
+import { anglesFor, basisFor, cross, dot, plus, scaled, unit, wayOf, type Pose } from "../camera";
+import { length, type Vec3 } from "../frame";
 import { Program, type GL } from "../gl/kit";
 import type { PointView } from "../gl/points";
 import type { RefId } from "../../guide/cite";
@@ -98,14 +98,6 @@ export function doppler(gamma: number, degrees: number): number {
 const POWER = 2.8;
 /** Never less than this share of a beam: what else shines there. */
 const LEFT = 0.01;
-
-/** The way a jet flies, from how it lies on the sky. `home` is the way from us to it. */
-export function wayOf(home: Vec3, north: Vec3, turn: number, theta: number): Vec3 {
-  const up = unit(minus(north, scaled(home, dot(north, home))));
-  const east = cross(up, home);
-  const [a, t] = [turn * RAD, theta * RAD];
-  return plus(scaled(home, -Math.cos(t)), scaled(plus(scaled(up, Math.cos(a)), scaled(east, Math.sin(a))), Math.sin(t)));
-}
 
 const JET = `
 uniform vec3 uFrom, uWay, uRight, uUp, uAhead; uniform vec2 uFocal, uShift; uniform float uWide; out vec2 vAt; out float vSeen;
