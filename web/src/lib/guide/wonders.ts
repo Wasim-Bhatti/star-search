@@ -15,8 +15,9 @@ import type { Target } from "../space/engine";
 import type { Stories } from "../space/stories";
 import { bodyNamed } from "../space/worlds";
 import type { World } from "./subject";
+import type { Tale } from "./tales";
 
-export type Chapter = { readonly id: "worlds" | "stars" | "planets" | "families" | "clouds" | "holes" | "galaxies"; readonly name: string; readonly line: string };
+export type Chapter = { readonly id: "worlds" | "stars" | "planets" | "families" | "clouds" | "holes" | "galaxies" | "abroad" | "quasars"; readonly name: string; readonly line: string };
 export const CHAPTERS: readonly Chapter[] = [
   { id: "worlds", name: "Round our own Sun", line: "The Sun, its planets and their moons." },
   { id: "stars", name: "Other suns", line: "Stars with a name and a story." },
@@ -25,6 +26,8 @@ export const CHAPTERS: readonly Chapter[] = [
   { id: "clouds", name: "Clouds that shine", line: "Where stars begin, and what they leave behind." },
   { id: "holes", name: "What gives no light", line: "Black holes, found by what they do to their neighbours." },
   { id: "galaxies", name: "Other galaxies", line: "Islands of stars, from next door to the edge." },
+  { id: "abroad", name: "Stars of other galaxies", line: "Single stars in galaxies next to ours." },
+  { id: "quasars", name: "Quasars", line: "Far galaxies that shine because gas falls towards the black hole inside them." },
 ];
 export type Wonder = {
   readonly name: string; readonly target: Target; readonly chapter: Chapter["id"]; /** Light years from home. */ readonly ly: number; readonly riddle: string;
@@ -100,15 +103,16 @@ function riddleOf(name: string, facts: readonly { readonly says: string }[], ask
   return says;
 }
 /** All wonders that have a place on the map now, nearest to home first. */
-export function wondersOf(stories: Stories, w: World): readonly Wonder[] {
+export function wondersOf(stories: Stories, w: World, tales: readonly Tale[] = []): readonly Wonder[] {
   const home = w.universe.placeOf({ kind: "body", name: "Earth" });
   const asked = new Set<string>();
+  const far = tales.map(({ facts, ...t }): Wonder => ({ ...t, riddle: riddleOf(t.name, facts, asked), then: null }));
   return [...stories].flatMap(([name, story]): Wonder[] => {
     const target = wonderAt(name, w);
     if (target === null) return [];
     const ly = length(minus(w.universe.placeOf(target), home));
     return [{ name, target, ly, chapter: chapterOf(target, name, w), riddle: riddleOf(name, story.facts, asked), then: Object.hasOwn(HEARTS, name) ? "Then press \"Go to its black hole\"." : null }];
-  }).sort((a, b) => a.ly - b.ly);
+  }).concat(far).sort((a, b) => a.ly - b.ly);
 }
 /** The next one outward from `hereLy`; from the edge, home again. When all are found it goes round once more. */
 export function nextWonder(all: readonly Wonder[], found: ReadonlySet<string>, hereLy: number, but: string | null = null): Wonder | null {

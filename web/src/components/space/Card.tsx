@@ -32,12 +32,12 @@ const Places = lazy(() => import("./Places"));
 
 type Props = {
   readonly ready: Ready; readonly report: Report; /** What the card is about: what is picked, or else what we look at. */ readonly shown: Target; readonly card: Words;
-  readonly layers: ReturnType<typeof insideCard> | null; readonly alive: Alive | null; readonly list: readonly Reading[]; readonly stories: Stories; readonly counted: string | null; readonly own: Opened | null;
+  readonly layers: ReturnType<typeof insideCard> | null; readonly alive: Alive | null; readonly list: readonly Reading[]; readonly stories: Stories; readonly wonders: ReadonlySet<string>; readonly counted: string | null; readonly own: Opened | null;
   readonly science: boolean; readonly onScience: () => void; readonly go: (t: Target) => void; readonly onClose: () => void;
   readonly more: boolean; readonly onMore: (more: boolean) => void; /** The tabs of the guide, once it has come. */ readonly children: React.ReactNode;
 };
 
-export function Card({ ready, report, shown, card, layers, alive, list, stories, counted, own, science, onScience, go, onClose, more, onMore, children }: Props) {
+export function Card({ ready, report, shown, card, layers, alive, list, stories, wonders, counted, own, science, onScience, go, onClose, more, onMore, children }: Props) {
   const u = ready.universe;
   const { target, picked } = report;
   const [cloudy, setCloudy] = useState(u.cloudy);
@@ -51,7 +51,7 @@ export function Card({ ready, report, shown, card, layers, alive, list, stories,
   const settled = picked === null && layers === null;
   const travelling = report.flying && picked === null;
   const placed = settled && !near && !report.standing && (homeOf(target, card.title) !== null || u.galaxyRound(target) !== null);
-  const nth = ours(found, stories).indexOf(card.title);
+  const nth = ours(found, wonders).indexOf(card.title);
 
   const acts = [
     picked !== null ? <PillButton key="go" className="pill--go" onClick={() => go(picked)}>Fly there <Icon name="go" /></PillButton> : null,
@@ -89,7 +89,7 @@ export function Card({ ready, report, shown, card, layers, alive, list, stories,
           {settled ? <PlanetButtons ready={ready} current={target} go={go} /> : null}
           {placed ? <Suspense fallback={null}><Places universe={u} landmarks={ready.space.index.landmarks} title={card.title} at={target} go={go} /></Suspense> : null}
           {settled && alive !== null ? <Suspense fallback={null}><LightStrip universe={u} alive={alive} /></Suspense> : null}
-          {layers === null && !report.standing ? <Wonders key={card.title} name={card.title} stories={stories} counted={counted} nth={nth} /> : null}
+          {layers === null && !report.standing ? <Wonders key={card.title} name={card.title} stories={stories} counted={counted} nth={nth} all={wonders.size} /> : null}
           {report.standing && picked === null ? <p className="space__honest">Each star is where you would see it from here, and as bright. The band of light behind them is made stronger than your eyes could see it.</p> : null}
           {settled && target.kind === "scene" && target.id === "web" ? <WebKey universe={u} /> : null}
           {acts.length > 0 || folds ? (

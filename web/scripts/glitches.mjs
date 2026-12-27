@@ -121,6 +121,13 @@ async function film({ name, target }) {
   await page.evaluate((t) => window.universe.go(t), target);
   await until(() => !window.universe.flying, 150);
   await page.waitForLoadState("networkidle");
+  // A quasar or a star of another galaxy is named by its number, and has a place only once it was found.
+  for (let i = 0; i < 100 && (await page.evaluate(() => window.universe.target.kind)) === "listed"; i++) {
+    await step();
+    await new Promise((r) => setTimeout(r, 100)); // the number is looked up in real time
+  }
+  await until(() => !window.universe.flying, 150);
+  target = await page.evaluate(() => window.universe.target);
   let again = 0;
   for (let i = 0; i < 8; i++) { // what is still on its way settles; a second flight in this time is a fault only if it comes late
     await step(250);

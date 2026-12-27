@@ -14,7 +14,7 @@ export const QUASARS_FILE = "famous-quasars.json";
 /** `measured`: from gas that whirls near it. `estimated`: by a rule of thumb, from its light. A weight is never shown without that word, nor without `doubt` where there is one. */
 export type HoleWeight = { readonly suns: number; /** Where the source gives a range: its upper end. */ readonly to: number | null; readonly how: "measured" | "estimated"; readonly source: string; readonly doubt: string; readonly doubtSource: string };
 export type FamousQuasar = {
-  readonly name: string; readonly also: readonly string[]; readonly blazar: boolean; readonly what: string; readonly story: string;
+  readonly name: string; readonly also: readonly string[]; readonly blazar: boolean; readonly redshift: number; readonly what: string; readonly story: string;
   readonly sources: readonly string[]; readonly hole: HoleWeight | null; /** Two for a quasar that we see twice. */ readonly listed: readonly Listed[];
 };
 
@@ -37,7 +37,7 @@ export function parseQuasars(json: unknown): readonly FamousQuasar[] {
       return /^[a-z0-9]{2,9}$/.test(text(l.list, 9)) && /^\d{1,20}$/.test(text(l.number, 20)) && /^[rq][0-7]{1,12}$/.test(text(l.way, 13)) ? { list: l.list as string, number: l.number as string, way: l.way as string } : bad(`quasar ${i}: where it is`);
     });
     if (listed.length === 0 || !(q.kind === "quasar" || q.kind === "blazar")) return bad(`quasar ${i}: what it is`);
-    return { name: text(q.name, 60), also: list(q.also, 9, (v) => text(v, 60)), blazar: q.kind === "blazar", what: text(q.what, 120), story: text(q.story, 900), sources: list(q.source, 9, link), hole: q.hole === null ? null : weight(q.hole), listed };
+    return { name: text(q.name, 60), also: list(q.also, 9, (v) => text(v, 60)), blazar: q.kind === "blazar", redshift: typeof q.redshift === "number" && q.redshift > 0 && q.redshift < 20 ? q.redshift : bad(`quasar ${i}: its redshift`), what: text(q.what, 120), story: text(q.story, 900), sources: list(q.source, 9, link), hole: q.hole === null ? null : weight(q.hole), listed };
   });
 }
 

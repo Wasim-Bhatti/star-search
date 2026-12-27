@@ -23,7 +23,6 @@ import type { Stories } from "../../lib/space/stories";
 import { SCENES3, type Report, type SceneId, type Target } from "../../lib/space/engine";
 import { BODIES } from "../../lib/space/worlds";
 import { SPACE_BASE } from "../../lib/space/universe";
-import { nextWonder, wondersOf } from "../../lib/guide/wonders";
 import { Icon, PillButton, RoundButton } from "../frame";
 import { SearchBox } from "../search/SearchBox";
 import { auraOf, css } from "./aura";
@@ -223,7 +222,8 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
   }, [sound]);
   useEffect(() => { if (voice !== null) player.current?.play(voice); }, [voice?.root, voice?.bright, voice?.bells, voice?.echo]);
   const world = useMemo(() => (ready === null ? null : { ...ready, names, deepNames }), [ready, names, deepNames]);
-  const wonders = useMemo(() => (world === null || names === null || stories.size === 0 ? [] : wondersOf(stories, world)), [world, names, stories, loaded]);
+  const wonders = useMemo(() => (world === null || names === null || guide === null || stories.size === 0 ? [] : guide.wonders(stories, world)), [world, names, stories, guide, loaded]);
+  const mine = useMemo(() => new Set(wonders.map((x) => x.name)), [wonders]);
   if (import.meta.env.MODE === "look") Object.assign(window, { wonders }); // for scripts/glitches.mjs; no other build has this line
 
   const there = report !== null && !report.flying && picked === null;
@@ -231,11 +231,11 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
   useEffect(() => {
     if (!there || report === null) return;
     markFar(report.fromSunLy);
-    if (title !== null && stories.has(title)) markFound(title);
-  }, [there, title, stories, report?.fromSunLy]);
+    if (title !== null && mine.has(title)) markFound(title);
+  }, [there, title, mine, report?.fromSunLy]);
 
   const greeting = fresh && !sent && trip === null && report !== null;
-  const next = wonders.length === 0 || report === null ? null : nextWonder(wonders, new Set(found), report.fromSunLy, title);
+  const next = wonders.length === 0 || report === null || guide === null ? null : guide.nextWonder(wonders, new Set(found), report.fromSunLy, title);
   const starRow = shown !== null && (shown.kind === "star" || shown.kind === "planet") ? shown.row : -1;
   const layers = ready !== null && report?.inside === true && picked === null ? insideOf(ready, target!, title ?? "") : null;
   const showPanel = science && starRow >= 0 && !shut && trip === null;
@@ -320,7 +320,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
           </div>
         </section>
       ) : showPanel || shut || card === null || ready === null || report === null || shown === null ? null : (
-        <Card key={near ? "near" : "far"} ready={ready} report={report} shown={shown} card={card} layers={layers} alive={alive} list={list} stories={stories} counted={counted} own={own} science={science} more={more} onMore={setMore}
+        <Card key={near ? "near" : "far"} ready={ready} report={report} shown={shown} card={card} layers={layers} alive={alive} list={list} stories={stories} wonders={mine} counted={counted} own={own} science={science} more={more} onMore={setMore}
           onScience={() => setScience(true)} go={go} onClose={() => { setShut(true); universe?.pick(null); }}>{more ? tabs(false) : null}</Card>
       )}
 

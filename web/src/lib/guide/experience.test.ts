@@ -10,13 +10,17 @@ import { bodyNamed, bodyPlace } from "../space/worlds";
 import { length, minus } from "../space/frame";
 import { coming, ECLIPSES, eclipseWords, sunLongitude, SHOWERS, showerWords, untilWords, whenSunAt } from "./events";
 import { sunToMoon } from "./missions";
+import { parseNamed } from "../space/farnames";
+import { parseQuasars } from "../space/quasarstories";
+import { talesOf } from "./tales";
 import { NOWHERE, readProgress } from "./progress";
 import { readJson, shippedWorld } from "./world.testing";
 import { CHAPTERS, nextWonder, outward, wondersOf } from "./wonders";
 
 const w = await shippedWorld();
 const stories = parseStories(readJson("space/facts.json"));
-const all = wondersOf(stories, w);
+const tales = talesOf(parseNamed(readJson("space/far-stars/named.json")), parseQuasars(readJson("space/famous-quasars.json")));
+const all = wondersOf(stories, w, tales);
 const iso = (d: number): string => new Date((d + 10_957.5) * 86_400_000).toISOString().slice(0, 10);
 
 describe("wonders", () => {
@@ -27,6 +31,13 @@ describe("wonders", () => {
   });
   it("ask a riddle that does not name the thing", () => {
     for (const x of all) expect(x.riddle.toLowerCase(), x.name).not.toContain(x.name.toLowerCase());
+  });
+  it("count each thing once, with the stars of other galaxies and the quasars", () => {
+    expect(new Set(all.map((x) => x.name)).size).toBe(all.length);
+    expect(all.length).toBe(stories.size + tales.length);
+    const ly = (name: string) => all.find((x) => x.name === name)!.ly / 1e9;
+    expect(ly("3C 273")).toBeCloseTo(2.2, 1); // redshift 0.158, by Planck's cosmology
+    expect(ly("TON 618")).toBeCloseTo(18.2, 0);
   });
   it("never ask the same riddle twice", () => {
     const twice = all.filter((x) => all.some((y) => y !== x && y.riddle === x.riddle)).map((x) => x.name);
@@ -61,6 +72,7 @@ describe("wonders", () => {
 describe("readings and colours", () => {
   it("give every wonder numbers that can be read, and a colour words can wear", () => {
     for (const { name, target } of all) {
+      if (target.kind === "listed") continue; // its numbers come when somebody goes there, and then it is a star or a galaxy of the map
       const list = readings(target, w.universe, w.stars, 9855, false);
       expect(list.length, name).toBeGreaterThan(0);
       expect(list.length, name).toBeLessThan(4);

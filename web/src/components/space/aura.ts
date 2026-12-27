@@ -11,7 +11,7 @@
 //   another star has a guess, the same one its face is drawn with. Each colour is then mixed
 //   with white until words in it can be read on our panels, which keeps the hue and gives up depth.
 import { writeStarColour } from "../../lib/data/derive";
-import type { SceneId, Target, Universe } from "../../lib/space/engine";
+import { FAR_GALAXIES, type SceneId, type Target, type Universe } from "../../lib/space/engine";
 import { discHeat } from "../../lib/space/models/recipe";
 import { impression, widthOf } from "../../lib/space/worlds";
 import { warmthOf } from "../../lib/space/systems";
@@ -86,7 +86,8 @@ export function auraOf(t: Target, u: Universe, near: boolean): Rgb {
       const g = u.galaxyFacts(t);
       return g === null || g.guessed.kind ? FAINT : GALAXIES[g.kind] ?? FAINT;
     }
-    case "listed": return FAINT;
+    // Seen from home, before anybody has gone there: most stars that we have in other galaxies are hot and blue, and a quasar is the light of its disc.
+    case "listed": return (FAR_GALAXIES as readonly string[]).includes(t.list) ? YOUNG : FED;
     case "mark": {
       const row = u.clusterRow(t.index);
       if (row !== null) return row.layer === "globulars" ? OLD : YOUNG;

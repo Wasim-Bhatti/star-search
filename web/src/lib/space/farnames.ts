@@ -17,8 +17,8 @@ export type Named = {
   readonly in: FarGalaxy; readonly name: string; readonly also: string; readonly what: string; readonly story: string; readonly sources: readonly string[];
   /** Gaia's number as text, its brightness in Gaia's band, and the flags as in `About`. */
   readonly gaia: string | null; readonly g: number | null; readonly flags: number;
-  /** Where it stands, in light years from the middle of its galaxy. */
-  readonly at: Vec3; readonly mag: number | null; readonly kelvin: number | null; /** Whether the heat comes from its spectrum and not from its colour. */ readonly spectrum: boolean;
+  /** Where it stands, in light years from the middle of its galaxy, and how far that is from the Sun. */
+  readonly at: Vec3; readonly ly: number; readonly mag: number | null; readonly kelvin: number | null; /** Whether the heat comes from its spectrum and not from its colour. */ readonly spectrum: boolean;
   /** The year in which it stopped shining, or in which its light was lost and nobody is sure what is left. */
   readonly gone: number | null; readonly hidden: number | null;
   /** Whether there is no light to draw: gone, hidden, or too faint for Gaia. */
@@ -41,7 +41,7 @@ export function parseNamed(json: unknown): readonly Named[] {
     return {
       in: s.galaxy as FarGalaxy, name: text(s.name, 60) || bad(`star ${i}: name`), also: text(s.also, 60), what: text(s.what, 120), story: text(s.story, 900), sources: s.source as string[],
       gaia: maybe(s.gaia, (v) => (/^\d{1,20}$/.test(text(v, 20)) ? (v as string) : bad(`star ${i}: gaia`))), g: maybe(s.g, (v) => real(v, 0, 30)), flags: real(s.flags, 0, 255),
-      at: s.at.map((x) => real(x, -131_072, 131_072)) as unknown as Vec3, mag, kelvin: maybe(s.kelvin, (v) => real(v, 1000, 300_000)), spectrum: s.kelvin_from_spectrum === true,
+      at: s.at.map((x) => real(x, -131_072, 131_072)) as unknown as Vec3, ly: real(s.ly, 1e4, 1e8), mag, kelvin: maybe(s.kelvin, (v) => real(v, 1000, 300_000)), spectrum: s.kelvin_from_spectrum === true,
       gone, hidden, dark: mag === null || gone !== null || hidden !== null, cube,
     };
   });
