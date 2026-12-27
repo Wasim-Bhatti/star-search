@@ -16,6 +16,9 @@ const WHAT: Record<CloudKind, string> = {
   hii: "A cloud of gas that glows in the light of hot young stars.",
   remnant: "What is left of a star that exploded.",
   planetary: "The skin that a dying star has blown off. It has nothing to do with planets.",
+  dust: "A cold cloud of dust and gas. We see it where a star near it lights it up, or where it hides the light behind it.",
+  birth: "A star that is being born, still wrapped in the cloud it is made of.",
+  shed: "Gas and dust that a very heavy star has thrown off. The star is still there.",
 };
 const FIELDS: readonly (readonly [string, string])[] = [["ly", "Distance"], ["long", "Width"], ["age", "Age"], ["kelvin", "Star"], ["shell", "Type of shell"]];
 const round = (x: number, digits = 2): string => formatLy(Number(x.toPrecision(digits)));

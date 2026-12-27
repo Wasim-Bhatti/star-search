@@ -31,6 +31,9 @@ export type Build = {
 };
 const SHELL: Build = { fill: 0.12, thick: 0.13, ragged: 0.35, deep: 1, tube: 0 }, RAGGED: Build = { fill: 0.35, thick: 0.25, ragged: 1.1, deep: 0.85, tube: 0 };
 const THREADS: Build = { fill: 0.45, thick: 0.12, ragged: 0.9, deep: 1, tube: 0 }, TUBE: Build = { fill: 0.6, thick: 0.3, ragged: 0.8, deep: 1, tube: 0.7 };
+/** Two lobes that a star blew out to opposite sides. The blown-up outline makes them round, and a little too deep. */
+const LOBES: Build = { fill: 0.6, thick: 0.25, ragged: 0.6, deep: 0.8, tube: 0 };
+const TWO_LOBED = ["Butterfly Nebula", "Ant Nebula", "Twin Jet Nebula", "Red Spider Nebula", "NGC 2440", "Hubble 5", "Egg Nebula", "Red Rectangle Nebula", "Calabash Nebula", "Westbrook Nebula", "Homunculus Nebula", "Celestial Snow Angel", "L1527", "HH 211", "Engraved Hourglass Nebula", "Crimson Butterfly Nebula"];
 const BUILDS: Readonly<Record<string, Build>> = {
   "Bubble Nebula": SHELL, "Crescent Nebula": SHELL, "Rosette Nebula": { ...RAGGED, tube: 0.45 },
   "Ring Nebula": TUBE, "Helix Nebula": { ...TUBE, tube: 0.55 }, "Southern Ring Nebula": TUBE, "Eskimo Nebula": TUBE, "Crab Nebula": THREADS,
@@ -38,8 +41,11 @@ const BUILDS: Readonly<Record<string, Build>> = {
   "3C 58": THREADS, "Kes 75": THREADS, "W49B": { ...THREADS, fill: 0.7 }, "Vela Supernova Remnant": { ...SHELL, ragged: 0.8 },
   // Abell 39 is the roundest there is. SuWt 2 is a ring and no ball, and of Abell 30 one sees the knots inside.
   "Abell 39": { ...SHELL, fill: 0.05, ragged: 0.03 }, "SuWt 2": { ...SHELL, deep: 0.25 }, "Abell 30": RAGGED,
+  ...Object.fromEntries(TWO_LOBED.map((name) => [name, LOBES])),
+  // A clumpy ball of gas, thrown off by the star in its middle.
+  "M1-67": { ...SHELL, fill: 0.35, thick: 0.2, ragged: 0.8 },
 };
-export const buildOf = (c: Cloud): Build => BUILDS[c.name] ?? (c.kind === "hii" ? RAGGED : SHELL);
+export const buildOf = (c: Cloud): Build => BUILDS[c.name] ?? (c.kind === "hii" || c.kind === "dust" ? RAGGED : SHELL);
 
 export function parsePhotos(json: unknown): ReadonlyMap<string, Photo> {
   const bad = (why: string): never => { throw new DataError(PHOTOS_FILE, "shape", why); };

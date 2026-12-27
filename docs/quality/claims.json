@@ -1830,6 +1830,11 @@
    "says": "Now 5,800 stars have the heat that astronomers published.",
    "rests_on": "our count",
    "evidence": "5,812 rows with the PASTEL source and 11 with a paper of their own, held by tests/test_starheat.py."
+  },
+  {
+   "says": "More than 250 galaxies that look wide in our sky wear their own photographs.",
+   "rests_on": "our count",
+   "evidence": "265 rows in public/data/space/photos/photos.json on 27 December 2026."
   }
  ]
 }

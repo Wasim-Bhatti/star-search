@@ -34,12 +34,15 @@ export const KINDS: readonly Kind[] = [
   { id: "glowing cloud", group: "Nebulae", name: "Glowing cloud", what: "Gas that shines because hot young stars light it up. Stars are born in clouds like these." },
   { id: "supernova remnant", group: "Nebulae", name: "Supernova remnant", what: "What is left of a star that exploded, still flying apart." },
   { id: "planetary nebula", group: "Nebulae", name: "Planetary nebula", what: "The outer layers that a dying star has blown off. It has nothing to do with planets." },
+  { id: "dust cloud", group: "Nebulae", name: "Dust cloud", what: "Cold dust and gas. We see it where a star lights it up, or where it hides the light behind it." },
+  { id: "newborn star", group: "Nebulae", name: "Star being born", what: "A star that is still gathering its gas, deep inside a cloud of dust." },
+  { id: "shed cloud", group: "Nebulae", name: "Cloud from a heavy star", what: "Gas and dust that a very heavy star has thrown off while it still shines." },
   { id: "sleeping hole", group: "Black holes", name: "Sleeping black hole", what: "Next to nothing falls in, so it is dark. Only the wobble of the star beside it gives it away." },
   { id: "feeding hole", group: "Black holes", name: "Feeding black hole", what: "It pulls gas from the star beside it. On its way in the gas gets so hot that it shines in X-rays." },
   { id: "galaxy heart", group: "Black holes", name: "Black hole of a galaxy", what: "It weighs millions or billions of Suns, and sits in the middle of a galaxy." },
 ];
 
-const CLOUDS = { hii: "glowing cloud", remnant: "supernova remnant", planetary: "planetary nebula" } as const;
+const CLOUDS = { hii: "glowing cloud", remnant: "supernova remnant", planetary: "planetary nebula", dust: "dust cloud", birth: "newborn star", shed: "shed cloud" } as const;
 export const GALAXIES = [null, "round galaxy", "lens galaxy", "spiral galaxy", "barred galaxy", "shapeless galaxy", "dwarf galaxy"] as const;
 /** A width of six Earths, or a weight of fifty: past either a planet is mostly gas. "Hot" is over 1,000 kelvin, about where rock begins to glow, and a year under 20 days. */
 export function planetKind(p: Planet): string | null {
@@ -102,11 +105,8 @@ export function findOne(kind: string, w: World, not: Target | null, chance: numb
   }
   if (group === "Nebulae") {
     const found: Target[] = [];
-    // why 49: the list begins with the famous ones, and there is more to see in those.
-    for (let index = 0; index < 49; index++) {
-      const cloud = u.cloud(index);
-      if (cloud !== null && CLOUDS[cloud.kind] === kind) found.push({ kind: "nebula", index });
-    }
+    // why 49: the list begins with the famous ones, and there is more to see in those. Three kinds have only famous ones, and stand at its end.
+    for (let index = 0, cloud = u.cloud(0); cloud !== null; cloud = u.cloud(++index)) if (CLOUDS[cloud.kind] === kind && (index < 49 || cloud.kind === "dust" || cloud.kind === "birth" || cloud.kind === "shed")) found.push({ kind: "nebula", index });
     return at(pick(found));
   }
   if (kind === "sleeping hole" || kind === "feeding hole") {

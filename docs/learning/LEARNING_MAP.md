@@ -251,6 +251,7 @@ nothing else changed.
 | 179 | `src/starsearch/mapdata/nebulaphotos.py` and `tests/test_nebulaphotos.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [nebula-photos.md](../data/sources/nebula-photos.md) | | How a star is told from a knot of gas, and why light of one colour shows a cloud without its stars |
 | 180 | `web/src/lib/space/models/gasdisc.ts` and `gasdisc.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | How the look of a flat disc on the sky gives its tilt in space, and what a width on the sky says beside the star's own |
 | 181 | `src/starsearch/mapdata/nearphotos.py` and `tests/test_nearphotos.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [own-photos.md](../data/sources/own-photos.md) | | How two poor pictures make one good one: detail from one, brightness from the other |
+| 182 | `src/starsearch/mapdata/moreclouds.py` and `tests/test_moreclouds.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [nebulae.md](../data/sources/nebulae.md) | | Five ways to a distance where Gaia is blind (how fast a shell grows, radio parallax, all the light of a star, dust in front of stars, the stars of a cluster), and which of them can be off by a third | |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -343,6 +344,8 @@ Newest first. Date, file, old tier, new tier, who decided, why.
 
 - **2026-12-27** `supernovae.py` and `placed.ts` with their tests, new: SUPPORTING (the first decides which galaxy a
   star blew up in, the second where in it a place stands). Proposed by Claude; Wasim to confirm or raise.
+- **2026-12-27** `moreclouds.py` with its test, new: SUPPORTING (it decides where famous clouds stand and
+  whose distance is taken). Proposed by the experience thread; Wasim to confirm.
 - **2026-12-27** `nebulaphotos.py` with its test, new: SUPPORTING (it decides what a nebula looks like, and which
   light is a star's). Proposed by the experience thread; Wasim to confirm or raise.
 - **2026-12-27** `ownphotos.py` and `spoken.py` with their tests, new: SUPPORTING (the first decides what a galaxy
