@@ -805,7 +805,8 @@ export class Universe {
     const T = this.stars.column("teff_k")[row];
     const kelvin = T > 0 ? T : 5500;
     const L = this.stars.column("lum_lsun")[row];
-    const lightSuns = L > 0 ? L : Math.max(this.power[row], 1e-5);
+    // Where nobody has measured all its light, it follows from what we see of it: a hot star gives most of it in the ultraviolet.
+    const lightSuns = L > 0 ? L : allLight(4.83 - 2.5 * Math.log10(Math.max(this.power[row], 1e-5)), kelvin);
     const R = this.stars.column("radius_rsun")[row];
     return { kelvin, lightSuns, radiusSuns: R > 0 ? R : Math.sqrt(lightSuns) * (5772 / kelvin) ** 2 };
   }

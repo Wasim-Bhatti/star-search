@@ -25,7 +25,7 @@ import type { Tree } from "../tree";
 import { chance } from "../worlds";
 import type { Face } from "./faces";
 import { worth, type Finder } from "../pointing";
-import { depthIn, SAMPLE, SAMPLED, sampled, sampleShare, starIn, starsAlong, type Cube, type Invented } from "./invented";
+import { depthIn, SAMPLED, sampled, sampleOf, sampleShare, starIn, starsAlong, type Cube, type Invented } from "./invented";
 import { family } from "./population";
 import { bentShare, dazzle, discHeat, galaxyRecipe, HOLE_REACH, holeRadiusLy, type GalaxyRecipe } from "./recipe";
 import type { Solid } from "./solid";
@@ -271,8 +271,10 @@ export class Show {
     const inside = scaled(own(eye), 1 / radiusLy);
     const [far, depth] = [length(inside), depthIn(m.recipe, inside)];
     const dir = unit(m.at);
-    // A dwarf is a ghost beside a big galaxy. The eye gets used to its light only when nothing else fills the view.
-    const pale = m.recipe.pale + (1 - m.recipe.pale) * Math.max(depth, fade(-reach / radiusLy, -6, -3.2));
+    // A dwarf is a ghost beside a big galaxy. The eye gets used to it only when nothing else fills the view, and then it sees a
+    // swarm of single stars. The glow between them stays faint: the Draco Dwarf was found on plates, by counting stars.
+    const used = Math.max(depth, fade(-reach / radiusLy, -10, -3.2));
+    const { pale } = m.recipe, starry = pale + (1 - pale) * used, haze = pale < 1 ? pale * (1 - 0.6 * used) : 1;
     // The eye closes before a quasar, so the galaxy round it grows faint. Close by, its light comes apart into the disc round the hole (gl/hole.ts).
     const lamp = this.lamp(m, eye);
     const heart = heartOf(lamp.times);
@@ -281,7 +283,7 @@ export class Show {
     return {
       recipe: m.recipe, seed: m.seed, radiusLy, from: inside, right: own(look.right), up: own(look.up), ahead: own(look.ahead),
       focal: v.focal, shift: v.shift, pixelAngle, pixel: v.pixel,
-      share: share * pale * heart.round * squint(m.recipe, far) * banded(depth, far), starShare: share * pale * heart.round * (1 + (AMONG - 1) * filling(m.recipe, inside)),
+      share: share * haze * heart.round * squint(m.recipe, far) * banded(depth, far), starShare: share * starry * heart.round * (1 + (AMONG - 1) * filling(m.recipe, inside)),
       apart: this.apart(m.at), skip: this.ball?.galaxy === m.index ? this.ball : null, heart: lit * heart.light * fade(Math.log10(length(eye)), -1.5, 0.3), tint: lamp.tint,
       own: shown === null ? null : {
         ...shown.own, wide: (length(m.at) * Math.tan(shown.half)) / m.radiusLy, east: own(unit(cross(north, dir))), north: own(up), tilt: Math.max(0.12, Math.abs(dot(m.axis, dir))),
@@ -311,7 +313,7 @@ export class Show {
   private sampleOf(m: GalaxyModel) {
     const known = this.samples.get(m);
     if (known !== undefined) return known;
-    const all = Array.from({ length: SAMPLE }, (_, id) => ({ id, star: sampled({ ...m, apart: null }, id) })).flatMap(({ id, star }) => (star === null ? [] : [{ id, star }]));
+    const all = Array.from({ length: sampleOf(m) }, (_, id) => ({ id, star: sampled({ ...m, apart: null }, id) })).flatMap(({ id, star }) => (star === null ? [] : [{ id, star }]));
     const sample = {
       at: Float32Array.from(all.flatMap(({ star }) => scaled(outOf(m, star.at), m.radiusLy))), light: Float32Array.from(all, ({ star }) => star.light), ids: Int32Array.from(all, ({ id }) => id), tree: null as Tree | null,
     };

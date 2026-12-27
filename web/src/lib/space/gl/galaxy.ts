@@ -23,7 +23,7 @@
 //   nobody has a list of the stars in another galaxy but for the brightest of the nearest few.
 import { cross } from "../camera";
 import type { Vec3 } from "../frame";
-import { ALONG, CLOSEST_AT, CUBE_GAIN, SAMPLE, sampleShare, saltOf, sizesAt, type Cube } from "../models/invented";
+import { ALONG, CLOSEST_AT, CUBE_GAIN, sampleOf, sampleShare, saltOf, sizesAt, type Cube } from "../models/invented";
 import type { GalaxyRecipe } from "../models/recipe";
 import { Glare } from "./glare";
 import { UNFILMED } from "./post";
@@ -341,7 +341,7 @@ export class Galaxies {
     if (some > 0) {
       this.stars.use({ ...common, uMode: 0, uGain: g.starShare * some * (g.own === null ? 1 : 0.6), uCell: 1 });
       gl.uniform1ui(gl.getUniformLocation(this.stars.handle, "uSalt"), saltOf(g, 0));
-      gl.drawArrays(gl.POINTS, 0, SAMPLE);
+      gl.drawArrays(gl.POINTS, 0, sampleOf(g));
     }
     for (const { k, ends } of sizesAt(g, g.from)) {
       const cell = 2 ** k / g.radiusLy;
