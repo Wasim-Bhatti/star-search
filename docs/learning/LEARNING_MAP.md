@@ -245,6 +245,7 @@ nothing else changed.
 | 173 | `src/starsearch/mapdata/starheat.py` and `tests/test_starheat.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [star-heat.md](../data/sources/star-heat.md) | | Why colour fails for hot stars, how dust is told from heat, and leaving one out to see how good a rule is |
 | 174 | `src/starsearch/mapdata/planetlimits.py` and `tests/test_planetlimits.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [far-planets.md](../data/sources/far-planets.md) | | Why "not heavier than" is not a weight, and how one flag in a table can turn a small world into a giant |
 | 175 | `web/src/lib/guide/clash.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | How a test reads plain sentences to catch a card that contradicts itself |
+| 176 | `src/starsearch/mapdata/nebulaphotos.py` and `tests/test_nebulaphotos.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [nebula-photos.md](../data/sources/nebula-photos.md) | | How a star is told from a knot of gas, and why light of one colour shows a cloud without its stars |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -333,6 +334,8 @@ Newest first. Date, file, old tier, new tier, who decided, why.
 
 - **2026-12-27** `supernovae.py` and `placed.ts` with their tests, new: SUPPORTING (the first decides which galaxy a
   star blew up in, the second where in it a place stands). Proposed by Claude; Wasim to confirm or raise.
+- **2026-12-27** `nebulaphotos.py` with its test, new: SUPPORTING (it decides what a nebula looks like, and which
+  light is a star's). Proposed by the experience thread; Wasim to confirm or raise.
 - **2026-12-27** `ownphotos.py` and `spoken.py` with their tests, new: SUPPORTING (the first decides what a galaxy
   looks like and corrects 69 tilts, the second what a card is called). Proposed by Claude; Wasim to confirm or raise.
 - **2026-12-26** `famousquasars.py` and its two tests, new: SUPPORTING (they decide which point of the map gets
