@@ -1132,7 +1132,7 @@ export class Universe {
   }
   /** Half-width in light years, age as a power of ten and weight in Suns; 0 where nobody has measured it. `ageBy` says who found the age.
    * For a ball of old stars also the width of its core, how flat it looks and how it lies (see `GlobularNumbers`). */
-  clusterNumbers(layer: "clusters" | "globulars", index: number): { readonly half: number; readonly age: number; readonly suns: number; readonly ageBy: string; readonly core: number; readonly flat: number; readonly turn: number } {
+  clusterNumbers(layer: "clusters" | "globulars", index: number): { readonly half: number; readonly age: number; readonly suns: number; readonly ageBy: string; readonly core: number; readonly flat: number; readonly turn: number; readonly blue: number | null; readonly metals: number | null } {
     const { [layer]: c, clusters, globulars, agePapers } = this.space.measured;
     const old = layer === "globulars";
     const of = (column: readonly number[]): number => (old ? (column[index] ?? 0) : 0);
@@ -1140,6 +1140,7 @@ export class Universe {
       half: c.half[index] ?? 0, age: c.age[index] ?? 0, suns: c.suns[index] ?? 0,
       ageBy: old ? "" : (agePapers[clusters.ageBy[index] ?? -1] ?? ""),
       core: of(globulars.core), flat: of(globulars.flat), turn: of(globulars.turn),
+      blue: old ? (globulars.blue[index] ?? null) : null, metals: old ? (globulars.metals[index] ?? null) : null,
     };
   }
 
