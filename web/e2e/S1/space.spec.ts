@@ -5,6 +5,7 @@
 // each flight is a jump and nothing here waits for an animation.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { sayWhatWasThere } from "../evidence";
 
 test.use({ contextOptions: { reducedMotion: "reduce" }, launchOptions: { executablePath: process.env.CHROMIUM_PATH, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
 
@@ -21,6 +22,7 @@ async function open(page: Page, code = HOME): Promise<string[]> {
   return errors;
 }
 
+sayWhatWasThere();
 test("a first visit begins at home, and the way to the edge starts with one press", async ({ page }) => {
   const errors = await open(page, "");
   await expect(page.getByRole("heading", { name: "This is home." })).toBeVisible();

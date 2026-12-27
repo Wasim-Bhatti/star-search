@@ -177,10 +177,7 @@ test("the riddle of a black hole leads to its stars and then to the hole, and a 
   await page.goto("/#body-Earth");
   const atlas = page.getByRole("button", { name: "Atlas" });
   await atlas.click({ timeout: 40_000 });
-  // A chapter shows eight riddles at first, and with 555 wonders this one stands behind them.
-  const dark = page.locator(".chapter", { hasText: "What gives no light" });
-  await dark.locator("summary").click({ timeout: 40_000 });
-  await dark.getByRole("button", { name: /more to find/ }).click();
+  await page.locator(".chapter", { hasText: "What gives no light" }).locator("summary").click({ timeout: 40_000 });
   await page.getByRole("button", { name: /Its first picture was shown to the world/ }).click();
   const title = page.locator(".space__card h2");
   await expect(title).toHaveText("The stars round the black hole", { timeout: 40_000 });
@@ -190,8 +187,7 @@ test("the riddle of a black hole leads to its stars and then to the hole, and a 
   await page.locator(".chapter", { hasText: "Far galaxies that shine" }).locator("summary").click();
   await page.getByRole("button", { name: /It looks like a faint star/ }).click();
   await expect(title).toHaveText("3C 273", { timeout: 60_000 });
-  // The Earth, where one starts, is a wonder too since there are 555. The stars round the hole are none.
-  await expect(page.locator(".space__find")).toContainText(/Your find number 3 of \d+ wonders/, { timeout: 20_000 });
+  await expect(page.locator(".space__find")).toContainText(/Your find number 3 of \d+ wonders/, { timeout: 20_000 }); // the Earth, where one began, is the first
 });
 
 test("everything fits a phone", async ({ page }) => {
