@@ -143,7 +143,8 @@ void main() {
       float wide = max(uPixelAngle * t, within ? dt * 0.05 : 0.0);
       vec3 shown = vec3(0.0);
       // Its own photograph spread through the disc, with only what is finer than its pixels added.
-      if (uOwn >= 0.0) shown = finer(photo(p, wide), p, wide) * exp(-z / (uThick * 0.6)) / (1.2 * uThick) * uTilt;
+      // The higher above the middle of the disc, the softer: or every bright spot would stand there as an upright column.
+      if (uOwn >= 0.0) shown = finer(photo(p, max(wide, z)), p, wide) * exp(-z / (uThick * 0.6)) / (1.2 * uThick) * uTilt;
       bool clear = z > uThick * 1.3; // too high for dust
       if (uOwn >= 0.0 && clear) {
         light += through * shown * dt;
