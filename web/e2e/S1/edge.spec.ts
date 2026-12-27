@@ -19,7 +19,7 @@ async function open(page: Page, code: string): Promise<string[]> {
   return errors;
 }
 /** Places in the picture itself, with no name or button over them: the brightest single points, the brightest patches, or the darkest. */
-async function places(page: Page, what: "points" | "patches" | "nothing"): Promise<{ x: number; y: number }[]> {
+async function places(page: Page, what: "points" | "patches" | "nothing"): Promise<{ x: number; y: number; light: number }[]> {
   const show = (v: string) => page.locator(".space__names").evaluate((e, to) => { (e as HTMLElement).style.visibility = to; }, v);
   await show("hidden");
   const png = (await page.screenshot()).toString("base64");
@@ -55,8 +55,9 @@ for (const [code, scale, what] of [["#scene-web", "the web", "points"], ["#scene
   await page.waitForLoadState("networkidle");
   const name = (await card(page).textContent())!;
   for (let i = 0; i < 3; i++) {
-    const [at] = (await places(page, what)).slice(i);
-    expect(at, "a point to tap").toBeDefined();
+    let at = { x: 0, y: 0, light: 0 };
+    // why waited for: a file that has come is drawn a moment later, and until the quasars are there the brightest patch is one of the oldest light.
+    await expect.poll(async () => (at = (await places(page, what))[i] ?? at).light, "a point to tap").toBeGreaterThan(what === "patches" ? 100_000 : 240);
     await page.mouse.click(at.x, at.y);
     await expect(card(page)).not.toHaveText(name);
     if (i < 2) await page.goto(`/${code}`).then(() => page.reload());

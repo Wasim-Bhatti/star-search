@@ -77,10 +77,19 @@ test("two stars on a measured orbit draw together by degrees as one goes away", 
   };
   await page.mouse.move(590, 300);
   const widths: number[] = [];
+  /** The width once it stands still: a slow machine shows each step a moment later, and two at once would look like a jump. */
+  const settled = async (): Promise<number> => {
+    let [now, same] = [await apart(), 0];
+    while (same < 2) {
+      await page.waitForTimeout(250);
+      const next = await apart();
+      [now, same] = [next, next === now ? same + 1 : 0];
+    }
+    return now;
+  };
   for (let i = 0; i < 12; i++) {
-    widths.push(await apart());
+    widths.push(await settled());
     await page.mouse.wheel(0, 240);
-    await page.waitForTimeout(180);
   }
   // Each step takes the eye a quarter farther away. Before, 65 pixels became 13 in one step.
   const falls = widths.slice(1).map((now, i) => now / widths[i]);
