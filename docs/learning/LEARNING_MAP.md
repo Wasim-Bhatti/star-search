@@ -242,6 +242,7 @@ nothing else changed.
 | 170 | `web/src/components/space/realplaces.ts` and `realplaces.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | Saying in one breath what was measured and what we made up, where both stand in one picture |
 | 171 | `web/src/lib/space/models/wrecks.ts` and `wrecks.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | How three rings in space are found from a flat picture and the time their light took |
 | 172 | `web/src/lib/space/models/spun.ts` and `spun.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | Why a star that spins fast is wide, cool and dark at its waist |
+| 173 | `src/starsearch/mapdata/starheat.py` and `tests/test_starheat.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [star-heat.md](../data/sources/star-heat.md) | | Why colour fails for hot stars, how dust is told from heat, and leaving one out to see how good a rule is |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -321,6 +322,8 @@ above.
 Newest first. Date, file, old tier, new tier, who decided, why.
 - **2026-12-27** `spun.ts` and its test, new: SUPPORTING (they decide the shape of eight stars from published
   measurements). Proposed by Claude; Wasim can change it.
+- **2026-12-27** `starheat.py` and its test, new: SUPPORTING (they decide how hot, wide and bright a star is). Proposed by
+  Claude; Wasim to confirm or raise.
 - **2026-12-27** `realplaces.ts` and its test, new: SUPPORTING (they decide what the card says is real). Proposed by Claude;
   Wasim to confirm or raise.
 

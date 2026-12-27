@@ -11,6 +11,7 @@
 //   out" for what follows from that by a law, "measured roughly" where the error is
 //   large, "guessed" for what is only usual for its kind.
 import { DIST_ROUGH, widthSeen, type Catalogue } from "../../lib/data";
+import { howKnown } from "../../lib/guide/cite";
 import { formatLy } from "../../lib/render";
 import type { Target, Universe } from "../../lib/space/engine";
 import { lightTook } from "../../lib/space/field";
@@ -83,13 +84,14 @@ export function readings(t: Target, u: Universe, stars: Catalogue, days: number,
     }
     case "star": {
       const n = u.starNumbers(t.row);
-      const known = stars.column("radius_rsun")[t.row] > 0;
-      const warm = stars.column("teff_k")[t.row] > 0;
+      // Until the names of the sources are here, no more than "worked out" is claimed.
+      const known = (source: "teff_source" | "radius_source", value: number): Sure => (stars.has(source) ? howKnown(stars.label(source, t.row)) : value > 0 ? "worked out" : "guessed");
+      const spun = u.spunOf(t) !== null; // its shape was measured, and that paper's width is the one shown
       const ly = stars.derived.distLy[t.row];
       return [
-        wide(n.radiusSuns, 1, "Sun", known ? "worked out" : "guessed", against(n.radiusSuns, "Sun", "Suns")),
+        wide(n.radiusSuns, 1, "Sun", spun ? "measured" : known("radius_source", stars.column("radius_rsun")[t.row]), against(n.radiusSuns, "Sun", "Suns")),
         light(ly, stars.derived.distClass[t.row] === DIST_ROUGH ? "measured roughly" : "measured"),
-        heat("Surface", n.kelvin, warm ? "worked out" : "guessed"),
+        heat("Surface", n.kelvin, known("teff_source", stars.column("teff_k")[t.row])),
       ];
     }
     case "far": {

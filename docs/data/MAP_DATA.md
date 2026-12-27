@@ -263,8 +263,8 @@ names):
 | `colour_index` | `<f4` | magnitudes | B−V or BT−VT, see `colour_system` |
 | `teff_k` | `<f4` | kelvin | Temperature |
 | `teff_is_estimate` | `u1` bool | | 1 when the temperature is estimated from the spectral type: **show it as an estimate** ("about 9,700 K, estimated from its type") |
-| `radius_rsun` | `<f4` | Sun = 1 | Radius from the TIC (version 20190415) |
-| `lum_lsun` | `<f4` | Sun = 1 | Luminosity from the TIC |
+| `radius_rsun` | `<f4` | Sun = 1 | Radius; `radius_source` says from where ([sources/star-heat.md](sources/star-heat.md)) |
+| `lum_lsun` | `<f4` | Sun = 1 | Luminosity; `lum_source` says from where |
 | `pm_ra_mas_yr`, `pm_dec_mas_yr` | `<f4` | mas per year | Proper motion (RA component includes cos Dec) |
 | `rv_km_s` | `<f4` | km/s | Radial velocity |
 | `vsx_period_d` | `<f4` | days | Period listed in VSX (not Star Search's) |

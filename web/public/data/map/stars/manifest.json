@@ -110,6 +110,11 @@
       "name": "NASA Exoplanet Archive (pscomppars)",
       "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync",
       "rows": 6488
+    },
+    {
+      "name": "PASTEL (B/pastel/pastel)",
+      "url": "https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=B/pastel",
+      "rows": 81362
     }
   ],
   "counts": {
@@ -134,27 +139,50 @@
       "disagree": 9
     },
     "radius_source": {
-      "Gaia DR3 FLAME": 7285,
-      "From colours (JSDC v2, Bourges et al. 2017)": 3795,
-      "TIC (version 20190415)": 3738,
-      "Derived (absolute magnitude, Mamajek bolometric correction, Stefan-Boltzmann)": 1624,
-      "": 919,
-      "Measured directly (JMDC, Duvert 2016)": 476
+      "": 916,
+      "Derived (absolute magnitude, Mamajek bolometric correction, Stefan-Boltzmann)": 1419,
+      "Derived (brightness without dust, Mamajek bolometric correction, Stefan-Boltzmann)": 733,
+      "Domiciano de Souza et al. 2018": 1,
+      "From colours (JSDC v2, Bourges et al. 2017)": 3794,
+      "Gaia DR3 FLAME": 6816,
+      "Measured directly (JMDC, Duvert 2016)": 476,
+      "North et al. 2007": 1,
+      "Ohnaka et al. 2013": 1,
+      "Ohnaka et al. 2019": 1,
+      "Simon-Diaz et al. 2006": 1,
+      "TIC (version 20190415)": 3674,
+      "Tkachenko et al. 2016": 1,
+      "Woodruff et al. 2004": 1,
+      "de Almeida et al. 2022": 1,
+      "von Braun et al. 2014": 1
     },
     "teff_source": {
-      "Gaia DR3 GSP-Phot": 7701,
-      "TIC (version 20190415)": 7619,
-      "derived from B-V (Ballesteros 2012)": 695,
-      "estimate from spectral type (Mamajek dwarf sequence 2022.04.16; Pecaut & Mamajek 2013)": 10,
-      "unknown": 852,
-      "estimate from Gaia BP-RP colour (Mamajek dwarf sequence 2022.04.16)": 960
+      "Domiciano de Souza et al. 2018": 1,
+      "Gaia DR3 GSP-Phot": 4626,
+      "Hummel et al. 2013": 1,
+      "Levenhagen & Leister 2006": 1,
+      "North et al. 2007": 1,
+      "Ohnaka et al. 2013": 1,
+      "Ohnaka et al. 2019": 1,
+      "Published papers, middle value (PASTEL, Soubiran et al. 2016)": 5812,
+      "Simon-Diaz et al. 2006": 1,
+      "TIC (version 20190415)": 4925,
+      "Tkachenko et al. 2016": 1,
+      "Woodruff et al. 2004": 1,
+      "de Almeida et al. 2022": 1,
+      "derived from B-V (Ballesteros 2012)": 121,
+      "estimate from Gaia BP-RP colour (Mamajek dwarf sequence 2022.04.16)": 942,
+      "estimate from spectral type (Mamajek dwarf sequence 2022.04.16; Pecaut & Mamajek 2013)": 1,
+      "estimate from spectral type, by published stars of that type (PASTEL)": 552,
+      "unknown": 847,
+      "von Braun et al. 2014": 1
     },
     "vsx_labelled": 3690,
     "tic_matched": 17382,
     "with_light_curve": 15698,
-    "with_radius": 16918,
-    "with_luminosity": 16845,
-    "teff_estimates": 970
+    "with_radius": 16921,
+    "with_luminosity": 16850,
+    "teff_estimates": 1495
   },
   "outputs": {
     "base_catalogue.csv": {
