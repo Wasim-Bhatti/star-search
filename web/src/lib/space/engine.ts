@@ -2735,9 +2735,10 @@ export class Universe {
       const edge = Math.atan(Math.hypot(this.width / this.height, 1) / f); // the cone round the picture, corners too
       this.discs.wide(eye, 26 / perRadian, reach, (i, big) => {
         if (i === mine?.index) return;
-        const way = minus(this.seatOf(i), eye);
+        const at = this.seatOf(i);
+        const way = minus(at, eye);
         const far = length(way);
-        if (reachesIn(dot(way, ahead) / far, edge, big)) best.push({ i, big: has.has(i) ? big * STAYS : big });
+        if (reachesIn(dot(way, ahead) / far, edge, big, (length(at) * Math.tan(this.portraits.all.get(i)?.half ?? 0)) / far)) best.push({ i, big: has.has(i) ? big * STAYS : big });
       });
       best.sort((a, b) => b.big - a.big).slice(0, 3 - models.length).forEach((b) => models.push(this.modelOf(b.i)!));
     }

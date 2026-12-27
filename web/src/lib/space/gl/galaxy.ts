@@ -315,7 +315,7 @@ export class Galaxies {
       uFrom: g.from, uRight: g.right, uUp: g.up, uAhead: g.ahead, uFocal: g.focal, uShift: g.shift, uForm: r.form === "round" ? 0 : r.form === "disc" ? 1 : 2,
       uArms: r.arms, uWind: r.pitch > 0 ? 1 / Math.tan((r.pitch * Math.PI) / 180) : 0, uBar: r.bar, uBroken: r.broken, uBent: g.own === null ? r.bent : 0, /* a photograph is out of shape by itself */ uSeed: g.seed, uBulge: r.bulge, uBulgeWide: r.bulgeWide, uCore: r.core,
       uFlat: r.flat, uThick: r.form === "ragged" && g.own === null ? 0.05 : 0.016, // a photograph has no depth: spread through a thick disc its stars become spokes
-       uGas: r.gas, uDust: r.dust, uTint: r.tint,
+      uGas: r.gas, uDust: r.dust, uTint: r.tint,
     };
   }
 
