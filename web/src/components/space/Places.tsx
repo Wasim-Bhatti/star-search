@@ -1,50 +1,61 @@
 // Study tier: SUPPORTING
 //
-// Places to visit inside another galaxy: the stars there that have a name and a story.
+// Places to visit inside another galaxy: the stars there that have a name and a story, and spots that every galaxy has.
 //
 // Approach and trade-offs:
 //   A galaxy seen from outside is one thing, and once people had seen it whole there was nothing to do there. This
 //   gives it places, each with what it is in plain words first and its name after, since "A star that vanished from sight"
-//   invites and "M31-2014-DS1" does not. The list stays while you are at one of its places, so the next is one press
-//   away and so is the galaxy as a whole. Three stand on the card and the rest behind a button: the picture must stay in
-//   sight on a phone. It shows only what our files hold, so a galaxy without named stars has no list.
-import { useEffect, useState } from "react";
+//   invites and "M31-2014-DS1" does not. Named stars come first. After them stand the spots that follow from the galaxy's
+//   measured shape (models/spots.ts), and those say that their star is imagined. The list stays while you are at one of its
+//   places, so the next is one press away and so is the galaxy as a whole. Few stand on the card and the rest behind a
+//   button: the picture must stay in sight on a phone.
+import { useEffect, useMemo, useState } from "react";
 import { fetchSource } from "../../lib/data";
-import type { FarGalaxy, Target, Universe } from "../../lib/space/engine";
+import type { Target, Universe } from "../../lib/space/engine";
 import { FAMOUS, parseNamed, type Named } from "../../lib/space/farnames";
 import { SPACE_BASE } from "../../lib/space/universe";
 import { FAR_HOMES } from "./facts";
-import { placesIn } from "./placelist";
+import { homeOf, placesIn, spotsOf } from "./placelist";
 
 let asked: Promise<readonly Named[]> | null = null;
 const names = (): Promise<readonly Named[]> => (asked ??= fetchSource(SPACE_BASE).json(FAMOUS, 100_000).then(parseNamed).catch((e: unknown) => { asked = null; throw e; }));
 
-const FIRST = 3;
-type Props = { readonly universe: Universe; readonly home: FarGalaxy; readonly at: Target; readonly go: (t: Target) => void };
-export default function Places({ universe, home, at, go }: Props) {
+const FIRST = 4;
+type Props = { readonly universe: Universe; readonly landmarks: readonly { readonly name: string }[]; readonly title: string; readonly at: Target; readonly go: (t: Target) => void };
+export default function Places({ universe, landmarks, title, at, go }: Props) {
+  const home = homeOf(at, title);
+  const mark = at.kind === "far" && home !== null ? landmarks.findIndex((m) => FAR_HOMES[home].name === `the ${m.name}`) : -1;
+  const round = universe.galaxyRound(mark < 0 ? at : { kind: "mark", index: mark });
   const [named, setNamed] = useState<readonly Named[]>([]);
   const [all, setAll] = useState(false);
   useEffect(() => {
+    if (home === null) return;
     let live = true;
     names().then((n) => live && setNamed(n), (e: unknown) => console.warn("the places in this galaxy did not come", e));
     return () => { live = false; };
-  }, []);
-  const places = placesIn(home, named);
+  }, [home]);
+  const model = round?.model ?? null;
+  const spots = useMemo(() => (model === null ? [] : spotsOf(model.index, model)), [model]);
+  const places = [...(home === null ? [] : placesIn(home, named)), ...spots];
   if (places.length === 0) return null;
-  const here = universe.nameOf(at);
-  const inside = at.kind === "far";
+  const inside = at.kind === "far" || at.kind === "invented";
+  const code = JSON.stringify(at);
+  const isHere = ({ name, target }: (typeof places)[number]): boolean => (target.kind === "invented" ? JSON.stringify(target) === code : at.kind === "far" && name === universe.nameOf(at));
   // Whoever is at one of them sees the ones after it, so that pressing the first again and again goes through them all.
-  const from = places.findIndex((p) => p.name === here) + 1;
+  const from = places.findIndex(isHere) + 1;
   const shown = all ? places : [...places.slice(from), ...places.slice(0, from)].slice(0, FIRST);
+  const called = home !== null ? FAR_HOMES[home].name : round === null ? title : universe.nameOf(round.whole);
+  const galaxy = home === null && / (Galaxy|Cloud)$/.test(called) ? `the ${called}` : called;
   return (
-    <section className="space__places" aria-label={`Places to visit in ${FAR_HOMES[home].name}`}>
-      <p className="space__worldshead">{inside ? `More places in ${FAR_HOMES[home].name}` : "Places to visit in it"}</p>
+    <section className="space__places" aria-label={`Places to visit in ${galaxy}`}>
+      <p className="space__worldshead">{inside ? `More places in ${galaxy}` : "Places to visit in it"}</p>
       <ul>
         {shown.map((p) => (
-          <li key={p.name}>
-            <button type="button" aria-current={p.name === here ? "location" : undefined} onClick={() => go(p.target)}><strong>{p.what}</strong><span>{p.name}</span></button>
+          <li key={p.what + p.name}>
+            <button type="button" aria-current={isHere(p) ? "location" : undefined} onClick={() => go(p.target)}><strong>{p.what}</strong><span>{p.name}</span></button>
           </li>
         ))}
+        {inside && round !== null ? <li><button type="button" onClick={() => go(round.whole)}><strong>The whole galaxy</strong><span>Back out, to see it from outside</span></button></li> : null}
       </ul>
       {places.length > FIRST ? <button type="button" className="space__allplaces" aria-expanded={all} onClick={() => setAll(!all)}>{all ? "Fewer places" : `All ${places.length} places`}</button> : null}
     </section>

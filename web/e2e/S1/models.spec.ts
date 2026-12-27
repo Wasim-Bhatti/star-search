@@ -156,6 +156,18 @@ test("inside another galaxy a star can be picked, and one flies from star to sta
   }
 });
 
+test("a galaxy offers places inside it, and each leads on to the next and back out", async ({ page }) => {
+  await open(page, "#galaxies-9951", "Whirlpool Galaxy");
+  const places = page.getByRole("region", { name: "Places to visit in the Whirlpool Galaxy" });
+  await places.getByRole("button", { name: /in one of its arms/ }).click({ timeout: 20_000 });
+  await expect(page.locator(".space__card")).toContainText("nobody has listed", { timeout: 20_000 });
+  await expect(page).toHaveURL(/#invented-9951-/);
+  await places.getByRole("button", { name: /dark gap/ }).click();
+  await expect(places.getByRole("button", { name: /At the edge/ })).toBeVisible();
+  await places.getByRole("button", { name: /The whole galaxy/ }).click();
+  await expect(page).toHaveURL(/#galaxies-9951$/, { timeout: 20_000 });
+});
+
 test("a link to an invented star opens beside it, and its card says first that we made it up", async ({ page }) => {
   await open(page, "#invented-9951-8-67-8-m3", "An imagined star");
   await expect(page.locator(".space__card")).toContainText("nobody has listed");

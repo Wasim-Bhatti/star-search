@@ -227,6 +227,7 @@ nothing else changed.
 | 155 | `src/starsearch/mapdata/planetnames.py` and `tests/test_planetnames.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [planet-names.md](../data/sources/planet-names.md) | | How an official name is told from a catalogue number when the source does not mark it; why far stars are asked about by a list and not all |
 | 156 | `web/src/lib/space/models/invented.ts` and `invented.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; STUDY: "A world from dice" | | Billions of stars that take no memory, because each is worked out from where it stands |
 | 157 | `web/src/lib/space/planetnames.ts` and `planetnames.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [planet-names.md](../data/sources/planet-names.md) | | One thing with many names: which of them is its title, which only finds it |
+| 158 | `web/src/lib/space/models/spots.ts` and `spots.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | Finding a place that fits a wish by trying places in a fixed order |
 
 Planned modules get a row when the package that writes them starts.
 

@@ -3,6 +3,8 @@
 // The few WebGL2 chores every drawing part shares: compiling a program, sending uniforms by
 // name, making textures and drawing into them. Uniforms are looked up once, from the list the
 // graphics card itself gives, so a shader and its numbers cannot get out of step silently.
+import { stamped } from "../../data/stamp";
+
 export type GL = WebGL2RenderingContext;
 type Value = number | readonly number[] | Float32Array | { readonly unit: number };
 
@@ -129,7 +131,7 @@ function smoothEdges(gl: GL, wrap: number = gl.CLAMP_TO_EDGE): void {
 /** Fetches a picture from this site and puts it on the card, with smaller copies for far away. */
 export async function loadPicture(gl: GL, path: string): Promise<WebGLTexture> {
   if (!/^\/data\/pictures\/[a-z0-9_]+\.webp$/.test(path)) throw new Error("not one of our pictures");
-  const res = await fetch(path, { credentials: "same-origin", redirect: "error" });
+  const res = await fetch(stamped(path), { credentials: "same-origin", redirect: "error" });
   if (!res.ok) throw new Error(`${path}: the server answered ${res.status}`);
   const image = await createImageBitmap(await res.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
   const texture = gl.createTexture();

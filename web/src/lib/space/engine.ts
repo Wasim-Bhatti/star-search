@@ -21,7 +21,6 @@
 import { formatLy } from "../render";
 import type { Catalogue, Planet, Planets, Source } from "../data";
 import { writeStarColour } from "../data/derive";
-import { stamped } from "../data/stamp";
 import { cross, anglesFor, basisFor, dot, GALAXY_UP, lookOf, plus, project, scaled, unit, type Basis, type Look, type Pose } from "./camera";
 import { length, minus, place, seenFrom, type Vec3 } from "./frame";
 import { Backdrop } from "./gl/backdrop";
@@ -689,12 +688,12 @@ export class Universe {
     const have = this.pictures.get(name);
     if (have !== undefined) return have;
     this.pictures.set(name, null);
-    loadPicture(this.gl, stamped(`/data/pictures/${name}.webp`)).then(
+    loadPicture(this.gl, `/data/pictures/${name}.webp`).then(
       (t) => {
         this.pictures.set(name, t);
         this.wake();
       },
-      () => undefined, // the plain grey ball stays
+      (e: unknown) => console.warn("a picture did not come, so the plain grey stays", e),
     );
     return null;
   }
@@ -781,9 +780,20 @@ export class Universe {
     if (model === null || star === null) return null;
     const { mag, kelvin } = starSort(star);
     const lightSuns = allLight(mag, kelvin);
-    const made = { ...star, mag, kelvin, lightSuns, radiusSuns: Math.sqrt(lightSuns) * (5772 / kelvin) ** 2, home: model, homeName: this.nameOf(3 * t.galaxy < this.seats.length ? { kind: "deep", layer: "galaxies", index: t.galaxy } : { kind: "galaxy", ...this.galaxies!.at(t.galaxy) }) };
+    const made = { ...star, mag, kelvin, lightSuns, radiusSuns: Math.sqrt(lightSuns) * (5772 / kelvin) ** 2, home: model, homeName: this.nameOf(this.galaxyTarget(t.galaxy)) };
     this.imagined.set(key, made);
     return made;
+  }
+  private galaxyTarget(id: number): Target {
+    return 3 * id < this.seats.length ? { kind: "deep", layer: "galaxies", index: id } : { kind: "galaxy", ...this.galaxies!.at(id) };
+  }
+  /** The galaxy that a target is or stands in, as a place with places of its own. Null for ours, and where even its type is a guess, since its arms would be one too. */
+  galaxyRound(t: Target): { readonly model: GalaxyModel; readonly whole: Target } | null {
+    const model = t.kind === "invented" ? (this.inventedStar(t)?.home ?? null) : this.galaxyModel(t);
+    if (model === null) return null;
+    const whole = this.galaxyTarget(model.index);
+    const facts = this.galaxyFacts(whole);
+    return facts?.guessed.kind || facts?.quasar ? null : { model, whole };
   }
   /** What people tell about a star of another galaxy; null for all that are not famous. */
   storyOf(t: Target): Named | null {

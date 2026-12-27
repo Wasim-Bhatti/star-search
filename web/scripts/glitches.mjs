@@ -58,6 +58,8 @@ const context = await browser.newContext({ viewport: WINDOW, screen: { width: 16
 const page = await context.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
+// why warnings too: a picture that does not come is only a warning to the page, and a bare grey ball to whoever looks.
+page.on("console", (m) => { if (m.type() === "warning" && /did not come|not here|did not load/.test(m.text())) errors.push(m.text()); });
 const judge = await (await browser.newContext()).newPage();
 await judge.evaluate(prepareJudge);
 
