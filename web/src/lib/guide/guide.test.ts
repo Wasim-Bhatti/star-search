@@ -176,6 +176,9 @@ describe("kinds", () => {
     expect(kindHere(report({ kind: "world", host, index: 0 }), w)).toBe("hot giant");
     expect(wonderAt("HD 209458 b", w)).toEqual({ kind: "world", host, index: 0 });
     expect(wonderAt("TRAPPIST-1 e", w)).toMatchObject({ kind: "planet" });
+    expect(wonderAt("NGC 6791", w)).toMatchObject({ kind: "deep", layer: "clusters" });
+    expect(wonderAt("Messier 64", w)).toMatchObject({ kind: "deep", layer: "galaxies" });
+    expect(wonderAt("Nothing of the kind", w)).toBeNull();
   });
   it("are told from measurements only", () => {
     expect(kindHere(report(star("Betelgeuse")), w)).toBe("supergiant");

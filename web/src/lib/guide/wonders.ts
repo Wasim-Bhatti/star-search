@@ -47,10 +47,33 @@ export function wonderAt(name: string, w: World): Target | null {
   const index = w.space.index.landmarks.findIndex((m) => m.name === (heart?.name ?? name));
   if (index >= 0) return { kind: "mark", index };
   for (let i = 0, c = w.universe.cloud(0); c !== null; c = w.universe.cloud(++i)) if (c.name === name) return { kind: "nebula", index: i };
+  for (const layer of ["clusters", "globulars", "galaxies"] as const) {
+    const at = w.deepNames === null ? undefined : rowsOf(w.deepNames[layer] ?? []).get(name);
+    if (at !== undefined) return { kind: "deep", layer, index: at };
+  }
   // Some wonders have only the name of a survey, such as TRAPPIST-1: those stand in the second list.
-  const own = w.names?.proper.indexOf(name) ?? -1;
-  const row = own >= 0 ? own : w.names?.name.indexOf(name) ?? -1;
-  return row >= 0 && w.stars.derived.distLy[row] > 0 ? { kind: "star", row } : planetNamed(name, w);
+  const row = w.names === null ? undefined : (rowsOf(w.names.proper).get(name) ?? rowsOf(w.names.name).get(name));
+  return row !== undefined && w.stars.derived.distLy[row] > 0 ? { kind: "star", row } : planetNamed(name, w);
+}
+
+/** Where each name stands in its list, made once for each list: hundreds of wonders are looked for among 115,000 stars, each time another part of the map comes. */
+const tables = new WeakMap<readonly unknown[], ReadonlyMap<string, number>>();
+function rowsOf(list: readonly string[]): ReadonlyMap<string, number> {
+  const have = tables.get(list);
+  if (have !== undefined) return have;
+  const made = new Map<string, number>();
+  list.forEach((name, row) => { if (name !== "" && !made.has(name)) made.set(name, row); });
+  tables.set(list, made);
+  return made;
+}
+/** The same for the planets of far stars: which star, and which of its planets. */
+const farPlanets = new WeakMap<readonly unknown[], ReadonlyMap<string, readonly [host: number, index: number]>>();
+function planetsRound(hosts: World["universe"]["hosts"]): ReadonlyMap<string, readonly [number, number]> {
+  const have = farPlanets.get(hosts);
+  if (have !== undefined) return have;
+  const made = new Map(hosts.flatMap((h, host) => h.planets.map((p, index) => [p.name, [host, index] as const] as const)));
+  farPlanets.set(hosts, made);
+  return made;
 }
 
 /** A planet of another star by its name, such as "51 Pegasi b": the near ones stand with our own stars, the rest in the long list. */
@@ -61,16 +84,13 @@ function planetNamed(name: string, w: World): Target | null {
     const row = w.stars.column("star_id").indexOf(id);
     return row < 0 ? null : { kind: "planet", row, index };
   }
-  for (const [host, h] of w.universe.hosts.entries()) {
-    const index = h.planets.findIndex((p) => p.name === name);
-    if (index >= 0) return { kind: "world", host, index };
-  }
-  return null;
+  const far = planetsRound(w.universe.hosts).get(name);
+  return far === undefined ? null : { kind: "world", host: far[0], index: far[1] };
 }
 
 const chapterOf = (t: Target, name: string, w: World): Chapter["id"] =>
   Object.hasOwn(HEARTS, name) || w.universe.sleeper(t) !== null ? "holes" : t.kind === "sun" || t.kind === "body" ? "worlds" : t.kind === "star" ? "stars" : t.kind === "planet" || t.kind === "world" ? "planets" : t.kind === "nebula" ? "clouds"
-    : t.kind === "mark" && w.universe.clusterRow(t.index) !== null ? "families" : "galaxies";
+    : (t.kind === "mark" && w.universe.clusterRow(t.index) !== null) || (t.kind === "deep" && t.layer !== "galaxies") ? "families" : "galaxies";
 /** A fact that does not give the name away: none of the name's own words stand in it. */
 function riddleOf(name: string, facts: readonly { readonly says: string }[]): string {
   const words = name.toLowerCase().split(/[^a-z0-9]+/).filter((x) => x.length > 3 && !["star", "stars", "nebula", "galaxy", "cluster", "black", "hole"].includes(x));
