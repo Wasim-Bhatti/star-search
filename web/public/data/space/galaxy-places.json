@@ -1,7 +1,19 @@
 {
  "format": "star-search-galaxy-places",
  "version": 1,
- "credit": "Stories in our own words after articles of the English Wikipedia, whose sentences are quoted beside them. This file: CC BY-SA 4.0. Places from the NASA/IPAC Extragalactic Database (NED) and, for eleven, from those articles.",
+ "credit": "Stories in our own words after articles of the English Wikipedia, whose sentences are quoted beside them. This file: CC BY-SA 4.0. Places from the NASA/IPAC Extragalactic Database (NED) and, for eleven, from those articles and from papers (docs/data/sources/galaxy-places.md).",
+ "sources": [
+  "Bica and others 2008, MNRAS 389, 678",
+  "McLaughlin & van der Marel 2005, ApJS 161, 304, their King models",
+  "Baumgardt and others 2013, MNRAS 430, 676",
+  "Gatto and others 2021, MNRAS 507, 3312",
+  "Badenes and others 2009, ApJ 700, 727, table 1",
+  "Chen and others 2005, ApJ 619, 779, table 1",
+  "Relaño & Kennicutt 2009, ApJ 699, 1125, table 1: the circle that holds all its red light",
+  "Hodge and others 1990, ApJS 73, 661: the line along which its 12 parts lie",
+  "Guest and others 2022, AJ 164, 231 (arXiv 2210.02525), after Seitenzahl and others 2019",
+  "The article that the story is from"
+ ],
  "galaxies": {
   "Large Magellanic Cloud": [
    {
@@ -13,7 +25,15 @@
     "b": -31.67195,
     "page": "Tarantula Nebula",
     "read": "2026-12-27",
-    "quote": "The nebula is named for the arrangement of its bright, glowing gas filaments and dusty tendrils which stretch outward and look like the legs of a tarantula. [...] Its luminosity is so great that if it were as close to Earth as the Orion Nebula, the Tarantula Nebula would cast visible shadows."
+    "quote": "The nebula is named for the arrangement of its bright, glowing gas filaments and dusty tendrils which stretch outward and look like the legs of a tarantula. [...] Its luminosity is so great that if it were as close to Earth as the Orion Nebula, the Tarantula Nebula would cast visible shadows.",
+    "look": {
+     "long": 20,
+     "short": 20,
+     "from": {
+      "long": 5,
+      "short": 5
+     }
+    }
    },
    {
     "name": "R136",
@@ -24,7 +44,17 @@
     "b": -31.67193,
     "page": "R136",
     "read": "2026-12-27",
-    "quote": "R136 has around 200 times the stellar density of a typical OB association such as Cygnus OB2. [...] R136 produces most of the energy that makes the Tarantula Nebula visible."
+    "quote": "R136 has around 200 times the stellar density of a typical OB association such as Cygnus OB2. [...] R136 produces most of the energy that makes the Tarantula Nebula visible.",
+    "look": {
+     "half": 16.7,
+     "age": 3000000,
+     "suns": 60000,
+     "from": {
+      "half": 1,
+      "age": 1,
+      "suns": 1
+     }
+    }
    },
    {
     "name": "SN 1987A",
@@ -46,7 +76,17 @@
     "b": -34.5907,
     "page": "SNR 0509−67.5",
     "read": "2026-12-27",
-    "quote": "for the first time, astronomers have obtained visual evidence that a white dwarf exploded twice [...] The helium subsequently becomes unstable and ignites, generating a shockwave that travels around the white dwarf and inwards. [...] This triggers a second detonation in the core of the star, ultimately creating the supernova."
+    "quote": "for the first time, astronomers have obtained visual evidence that a white dwarf exploded twice [...] The helium subsequently becomes unstable and ignites, generating a shockwave that travels around the white dwarf and inwards. [...] This triggers a second detonation in the core of the star, ultimately creating the supernova.",
+    "look": {
+     "long": 0.48,
+     "short": 0.48,
+     "age": 310,
+     "from": {
+      "long": 4,
+      "short": 4,
+      "age": 8
+     }
+    }
    },
    {
     "name": "SNR 0519-69.0",
@@ -57,7 +97,17 @@
     "b": -33.36933,
     "page": "SNR 0519−69.0",
     "read": "2026-12-27",
-    "quote": "The supernova occurred around 163,000 light-years away in the constellation Dorado approximately 670 years ago. [...] The progenitor of this supernova was likely a star system composed of two white dwarfs"
+    "quote": "The supernova occurred around 163,000 light-years away in the constellation Dorado approximately 670 years ago. [...] The progenitor of this supernova was likely a star system composed of two white dwarfs",
+    "look": {
+     "long": 0.52,
+     "short": 0.52,
+     "age": 670,
+     "from": {
+      "long": 4,
+      "short": 4,
+      "age": 9
+     }
+    }
    },
    {
     "name": "N44",
@@ -68,7 +118,17 @@
     "b": -33.33883,
     "page": "N44 (emission nebula)",
     "read": "2026-12-27",
-    "quote": "it is approximately 1,000 light-years wide [...] The superbubble structure of N44 itself is shaped by the radiation pressure of a 40-star group located near its center; the stars are blue-white, very luminous, and incredibly powerful."
+    "quote": "it is approximately 1,000 light-years wide [...] The superbubble structure of N44 itself is shaped by the radiation pressure of a 40-star group located near its center; the stars are blue-white, very luminous, and incredibly powerful.",
+    "look": {
+     "long": 23,
+     "short": 16,
+     "angle": 150,
+     "from": {
+      "long": 0,
+      "short": 0,
+      "angle": 0
+     }
+    }
    },
    {
     "name": "N11",
@@ -79,7 +139,17 @@
     "b": -36.05079,
     "page": "N11 (emission nebula)",
     "read": "2026-12-27",
-    "quote": "The N11 complex is the second largest H II region of that galaxy [...] It has an elliptical shape and consists of a large bubble, generally clear interstellar area, surrounded by nine large nebulae. [...] When close-up, the nebula has pink clouds of glowing gas which resembles candy floss."
+    "quote": "The N11 complex is the second largest H II region of that galaxy [...] It has an elliptical shape and consists of a large bubble, generally clear interstellar area, surrounded by nine large nebulae. [...] When close-up, the nebula has pink clouds of glowing gas which resembles candy floss.",
+    "look": {
+     "long": 26,
+     "short": 23,
+     "angle": 150,
+     "from": {
+      "long": 0,
+      "short": 0,
+      "angle": 0
+     }
+    }
    },
    {
     "name": "Bean Nebula",
@@ -90,7 +160,17 @@
     "b": -36.06269,
     "page": "NGC 1763",
     "read": "2026-12-27",
-    "quote": "NGC 1763 (also known as N11 B, LH 10 or ESO 85-EN20) is an emission nebula with an embedded star cluster [...] It is very bright, very large and very irregular."
+    "quote": "NGC 1763 (also known as N11 B, LH 10 or ESO 85-EN20) is an emission nebula with an embedded star cluster [...] It is very bright, very large and very irregular.",
+    "look": {
+     "long": 5.2,
+     "short": 3.6,
+     "angle": 70,
+     "from": {
+      "long": 0,
+      "short": 0,
+      "angle": 0
+     }
+    }
    },
    {
     "name": "NGC 1761",
@@ -112,7 +192,17 @@
     "b": -34.38062,
     "page": "NGC 1850",
     "read": "2026-12-27",
-    "quote": "In November 2021 [...] the discovery of a stellar-mass black hole in NGC 1850, NGC 1850 BH1, by viewing its influence on the motion of a star in close proximity [...] The only similar object in the Milky Way is Westerlund 1."
+    "quote": "In November 2021 [...] the discovery of a stellar-mass black hole in NGC 1850, NGC 1850 BH1, by viewing its influence on the motion of a star in close proximity [...] The only similar object in the Milky Way is Westerlund 1.",
+    "look": {
+     "half": 36.7,
+     "age": 32000000,
+     "suns": 72000,
+     "from": {
+      "half": 1,
+      "age": 1,
+      "suns": 1
+     }
+    }
    },
    {
     "name": "NGC 1866",
@@ -123,7 +213,17 @@
     "b": -34.59372,
     "page": "NGC 1866",
     "read": "2026-12-27",
-    "quote": "may be one of the most massive, having an estimated 135,000 times the mass of the Sun [...] The rich abundance of cepheids in this cluster"
+    "quote": "may be one of the most massive, having an estimated 135,000 times the mass of the Sun [...] The rich abundance of cepheids in this cluster",
+    "look": {
+     "half": 34,
+     "age": 130000000,
+     "suns": 135000,
+     "from": {
+      "half": 1,
+      "age": 1,
+      "suns": 9
+     }
+    }
    },
    {
     "name": "NGC 1978",
@@ -134,7 +234,15 @@
     "b": -32.95159,
     "page": "NGC 1978",
     "read": "2026-12-27",
-    "quote": "NGC 1978 is about 2 billion years old. [...] NGC 1978 is also highly elliptical (ε ~ 0.30 ± 0.02), suggesting tidal action between it and the Large Magellanic Cloud."
+    "quote": "NGC 1978 is about 2 billion years old. [...] NGC 1978 is also highly elliptical (ε ~ 0.30 ± 0.02), suggesting tidal action between it and the Large Magellanic Cloud.",
+    "look": {
+     "age": 2000000000,
+     "suns": 210000,
+     "from": {
+      "age": 9,
+      "suns": 2
+     }
+    }
    },
    {
     "name": "NGC 1846",
@@ -145,7 +253,15 @@
     "b": -34.7872,
     "page": "NGC 1846",
     "read": "2026-12-27",
-    "quote": "In an image taken by the Hubble Space Telescope in 2006, astronomers spotted a green planetary nebula towards the bottom of the image. [...] the conclusion that it is a member of the cluster"
+    "quote": "In an image taken by the Hubble Space Telescope in 2006, astronomers spotted a green planetary nebula towards the bottom of the image. [...] the conclusion that it is a member of the cluster",
+    "look": {
+     "age": 1500000000,
+     "suns": 130000,
+     "from": {
+      "age": 2,
+      "suns": 2
+     }
+    }
    },
    {
     "name": "NGC 1783",
@@ -156,7 +272,15 @@
     "b": -35.9419,
     "page": "NGC 1783",
     "read": "2026-12-27",
-    "quote": "one of the brightest globular clusters in the LMC as viewed from Earth [...] NGC 1783 is about 1.7 billion years old."
+    "quote": "one of the brightest globular clusters in the LMC as viewed from Earth [...] NGC 1783 is about 1.7 billion years old.",
+    "look": {
+     "age": 1700000000,
+     "suns": 180000,
+     "from": {
+      "age": 9,
+      "suns": 2
+     }
+    }
    },
    {
     "name": "NGC 1806",
@@ -167,7 +291,15 @@
     "b": -35.15554,
     "page": "NGC 1806",
     "read": "2026-12-27",
-    "quote": "It was discovered in 1836 by the British astronomer John Herschel. [...] NGC 1806 is about 1.6 billion years old."
+    "quote": "It was discovered in 1836 by the British astronomer John Herschel. [...] NGC 1806 is about 1.6 billion years old.",
+    "look": {
+     "age": 1600000000,
+     "suns": 100000,
+     "from": {
+      "age": 9,
+      "suns": 2
+     }
+    }
    },
    {
     "name": "NGC 1466",
@@ -178,7 +310,17 @@
     "b": -39.53883,
     "page": "NGC 1466",
     "read": "2026-12-27",
-    "quote": "It is located in the outskirts of the Large Magellanic Cloud [...] It is an old cluster, having an estimated age of 13.1 billion years."
+    "quote": "It is located in the outskirts of the Large Magellanic Cloud [...] It is an old cluster, having an estimated age of 13.1 billion years.",
+    "look": {
+     "half": 14.6,
+     "age": 13100000000,
+     "suns": 170000,
+     "from": {
+      "half": 1,
+      "age": 9,
+      "suns": 1
+     }
+    }
    },
    {
     "name": "NGC 2210",
@@ -189,7 +331,17 @@
     "b": -28.75114,
     "page": "NGC 2210",
     "read": "2026-12-27",
-    "quote": "NGC 2210 is roughly 11.6 billion years old [...] It was first imaged by the Hubble Space Telescope in 2023."
+    "quote": "NGC 2210 is roughly 11.6 billion years old [...] It was first imaged by the Hubble Space Telescope in 2023.",
+    "look": {
+     "half": 10.9,
+     "age": 11600000000,
+     "suns": 250000,
+     "from": {
+      "half": 1,
+      "age": 9,
+      "suns": 1
+     }
+    }
    },
    {
     "name": "NGC 2005",
@@ -200,7 +352,17 @@
     "b": -32.32604,
     "page": "NGC 2005",
     "read": "2026-12-27",
-    "quote": "Compared to other globular clusters of the Large Magellanic Cloud, NGC 2005 has a notably different chemical composition, suggesting it belonged to another galaxy which merged with the LMC at some point in the past. [...] However, this hypothesis has been disputed."
+    "quote": "Compared to other globular clusters of the Large Magellanic Cloud, NGC 2005 has a notably different chemical composition, suggesting it belonged to another galaxy which merged with the LMC at some point in the past. [...] However, this hypothesis has been disputed.",
+    "look": {
+     "half": 6.8,
+     "age": 13000000000,
+     "suns": 190000,
+     "from": {
+      "half": 1,
+      "age": 1,
+      "suns": 1
+     }
+    }
    },
    {
     "name": "NGC 1818",
@@ -211,7 +373,17 @@
     "b": -35.33626,
     "page": "NGC 1818",
     "read": "2026-12-27",
-    "quote": "with a combined mass of around 13,500 times the mass of the Sun [...] Age estimates for the cluster range from 25 to 40 million years."
+    "quote": "with a combined mass of around 13,500 times the mass of the Sun [...] Age estimates for the cluster range from 25 to 40 million years.",
+    "look": {
+     "half": 17.6,
+     "age": 25000000,
+     "suns": 13500,
+     "from": {
+      "half": 1,
+      "age": 1,
+      "suns": 9
+     }
+    }
    },
    {
     "name": "Ghost Head Nebula",
@@ -222,7 +394,13 @@
     "b": -31.51761,
     "page": "NGC 2080",
     "read": "2026-12-27",
-    "quote": "The Ghost Head Nebula has a diameter of 50 light-years and is named for the two distinct white patches it possesses, called the \"eyes of the ghost\". [...] has several young stars"
+    "quote": "The Ghost Head Nebula has a diameter of 50 light-years and is named for the two distinct white patches it possesses, called the \"eyes of the ghost\". [...] has several young stars",
+    "look": {
+     "long": 1.07,
+     "from": {
+      "long": 9
+     }
+    }
    },
    {
     "name": "Dragon's Head Nebula",
@@ -233,7 +411,17 @@
     "b": -32.13425,
     "page": "NGC 2035",
     "read": "2026-12-27",
-    "quote": "the Dragon's Head Nebula [...] It consists of large bright gas clouds which are separated by dark dust clouds."
+    "quote": "the Dragon's Head Nebula [...] It consists of large bright gas clouds which are separated by dark dust clouds.",
+    "look": {
+     "long": 1.8,
+     "short": 1.3,
+     "angle": 20,
+     "from": {
+      "long": 0,
+      "short": 0,
+      "angle": 0
+     }
+    }
    },
    {
     "name": "Seagull of the Large Cloud",
@@ -244,7 +432,17 @@
     "b": -32.15271,
     "page": "NGC 2032",
     "read": "2026-12-27",
-    "quote": "NGC 2032 (also known as ESO 56-EN160 and the Seagull Nebula) is an emission nebula in the constellation Dorado and near the supershell LMC-4"
+    "quote": "NGC 2032 (also known as ESO 56-EN160 and the Seagull Nebula) is an emission nebula in the constellation Dorado and near the supershell LMC-4",
+    "look": {
+     "long": 2.8,
+     "short": 1.4,
+     "angle": 30,
+     "from": {
+      "long": 0,
+      "short": 0,
+      "angle": 0
+     }
+    }
    },
    {
     "name": "NGC 2014",
@@ -255,7 +453,17 @@
     "b": -32.423,
     "page": "NGC 2014",
     "read": "2026-12-27",
-    "quote": "NGC 2014 is a red emission nebula surrounding an open cluster of stars [...] Together with NGC 2020 it makes up what is called the Cosmic Reef."
+    "quote": "NGC 2014 is a red emission nebula surrounding an open cluster of stars [...] Together with NGC 2020 it makes up what is called the Cosmic Reef.",
+    "look": {
+     "long": 5.1,
+     "short": 3.5,
+     "angle": 60,
+     "from": {
+      "long": 0,
+      "short": 0,
+      "angle": 0
+     }
+    }
    },
    {
     "name": "NGC 2020",
@@ -266,7 +474,17 @@
     "b": -32.33708,
     "page": "NGC 2020",
     "read": "2026-12-27",
-    "quote": "NGC 2020 is an HII Region surrounding the Wolf-Rayet star BAT99-59. [...] Together with NGC 2014 it makes up the Cosmic Reef."
+    "quote": "NGC 2020 is an HII Region surrounding the Wolf-Rayet star BAT99-59. [...] Together with NGC 2014 it makes up the Cosmic Reef.",
+    "look": {
+     "long": 3.2,
+     "short": 2.9,
+     "angle": 50,
+     "from": {
+      "long": 0,
+      "short": 0,
+      "angle": 0
+     }
+    }
    },
    {
     "name": "Hodge 301",
@@ -277,7 +495,13 @@
     "b": -31.69772,
     "page": "Hodge 301",
     "read": "2026-12-27",
-    "quote": "some ten times older than R136 [...] Since Hodge 301 formed, it is estimated that at least 40 stars within it have exploded as supernovae"
+    "quote": "some ten times older than R136 [...] Since Hodge 301 formed, it is estimated that at least 40 stars within it have exploded as supernovae",
+    "look": {
+     "age": 22000000,
+     "from": {
+      "age": 9
+     }
+    }
    },
    {
     "name": "NGC 2060",
@@ -288,18 +512,38 @@
     "b": -31.74548,
     "page": "NGC 2060",
     "read": "2026-12-27",
-    "quote": "In 1998 a pulsar (named PSR J0537-6910) was discovered with the very fast rotation period of 16 milliseconds"
+    "quote": "In 1998 a pulsar (named PSR J0537-6910) was discovered with the very fast rotation period of 16 milliseconds",
+    "look": {
+     "long": 2.2,
+     "short": 2,
+     "angle": 160,
+     "from": {
+      "long": 0,
+      "short": 0,
+      "angle": 0
+     }
+    }
    },
    {
     "name": "N49",
     "kind": "remnant",
     "what": "The star behind the great flash of 1979",
     "story": "On 5 March 1979 its gamma rays hit one spacecraft after another. It was the strongest such flash seen until then, over 100 times as strong as any before.",
-    "l": 276.08632,
-    "b": -33.24638,
+    "l": 276.09375,
+    "b": -33.24674,
     "page": "SGR 0526−66",
     "read": "2026-12-27",
-    "quote": "it was over 100 times more intense than any known previous extra-solar burst [...] On March 5, 1979 [...] located in the supernova remnant LMC N49"
+    "quote": "it was over 100 times more intense than any known previous extra-solar burst [...] On March 5, 1979 [...] located in the supernova remnant LMC N49",
+    "look": {
+     "long": 1.4,
+     "short": 1.4,
+     "age": 6300,
+     "from": {
+      "long": 4,
+      "short": 4,
+      "age": 4
+     }
+    }
    },
    {
     "name": "PSR J0540-6919",
@@ -321,7 +565,17 @@
     "b": -32.10606,
     "page": "LH 95",
     "read": "2026-12-27",
-    "quote": "Imaging using the Hubble Space Telescope, however, allowed the identification of more than 2,500 pre–main sequence stars"
+    "quote": "Imaging using the Hubble Space Telescope, however, allowed the identification of more than 2,500 pre–main sequence stars",
+    "look": {
+     "long": 2.2,
+     "short": 1.8,
+     "angle": 90,
+     "from": {
+      "long": 0,
+      "short": 0,
+      "angle": 0
+     }
+    }
    },
    {
     "name": "NGC 2002",
@@ -332,7 +586,15 @@
     "b": -32.71356,
     "page": "NGC 2002",
     "read": "2026-12-27",
-    "quote": "NGC 2002 contains five red supergiants, prominent in deep images of the cluster. [...] Together with the main sequence turnoff, these tightly constrain the age of the cluster to 18 million years."
+    "quote": "NGC 2002 contains five red supergiants, prominent in deep images of the cluster. [...] Together with the main sequence turnoff, these tightly constrain the age of the cluster to 18 million years.",
+    "look": {
+     "age": 18000000,
+     "suns": 11000,
+     "from": {
+      "age": 9,
+      "suns": 2
+     }
+    }
    },
    {
     "name": "NGC 1755",
@@ -343,7 +605,15 @@
     "b": -35.72063,
     "page": "NGC 1755",
     "read": "2026-12-27",
-    "quote": "It is about 120 light years across and due to its size could be a globular cluster."
+    "quote": "It is about 120 light years across and due to its size could be a globular cluster.",
+    "look": {
+     "age": 25000000,
+     "suns": 32000,
+     "from": {
+      "age": 2,
+      "suns": 2
+     }
+    }
    },
    {
     "name": "NGC 1872",
@@ -354,7 +624,15 @@
     "b": -33.86861,
     "page": "NGC 1872",
     "read": "2026-12-27",
-    "quote": "NGC 1872 has characteristics of both globular clusters and open clusters - it is visually as rich as a typical globular but is much younger, and, like many open clusters, has bluer stars."
+    "quote": "NGC 1872 has characteristics of both globular clusters and open clusters - it is visually as rich as a typical globular but is much younger, and, like many open clusters, has bluer stars.",
+    "look": {
+     "age": 500000000,
+     "suns": 85000,
+     "from": {
+      "age": 2,
+      "suns": 2
+     }
+    }
    }
   ],
   "Small Magellanic Cloud": [
@@ -367,7 +645,15 @@
     "b": -44.93888,
     "page": "NGC 346",
     "read": "2026-12-27",
-    "quote": "This cluster is located near the center of the brightest H II region in the SMC, designated N66. [...] The youngest cluster members near the center have ages of less than two million years, and observations suggests the cluster is still engaged in high mass star formation."
+    "quote": "This cluster is located near the center of the brightest H II region in the SMC, designated N66. [...] The youngest cluster members near the center have ages of less than two million years, and observations suggests the cluster is still engaged in high mass star formation.",
+    "look": {
+     "long": 8.5,
+     "short": 8.5,
+     "from": {
+      "long": 0,
+      "short": 0
+     }
+    }
    },
    {
     "name": "NGC 602",
@@ -378,7 +664,17 @@
     "b": -43.29519,
     "page": "NGC 602",
     "read": "2026-12-27",
-    "quote": "Radiation and shock waves from the stars of NGC 602 have pushed away much of the lighter surrounding gas and dust that is N90 [...] A population of candidate brown dwarfs was found in NGC 602 in 2024. [...] This was the first detection of brown dwarfs outside the Milky Way."
+    "quote": "Radiation and shock waves from the stars of NGC 602 have pushed away much of the lighter surrounding gas and dust that is N90 [...] A population of candidate brown dwarfs was found in NGC 602 in 2024. [...] This was the first detection of brown dwarfs outside the Milky Way.",
+    "look": {
+     "long": 3.2,
+     "short": 2.9,
+     "angle": 90,
+     "from": {
+      "long": 0,
+      "short": 0,
+      "angle": 0
+     }
+    }
    },
    {
     "name": "NGC 121",
@@ -389,7 +685,15 @@
     "b": -45.46042,
     "page": "NGC 121",
     "read": "2026-12-27",
-    "quote": "Age estimates for this cluster range from 10.5 to 11.8 billion years old, which is 2-3 billion years younger than the oldest such comparable clusters in the Milky Way."
+    "quote": "Age estimates for this cluster range from 10.5 to 11.8 billion years old, which is 2-3 billion years younger than the oldest such comparable clusters in the Milky Way.",
+    "look": {
+     "half": 18,
+     "suns": 370000,
+     "from": {
+      "half": 1,
+      "suns": 1
+     }
+    }
    },
    {
     "name": "NGC 330",
@@ -400,7 +704,17 @@
     "b": -44.66047,
     "page": "NGC 330",
     "read": "2026-12-27",
-    "quote": "It was discovered on 1 August 1826 by James Dunlop. [...] NGC 330 is quite young, at about 40 million years old"
+    "quote": "It was discovered on 1 August 1826 by James Dunlop. [...] NGC 330 is quite young, at about 40 million years old",
+    "look": {
+     "half": 19.9,
+     "age": 40000000,
+     "suns": 36000,
+     "from": {
+      "half": 1,
+      "age": 9,
+      "suns": 1
+     }
+    }
    },
    {
     "name": "NGC 265",
@@ -411,7 +725,17 @@
     "b": -43.64762,
     "page": "NGC 265",
     "read": "2026-12-27",
-    "quote": "It has a combined 4,200 times the mass of the Sun and is around 250 million years old."
+    "quote": "It has a combined 4,200 times the mass of the Sun and is around 250 million years old.",
+    "look": {
+     "half": 15.3,
+     "age": 250000000,
+     "suns": 4200,
+     "from": {
+      "half": 3,
+      "age": 9,
+      "suns": 9
+     }
+    }
    },
    {
     "name": "NGC 290",
@@ -422,7 +746,15 @@
     "b": -43.96672,
     "page": "NGC 290",
     "read": "2026-12-27",
-    "quote": "The cluster is an estimated 30–63 million years old and is around 65 light years across."
+    "quote": "The cluster is an estimated 30–63 million years old and is around 65 light years across.",
+    "look": {
+     "half": 7.5,
+     "suns": 5800,
+     "from": {
+      "half": 3,
+      "suns": 3
+     }
+    }
    },
    {
     "name": "NGC 299",
@@ -433,7 +765,17 @@
     "b": -44.93034,
     "page": "NGC 299",
     "read": "2026-12-27",
-    "quote": "The cluster is old enough that the stellar winds from the most massive members has dispersed all of the original dust and gas. [...] Hence, star formation has come to a halt."
+    "quote": "The cluster is old enough that the stellar winds from the most massive members has dispersed all of the original dust and gas. [...] Hence, star formation has come to a halt.",
+    "look": {
+     "half": 5.9,
+     "age": 25000000,
+     "suns": 600,
+     "from": {
+      "half": 3,
+      "age": 9,
+      "suns": 9
+     }
+    }
    },
    {
     "name": "NGC 419",
@@ -444,7 +786,17 @@
     "b": -44.18819,
     "page": "NGC 419",
     "read": "2026-12-27",
-    "quote": "NGC 419 is about 1.45 billion years old. [...] It was described by Dreyer as \"pretty large, pretty bright, round, gradually brighter middle\"."
+    "quote": "NGC 419 is about 1.45 billion years old. [...] It was described by Dreyer as \"pretty large, pretty bright, round, gradually brighter middle\".",
+    "look": {
+     "half": 25.8,
+     "age": 1450000000,
+     "suns": 140000,
+     "from": {
+      "half": 3,
+      "age": 9,
+      "suns": 3
+     }
+    }
    },
    {
     "name": "NGC 361",
@@ -455,7 +807,17 @@
     "b": -45.49835,
     "page": "NGC 361",
     "read": "2026-12-27",
-    "quote": "NGC 361 is about 8.1 billion years old."
+    "quote": "NGC 361 is about 8.1 billion years old.",
+    "look": {
+     "half": 37.2,
+     "age": 8100000000,
+     "suns": 200000,
+     "from": {
+      "half": 1,
+      "age": 9,
+      "suns": 1
+     }
+    }
    },
    {
     "name": "NGC 339",
@@ -466,7 +828,17 @@
     "b": -42.64794,
     "page": "NGC 339",
     "read": "2026-12-27",
-    "quote": "It is rather prominent, being the brightest cluster in the southern reaches of the cloud. [...] NGC 339 is about 6.3 billion years old."
+    "quote": "It is rather prominent, being the brightest cluster in the southern reaches of the cloud. [...] NGC 339 is about 6.3 billion years old.",
+    "look": {
+     "half": 36.8,
+     "age": 6300000000,
+     "suns": 79000,
+     "from": {
+      "half": 1,
+      "age": 1,
+      "suns": 1
+     }
+    }
    },
    {
     "name": "NGC 456",
@@ -477,7 +849,17 @@
     "b": -43.74165,
     "page": "NGC 456",
     "read": "2026-12-27",
-    "quote": "N83/N84 is an isolated star-forming region in the southeast part of the Small Magellanic Cloud."
+    "quote": "N83/N84 is an isolated star-forming region in the southeast part of the Small Magellanic Cloud.",
+    "look": {
+     "long": 3.8,
+     "short": 2.9,
+     "angle": 110,
+     "from": {
+      "long": 0,
+      "short": 0,
+      "angle": 0
+     }
+    }
    },
    {
     "name": "NGC 248",
@@ -488,7 +870,15 @@
     "b": -43.74144,
     "page": "NGC 248",
     "read": "2026-12-27",
-    "quote": "NGC 248 is about 60 light-years long and 20 light-years wide."
+    "quote": "NGC 248 is about 60 light-years long and 20 light-years wide.",
+    "look": {
+     "long": 0.99,
+     "short": 0.33,
+     "from": {
+      "long": 9,
+      "short": 9
+     }
+    }
    }
   ],
   "Messier 31": [
@@ -558,7 +948,17 @@
     "b": -31.1788,
     "page": "NGC 604",
     "read": "2026-12-27",
-    "quote": "its longest diameter is roughly 1,520 light years (~460 parsecs), over 40 times the size of the visible portion of the Orion Nebula [...] It is over 6,300 times more luminous than the Orion Nebula, and if it were at the same distance it would outshine Venus."
+    "quote": "its longest diameter is roughly 1,520 light years (~460 parsecs), over 40 times the size of the visible portion of the Orion Nebula [...] It is over 6,300 times more luminous than the Orion Nebula, and if it were at the same distance it would outshine Venus.",
+    "look": {
+     "long": 1.67,
+     "short": 1.67,
+     "age": 3500000,
+     "from": {
+      "long": 6,
+      "short": 6,
+      "age": 9
+     }
+    }
    },
    {
     "name": "NGC 595",
@@ -569,7 +969,15 @@
     "b": -31.31182,
     "page": "NGC 595",
     "read": "2026-12-27",
-    "quote": "NGC 595 is a massive H II region [...] It was discovered by Heinrich Ludwig d'Arrest on October 1, 1864 and is one of the biggest H II regions in the Local Group."
+    "quote": "NGC 595 is a massive H II region [...] It was discovered by Heinrich Ludwig d'Arrest on October 1, 1864 and is one of the biggest H II regions in the Local Group.",
+    "look": {
+     "long": 1.47,
+     "short": 1.47,
+     "from": {
+      "long": 6,
+      "short": 6
+     }
+    }
    },
    {
     "name": "NGC 588",
@@ -580,7 +988,17 @@
     "b": -31.38718,
     "page": "NGC 588",
     "read": "2026-12-27",
-    "quote": "The more massive stars in the nebula have a mass of around 40 solar masses. [...] NGC 588 is 4.2 million years old [...] located in the outskirts of the galaxy Messier 33's spiral arms"
+    "quote": "The more massive stars in the nebula have a mass of around 40 solar masses. [...] NGC 588 is 4.2 million years old [...] located in the outskirts of the galaxy Messier 33's spiral arms",
+    "look": {
+     "long": 1.17,
+     "short": 1.17,
+     "age": 4200000,
+     "from": {
+      "long": 6,
+      "short": 6,
+      "age": 9
+     }
+    }
    },
    {
     "name": "NGC 592",
@@ -591,7 +1009,17 @@
     "b": -31.37237,
     "page": "NGC 592",
     "read": "2026-12-27",
-    "quote": "NGC 592 is around ten times less luminous than NGC 604 [...] Several massive stars have been discovered within NGC 592, including at least four Wolf-Rayet type stars."
+    "quote": "NGC 592 is around ten times less luminous than NGC 604 [...] Several massive stars have been discovered within NGC 592, including at least four Wolf-Rayet type stars.",
+    "look": {
+     "long": 1.17,
+     "short": 1.17,
+     "age": 4900000,
+     "from": {
+      "long": 6,
+      "short": 6,
+      "age": 9
+     }
+    }
    },
    {
     "name": "IC 133",
@@ -615,7 +1043,17 @@
     "b": 59.75883,
     "page": "NGC 5461",
     "read": "2026-12-27",
-    "quote": "Eight other regions of Messier 101 are listed in the New General Catalogue, namely NGC 5447, NGC 5449, NGC 5450, NGC 5451, NGC 5453, NGC 5458, NGC 5461 and NGC 5462."
+    "quote": "Eight other regions of Messier 101 are listed in the New General Catalogue, namely NGC 5447, NGC 5449, NGC 5450, NGC 5451, NGC 5453, NGC 5458, NGC 5461 and NGC 5462.",
+    "look": {
+     "long": 0.67,
+     "short": 0.42,
+     "angle": 52,
+     "from": {
+      "long": 5,
+      "short": 5,
+      "angle": 7
+     }
+    }
    },
    {
     "name": "NGC 5455",
@@ -637,7 +1075,15 @@
     "b": 59.62932,
     "page": "NGC 5471",
     "read": "2026-12-27",
-    "quote": "located on the outskirts of M101 and it was later discovered by d'Arrest in 1863 [...] it is a galaxy"
+    "quote": "located on the outskirts of M101 and it was later discovered by d'Arrest in 1863 [...] it is a galaxy",
+    "look": {
+     "long": 0.28,
+     "short": 0.28,
+     "from": {
+      "long": 5,
+      "short": 5
+     }
+    }
    },
    {
     "name": "SN 2011fe",

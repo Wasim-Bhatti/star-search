@@ -99,4 +99,25 @@ describe("the shipped lists", () => {
     expect(list.filter((p: RealPlace) => p.name === "SN 1885A")).toHaveLength(1);
     expect(list.at(0)!.source).not.toBeNull();
   });
+
+  it("say who measured each number of a cloud or a cluster, and no number that the story contradicts", () => {
+    const measured = [...told.values()].flat().filter((p) => p.look !== null);
+    expect(measured.length).toBeGreaterThan(40);
+    for (const { name, look, story } of measured) {
+      const { from, ...fields } = look!;
+      const known = Object.entries(fields).filter(([, v]) => v !== null).map(([k]) => k);
+      expect([...from.keys()].sort(), name).toEqual(known.sort());
+      if (look!.short !== null) expect(look!.long, name).toBeGreaterThanOrEqual(look!.short);
+      const suns = /as much as ([\d,]+) Suns/.exec(story), age = /about ([\d.]+) (million|billion) years old/.exec(story);
+      if (suns) expect(look!.suns, name).toBe(Number(suns[1].replaceAll(",", "")));
+      if (age) expect(look!.age, name).toBeCloseTo(Number(age[1]) * (age[2] === "million" ? 1e6 : 1e9), 0);
+    }
+    const tarantula = told.get("Large Magellanic Cloud")!.find((p) => p.name === "Tarantula Nebula")!.look!;
+    expect([tarantula.long, tarantula.from.get("long")]).toEqual([20, expect.stringContaining("Chen")]);
+  });
+
+  it.each([["a number too large", { age: 1e12, from: { age: 0 } }], ["nobody's number", { age: 5, from: {} }], ["a source that is not there", { age: 5, from: { age: 3 } }]])("refuses %s", (_, look) => {
+    const p = { name: "X", kind: "cloud", what: "x", story: "x", l: 1, b: 1, page: "x", quote: "x", read: "x", look };
+    expect(() => parsePlaces({ format: "star-search-galaxy-places", version: 1, sources: ["one"], galaxies: { G: [p] } })).toThrow();
+  });
 });

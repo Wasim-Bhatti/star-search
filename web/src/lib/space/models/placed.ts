@@ -22,7 +22,17 @@ import type { GalaxyModel } from "./show";
 
 export const [PLACES, BLASTS] = ["galaxy-places.json", "supernovae.json"] as const;
 const KINDS = ["cloud", "cluster", "blast", "remnant", "hole", "pulsar", "star"] as const;
+/** What has been measured of a cloud or a cluster; null where nobody has, or where we have not found it. */
+export type Look = {
+  /** Widths on the sky in arcminutes. In a cluster they are those of the glowing gas round it. */ readonly long: number | null; readonly short: number | null;
+  /** Which way the long side points, in degrees from north towards east, as astronomers count it. */ readonly angle: number | null;
+  /** Years since it was born, or since the star blew up. */ readonly age: number | null;
+  /** The circle on the sky that holds half its light, from the middle, in light years. */ readonly half: number | null;
+  /** How many Suns its stars weigh. */ readonly suns: number | null;
+  /** For each measured field, who measured it. */ readonly from: ReadonlyMap<string, string>;
+};
 export type RealPlace = {
+  readonly look: Look | null;
   readonly name: string; readonly kind: (typeof KINDS)[number]; readonly what: string; readonly story: string;
   /** Where it is in our sky, in degrees along and off the Milky Way. */ readonly l: number; readonly b: number;
   /** The article it was read in, the sentence it rests on, and the day; null for a star that blew up and is only on the list. */
@@ -49,11 +59,20 @@ const reader = (file: string) => {
 
 export function parsePlaces(json: unknown): ByGalaxy {
   const { bad, text, real, galaxies } = reader(PLACES);
+  const sources = (isRecord(json) && Array.isArray(json.sources) && json.sources.length <= 40 ? json.sources : bad("sources")).map((s) => text(s, 160));
+  const FIELDS = { long: [0.01, 60], short: [0.01, 60], angle: [0, 180], age: [1, 1.4e10], half: [0.1, 500], suns: [10, 1e8] } as const;
+  const lookOf = (x: unknown): Look => {
+    if (!isRecord(x) || !isRecord(x.from)) return bad("look");
+    const from = x.from;
+    const field = (k: keyof typeof FIELDS): number | null => (x[k] === undefined ? null : real(x[k], FIELDS[k][0], FIELDS[k][1]));
+    const who = Object.keys(FIELDS).filter((k) => x[k] !== undefined).map((k): [string, string] => [k, sources[real(from[k], 0, sources.length - 1)] ?? bad(`who measured ${k}`)]);
+    return { long: field("long"), short: field("short"), angle: field("angle"), age: field("age"), half: field("half"), suns: field("suns"), from: new Map(who) };
+  };
   return new Map(galaxies(json, "star-search-galaxy-places").map(([galaxy, list]) => [galaxy, list.map((p): RealPlace => {
     if (!isRecord(p)) return bad(galaxy);
     return {
       name: text(p.name, 60), kind: KINDS.find((k) => k === p.kind) ?? bad(`${galaxy}: kind`), what: text(p.what, 60), story: text(p.story, 200),
-      l: real(p.l, 0, 360), b: real(p.b, -90, 90), source: { page: text(p.page, 80), quote: text(p.quote, 420), read: text(p.read, 10) },
+      l: real(p.l, 0, 360), b: real(p.b, -90, 90), look: p.look === undefined ? null : lookOf(p.look), source: { page: text(p.page, 80), quote: text(p.quote, 420), read: text(p.read, 10) },
     };
   })]));
 }
@@ -65,7 +84,7 @@ export function parseBlasts(json: unknown): ByGalaxy {
   return new Map(galaxies(json, "star-search-supernovae").map(([galaxy, list]) => [galaxy, list.map((s): RealPlace => {
     if (!Array.isArray(s)) return bad(galaxy);
     const year = real(s[0], 1000, 3000);
-    return { name: text(s[1], 20), kind: "blast", what: `A star that blew up in ${year}`, story: `The light of the blast reached us in ${year}.${SORTS[real(s[4], 0, 2)]}`, l: real(s[2], 0, 360), b: real(s[3], -90, 90), source: null };
+    return { name: text(s[1], 20), kind: "blast", what: `A star that blew up in ${year}`, story: `The light of the blast reached us in ${year}.${SORTS[real(s[4], 0, 2)]}`, l: real(s[2], 0, 360), b: real(s[3], -90, 90), look: null, source: null };
   })]));
 }
 
