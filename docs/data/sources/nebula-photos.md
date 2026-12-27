@@ -9,7 +9,7 @@ Until then a cloud was drawn from its kind and its width alone, so a dozen shell
 | File | Holds |
 |---|---|
 | `NAME.webp` | One cloud each: 1,024 pixels square, north up and east left, stars taken out, black at the rim, in the screen's own curve. Fetched only when one comes near |
-| `photos.json` | For each: name as in `nebulae.json`, right ascension and declination of the picture's middle, half its width in minutes of arc, how many times its brightest spot outshines the cloud's usual brightness, survey with the picture's own id, and credit. For each survey its name, licence and link |
+| `photos.json` | For each: name as in `nebulae.json`, right ascension and declination of the picture's middle, half its width in minutes of arc, how many times its brightest spot outshines the cloud's usual brightness, survey with the picture's own id, credit, and for published pictures how far north was turned to the left in them: the 3D view first shows each cloud as upright as people know it. For each survey its name, licence and link |
 
 The middle is the picture's and not that of `nebulae.json`, where the places of remnants are rounded to a tenth of a degree: the Crab stood 2.7 minutes of arc off.
 

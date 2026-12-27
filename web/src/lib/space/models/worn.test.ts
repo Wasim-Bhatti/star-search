@@ -10,7 +10,7 @@ import { dot, scaled, unit } from "../camera";
 import { fromSky } from "../worlds";
 import { flatness } from "../gl/worn";
 import type { Cloud } from "./clouds";
-import { blownUp, bodyOf, buildOf, fileOf, parsePhotos, photoRadius, type Photo } from "./worn";
+import { blownUp, bodyOf, buildOf, fileOf, parsePhotos, photoRadius, upOf, type Photo } from "./worn";
 
 const N = 64;
 /** A picture of N by N fields, each lit where `lit` says so; x and y go from -1 to 1. */
@@ -80,5 +80,12 @@ describe("the list of photographs", () => {
     expect(radiusLy).toBeCloseTo(photoRadius(photo, 1300), 9);
     expect(2 * radiusLy).toBeCloseTo(30.3, 0); // 80 minutes of arc at 1,300 light years
     expect(buildOf(cloud).tube).toBe(0);
+  });
+  it("stands as it did where it was published", () => {
+    const photo = { ra: 85.2, dec: -2.5, turn: 90 } as Photo, north = fromSky(0, 90);
+    // North was to the left there, so up was west.
+    expect(dot(upOf(photo, north), fromSky(84.2, -2.5))).toBeGreaterThan(0.01);
+    expect(dot(upOf(photo, north), north)).toBeCloseTo(0, 9);
+    expect(dot(upOf({ ...photo, turn: 0 }, north), north)).toBeGreaterThan(0.99);
   });
 });
