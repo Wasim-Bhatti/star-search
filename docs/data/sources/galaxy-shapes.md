@@ -4,7 +4,8 @@ Fetched 2026-12-26. How wide a galaxy is, how it leans, what kind it is, and wha
 
 1. `python -m starsearch.mapdata.space` writes `shapes.bin` for the galaxies we have by name.
 2. `python -m starsearch.mapdata.galaxyshapes --cache DIR` adds HyperLEDA's sizes where the first step found none.
-3. `python -m starsearch.mapdata.galaxyfaces --cache DIR` adds the Siena Galaxy Atlas and the program Zoobot.
+3. `python -m starsearch.mapdata.galaxyfaces --cache DIR` adds the Siena Galaxy Atlas, the program Zoobot, and tilts that people measured one by one.
+4. `python -m starsearch.mapdata.ownphotos --cache DIR` measures 69 more tilts on its own pictures ([own-photos.md](own-photos.md)).
 
 | Galaxies | How many | With a measured size and tilt | With a kind |
 |---|---|---|---|
@@ -33,10 +34,16 @@ A shape is 5 bytes: axis x, y, z, radius, kind. A face is 11 bytes: flags, then 
 ## Where each thing comes from
 
 - **HyperLEDA** ([VizieR VII/237](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=VII/237), Paturel and others 2003): width, flatness and direction of the long side of 939,544 galaxies.
-- **Siena Galaxy Atlas 2020** ([paper](https://ui.adsabs.harvard.edu/abs/2023ApJS..269....3M/abstract), [Data Lab](https://datalab.noirlab.edu/sga.php)): the same for 383,620 large ones, measured anew on sharper pictures. Where it has a galaxy, its tilt is used. Its widths only fill gaps. They reach farther out, 1.6 times as far in the middle, so they are divided by that. It also lists kinds, which it took from a newer HyperLEDA.
+- **Siena Galaxy Atlas 2020** ([paper](https://ui.adsabs.harvard.edu/abs/2023ApJS..269....3M/abstract), [Data Lab](https://datalab.noirlab.edu/sga.php)): the same for 383,620 large ones, measured anew on sharper pictures. Where it has a galaxy, its tilt is used, unless people measured that galaxy one by one (next two). Its widths only fill gaps. They reach farther out, 1.6 times as far in the middle, so they are divided by that. It also lists kinds, which it took from a newer HyperLEDA.
+- **Spitzer Survey of Stellar Structure in Galaxies** ([VizieR J/ApJS/219/4](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJS/219/4), Salo and others 2015): how the outer edge of 2,352 near galaxies lies, each looked at by a person, in infra-red light that dust hardly dims. 1,909 of ours lie as it says (flag 64).
+- **PHANGS-ALMA** ([VizieR J/ApJ/897/122](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJ/897/122), Lang and others 2020): 67 discs, from how their gas turns. This is the surest way for a disc that we see from above, so it goes first: 60 of ours (flag 128).
 - **Zoobot** (table `sga2020.zoobot`): a program that learned from the volunteers of Galaxy Zoo. It says what share of people would give each answer. The Data Lab's page names no paper for this table; the program's own is [Walmsley and others 2023](https://ui.adsabs.harvard.edu/abs/2023MNRAS.526.4768W/abstract).
 
 **Who said which kind.** A kind in HyperLEDA's old list stays. Flag 2 marks a kind from the atlas's table (19,357 of those with a name). Flag 4 marks one that the program judged (450 of them), and a card should say "a program judged this from a photograph".
+
+**Why the atlas does not decide alone.** Its program lays one ellipse round each galaxy. A strong bar, a neighbour or a wide arm pulls that round. Against the two lists above, 119 of 1,719 tilted galaxies pointed more than 15 degrees off, and 46 of them more than 30: NGC 1365 by 58.
+
+**Centaurus A is a ball.** HyperLEDA lists it as a disc, because of the band of dust it wears. Those who study it call it the nearest giant elliptical ([Beasley and others 2008](https://arxiv.org/abs/0803.1066)), so `KNOWN_ROUND` makes it one.
 
 ## How far to trust the program
 

@@ -107,6 +107,40 @@ def test_the_nearer_side_agrees_with_how_a_galaxy_turns(name, turns, recedes):
     assert side == pytest.approx(near, abs=0.5)
 
 
+def test_a_tilt_that_people_checked_goes_before_the_atlas():
+    spitzer = [{"_RA": "50", "_DE": "-30", "PA": "10", "Ell": "0.5"},
+               {"_RA": "60", "_DE": "-30", "PA": "", "Ell": ""}]  # fmt: skip
+    turning = [{"RAJ2000": "50", "DEJ2000": "-30", "PA": "212", "i": "60"}]
+    measured = faces.discs(spitzer, turning)
+    assert [m[2] for m in measured] == [10, 32]  # the end that moves away is only one end
+    l, b = space.in_our_axes(np.array([[50, -30, 0], [60, -30, 0]]))[:, :2].T  # noqa: E741
+    rows = space.encode(l, b, np.array([5e7, 5e7]))
+    shapes = np.array([[127, 0, 0, 50, 34], [127, 0, 0, 50, 34]], np.int8)
+    said = np.zeros(2, faces.FACE)
+    said["flags"] = faces.JUDGED | faces.TILT_HERE
+    assert faces.turn(rows, shapes, said, measured) == 1
+    want = space.disc_axis(50, -30, 32, np.cos(np.radians(60)))
+    assert np.abs(shapes[0, :3] - 127 * want).max() <= 0.5 and shapes[1, 0] == 127
+    assert said["flags"].tolist() == [faces.JUDGED | faces.TILT_TURNING,
+                                      faces.JUDGED | faces.TILT_HERE]  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("name", "ra", "dec", "pa", "tilt"),
+    # From how the gas turns: Lang and others 2020, table 1. The atlas has the first at 89 degrees.
+    [("NGC 1365", 53.4015, -36.1404, 210.7, 55.4), ("NGC 3351", 160.9906, 11.7037, 188.4, 45.1)],
+)
+def test_large_barred_galaxies_lie_as_their_gas_turns(name, ra, dec, pa, tilt):
+    want = space.disc_axis(ra, dec, pa % 180, np.cos(np.radians(tilt)))
+    assert np.degrees(np.arccos(min(1, shipped_axis(ra, dec) @ want))) < 1.5, name
+
+
+def test_centaurus_a_is_a_ball_with_a_band_of_dust_and_no_disc():
+    names = json.loads((SPACE.parent / "deep/names.json").read_text("utf-8"))["galaxies"]
+    size, kind = SHAPES[names.index("NGC 5128"), 3:]
+    assert size > 0 and kind // 10 == 1
+
+
 def test_the_large_clouds_north_east_is_nearer():
     ra, dec, tilt, near = faces.KNOWN_DISCS["Large Magellanic Cloud"]
     want = space.disc_axis(ra, dec, near + 90, np.cos(np.radians(tilt)))

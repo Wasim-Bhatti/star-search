@@ -235,6 +235,8 @@ nothing else changed.
 | 163 | `src/starsearch/mapdata/moregalaxies.py` and `tests/test_moregalaxies.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [more-galaxies.md](../data/sources/more-galaxies.md) | | How to notice that a trusted list has holes; joining two lists without counting anything twice or moving a row |
 | 164 | `web/src/lib/space/models/quasars.ts` and `quasars.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [quasar-looks.md](../data/sources/quasar-looks.md) | | Why a jet that flies at us looks a thousand times brighter than the same jet from the side |
 | 165 | `web/src/lib/space/models/portraits.ts` and `portraits.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | What a photograph knows of a thing in space, and from which side it stops being true |
+| 166 | `src/starsearch/mapdata/ownphotos.py` and `tests/test_ownphotos.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [own-photos.md](../data/sources/own-photos.md) | | From raw light to a picture: sky, burnt middles, stars that stand in front, and one curve for all |
+| 167 | `src/starsearch/mapdata/spoken.py` and `tests/test_spoken.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | A number for matching and a name for people, and where one is turned into the other |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -313,6 +315,8 @@ above.
 
 Newest first. Date, file, old tier, new tier, who decided, why.
 
+- **2026-12-27** `ownphotos.py` and `spoken.py` with their tests, new: SUPPORTING (the first decides what a galaxy
+  looks like and corrects 69 tilts, the second what a card is called). Proposed by Claude; Wasim to confirm or raise.
 - **2026-12-26** `famousquasars.py` and its two tests, new: SUPPORTING (they decide which point of the map gets
   a famous name). `quasarnames.py`, new: PLUMBING. Proposed by Claude; Wasim to confirm or raise.
 - **2026-12-26** `galaxystars.py` and its test, new: SUPPORTING (they decide where a star of another
