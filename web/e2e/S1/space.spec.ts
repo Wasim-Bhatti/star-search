@@ -130,7 +130,7 @@ test("search finds a star, and Science opens its full record", async ({ page }) 
   await expect(page.getByRole("heading", { name: "Algol" })).toBeVisible();
   await more(page);
   await page.getByRole("button", { name: "All its numbers" }).click();
-  await expect(page.locator(".star-panel table").first()).toBeVisible();
+  await expect(page.locator(".star-panel table").first()).toBeVisible({ timeout: 20_000 }); // Algol's light runs behind it, at about one picture a second in software
   await expect(page.locator(".star-panel")).toContainText("light years");
 });
 
