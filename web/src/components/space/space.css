@@ -1038,7 +1038,7 @@ body:has(.space) {
     font-size: 1.625rem;
   }
   /* First the picture: the surprise and the light come with "More about it". */
-  .space__card:not(.is-open) :is(.space__fact, .light) {
+  .space__card:not(.is-open) :is(.space__fact:not(.space__here), .light) {
     display: none;
   }
   .reads svg {

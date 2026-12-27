@@ -26,9 +26,11 @@ const names = (): Promise<readonly Named[]> => (asked ??= fetchSource(SPACE_BASE
 const FIRST = 4;
 type Props = { readonly universe: Universe; readonly landmarks: readonly { readonly name: string }[]; readonly title: string; readonly at: Target; readonly go: (t: Target) => void; /** Called when a star here turns out to stand at a real place, so that the card takes its name. */ readonly onSigns: () => void };
 export default function Places({ universe, landmarks, title, at, go, onSigns }: Props) {
-  const home = homeOf(at, title);
-  const mark = at.kind === "far" && home !== null ? landmarks.findIndex((m) => FAR_HOMES[home].name === `the ${m.name}`) : -1;
+  const own = homeOf(at, title);
+  const mark = at.kind === "far" && own !== null ? landmarks.findIndex((m) => FAR_HOMES[own].name === `the ${m.name}`) : -1;
   const round = universe.galaxyRound(mark < 0 ? at : { kind: "mark", index: mark });
+  // Beside an imagined star the list is still that of the whole galaxy, its named stars included.
+  const home = own ?? (round === null ? null : homeOf(round.whole, universe.nameOf(round.whole)));
   const [named, setNamed] = useState<readonly Named[]>([]);
   const [all, setAll] = useState(false);
   useEffect(() => {
@@ -48,8 +50,11 @@ export default function Places({ universe, landmarks, title, at, go, onSigns }: 
   const listed = model === null ? "" : (universe.deepNames?.galaxies?.[model.index] ?? "");
   const real = useMemo(() => (model === null || lists === null || listed === "" ? [] : realIn(model, listed, lists)), [model, listed, lists]);
   useEffect(() => { if (putUp(real)) onSigns(); }, [real, onSigns]);
-  const told = real.filter((p) => p.real.source !== null);
-  const places: (Place | Real)[] = [...told, ...(home === null ? [] : placesIn(home, named)), ...real.filter((p) => p.real.source === null), ...spots];
+  const stars = home === null ? [] : placesIn(home, named);
+  // The star that became Supernova 1987A is on both lists. It is the real thing, so one goes to it and not to an imagined star beside it.
+  const star = (p: Real): Place | undefined => stars[named.filter((n) => n.in === home).findIndex((n) => n.also.replace("Supernova", "SN") === p.name)];
+  const told = real.filter((p) => p.real.source !== null).map((p) => star(p) ?? p);
+  const places: (Place | Real)[] = [...told, ...stars.filter((p) => !told.includes(p)), ...real.filter((p) => p.real.source === null), ...spots];
   if (places.length === 0) return null;
   const inside = at.kind === "far" || at.kind === "invented";
   const code = JSON.stringify(at);
@@ -68,7 +73,7 @@ export default function Places({ universe, landmarks, title, at, go, onSigns }: 
   return (
     <section className="space__places" aria-label={`Places to visit in ${galaxy}`}>
       {here === undefined ? null : (
-        <div className="space__fact">
+        <div className="space__fact space__here">
           <p>{here.real.story}</p>
           <div className="space__cite">{here.real.source === null ? <span>From the Asiago list of exploded stars.</span> : <Cite story={here.real.source} quote={here.real.source.quote} />}</div>
           <p className="space__honest">{honestWords(here)}</p>
