@@ -26,7 +26,7 @@ import { chance } from "../worlds";
 import type { Face } from "./faces";
 import { worth, type Finder } from "../pointing";
 import { depthIn, SAMPLED, sampled, sampleOf, sampleShare, starIn, starsAlong, type Cube, type Invented } from "./invented";
-import { family } from "./population";
+import { family, type Packing } from "./population";
 import { bentShare, dazzle, discHeat, galaxyRecipe, HOLE_REACH, holeRadiusLy, type GalaxyRecipe } from "./recipe";
 import type { Solid } from "./solid";
 
@@ -70,7 +70,7 @@ export const heartOf = (times: number): { readonly light: number; readonly round
 export type Lamp = { readonly times: number; readonly tint: Vec3 };
 const PLAIN_LAMP: Vec3 = [0.36, 0.58, 1];
 export type GalaxyModel = { readonly index: number; readonly at: Vec3; readonly radiusLy: number; readonly axis: Vec3; readonly recipe: GalaxyRecipe; readonly seed: number; /** How many times the light of all its stars its middle sends: 0 but for quasars. */ readonly heart: number };
-export type Cluster = { readonly id: string; readonly at: Vec3; readonly halfLy: number; readonly years: number; readonly count: number; /** Invent no star with more light than this, in Suns: our list of real ones would have it. */ readonly most: number; /** How strongly it is drawn, 1 if left out. */ readonly share?: number };
+export type Cluster = { readonly id: string; readonly at: Vec3; readonly halfLy: number; readonly years: number; readonly count: number; /** Invent no star with more light than this, in Suns: our list of real ones would have it. */ readonly most: number; /** How strongly it is drawn, 1 if left out. */ readonly share?: number } & Packing;
 export type Hole = { readonly at: Vec3; readonly suns: number; readonly fed: number; /** It stands in a disc that reaches far beyond what gl/hole.ts draws. */ readonly wide?: boolean; readonly axis: Vec3; readonly seed: number };
 /** Where the eye is, seen from a place: exact even when both are far from home. */
 export type EyeFrom = (at: Vec3) => Vec3;
@@ -126,7 +126,7 @@ const outOf = (m: GalaxyModel, [a, b, c]: Vec3): Vec3 => {
 export class Show {
   heroes: readonly Hero[] = [];
   private wanted: readonly GalaxyModel[] = [];
-  private clusters: readonly Cluster[] = [];
+  clusters: readonly Cluster[] = [];
   /** How far the eye is narrowed for a bright cloud that we look at, 0 to 1. Points of light are drawn that much weaker. */
   hush = 1;
   private readonly gl: GL;
@@ -333,7 +333,7 @@ export class Show {
   drawClusters(v: PointView, from: EyeFrom, reach: number): void {
     for (const c of this.clusters) {
       if (!this.points.hasFamily(c.id)) {
-        const stars = family({ halfLy: c.halfLy, years: c.years, count: this.small ? Math.ceil(c.count / 2) : c.count, seed: Math.floor(chance(c.id, 1) * 2 ** 31), lightest: c.years > 5e9 ? 0.55 : 0.3 }).filter((s) => s.light < c.most);
+        const stars = family({ ...c, count: this.small ? Math.ceil(c.count / 2) : c.count, seed: Math.floor(chance(c.id, 1) * 2 ** 31), lightest: c.years > 5e9 ? 0.55 : 0.3 }).filter((s) => s.light < c.most);
         const colour = new Uint8Array(stars.length * 4);
         stars.forEach((s, i) => writeStarColour(colour, i * 4, s.kelvin));
         // Light is counted in that of the 60th brightest star, so old faint clusters and young bright ones both show.

@@ -243,8 +243,11 @@ nothing else changed.
 | 171 | `web/src/lib/space/models/wrecks.ts` and `wrecks.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | How three rings in space are found from a flat picture and the time their light took |
 | 172 | `web/src/lib/space/models/spun.ts` and `spun.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | Why a star that spins fast is wide, cool and dark at its waist |
 | 173 | `src/starsearch/mapdata/starheat.py` and `tests/test_starheat.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [star-heat.md](../data/sources/star-heat.md) | | Why colour fails for hot stars, how dust is told from heat, and leaving one out to see how good a rule is |
-| 174 | `web/src/lib/space/models/sites.ts` and `sites.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | From an angle on the sky to a width in light years, and what a card must say when a number is a usual one and not its own |
-| 175 | `web/src/lib/space/models/worn.ts`, `worn.test.ts` and `web/src/lib/space/gl/worn.ts` | SUPPORTING | 2026-12-27 | Their "Approach and trade-offs" headers | | How one flat photograph gets a depth: the outline blown up with Poisson's equation, and light shared out along each line so that the sum stays what was measured |
+| 174 | `src/starsearch/mapdata/planetlimits.py` and `tests/test_planetlimits.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [far-planets.md](../data/sources/far-planets.md) | | Why "not heavier than" is not a weight, and how one flag in a table can turn a small world into a giant |
+| 175 | `web/src/lib/guide/clash.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | How a test reads plain sentences to catch a card that contradicts itself |
+| 176 | `web/src/lib/space/models/sites.ts` and `sites.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | From an angle on the sky to a width in light years, and what a card must say when a number is a usual one and not its own |
+| 177 | `web/src/lib/space/models/worn.ts`, `worn.test.ts` and `web/src/lib/space/gl/worn.ts` | SUPPORTING | 2026-12-27 | Their "Approach and trade-offs" headers | | How one flat photograph gets a depth: the outline blown up with Poisson's equation, and light shared out along each line so that the sum stays what was measured |
+| 178 | `web/src/lib/space/models/king.ts` and `king.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | How a cluster's two measured widths fix where all its stars stand |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -322,6 +325,8 @@ above.
 ## Tier changes
 
 Newest first. Date, file, old tier, new tier, who decided, why.
+- **2026-12-27** `planetlimits.py` with its test and `clash.test.ts`, new: SUPPORTING (they decide what a planet weighs, and
+  that no fact contradicts its card). Proposed by Claude; Wasim to confirm or raise.
 - **2026-12-27** `spun.ts` and its test, new: SUPPORTING (they decide the shape of eight stars from published
   measurements). Proposed by Claude; Wasim can change it.
 - **2026-12-27** `starheat.py` and its test, new: SUPPORTING (they decide how hot, wide and bright a star is). Proposed by

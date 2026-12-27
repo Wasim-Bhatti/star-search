@@ -21,7 +21,7 @@
 import { formatLy } from "../render";
 import type { Catalogue, Planet, Planets, Source } from "../data";
 import { writeStarColour } from "../data/derive";
-import { cross, anglesFor, basisFor, dot, GALAXY_UP, lookOf, plus, project, scaled, unit, type Basis, type Look, type Pose } from "./camera";
+import { cross, anglesFor, basisFor, dot, GALAXY_UP, lookOf, plus, project, scaled, unit, wayOf, type Basis, type Look, type Pose } from "./camera";
 import { length, minus, place, seenFrom, type Vec3 } from "./frame";
 import { Backdrop } from "./gl/backdrop";
 import { HALF_CUT } from "./gl/ball";
@@ -1118,14 +1118,23 @@ export class Universe {
     // Our list holds every star down to magnitude 6.5 as seen from home, and the Sun's own magnitude is 4.74 from 10 parsecs.
     const most = 10 ** ((4.74 - 6.5) / 2.5) * (length(at) / 32.616) ** 2;
     const own = this.clusterNumbers(layer, index);
-    if (layer === "globulars") return { id, at, most, halfLy: own.half || 10, years: 1.2e10, count: own.suns > 0 ? Math.min(40_000, starsIn(own.suns, 1.2e10, 0.55)) : 40_000 };
+    // How deep a flat cluster is along our line of sight nobody has measured: we make it as deep as it is long.
+    const packing = { ...(own.core > 0 && own.half > 0 ? { coreLy: own.core } : {}), ...(own.flat > 0 ? { pressed: { along: wayOf(unit(at), [0, 0, 1], own.turn + 90, 90), by: own.flat } } : {}) };
+    if (layer === "globulars") return { id, at, most, ...packing, halfLy: own.half || 10, years: 1.2e10, count: own.suns > 0 ? Math.min(40_000, starsIn(own.suns, 1.2e10, 0.55)) : 40_000 };
     const years = own.age > 0 ? 10 ** own.age : 2e8;
     return { id, at, most, halfLy: own.half || 7, years, count: own.suns > 0 ? Math.max(20, Math.min(12_000, starsIn(own.suns, years, 0.3))) : 400 };
   }
-  /** Half-width in light years, age as a power of ten and weight in Suns; 0 where nobody has measured it. */
-  clusterNumbers(layer: "clusters" | "globulars", index: number): { readonly half: number; readonly age: number; readonly suns: number } {
-    const c = this.space.measured[layer];
-    return { half: c.half[index] ?? 0, age: c.age[index] ?? 0, suns: c.suns[index] ?? 0 };
+  /** Half-width in light years, age as a power of ten and weight in Suns; 0 where nobody has measured it. `ageBy` says who found the age.
+   * For a ball of old stars also the width of its core, how flat it looks and how it lies (see `GlobularNumbers`). */
+  clusterNumbers(layer: "clusters" | "globulars", index: number): { readonly half: number; readonly age: number; readonly suns: number; readonly ageBy: string; readonly core: number; readonly flat: number; readonly turn: number } {
+    const { [layer]: c, clusters, globulars, agePapers } = this.space.measured;
+    const old = layer === "globulars";
+    const of = (column: readonly number[]): number => (old ? (column[index] ?? 0) : 0);
+    return {
+      half: c.half[index] ?? 0, age: c.age[index] ?? 0, suns: c.suns[index] ?? 0,
+      ageBy: old ? "" : (agePapers[clusters.ageBy[index] ?? -1] ?? ""),
+      core: of(globulars.core), flat: of(globulars.flat), turn: of(globulars.turn),
+    };
   }
 
   /** How wide and how far every named galaxy is, for ranking one among them; NaN where nobody has measured it. */
@@ -2072,7 +2081,10 @@ export class Universe {
     // Before a glowing cloud the eye is set for the cloud, or the bright young stars that light it would hide it.
     const cloudy = (this.target.kind === "nebula" && this.clouds !== null) || (this.siteAt(this.target)?.gas ?? null) !== null ? mix(0.12, 1, logStep(reach / this.spread(this.target), 6, 40)) : 1;
     this.show.hush = cloudy;
-    const starGain = 1.7 * cloudy * Math.min(1, (12 / R) ** 1.05) * crowd(1500, 1.5);
+    // The same in and round a ball of old stars, whose light is counted in that of its own giants: the few of them on our map stood out as white blobs.
+    const balls = this.show.clusters.filter((c) => c.count > 5000).map((c) => length(pilot.from(c.at)) / c.halfLy);
+    const packed = mix(0.1, 1, logStep(Math.min(80, ...balls), 20, 80));
+    const starGain = 1.7 * cloudy * packed * Math.min(1, (12 / R) ** 1.05) * crowd(1500, 1.5);
     const bare = { reach: R, gain: pilot.standing ? 2.2 : starGain * travel, most: 11 };
     const crowded = (eyeFar < 3e5 ? galactic?.adapt(v, bare, FULL_SKY * this.width * this.height) : null) ?? { power: USUAL, dim: 0 };
     seen.want = { ...squint, power: crowded.power, dim: crowded.dim + squint.dim };

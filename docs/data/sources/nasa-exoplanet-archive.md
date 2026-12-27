@@ -45,6 +45,8 @@ ID.
 
 - `ps` has one row per published solution, so a planet appears many times. Use
   `pscomppars` for one row per planet.
+- A weight can be only a limit: `pl_bmasselim` is 1 for "not heavier than" and -1 for "not
+  lighter than". The number itself looks like any other (see [far-planets.md](far-planets.md)).
 - Transits in a light curve make planet hosts look alike to a matching engine. Known
   hosts should be flagged so their twins are not just "other stars with planets".
 

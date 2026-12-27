@@ -786,6 +786,34 @@ The fourth root of 10,000 is 10, so the disc of the heavy one is 10 times cooler
 Cube number (3, 1, 2) exists in every size. Without the size the big cubes and the small ones would all throw the same, and their stars would stand in the same pattern, once large and once small.
 </details>
 
+### Two widths tell a whole cluster
+
+**In one line.** If you know the law, two measured lengths are enough to place every star of a cluster.
+
+**Picture it.** Honey poured on a plate: say how high the middle is and how far half of it reaches, and you can guess where it ends. King's law for the light at distance R is (1/√(1 + (R/c)²) − 1/√(1 + (e/c)²))², with the core c and the edge e. We know c and the half-light width, and look for the e that makes both true.
+
+**Here.** `web/src/lib/space/models/king.ts`. The edge has no formula, so we halve the range fifty times (bisection). That is safe because a wider edge always moves the half-light width outwards.
+
+**Check yourself.** Messier 15 and NGC 288 have cores of 0.2 and 11.4 light years. Why can Plummer's law not tell them apart?
+
+<details><summary>Answer</summary>
+It has a single length. Its core is always about two thirds of its half-light width, so all clusters are one picture at different sizes.
+</details>
+
+### Depth from a flat photograph
+
+**In one line.** One photograph cannot say how deep a cloud is, so we choose a depth and make sure that the view from the Earth stays the photograph.
+
+**Picture it.** Sew two sheets of the cloud's outline together and blow air in: thick in the middle, thin at the rim. That is Poisson's equation, the same that gives a soap film its bulge. Then share the light of each pixel out along its line of sight. However it is shared, the sum along the line is the pixel again.
+
+**Here.** `web/src/lib/space/models/worn.ts` (the cushion) and `gl/worn.ts` (the light along the line).
+
+**Check yourself.** Why does the card call the side view a guess, though all its colours were measured?
+
+<details><summary>Answer</summary>
+The colours were measured along whole lines of sight. Where on its line each bit of light sits was not, and that is all the side view shows.
+</details>
+
 ### Still to add, as we reach them
 
 - API Gateway: the front door with an address

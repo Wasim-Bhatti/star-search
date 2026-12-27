@@ -104,6 +104,11 @@ const NAMED: readonly (readonly [RegExp, readonly RefId[]])[] = [
   [/\(VSX\)/, ["vsx"]],
   [/^Star Search$/, ["tess"]], // our own measurement, on light that TESS collected
   [/^Hunt/, ["clusters"]],
+  [/^Dias/, ["clusterAges"]],
+  [/^Cantat/, ["clusterAgesToo"]],
+  [/^Itrich/, ["trumpler14"]],
+  [/^Brogaard/, ["ngc6791"]],
+  [/^Cruz Reyes/, ["globularShapes", "globularShapesNew", "globularShapesOld"]],
   [/^Baumgardt/, ["globulars"]],
   [/^Cosmicflows/, ["flows"]],
   [/^Drlica-Wagner/, ["satellites", "localGroup"]], // the small galaxies near us come from both lists

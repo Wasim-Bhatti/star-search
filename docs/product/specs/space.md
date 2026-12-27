@@ -77,7 +77,9 @@ Since 2026-12-26. The picture is the page; what lies over it keeps to the edges.
 | Any galaxy from near | place, size, tilt, type | arms, dust, clouds and every star: see "Models" |
 | The heart of a quasar | how bright it is beside a galaxy of that size; the colour of its glare, from the weight of its hole where one is known | the size of the galaxy round it, in most cases; the glare, and how far the galaxy is dimmed so that both can be seen |
 | 18 famous quasars and blazars, and Messier 87 ([`../../data/sources/quasar-looks.md`](../../data/sources/quasar-looks.md)) | the way and length of four long jets, the speed and angle of ten beams, the pictures of six that are seen several times, the dust before Markarian 231 | how wide the jets are, their knots and their colour; how faint a blazar is from beside its beam, which follows from its speed |
-| Star clusters from near | place; width, age and weight where listed (not the age of globular clusters) | which stars, and where each one stands |
+| Star clusters from near | place; width, age and weight where listed (not the age of globular clusters); for balls of old stars also the core (156 of 161) and how flat they look (31) | which stars, and where each one stands; how deep a flattened one is |
+| 50 glowing clouds and wrecks from near | place and width; from the Earth's side their own photograph, its stars painted over | how deep each is, and so all it shows from any other side |
+| Clouds, wrecks and star clusters inside other galaxies | direction, width, age and weight where a paper gives them | how deep in its galaxy each one lies; the lumps of the clouds; which stars |
 | Black holes of galaxies | that one is there; its mass for about 120 (and none in Triangulum) | the mass of the others, judged from the galaxy (none is guessed in a dwarf); the gas round it |
 | 39 stars round the Milky Way's black hole | their orbits, their kind and their infrared brightness (Gillessen and others 2017) | their colour, which follows from the kind only. The dust that hides them from our eyes is left out |
 | 26 sleeping black holes near us | place, mass, and the orbit of the star beside each | the star's size and colour, worked out from its light. For most, the orbit could be the mirror image, front to back |
@@ -89,7 +91,7 @@ Since 2026-12-26. The picture is the page; what lies over it keeps to the edges.
 
 ## Models
 
-A photograph has only as much detail as it was taken with. So what you come near becomes a model, worked out from numbers, that gains detail as you approach. Five models, each with a few handles (`web/src/lib/space/models/`):
+A photograph has only as much detail as it was taken with. So what you come near becomes a model, worked out from numbers, that gains detail as you approach. Six models, each with a few handles (`web/src/lib/space/models/`):
 
 | Model | Handles | Where they come from |
 |---|---|---|
@@ -97,7 +99,8 @@ A photograph has only as much detail as it was taken with. So what you come near
 | | share and width of the ball of old stars; how far the arms open; dust and young stars | published averages for the type (named in `recipe.ts`); dust and young stars by eye |
 | | where the arms start, which cloud is where | a number tied to the galaxy, so it is the same on every visit |
 | Star cluster | width, age, number of stars | catalogues, the last one worked out from weight and age; the usual values where none is listed (`measured.ts`) |
-| | places and masses of its stars | laws of Plummer and Kroupa (`population.ts`, CORE C12) |
+| | places and masses of its stars | laws of Plummer and Kroupa (`population.ts`, CORE C12); King's law where the core is measured (`king.ts`) |
+| Photographed cloud | depth | its outline blown up like a cushion, then a skin or a filled body by its kind (`worn.ts`) |
 | Black hole | mass | measured where somebody has; otherwise 0.49% of the ball of old stars, good to ten times either way |
 | | how much gas falls in | none for a sleeping one near us; plenty for one of the 20 that feed on a star. For a galaxy's, by judgement: a galaxy we have no word on has a bright middle one time in ten, tied to its number |
 | Pair of stars | widths, tilt, heat, squash of the orbit | found from the light curve (`pair.ts`, CORE C13), or published numbers for three famous ones |

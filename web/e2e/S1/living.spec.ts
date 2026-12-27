@@ -59,7 +59,7 @@ test("a link to the Crab Nebula opens there, with its year and its sources", asy
   await open(page, "#nebula-" + String(await crab(page)), "Crab Nebula");
   await more(page);
   await expect(page.getByText("People saw the star explode in the year 1054.")).toBeVisible();
-  await expect(page.getByText(/Its lumps and threads are drawn/)).toBeVisible();
+  await expect(page.getByText(/From the Earth.s side you see its photograph/)).toBeVisible();
   await expect.poll(() => seen(page), { timeout: 60_000 }).toBeGreaterThan(20_000);
 });
 test("a black hole that feeds on a star shows both, and can be found by its second name", async ({ page }) => {

@@ -14,6 +14,9 @@ All anonymous and read-only, one at a time, by `python -m starsearch.mapdata.mea
 | Gaia DR4 TAP | `SELECT * FROM gaiadr4.bh_two_body_orbit` | Several 503 ("overloaded") first, then 200, 126 rows |
 | VizieR, Strasbourg | the tables below | 404 with a page saying "currently unavailable", or the connection was cut |
 | VizieR, Harvard mirror | `J/ApJ/831/134`, `J/A+A/686/A42`, `J/MNRAS/478/1520` | 200: 230 galaxies, 6,956 open and 112 globular clusters |
+| VizieR, Harvard mirror | `J/MNRAS/504/356`, `J/A+A/640/A1`, `J/A+A/689/A232` ([sources/star-clusters.md](sources/star-clusters.md)) | 200 on 2026-12-27: 1,743 and 2,017 open clusters, 163 globular ones |
+| H. Baumgardt's globular clusters | `people.smp.uq.edu.au/HolgerBaumgardt/globular/combined_table.txt` | 200 on 2026-12-27: 167 clusters, 49 kB |
+| NASA Exoplanet Archive | `pscomppars` and `ps`, only the planets whose weight is a limit ([sources/far-planets.md](sources/far-planets.md)) | 200 on 2026-12-27: 245 planets, 426 weights from papers |
 | Wikipedia | three articles, as raw text | 200 |
 | VizieR, Harvard mirror | ten tables for the nebulae ([sources/nebulae.md](sources/nebulae.md)) | 200. Three times the answer was a page of regrets with status 200, which reads as an empty table; asking again worked. `nebulae.py` refuses an empty table |
 | VizieR, Harvard mirror | `J/ApJ/893/47`, `J/AJ/144/4`, `VII/237`, `J/ApJ/944/94/table2` ([sources/neighbours.md](sources/neighbours.md)) | 200. Without `/table2` the last one answered with its table of groups instead of galaxies |

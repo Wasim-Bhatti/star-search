@@ -351,8 +351,8 @@ test("the Tarantula Nebula is a glowing cloud inside the Large Magellanic Cloud,
   // Hydrogen glows red. Without the cloud there are only blue-white stars here.
   await expect.poll(async () => {
     const png = (await page.screenshot({ clip: { x: 440, y: 120, width: 320, height: 300 } })).toString("base64");
-    return page.evaluate(async (src) => {
-      const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${src}`)).blob());
+    return page.evaluate(async (b64) => {
+      const bitmap = await createImageBitmap(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: "image/png" }));
       const c = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d")!;
       c.drawImage(bitmap, 0, 0);
       const { data } = c.getImageData(0, 0, bitmap.width, bitmap.height);
