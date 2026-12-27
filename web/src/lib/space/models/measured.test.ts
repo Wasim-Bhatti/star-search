@@ -43,6 +43,19 @@ describe("the shipped file", () => {
   });
 });
 
+describe("the blue stars and the metals of the balls of old stars", () => {
+  const names = (JSON.parse(readFileSync("public/data/deep/names.json", "utf8")) as { globulars: string[] }).globulars;
+  const of = (name: string): (number | null)[] => [shipped.globulars.blue[names.indexOf(name)], shipped.globulars.metals[names.indexOf(name)]];
+  it("has 47 Tucanae all orange and Hercules (Messier 13) full of blue ones", () => {
+    expect(of("NGC 104")).toEqual([-0.99, -0.72]);
+    expect(of("NGC 6205")).toEqual([0.97, -1.53]);
+  });
+  it("says null where nobody has counted, and one value for each cluster", () => {
+    expect(shipped.globulars.blue).toHaveLength(names.length);
+    expect(shipped.globulars.blue.filter((x) => x === null).length).toBeGreaterThan(20);
+  });
+});
+
 describe("a file that is not what it says", () => {
   it.each<[string, (x: Loose) => void]>([
     ["another version", (x) => (x.version = 2)],
@@ -51,6 +64,8 @@ describe("a file that is not what it says", () => {
     ["text for a number", (x) => (x.near[0].ly = "650")],
     ["a name as long as a page", (x) => (x.near[0].name = "x".repeat(5000))],
     ["columns that do not match", (x) => x.clusters.age.pop()],
+    ["bluer than all blue", (x) => (x.globulars.blue[0] = 1.2)],
+    ["metals that do not match", (x) => x.globulars.metals.pop()],
     ["a galaxy with half its numbers", (x) => (x.galaxies[0] = [1, 2])],
     ["a list without end", (x) => (x.near = Array(201).fill(x.near[0]))],
   ])("is refused: %s", (_, change) => {

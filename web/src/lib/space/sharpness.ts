@@ -15,6 +15,9 @@ const LATE_MS = 27; // longer than one picture at 60 a second, shorter than two
 const PAUSE_MS = 200;
 /** A very slow picture counts as this many late ones at most, or a device with three a second would wait seven seconds for each step. */
 const MOST_AT_ONCE = 5;
+/** From here on nothing moves any more: two or three pictures a second. Three of them settle it, and one step then goes as far as three. One alone may be a new thing being made ready. */
+const STUCK_MS = 400;
+const MOST_WHEN_STUCK = 8;
 const LOWEST = 0.5;
 const STEP = 0.82;
 const FIRST_WAIT_MS = 4000;
@@ -32,12 +35,12 @@ export class Sharpness {
   after(ms: number, now: number, drawing = 0): boolean {
     if (ms > PAUSE_MS && drawing < ms / 2) return false;
     const isLate = ms > LATE_MS;
-    const kept = 0.93 ** Math.max(1, Math.min(MOST_AT_ONCE, ms / (2 * LATE_MS)));
+    const kept = 0.93 ** Math.max(1, Math.min(ms > STUCK_MS ? MOST_WHEN_STUCK : MOST_AT_ONCE, ms / (2 * LATE_MS)));
     this.late = this.late * kept + (isLate ? 1 - kept : 0);
     this.smooth = isLate ? 0 : this.smooth + ms;
     if (this.late > 0.8 && this.share > LOWEST) {
       if (now - this.raisedAt < 2 * FIRST_WAIT_MS) this.wait = Math.min(LONGEST_WAIT_MS, this.wait * 2);
-      this.share = Math.max(LOWEST, this.share * STEP);
+      this.share = Math.max(LOWEST, this.share * (ms > STUCK_MS ? STEP ** 3 : STEP));
       return this.changed();
     }
     if (this.share < 1 && this.smooth > this.wait) {

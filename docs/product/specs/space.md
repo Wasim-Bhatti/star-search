@@ -99,8 +99,8 @@ A photograph has only as much detail as it was taken with. So what you come near
 | | share and width of the ball of old stars; how far the arms open; dust and young stars | published averages for the type (named in `recipe.ts`); dust and young stars by eye |
 | | where the arms start, which cloud is where | a number tied to the galaxy, so it is the same on every visit |
 | Star cluster | width, age, number of stars | catalogues, the last one worked out from weight and age; the usual values where none is listed (`measured.ts`) |
-| | places and masses of its stars | laws of Plummer and Kroupa (`population.ts`, CORE C12); King's law where the core is measured (`king.ts`) |
-| Photographed cloud | depth | its outline blown up like a cushion, then a skin or a filled body by its kind (`worn.ts`) |
+| | places and masses of its stars | laws of Plummer and Kroupa (`population.ts`, CORE C12); King's law where the core is measured (`king.ts`); blue and orange helium-burning stars as they were counted (`helium.ts`) |
+| Photographed cloud | depth | its outline blown up like a cushion, then a skin or a filled body by its kind (`worn.ts`). 27 that are nearly round about a line or a point: the photograph peeled skin by skin (Abel's inversion, `turned.ts`) |
 | Black hole | mass | measured where somebody has; otherwise 0.49% of the ball of old stars, good to ten times either way |
 | | how much gas falls in | none for a sleeping one near us; plenty for one of the 20 that feed on a star. For a galaxy's, by judgement: a galaxy we have no word on has a bright middle one time in ten, tied to its number |
 | Pair of stars | widths, tilt, heat, squash of the orbit | found from the light curve (`pair.ts`, CORE C13), or published numbers for three famous ones |
@@ -191,7 +191,7 @@ Drag or arrow keys turn; wheel, pinch, plus and minus zoom on what is locked; a 
 
 Whatever can be seen can be pointed at: the search under the pointer uses the exposure of the picture on the screen (`pointing.ts`, and `tree.ts`, CORE C14). The mouse is looked at once for each picture, before any other work, and pointing draws only names and rings again.
 
-`#measure` in the address opens a page that visits eleven places, turns, moves the mouse, and says as text how long the pictures took. It starts when you press, takes about a minute and a half, and sends nothing (`measure.ts`).
+`#measure` in the address opens a page that visits eleven places, turns, moves the mouse, and says as text how long the pictures took. At the end it makes up to 48 million stars on the card and says how long a picture of them takes in three ways (`millions.ts`, only with WebGPU). It starts when you press, takes about three minutes, and sends nothing (`measure.ts`).
 
 Four other galaxies have real stars as well. As you come near Andromeda, Triangulum or a Magellanic Cloud, the stars that we invent for every galaxy make way for those that Gaia saw there, and each can be tapped and visited. Its card says whose distance it has, since that is seldom measured for a single star. Twenty carry their name and a story, Hubble's star V1 among them; three of those give no light now, and the page shows only their place. An address holds Gaia's number and the way to its cube (`#m33-NUMBER-WAY`), or for a famous one its number or name alone (`#lmc-r136a1`).
 

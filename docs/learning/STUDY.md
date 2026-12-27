@@ -814,6 +814,52 @@ It has a single length. Its core is always about two thirds of its half-light wi
 The colours were measured along whole lines of sight. Where on its line each bit of light sits was not, and that is all the side view shows.
 </details>
 
+### Counting stars is measuring time
+
+**In one line.** Of stars born together, a stage of life that lasts twice as long shows twice as many stars.
+
+**Picture it.** Photograph a school at noon. If lunch takes 40 minutes and play takes 20, about twice as many children are eating as playing. Nobody had to follow a single child.
+
+**Here.** `web/src/lib/space/models/helium.ts`. In old clusters there are about 1.5 stars that burn helium in their heart for each brighter giant. So that stage lasts 1.5 times as long as the time a giant spends above that brightness, and that is how long we make it.
+
+**Check yourself.** A cluster has 300 such stars and 200 giants brighter than they are. Suppose a giant spends 65 million years up there. How long does the helium last?
+
+<details><summary>Answer</summary>
+300 / 200 = 1.5 times as long, so about 98 million years. Models of such stars say about 100 million.
+</details>
+
+### Looking inside without cutting: Abel's inversion
+
+**In one line.** If a thing is round, one photograph of its shine tells how bright every layer inside it is.
+
+**Picture it.** Hold a glass onion to the light. A line of sight that just grazes it passes through the outermost skin only, so what you see there is that skin. A little further in the line crosses the outer skin, which you know now, and one more. Take away what you know, and the rest is the new skin. Go on to the middle.
+
+**Here.** `web/src/lib/space/models/turned.ts`, for the Butterfly Nebula and 26 others. A bright rim comes out as a hollow wall, and nobody had to say that the cloud is hollow.
+
+**Why it is safe.** Real clouds are only nearly round, so the answer is wrong in places. We add the skins up again along each line and divide by that sum. From the Earth's side the picture is therefore the photograph, whatever the skins are.
+
+**Check yourself.** Why does an error at the rim matter more than one near the middle?
+
+<details><summary>Answer</summary>
+Each line further in crosses the outer skins too, and takes away what we believed about them. So an error at the rim is carried into every skin inside it. That is why the skins are averaged with their neighbours at the end.
+</details>
+
+### Adding up light instead of drawing points: compute shaders
+
+**In one line.** For a star smaller than a pixel, all the picture needs is one sum: this pixel gets that much more light.
+
+**Picture it.** A room full of people drop coins into a wall of money boxes, one box for each pixel. Nobody waits for the others, except when two reach for the same slot at the same moment: then one goes after the other, and no coin is lost. On a graphics card that is an "atomic add".
+
+**Here.** `web/src/lib/space/millions.ts` makes up to 48 million stars and draws them both ways: as ordinary points, which go the long road made for triangles, and as sums. The measuring page (`#measure`) runs it and says how long each took.
+
+**The catch.** These boxes take whole coins only. So light is counted in 4,096ths, and a star that is worth half a coin puts in one or none, by a throw of dice that comes out the same in every picture. A million faint stars then keep their light together, and none of them twinkles. The other way has a catch too: ordinary points are added in small decimal numbers, and to a bright pixel a faint star adds nothing at all. With 17 million stars that lost up to 8% of the light.
+
+**Check yourself.** Why do we time thirty pictures together, and not one?
+
+<details><summary>Answer</summary>
+The page only hands the work over and goes on. The card does it later. Only when it reports that everything handed over is done do we know the time, and with thirty the little waits at the start and the end count for less.
+</details>
+
 ### Still to add, as we reach them
 
 - API Gateway: the front door with an address

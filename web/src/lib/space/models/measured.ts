@@ -47,6 +47,8 @@ export type GlobularNumbers = Columns & {
   readonly core: readonly number[];
   /** How much shorter the short way across is than the long one, as we see it. */ readonly flat: readonly number[];
   /** How the long way lies: degrees from galactic north towards growing longitude. */ readonly turn: readonly number[];
+  /** Of the stars that burn helium in their heart: -1 where all are red, 1 where all are blue. Null where nobody has counted. */ readonly blue: readonly (number | null)[];
+  /** Iron beside the Sun's as a power of ten, -2.4 to 0; null where unknown. */ readonly metals: readonly (number | null)[];
 };
 export type Measured = { readonly near: readonly Sleeper[]; readonly galaxies: ReadonlyMap<number, Weighed>; readonly clusters: ClusterNumbers; readonly globulars: GlobularNumbers; readonly agePapers: readonly string[] };
 
@@ -54,7 +56,7 @@ export const MEASURED_FILE = "measured.json";
 export const FEEDING_FILE = "feeding.json";
 /** Only stars this heavy, in Suns, blow a wind that is strong enough to feed a black hole well. In our list the next one has 3.6. */
 const WINDY = 10;
-const EMPTY = { half: [], age: [], suns: [], ageBy: [], core: [], flat: [], turn: [] };
+const EMPTY = { half: [], age: [], suns: [], ageBy: [], core: [], flat: [], turn: [], blue: [], metals: [] };
 export const NOTHING_MEASURED: Measured = { near: [], galaxies: new Map(), clusters: EMPTY, globulars: EMPTY, agePapers: [] };
 
 let reading = MEASURED_FILE; // named in errors; reading never waits, so two files cannot mix
@@ -114,6 +116,11 @@ export function parseMeasured(json: unknown): Measured {
   const usual = { half: 5000, age: 11, suns: 1e8 };
   const [half, age, suns, ageBy] = columns(all.clusters, { ...usual, age_by: agePapers.length - 1 });
   const [ballHalf, ballAge, ballSuns, core, flat, turn] = columns(all.globulars, { ...usual, core: 5000, flat: 0.9, turn: 180 });
+  const known = (x: unknown, min: number, max: number): (number | null)[] => {
+    const c = list(x, 20_000).map((v) => (v === null ? null : real(v, min, max)));
+    return c.length === ballHalf.length ? c : fail("the columns of the clusters differ in length");
+  };
+  const balls = record(all.globulars);
   return {
     near: list(all.near, 200).map(besideStar),
     galaxies: new Map(list(all.galaxies, 5000).map((x) => {
@@ -121,7 +128,7 @@ export function parseMeasured(json: unknown): Measured {
       return [real(row, 0, 1e7), { suns: real(suns, 1, 1e12), off: real(off, 0, 1000), by: words(by, 80) }];
     })),
     clusters: { half, age, suns, ageBy },
-    globulars: { half: ballHalf, age: ballAge, suns: ballSuns, core, flat, turn },
+    globulars: { half: ballHalf, age: ballAge, suns: ballSuns, core, flat, turn, blue: known(balls.blue, -1, 1), metals: known(balls.metals, -3, 1) },
     agePapers,
   };
 }

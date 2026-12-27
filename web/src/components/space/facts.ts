@@ -297,11 +297,11 @@ export function farGalaxyCard(name: string, g: GalaxyFacts, face: Face): Card {
 }
 
 /** A family of stars, or a ball of them. */
-export function clusterCard(name: string, old: boolean, ly: number, own: { half: number; age: number; suns: number; core?: number; flat?: number }): Card {
+export function clusterCard(name: string, old: boolean, ly: number, own: { half: number; age: number; suns: number; core?: number; flat?: number; blue?: number | null }): Card {
   const known = [own.half > 0 ? "width" : "", own.age > 0 ? "age" : "", own.suns > 0 ? "weight" : ""].filter((k) => k !== "");
   const [first, ...rest] = [...known].reverse();
   const measured = first === undefined ? "" : rest.length === 0 ? first : `${rest.reverse().join(", ")} and ${first}`;
-  const years = 10 ** own.age, core = own.core ?? 0, flat = own.flat ?? 0;
+  const years = 10 ** own.age, core = own.core ?? 0, flat = own.flat ?? 0, blue = own.blue ?? null;
   return {
     title: name,
     what: old ? "A ball of old stars, held together by its own weight." : "A family of stars, born together.",
@@ -313,9 +313,9 @@ export function clusterCard(name: string, old: boolean, ly: number, own: { half:
       ...(flat > 0.05 ? [`It is not quite round: on our sky it is ${Math.round(100 * flat)}% shorter one way than the other.`] : []),
       ...(own.suns > 0 ? [`Together its stars weigh about ${formatLy(Number(own.suns.toPrecision(1)))} times as much as the Sun.`] : []),
       ...(own.age > 0 ? [`Its stars were born about ${years >= 1e9 ? `${about(years / 1e9)} billion` : `${about(years / 1e6)} million`} years ago.`] : []),
-      old ? "Its heavy stars burnt out long ago. The light ones are left, and the brightest of those have swollen into orange giants." : "Its heavy stars shine the brightest, and burn out long before the light ones.",
+      old ? "Its heavy stars burnt out long ago. The light ones are left, and the brightest of those have swollen into orange giants." + (blue === null ? "" : blue > 0.4 ? " The blue ones between them were giants before, and now burn helium in their hearts." : blue < -0.4 ? " Other clusters have blue stars between them. This one has hardly any." : " Some have been giants already. They burn helium now, and are blue or orange.") : "Its heavy stars shine the brightest, and burn out long before the light ones.",
     ],
-    honest: `Its place is measured, and stars bright enough to see from Earth without a telescope are the real ones. The fainter stars in it are a model: as many heavy and light ones as such clusters usually have, ${core > 0 ? "spread by a law that Ivan King found in 1962, set to its own core and width" : "spread as such clusters usually are"}.${flat > 0.05 ? " How deep it is along our line of sight nobody knows. We draw it as deep as it is long." : ""}${measured === "" ? " Its size and age here are those of a usual one, not its own." : ` Its ${measured} ${known.length === 1 ? "is" : "are"} measured${known.length === (old ? 2 : 3) ? "" : ", and the rest is what is usual"}.`}${old && first !== undefined ? " For its age we use 12 billion years, which is usual for such balls." : ""}`,
+    honest: `Its place is measured, and stars bright enough to see from Earth without a telescope are the real ones. The fainter stars in it are a model: as many heavy and light ones as such clusters usually have, ${core > 0 ? "spread by a law that Ivan King found in 1962, set to its own core and width" : "spread as such clusters usually are"}.${flat > 0.05 ? " How deep it is along our line of sight nobody knows. We draw it as deep as it is long." : ""}${blue !== null ? " How many of its old giants turned blue was counted, but not how blue they are." : ""}${measured === "" ? " Its size and age here are those of a usual one, not its own." : ` Its ${measured} ${known.length === 1 ? "is" : "are"} measured${known.length === (old ? 2 : 3) ? "" : ", and the rest is what is usual"}.`}${old && first !== undefined ? " For its age we use 12 billion years, which is usual for such balls." : ""}`,
   };
 }
 

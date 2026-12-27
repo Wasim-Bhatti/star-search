@@ -226,5 +226,8 @@
  "darkGiants": {"authors":"Jones, K. D., et al.","year":2026,"title":"The Effect of Atmospheric Chemistry on the Optical Geometric Albedos of Hot Jupiters","where":"Astronomy & Astrophysics","doi":"10.1051/0004-6361/202452666","url":"https://arxiv.org/abs/2603.02409"},
  "hotRocks": {"authors":"Lin, Z., & Daylan, T.","year":2026,"title":"The Persistent Thermal Anomalies in Rocky Worlds","where":"The Astrophysical Journal","doi":"10.3847/1538-4357/ae580f","url":"https://arxiv.org/abs/2601.00412"},
  "shinyLava": {"authors":"Coy, B. P., et al.","year":2026,"title":"Revealing the Shiny Nature of Lava Worlds: Small Planet Phase Curves with TESS","where":"arXiv 2609.26874, not yet reviewed","url":"https://arxiv.org/abs/2609.26874"},
- "abAur": {"authors":"Currie, T., et al.","year":2022,"title":"Images of embedded Jovian planet formation at a wide separation around AB Aurigae","where":"Nature Astronomy 6, 751-759","doi":"10.1038/s41550-022-01634-x"}
+ "abAur": {"authors":"Currie, T., et al.","year":2022,"title":"Images of embedded Jovian planet formation at a wide separation around AB Aurigae","where":"Nature Astronomy 6, 751-759","doi":"10.1038/s41550-022-01634-x"},
+ "clusterBlue": {"authors":"Harris, W. E.","year":1996,"title":"A Catalog of Parameters for Globular Clusters in the Milky Way","where":"The Astronomical Journal 112, 1487","doi":"10.1086/118116","url":"https://physics.mcmaster.ca/~harris/mwgc.dat"},
+ "heliumCount": {"authors":"Salaris, M., Riello, M., Cassisi, S., & Piotto, G.","year":2004,"title":"The Initial Helium Abundance of the Galactic Globular Cluster System","where":"Astronomy & Astrophysics 420, 911","doi":"10.1051/0004-6361:20035607"},
+ "heliumHeat": {"authors":"For, B.-Q., & Sneden, C.","year":2010,"title":"The Chemical Compositions of Non-Variable Red and Blue Field Horizontal Branch Stars","where":"The Astronomical Journal 140, 1694","doi":"10.1088/0004-6256/140/6/1694"}
 }}

@@ -47,7 +47,7 @@ export function cloudCard(c: Cloud | null, photo: Photo | null = null): Card {
   if (c.kind === "remnant" && c.age !== null) lines.push(c.from.get("age")?.startsWith("The year in which people saw") ? `People saw the star explode in the year ${COUNTED - c.age}.` : `Seen from here, it exploded about ${round(c.age)} years ago.`);
   if (c.kelvin !== null) lines.push(`The hottest star in it has a surface of about ${round(c.kelvin)} °C.`);
   // Two different sights: from our side a telescope's, from any other side a guess. Whoever flies round it must be told where one ends.
-  const worn = photo === null ? "" : `From the Earth's side you see its photograph (${photo.credit}; ${photo.licence}), with the stars in front of it painted out and those of our own map put in. No telescope can see it from another side, so how deep it is and what it looks like from there are our guess. `;
+  const worn = photo === null ? "" : `From the Earth's side you see its photograph (${photo.credit}; ${photo.licence}), with the stars in front of it painted out and those of our own map put in. No telescope can see it from another side, so how deep it is and what it looks like from there are our guess${photo.round === undefined ? "" : `. We take it to be as round as ${photo.round === "line" ? "a spindle" : "a ball"}, and work out from the photograph where the light then sits`}. `;
   const measured = FIELDS.filter(([k]) => c.from.has(k)).map(([k, name]) => `${name}: ${c.from.get(k)}.`).join(" ");
   return {
     title: c.name, what: WHAT[c.kind], lines,

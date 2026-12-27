@@ -1,7 +1,8 @@
 // Study tier: SUPPORTING
 //
 // The measuring page: add "#measure" to the address, press once, and get plain text that says how fast this computer
-// draws eleven well-known places, and which part of the work takes the time. Nothing is sent anywhere.
+// draws eleven well-known places, which part of the work takes the time, and how many millions of stars its card could draw
+// (millions.ts). Nothing is sent anywhere.
 //
 // Approach and trade-offs:
 //   Our own test machine has no graphics card, so only a visitor's can say what a card takes. At each place we fly in, turn
@@ -184,6 +185,10 @@ async function run(u: Universe, canvas: HTMLCanvasElement, say: (text: string) =
     }
     say("Last: what the wait between pictures is made of.");
     lines.push(...await sheets(u, canvas, () => key("ArrowLeft")));
+    // At a place where our own picture stands still, so that it takes nothing from the card meanwhile.
+    u.jump({ kind: "scene", id: "neighbours" }, { dist: 3000 });
+    await during(2500, () => undefined);
+    lines.push(...await (await import("./millions")).tryMillions(canvas, say, during, spread));
   } finally {
     u.onStage = null;
     seen.stop();
@@ -224,7 +229,7 @@ export function offerMeasuring(u: Universe, canvas: HTMLCanvasElement): void {
   const make = <K extends keyof HTMLElementTagNameMap>(tag: K, name: string, text = ""): HTMLElementTagNameMap[K] => Object.assign(document.createElement(tag), { className: name, textContent: text });
   const panel = make("section", "measure");
   panel.setAttribute("aria-label", "Measure this computer");
-  const said = make("p", "", "This visits eleven places and takes about two minutes. It shows how fast your computer draws them. Nothing is sent.");
+  const said = make("p", "", "This visits eleven places, then draws up to 50 million made-up stars. It takes about three minutes and shows how fast your computer draws them. Nothing is sent.");
   said.setAttribute("role", "status");
   const start = Object.assign(make("button", "pill pill--go", "Measure"), { type: "button" });
   const result = Object.assign(make("textarea", ""), { readOnly: true, hidden: true, rows: 12 });

@@ -105,7 +105,7 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
     const photo = u.cloudPhoto(t.index);
     return [
       ...lines.flatMap(([field, what, value]) => (c.from.has(field) ? [line(what, value, c.from.get(field)!, ...refsFor(c.from.get(field)!))] : [])),
-      ...(photo === null ? [] : [line("Its photograph", photo.survey, `${photo.credit}. ${photo.licence}. Stars painted over, and depth added, by us`)]),
+      ...(photo === null ? [] : [line("Its photograph", photo.survey, `${photo.credit}. ${photo.licence}. Stars painted over by us. Its depth is ours too${photo.round === undefined ? "" : `, worked out by peeling the picture like an onion, as if the cloud were round about ${photo.round === "line" ? "its long line" : "its middle"}`}`)]),
     ];
   }
   const abroad = u.farStarFacts(t);
@@ -236,6 +236,7 @@ function deepLines(t: Target & { kind: "deep" | "mark" }, w: World, layer: DeepL
       ...(n.age > 0 ? [line("Age", `about ${about(10 ** n.age)} years`, n.ageBy, ...(n.ageBy === by ? [ref] : refsFor(n.ageBy)))] : []),
       ...(n.core > 0 ? [line("Its core reaches out to", lightYears(n.core), by, ref), line("How its stars are spread", "crowded in the core, and ending where the Milky Way pulls them away", "King 1962. The edge is worked out by us from the two widths", "kingLaw")] : []),
       ...(n.flat > 0 ? [line("Shape on our sky", `${Math.round(100 * n.flat)}% shorter one way than the other`, "Cruz Reyes & Anderson 2024; White & Shawl 1987", ...refsFor("Cruz Reyes"))] : []),
+      ...(n.blue !== null ? [line("Stars that burn helium", n.blue > 0.4 ? "most are blue" : n.blue < -0.4 ? "most are orange" : "some are blue and some orange", `Counted: blue minus red over all is ${n.blue} (Harris 1996, edition of 2003, or Torelli and others 2019)`, "clusterBlue"), line("How many we draw of them", "about 1.5 for each brighter giant", "Salaris and others 2004, who find 0.7 to 2.7. Their heat after For & Sneden 2010; how blue the blue ones are is our guess", "heliumCount", "heliumHeat")] : []),
     ];
   }
   const list = mark?.source ?? broughtBy(layer, t.index) ?? "Cosmicflows-4";

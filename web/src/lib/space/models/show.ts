@@ -25,6 +25,7 @@ import type { Tree } from "../tree";
 import { chance } from "../worlds";
 import type { Face } from "./faces";
 import { worth, type Finder } from "../pointing";
+import { visibleSuns } from "../starlook";
 import { depthIn, SAMPLED, sampled, sampleOf, sampleShare, starIn, starsAlong, type Cube, type Invented } from "./invented";
 import { family, type Packing } from "./population";
 import { bentShare, dazzle, discHeat, galaxyRecipe, HOLE_REACH, holeRadiusLy, type GalaxyRecipe } from "./recipe";
@@ -334,7 +335,8 @@ export class Show {
   drawClusters(v: PointView, from: EyeFrom, reach: number): void {
     for (const c of this.clusters) {
       if (!this.points.hasFamily(c.id)) {
-        const stars = family({ ...c, count: this.small ? Math.ceil(c.count / 2) : c.count, seed: Math.floor(chance(c.id, 1) * 2 ** 31), lightest: c.years > 5e9 ? 0.55 : 0.3 }).filter((s) => s.light < c.most);
+        const stars = family({ ...c, count: this.small ? Math.ceil(c.count / 2) : c.count, seed: Math.floor(chance(c.id, 1) * 2 ** 31), lightest: c.years > 5e9 ? 0.55 : 0.3 })
+          .map((s) => ({ ...s, light: visibleSuns({ lightSuns: s.light, kelvin: s.kelvin }) })).filter((s) => s.light < c.most); // hot and cool stars send much of theirs where no eye sees it
         const colour = new Uint8Array(stars.length * 4);
         stars.forEach((s, i) => writeStarColour(colour, i * 4, s.kelvin));
         // Light is counted in that of the 60th brightest star, so old faint clusters and young bright ones both show.

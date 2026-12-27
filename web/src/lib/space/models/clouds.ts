@@ -117,8 +117,10 @@ export function axisOf(c: Cloud, r: Recipe): Vec3 {
 }
 
 const [FAINT, FULL] = [14, 40];
-/** How strongly a cloud of so many pixels from its middle to its edge is drawn. */
-export const sizeShare = (big: number): number => { const t = Math.max(0, Math.min(1, (big - FAINT) / (FULL - FAINT))); return t * t * (3 - 2 * t); };
+// why sooner: one flew towards an empty spot until the cloud was 28 pixels wide. So small a patch costs next to nothing.
+const SOONER = 4;
+/** How strongly a cloud of so many pixels from its middle to its edge is drawn. `ours` is the one we fly to or look at. */
+export const sizeShare = (big: number, ours = false): number => { const t = Math.max(0, Math.min(1, (big * (ours ? SOONER : 1) - FAINT) / (FULL - FAINT))); return t * t * (3 - 2 * t); };
 const COLOURS: Readonly<Record<CloudKind, readonly [number, number, number]>> = { hii: [255, 128, 134], remnant: [190, 160, 255], planetary: [110, 230, 205], dust: [168, 186, 240], birth: [255, 150, 90], shed: [255, 150, 190] };
 
 /** A cloud that is on no list of ours, drawn for whoever looks at its star (wrecks.ts). */
@@ -190,7 +192,7 @@ export class Clouds {
     this.list.forEach((_, index) => {
       const radius = this.radius(index);
       const big = (radius / Math.max(length(minus(this.place(index), eye)), radius * 0.2)) * perRadian;
-      const share = sizeShare(index === mine ? big * 3 : big); // why sooner: what one flies to grows out of a dot, and does not appear out of nothing when it is already wide
+      const share = sizeShare(big, index === mine);
       // Seen from home the sky is full of them, too faint for any eye. Only the famous show by themselves,
       // and dimly: they must not outshine what we came to see.
       if (share > 0 && (index === mine || (others && index < this.famous))) found.push({ index, share: share * (index === mine ? 1 : 0.35), big: index === mine ? 1e9 : big });
