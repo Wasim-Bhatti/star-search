@@ -18,7 +18,7 @@ describe("planets.json", () => {
   it("keeps the marks of what was worked out, and only where they are true", () => {
     const [p] = parsePlanets(file({ 1: [{ ...planet, radius_earth: 1.02, radius_by_rule: true, mass_at_least: true, mass_by_rule: false }] })).get(1)!;
     expect([p.widthByRule, p.atLeast, p.weightByRule]).toEqual([true, true, undefined]);
-    expect([widthSeen(p), widthSeen({ ...p, widthByRule: undefined }), widthSeen({ ...p, widthByRule: undefined, method: "Imaging" })]).toEqual([false, true, false]);
+    expect([widthSeen(p), widthSeen({ ...p, widthByRule: undefined }), widthSeen({ ...p, widthByRule: undefined, method: "Imaging" }), widthSeen({ ...p, widthByRule: undefined, atMost: true })]).toEqual([false, true, false, false]);
   });
   const bad: [string, unknown][] = [
     ["no format", { stars: {} }], ["a star that is not a number", file({ __proto__x: [planet] })], ["an empty list", file({ 1: [] })],

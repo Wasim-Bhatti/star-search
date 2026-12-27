@@ -46,6 +46,8 @@ const CLOUDS = { hii: "glowing cloud", remnant: "supernova remnant", planetary: 
 export const GALAXIES = [null, "round galaxy", "lens galaxy", "spiral galaxy", "barred galaxy", "shapeless galaxy", "dwarf galaxy"] as const;
 /** A width of six Earths, or a weight of fifty: past either a planet is mostly gas. "Hot" is over 1,000 kelvin, about where rock begins to glow, and a year under 20 days. */
 export function planetKind(p: Planet): string | null {
+  // why: a limit still tells a small world, but never a wide one. The heart of a star that a pulsar ate weighs as much as Jupiter and is no giant.
+  if (p.atMost) return p.radiusEarth !== null && p.radiusEarth < 2 ? "rocky" : null;
   const wide = widthSeen(p) ? p.radiusEarth : null;
   if (wide !== null && wide <= 6) return wide < 2 ? "rocky" : "between";
   if (wide === null && !(p.massEarth !== null && p.massEarth >= 50)) return null;

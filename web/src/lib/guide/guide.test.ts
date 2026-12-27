@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest";
 import type { Report, Target } from "../space/engine";
 import { foundWords, guidePage, knownThings, parseKnown, parseShard, shardOf, versionOf } from "./articles";
 import { howKnown, asText, bibtex, linkOf, listOf, loadRefs, paperAt, REFS, refsFor, written, type RefId } from "./cite";
-import { findOne, kindHere, KINDS } from "./kinds";
+import { findOne, kindHere, KINDS, planetKind } from "./kinds";
 import { EMPTY, readLogbook, writeLogbook } from "./logbook";
 import { doneNow, MISSIONS, sunToMoon } from "./missions";
 import { apartWords, around, nearest } from "./near";
@@ -179,6 +179,10 @@ describe("tonight", () => {
 });
 
 describe("kinds", () => {
+  it("takes the most that a world can be for a small one, and never for a giant", () => {
+    const p = { name: "", year: null, method: "Transit", periodD: 0.4, massEarth: 383, kelvin: null, atMost: true } as const;
+    expect([planetKind({ ...p, radiusEarth: 0.71 }), planetKind({ ...p, radiusEarth: 4.4 })]).toEqual(["rocky", null]);
+  });
   it("can each be found on our map, and what is found is of that kind", () => {
     for (const k of KINDS) for (const chance of [0, 0.37, 0.99]) {
       const one = findOne(k.id, w, null, chance);

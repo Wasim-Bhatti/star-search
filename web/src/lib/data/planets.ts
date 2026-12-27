@@ -27,8 +27,8 @@ export type Planet = {
   /** `kelvin` was seen in the planet's own glow. */
   readonly warmSeen?: true;
 };
-/** Whether its width was seen, as a dip in its star's light. The width of a planet known only by its glow comes from a model. */
-export const widthSeen = (p: Planet): boolean => p.radiusEarth !== null && p.widthByRule !== true && p.method !== "Imaging";
+/** Whether its width was seen, as a dip in its star's light. The width of a planet known only by its glow comes from a model, and a limit is no width. */
+export const widthSeen = (p: Planet): boolean => p.radiusEarth !== null && p.widthByRule !== true && p.atMost !== true && p.method !== "Imaging";
 /** A mark that is there only when it is true. */
 export const mark = (x: unknown): true | undefined => (x === true ? true : undefined);
 export type Planets = ReadonlyMap<number, readonly Planet[]>;

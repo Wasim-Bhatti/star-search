@@ -129,7 +129,7 @@ export function readings(t: Target, u: Universe, stars: Catalogue, days: number,
       const p = system.planets[t.index];
       const size = widthOf(p);
       return [
-        wide(size, 1, "Earth", p.radiusEarth === null ? "guessed" : widthSeen(p) ? "measured" : "worked out", against(size, "Earth", "Earths")),
+        { ...wide(size, 1, "Earth", p.radiusEarth === null ? "guessed" : widthSeen(p) ? "measured" : "worked out", against(size, "Earth", "Earths")), ...(p.atMost ? { name: "Width at most" } : {}) },
         ...(p.periodD === null ? [] : [{ name: "Its year", value: spell(p.periodD / 365.25), sure: "measured", draw: { kind: "line", at: clamp(Math.log10(p.periodD / 0.2) / 6), heat: false } } as const]),
         ...(p.warmSeen ? [heat("Its glow", p.kelvin!, "measured")] : p.method === "Imaging" ? [] : [heat("Without air", warmthOf(system, t.index), "worked out")]),
       ];
