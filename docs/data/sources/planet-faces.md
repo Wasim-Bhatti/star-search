@@ -25,6 +25,10 @@ day and 50% of the measured night for the ten giants where both are known, which
 800 to 2,000 K glows for an eye that has got used to the dark. By Planck's law that glow is far
 weaker than daylight, so it is drawn on the night side.
 
+**Brighter than they are:** bare dark rock and cold lava send back about a tenth of their light. Drawn
+so, seven worlds (GJ 1132 b, LHS 3844 b, K2-137 b and others) could hardly be seen against the
+sky. Their ground is drawn 1.5 to 2.5 times as bright, as an eye used to the dark would see it.
+
 **Made up:** belts, storms, coasts, craters, cracks, and the exact colours. They are dice thrown
 from the planet's name, so they are the same on every visit.
 

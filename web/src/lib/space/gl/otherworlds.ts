@@ -156,7 +156,7 @@ Face molten(vec3 p, float fine) {
   float crust = max(kelvin * 0.70, 1750.0 * smoothstep(0.10, 0.34, seam) * smoothstep(500.0, 1250.0, kelvin));
   f.glow = ownLight(mix(crust, lake, sea), dot(p, uSun));
   f.base = mix(uColourA, uColourB, smoothstep(-0.25, 0.3, high)) * (1.0 + 0.6 * grain) * (1.0 - 0.7 * sea);
-  f.base = mix(f.base, uColourC, 0.35 * smoothstep(0.05, 0.3, grain) * (1.0 - sea));
+  f.base = mix(f.base, uColourC, 0.35 * smoothstep(-0.05, 0.42, grain) * (1.0 - sea));
   f.normal = normalize(p + (1.0 - sea) * (0.45 * craters(p, 4.3).xyz + 0.5 * (noise4(p * 11.0 + uSeed).xyz - 0.5)));
   return f;
 }

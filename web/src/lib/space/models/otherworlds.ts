@@ -154,11 +154,11 @@ export function impression(p: Known, usual: number, starKelvin = 5500): Impressi
     if (warmth > 200) return made(words, tinted({ ...deep, stir: 0.75, air: air([0.4, 0.7, 1], 0.5, height) }, among([[[0.10, 0.26, 0.42], [0.26, 0.46, 0.62], [0.88, 0.90, 0.91]], [[0.08, 0.30, 0.36], [0.24, 0.52, 0.56], [0.86, 0.90, 0.88]], [[0.16, 0.24, 0.44], [0.36, 0.45, 0.66], [0.90, 0.88, 0.90]]], dice(1))));
     return made(words, tinted({ ...deep, air: air([0.35, 0.7, 1], 0.4, height) }, among([[[0.14, 0.36, 0.52], [0.28, 0.54, 0.68], [0.80, 0.88, 0.92]], [[0.34, 0.54, 0.58], [0.50, 0.68, 0.70], [0.82, 0.88, 0.88]]], dice(1))));
   }
-  if (heat[0] > 1450) return made("a rocky world hot enough to melt", tinted({ look: "lava", limb: 0.7 }, among([[[0.030, 0.026, 0.026], [0.10, 0.08, 0.075], [0.17, 0.12, 0.09]], [[0.045, 0.030, 0.022], [0.13, 0.085, 0.06], [0.20, 0.17, 0.15]], [[0.035, 0.035, 0.040], [0.10, 0.10, 0.11], [0.16, 0.15, 0.13]]], dice(1))));
+  if (heat[0] > 1450) return made("a rocky world hot enough to melt", tinted({ look: "lava", limb: 0.7 }, among([[[0.07, 0.07, 0.07], [0.25, 0.20, 0.19], [0.43, 0.30, 0.22]], [[0.11, 0.07, 0.05], [0.33, 0.21, 0.15], [0.50, 0.43, 0.38]], [[0.09, 0.09, 0.10], [0.25, 0.25, 0.28], [0.40, 0.38, 0.33]]], dice(1))));
   if (warmth > 320) {
     const bare = seen?.look === "bare" || weight < 1 || warmth > 700;
     return made(bare ? "a hot, dry, rocky world" : "a hot, dry, rocky world. Whether it has air is unknown", tinted({ look: "rock", limb: bare ? 0.85 : 0.5, stir: bare ? 1 : 0.7, air: bare ? null : air([1, 0.75, 0.55], 0.10, height) },
-      seen?.look === "bare" ? [[0.075, 0.070, 0.070], [0.24, 0.215, 0.20], [0.046, 0.042, 0.046]]
+      seen?.look === "bare" ? [[0.11, 0.10, 0.10], [0.35, 0.31, 0.29], [0.07, 0.06, 0.07]]
         : among([[[0.270, 0.135, 0.074], [0.621, 0.392, 0.230], [0.162, 0.088, 0.061]], [[0.149, 0.135, 0.128], [0.446, 0.405, 0.365], [0.088, 0.081, 0.081]], [[0.351, 0.257, 0.135], [0.702, 0.567, 0.365], [0.203, 0.135, 0.095]], [[0.176, 0.115, 0.108], [0.486, 0.338, 0.297], [0.108, 0.081, 0.088]]], dice(1))));
   }
   if (warmth > 190) return made(locked ? "a rocky world with an endless day on one side. Water might be liquid there. The sea is a guess" : "a rocky world where water might be liquid. The seas are a guess",
