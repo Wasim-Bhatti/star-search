@@ -190,7 +190,7 @@ export class Clouds {
     this.list.forEach((_, index) => {
       const radius = this.radius(index);
       const big = (radius / Math.max(length(minus(this.place(index), eye)), radius * 0.2)) * perRadian;
-      const share = sizeShare(big);
+      const share = sizeShare(index === mine ? big * 3 : big); // why sooner: what one flies to grows out of a dot, and does not appear out of nothing when it is already wide
       // Seen from home the sky is full of them, too faint for any eye. Only the famous show by themselves,
       // and dimly: they must not outshine what we came to see.
       if (share > 0 && (index === mine || (others && index < this.famous))) found.push({ index, share: share * (index === mine ? 1 : 0.35), big: index === mine ? 1e9 : big });
