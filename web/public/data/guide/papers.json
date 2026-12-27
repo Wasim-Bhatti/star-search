@@ -163,5 +163,7 @@
  "pds456Hole": {"authors":"GRAVITY Collaboration, Amorim, A., et al.","year":2024,"title":"The size-luminosity relation of local active galactic nuclei from interferometric observations of the broad-line region","where":"arXiv 2401.07676","url":"https://arxiv.org/abs/2401.07676"},
  "phl1811": {"authors":"Luo, B., et al.","year":2026,"title":"The Curious Case of PHL 1811: Heavy Obscuration Versus Intrinsic X-ray Weakness","where":"arXiv 2606.09981","url":"https://arxiv.org/abs/2606.09981"},
  "mrk205": {"authors":"NASA, ESA and The Hubble Heritage Team","year":2002,"title":"Odd Couple Widely Separated by Time and Space","where":"ESA/Hubble, 3 October 2002","url":"https://esahubble.org/images/opo0223a/"},
- "c249Gas": {"authors":"Fu, H., & Stockton, A.","year":2006,"title":"Integral Field Spectroscopy of the Extended Emission-Line Region of 3C 249.1","where":"The Astrophysical Journal 650, 80","url":"https://arxiv.org/abs/astro-ph/0606502"}
+ "c249Gas": {"authors":"Fu, H., & Stockton, A.","year":2006,"title":"Integral Field Spectroscopy of the Extended Emission-Line Region of 3C 249.1","where":"The Astrophysical Journal 650, 80","url":"https://arxiv.org/abs/astro-ph/0606502"},
+ "asiago": {"authors":"Barbon, R., Buondì, V., Cappellaro, E., & Turatto, M.","year":1999,"title":"The Asiago Supernova Catalogue - 10 years after","where":"Astronomy & Astrophysics Supplement Series 139, 531","doi":"10.1051/aas:1999404"},
+ "ned": {"authors":"NASA/IPAC Extragalactic Database","year":2026,"title":"NED: name lookup, read 27 December 2026","where":"California Institute of Technology","url":"https://ned.ipac.caltech.edu/"}
 }}
