@@ -152,8 +152,8 @@ nothing else changed.
 | 80 | `web/src/lib/space/models/population.ts`: C12, `family` | CORE | 2026-12-25 | [Walkthrough C12](walkthroughs/2026-12-25-population.md) | | Running a law backwards on an even random number; why a cluster's age decides its colour |
 | 81 | `web/src/lib/space/models/recipe.ts` and `models.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | One model with a few handles, and which handle comes from a measurement, an average or a guess |
 | 82 | `web/src/lib/space/models/show.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Size on the screen as the only rule; an exposure set by the light in view |
-| 83 | `web/src/lib/space/gl/galaxy.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Walking along a line of sight, adding light and taking away what dust hides |
-| 84 | `web/src/lib/space/gl/hole.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Following light backwards round a black hole, with one line of Einstein's |
+| 83 | `web/src/lib/space/gl/galaxy.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Walking along a line of sight, adding light and taking away what dust hides; why 12 samples can be as good as 44 ("Few samples, and still the right answer" in STUDY.md) |
+| 84 | `web/src/lib/space/gl/hole.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Following light backwards round a black hole, with one line of Einstein's; why a heavier hole has a cooler disc |
 | 85 | `web/src/lib/space/gl/patient.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Rough while you move, sharp when you stop: many samples averaged over time |
 | 86 | `web/src/lib/space/stories.ts` and `stories.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Facts that carry the sentence they rest on, and a test that holds each number to it |
 | 87 | `web/src/components/space/Wonders.tsx` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | A small game whose score never leaves the browser |
@@ -168,7 +168,7 @@ nothing else changed.
 | 96 | `web/src/lib/space/models/clouds.ts` and `clouds.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Three kinds of cloud from their stories; how a star's heat decides between green-blue and red |
 | 97 | `web/src/lib/space/gl/gas.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | A cloud with no surface: adding light through a volume, and dust that hides what is behind |
 | 98 | `web/src/lib/space/sharpness.ts` and `sharpness.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Going down is easy to decide and going up needs a try; waiting longer after each failure |
-| 99 | `web/src/components/space/LightStrip.tsx`, `lightwords.ts`, `cloudcard.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Words made from the same numbers as the picture, so that the two cannot disagree |
+| 99 | `web/src/components/space/LightStrip.tsx`, `lightwords.ts`, `life.ts`, `cloudcard.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header | | Words made from the same numbers as the picture, so that the two cannot disagree |
 | 100 | `src/starsearch/mapdata/feeding.py` and `tests/test_feeding.py` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [feeding.md](../data/sources/feeding.md) | | Weighing a black hole by the speed of its star; checking typed numbers against a law instead of against themselves |
 | 101 | `src/starsearch/mapdata/guide.py` and `tests/test_guide.py` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; [guide.md](../data/sources/guide.md) | | Matching by number and not by place; why a quotation beats a summary; asking a busy server politely |
 | 102 | `web/src/lib/guide/sky.ts` and `web/src/lib/guide/sky.test.ts` | SUPPORTING | 2026-12-25 | Its "Approach and trade-offs" header; STUDY: "Why the stars rise four minutes earlier each day", "Magnitudes, and why a big galaxy is hard to see" | | From a place among the stars to a height over your own horizon; what is left out, and how far off that may be; frozen answers from Astropy as the judge |
@@ -216,6 +216,48 @@ nothing else changed.
 | 144 | `web/src/lib/space/gl/crowd.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; STUDY: "A little in each picture, the mouse first" | | Drawing only the front of a sorted list, and doing the rest of the sorting a slice at a time |
 | 145 | `web/src/lib/space/galaxies.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Fetching how a thing looks only when it would be more than a point; one number for each of a million things without a list |
 | 146 | `src/starsearch/mapdata/dustnear.py` and `tests/test_dustnear.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [dust-near.md](../data/sources/dust-near.md) | | Cutting a block into bricks, so that empty space costs nothing, and joining two maps without a seam |
+| 147 | `src/starsearch/mapdata/galaxystars.py` and `tests/test_galaxystars.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [far-stars.md](../data/sources/far-stars.md) | | Where a line of sight meets a leaning disc; how a beating star tells its distance; when a survey's edge would pass for the shape of a galaxy |
+| 148 | `src/starsearch/data/farstars.py`, `src/starsearch/mapdata/farnames.py` | PLUMBING | 2026-12-26 | Their headers | | Cutting a question so that a busy archive answers it |
+| 149 | `web/src/lib/space/finedust.ts` and `finedust.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [dust-near.md](../data/sources/dust-near.md) | | Laying a finer map over a wide one so that no edge shows; why a plain block can beat a table of bricks |
+| 150 | `web/src/lib/space/farstars.ts`, `farnames.ts` and `farstars.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [far-stars.md](../data/sources/far-stars.md) | | Why the eye is taken from the middle of the far galaxy before anything goes to the graphics card (32-bit numbers and 2.4 million light years); how a link can outlive a rebuild of the files |
+| 151 | `src/starsearch/mapdata/famousquasars.py`, `tests/test_famousquasars.py`, `web/src/lib/space/famousquasars.test.ts` and `quasarstories.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [famous-quasars.md](../data/sources/famous-quasars.md) | | Why a name is matched by place and distance; why the file keeps a number and a way, not a row |
+| 152 | `src/starsearch/mapdata/quasarnames.py` | PLUMBING | 2026-12-26 | Its header | | The difference between a measured and an estimated weight |
+| 153 | `web/scripts/glitches.mjs` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Finding a visual fault by numbers: a page whose clock we move by hand gives the same film each time, and a picture that differs from both its neighbours is a blink |
+| 154 | `web/src/components/space/Places.tsx` and `placelist.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header | | Giving a big thing places of its own, so that seeing it whole is a beginning and not the end |
+| 155 | `src/starsearch/mapdata/planetnames.py` and `tests/test_planetnames.py` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [planet-names.md](../data/sources/planet-names.md) | | How an official name is told from a catalogue number when the source does not mark it; why far stars are asked about by a list and not all |
+| 156 | `web/src/lib/space/models/invented.ts` and `invented.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; STUDY: "A world from dice" | | Billions of stars that take no memory, because each is worked out from where it stands |
+| 157 | `web/src/lib/space/planetnames.ts` and `planetnames.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [planet-names.md](../data/sources/planet-names.md) | | One thing with many names: which of them is its title, which only finds it |
+| 158 | `web/src/lib/space/models/spots.ts` and `spots.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | Finding a place that fits a wish by trying places in a fixed order |
+| 159 | `web/src/lib/space/models/farthest.ts` and `farthest.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | From four measured numbers to a model, and saying which part is a guess |
+| 160 | `src/starsearch/mapdata/heart.py` and `tests/test_heart.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [heart.md](../data/sources/heart.md) | | How a fitted orbit is checked against sightings it must explain, so that no angle can be read the wrong way round |
+| 161 | `web/src/lib/space/models/heart.ts` and `heart.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | Weighing something nobody can see, by the stars that go round it |
+| 162 | `web/src/lib/guide/tales.ts` (tested in `experience.test.ts`) | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | One story kept in one place, and a thing named by its number instead of its row |
+| 163 | `src/starsearch/mapdata/moregalaxies.py` and `tests/test_moregalaxies.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [more-galaxies.md](../data/sources/more-galaxies.md) | | How to notice that a trusted list has holes; joining two lists without counting anything twice or moving a row |
+| 164 | `web/src/lib/space/models/quasars.ts` and `quasars.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [quasar-looks.md](../data/sources/quasar-looks.md) | | Why a jet that flies at us looks a thousand times brighter than the same jet from the side |
+| 165 | `web/src/lib/space/models/portraits.ts` and `portraits.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | What a photograph knows of a thing in space, and from which side it stops being true |
+| 166 | `src/starsearch/mapdata/ownphotos.py` and `tests/test_ownphotos.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [own-photos.md](../data/sources/own-photos.md) | | From raw light to a picture: sky, burnt middles, stars that stand in front, and one curve for all |
+| 167 | `src/starsearch/mapdata/spoken.py` and `tests/test_spoken.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | A number for matching and a name for people, and where one is turned into the other |
+| 168 | `web/src/lib/space/models/placed.ts` and `placed.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [galaxy-places.md](../data/sources/galaxy-places.md) | | A direction is measured and a depth is not: how a thin disc gives the missing number, and when it cannot |
+| 169 | `src/starsearch/mapdata/supernovae.py` and `tests/test_supernovae.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | Matching by name and then checking by place, because either alone goes wrong |
+| 170 | `web/src/components/space/realplaces.ts` and `realplaces.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | Saying in one breath what was measured and what we made up, where both stand in one picture |
+| 171 | `web/src/lib/space/models/wrecks.ts` and `wrecks.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | How three rings in space are found from a flat picture and the time their light took |
+| 172 | `web/src/lib/space/models/spun.ts` and `spun.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | Why a star that spins fast is wide, cool and dark at its waist |
+| 173 | `src/starsearch/mapdata/starheat.py` and `tests/test_starheat.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [star-heat.md](../data/sources/star-heat.md) | | Why colour fails for hot stars, how dust is told from heat, and leaving one out to see how good a rule is |
+| 174 | `src/starsearch/mapdata/planetlimits.py` and `tests/test_planetlimits.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [far-planets.md](../data/sources/far-planets.md) | | Why "not heavier than" is not a weight, and how one flag in a table can turn a small world into a giant |
+| 175 | `web/src/lib/guide/clash.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | How a test reads plain sentences to catch a card that contradicts itself |
+| 176 | `web/src/lib/space/models/sites.ts` and `sites.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | From an angle on the sky to a width in light years, and what a card must say when a number is a usual one and not its own |
+| 177 | `web/src/lib/space/models/worn.ts`, `worn.test.ts` and `web/src/lib/space/gl/worn.ts` | SUPPORTING | 2026-12-27 | Their "Approach and trade-offs" headers | | How one flat photograph gets a depth: the outline blown up with Poisson's equation, and light shared out along each line so that the sum stays what was measured |
+| 178 | `web/src/lib/space/models/king.ts` and `king.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | How a cluster's two measured widths fix where all its stars stand |
+| 179 | `src/starsearch/mapdata/nebulaphotos.py` and `tests/test_nebulaphotos.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [nebula-photos.md](../data/sources/nebula-photos.md) | | How a star is told from a knot of gas, and why light of one colour shows a cloud without its stars |
+| 180 | `web/src/lib/space/models/gasdisc.ts` and `gasdisc.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | How the look of a flat disc on the sky gives its tilt in space, and what a width on the sky says beside the star's own |
+| 181 | `src/starsearch/mapdata/nearphotos.py` and `tests/test_nearphotos.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [own-photos.md](../data/sources/own-photos.md) | | How two poor pictures make one good one: detail from one, brightness from the other |
+| 182 | `src/starsearch/mapdata/moreclouds.py` and `tests/test_moreclouds.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [nebulae.md](../data/sources/nebulae.md) | | Five ways to a distance where Gaia is blind (how fast a shell grows, radio parallax, all the light of a star, dust in front of stars, the stars of a cluster), and which of them can be off by a third | |
+| 183 | `web/src/lib/space/models/helium.ts` and `helium.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [star-clusters.md](../data/sources/star-clusters.md) | | How two counts, a ratio of colours and a ratio to the giants, become the blue stars of an old cluster |
+| 184 | `web/src/lib/space/models/turned.ts` and `turned.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | How a flat photograph of something round gives back the inside: peeled like an onion, from the rim inwards |
+| 185 | `web/src/lib/space/millions.ts` and `millions.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | Why a card can add up millions of stars faster than it can draw them as points, and how one times a card that works later than the page |
+| 186 | `web/src/lib/space/models/otherworlds.ts`, `otherworlds.test.ts` and `web/src/lib/space/gl/otherworlds.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [planet-faces.md](../data/sources/planet-faces.md) | | How heat alone says which clouds a planet can have, why some have an endless day, and how to test a drawing nobody can compare with a photograph |
+| 187 | `src/starsearch/mapdata/doubles.py`, `tests/test_doubles.py`, `web/src/lib/space/models/doubles.ts` and `doubles.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [double-stars.md](../data/sources/double-stars.md) | | How seven numbers describe an orbit in space, and how Kepler's third law weighs two stars and so finds a wrong distance |
+| 188 | `web/src/lib/space/gl/queue.ts` and `queue.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | How the page learns when the card is done with a picture, and why it must not hand over more than the card can take |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -281,7 +323,7 @@ above.
 | `tests/test_study_tiers.py` | PLUMBING | Keeps this convention true |
 | `web/src/lib/data/derive.ts`, `schema.ts`, `catalogue.ts` | SUPPORTING | The map's formulas (distance, position, colour, dot size), the checks on the star files, and how the catalogue is loaded: what visitors see (F1, 2026-12-14) |
 | `web/src/lib/data/derive.test.ts` | SUPPORTING | Raised from the default by the F1 worker: the hand-worked numbers are the specification of `derive.ts` |
-| `web/src/lib/data/types.ts`, `source.ts`, `sidefiles.ts`, `index.ts`, `testing.ts` | PLUMBING | Shared types and the error class; the same-origin fetcher with a byte cap; readers for `light_features.json`, `matches.json` and `lightcurves/index.json`; re-exports; test helpers (F1) |
+| `web/src/lib/data/types.ts`, `source.ts`, `stamp.ts`, `sidefiles.ts`, `index.ts`, `testing.ts` | PLUMBING | Shared types and the error class; the same-origin fetcher with a byte cap; fingerprints in data addresses, so that a browser may keep a file for a year; readers for `light_features.json`, `matches.json` and `lightcurves/index.json`; re-exports; test helpers (F1) |
 | `web/src/lib/data/*.test.ts` (other than `derive.test.ts`), `web/e2e/F1/data.spec.ts` | PLUMBING | Boundary checks with malformed, truncated and oversized files; the browser, policy and speed tests (F1) |
 | `web/src/lib/render/lod.ts`, `marks.ts`, `scale.ts`, `labels.ts` | SUPPORTING | The rules that decide what a visitor sees: dust near the centre, the three marks and the glow, the scale bar and ladder, and which labels are drawn (F2, 2026-12-14) |
 | `web/src/lib/render/camera.ts`, `buffers.ts`, `shaders.ts`, `gl.ts`, `fallback2d.ts`, `index.ts` and `web/src/components/map/*` | PLUMBING | The camera, the graphics-card buffers and shaders, the Canvas 2D fallback, and the page parts (F2) |
@@ -293,7 +335,38 @@ above.
 ## Tier changes
 
 Newest first. Date, file, old tier, new tier, who decided, why.
+- **2026-12-27** `models/otherworlds.ts`, its test and `gl/otherworlds.ts`, new: SUPPORTING (they decide what planets of other
+  stars look like). Proposed by the data thread; Wasim to confirm or raise.
+- **2026-12-27** `nearphotos.py` and its test, new: SUPPORTING (they decide what our four widest neighbours look like).
+  Proposed by Claude; Wasim to confirm or raise.
+- **2026-12-27** `gasdisc.ts` and its test, new: SUPPORTING (they decide the disc of gas round nine stars from published
+  numbers). Proposed by the experience work; Wasim to confirm or raise.
+- **2026-12-27** `planetlimits.py` with its test and `clash.test.ts`, new: SUPPORTING (they decide what a planet weighs, and
+  that no fact contradicts its card). Proposed by Claude; Wasim to confirm or raise.
+- **2026-12-27** `spun.ts` and its test, new: SUPPORTING (they decide the shape of eight stars from published
+  measurements). Proposed by Claude; Wasim can change it.
+- **2026-12-27** `doubles.py`, `doubles.ts` and their tests, new: SUPPORTING (they decide where a second star stands and what
+  it is like). Proposed by the data thread; Wasim to confirm.
+- **2026-12-27** `starheat.py` and its test, new: SUPPORTING (they decide how hot, wide and bright a star is). Proposed by
+  Claude; Wasim to confirm or raise.
+- **2026-12-27** `realplaces.ts` and its test, new: SUPPORTING (they decide what the card says is real). Proposed by Claude;
+  Wasim to confirm or raise.
 
+- **2026-12-27** `supernovae.py` and `placed.ts` with their tests, new: SUPPORTING (the first decides which galaxy a
+  star blew up in, the second where in it a place stands). Proposed by Claude; Wasim to confirm or raise.
+- **2026-12-27** `moreclouds.py` with its test, new: SUPPORTING (it decides where famous clouds stand and
+  whose distance is taken). Proposed by the experience thread; Wasim to confirm.
+- **2026-12-27** `nebulaphotos.py` with its test, new: SUPPORTING (it decides what a nebula looks like, and which
+  light is a star's). Proposed by the experience thread; Wasim to confirm or raise.
+- **2026-12-27** `ownphotos.py` and `spoken.py` with their tests, new: SUPPORTING (the first decides what a galaxy
+  looks like and corrects 69 tilts, the second what a card is called). Proposed by Claude; Wasim to confirm or raise.
+- **2026-12-26** `famousquasars.py` and its two tests, new: SUPPORTING (they decide which point of the map gets
+  a famous name). `quasarnames.py`, new: PLUMBING. Proposed by Claude; Wasim to confirm or raise.
+- **2026-12-26** `galaxystars.py` and its test, new: SUPPORTING (they decide where a star of another
+  galaxy is drawn). `farstars.py` and `farnames.py`, new: PLUMBING. Proposed by Claude; Wasim to confirm or raise.
+- **2026-12-26** `src/starsearch/data/surveys.py` is gone, with the files `cosmos.bin`, `quasars.bin` and
+  three beside them: the galaxies in cubes (`galaxytiles.py`) took their place, and `galaxylists.py`
+  asks the surveys now. The checks on those files moved to `test_galaxytiles.py`.
 - **2026-12-26** `dustnear.py` and its test, new: SUPPORTING. Proposed by Claude; Wasim to confirm
   or raise.
 - **2026-12-26** `density.py` counts anew from the cubes, each part of the sky by the survey that
@@ -305,6 +378,10 @@ Newest first. Date, file, old tier, new tier, who decided, why.
 - **2026-12-26** `galaxyfaces.py` and its test, new: SUPPORTING (they decide what kind a galaxy is drawn
   as, and when a program's judgement counts). `datalab.py`, new: PLUMBING. Proposed; Wasim to confirm
   or raise.
+- **2026-12-27** `moregalaxies.py` and its test, new: SUPPORTING (they decide which galaxies are on the
+  map and how far). Proposed; Wasim to confirm or raise.
+- **2026-12-26** `planetnames.py` and its test, new: SUPPORTING (they decide which name a visitor reads for a
+  planet or its star). Proposed; Wasim to confirm or raise.
 - **2026-12-26** `nasaplanets.py` and its test, new: SUPPORTING (they decide which planets exist on the
   map, and which of their numbers count as measured). Proposed; Wasim to confirm or raise.
 - **2026-12-26** `systems.py` and its test, new: SUPPORTING (they decide which far planets exist on the

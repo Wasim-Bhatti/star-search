@@ -38,6 +38,7 @@ from astropy.cosmology import Planck18
 from scipy.spatial import cKDTree
 
 from starsearch.data import vizier
+from starsearch.mapdata import density, space
 from starsearch.mapdata.build import keeper
 from starsearch.mapdata.deep import comoving_ly
 from starsearch.mapdata.space import decode, direction
@@ -163,7 +164,7 @@ def emptiness(voids: list[dict], galaxies: np.ndarray) -> np.ndarray:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--out", type=Path, default=Path("web/public/data/space/voids.json"))
-    p.add_argument("--galaxies", type=Path, default=Path("web/public/data/space/cosmos.bin"))
+    p.add_argument("--galaxies", type=Path, default=Path("web/public/data/space/galaxies"))
     p.add_argument("--cache", type=Path, required=True)
     a = p.parse_args(argv)
     keep = keeper(a.cache)
@@ -176,7 +177,8 @@ def main(argv: list[str] | None = None) -> int:
     sloan = "Cosmo,void,edge,s,RAJ2000,DEJ2000,Reff"
     voids = famous() + near(table("voids_near", "J/MNRAS/482/4329/table1", close))
     voids += survey(table("voids_sloan", "J/ApJS/265/7/table1", sloan))
-    share = emptiness(voids, np.fromfile(a.galaxies, "<u2").reshape(-1, 3))
+    l, b, mly, _ = density.drawn(a.galaxies)  # noqa: E741
+    share = emptiness(voids, space.encode(l, b, mly * 1e6))
     for v, s in zip(voids, share, strict=True):
         if s > EMPTY_ENOUGH:
             print(f"  left out: {v['name']} holds {s:.2f} of what is around it")

@@ -43,7 +43,9 @@ React 19 in place of Preact, Tailwind 4 and Radix (the shadcn/ui way; since 2026
 |---|---|---|
 | All a page could load without WebGPU, until 2026-12-25: React 68 kB, our own code | 194 kB for the 3D page, 125 kB for the flat map | 200 kB |
 | What a page needs to begin, since 2026-12-26 | 151 kB | 200 kB (`LIMIT_BYTES`) |
-| What comes after the first picture: over the picture 63, the guide 39, deeper space 19 (Milky Way, voids, clouds, galaxies up close) | 121 kB | 75, 40 and 40 kB (`LATER`) |
+| What comes after the first picture: over the picture 63, the guide 39, deeper space 19 (Milky Way, voids, clouds, galaxies up close) | 121 kB | 75, 40 and 46 kB (`LATER`; the last was 40 until the photographs of nebulae were counted there too, 2026-12-27) |
+| For who asks, since 2026-12-27: the places inside a galaxy, a table of one's own, the faces of worlds of other stars, the orbits of double stars, what lies in a star or world (moved here out of the first load) | 15.2 kB | 16 kB (`LATER`) |
+| The measuring page (`#measure`), since 2026-12-27 apart: no visitor loads it without that address | 9 kB | 12 kB (`LATER`) |
 | Three.js with our worlds, after the first picture, only with WebGPU | 229 kB | 260 kB (`LATER_LIMIT_BYTES`) |
 
 **Why stars and clouds stay on WebGL2 (2026-12-26).** Two million stars as points, and light added up through a volume, need nothing that WebGL2 lacks: one draw call for each cube of stars, and 3D textures for dust and density. The dear part of a frame is how many pixels of a volume are walked through, and that costs the same on either. So those pictures are drawn from a fraction of the pixels each time and joined with the pictures before (`gl/steady.ts`). In WebGL2 every browser gets all of it. The worlds stay on Three.js with WebGPU, where patches of ground can take their own sharp pictures. What would change this: moving or sorting stars on the graphics card itself, which needs compute shaders, and those only WebGPU has.

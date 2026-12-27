@@ -16,22 +16,22 @@ import { fetchSource } from "../../lib/data";
 import type { DeepSky } from "../../lib/deep";
 import { formatLy } from "../../lib/render";
 import { length } from "../../lib/space/frame";
-import { loadCloudEntries, withNicknames } from "../../lib/guide/nicknames";
+import { loadAbroad, loadCloudEntries, loadQuasarEntries, withNicknames } from "../../lib/guide/nicknames";
 import { PAIR_COLUMNS, pairCard } from "../../lib/guide/pairs";
 import { buildEntries, hostEntries, voidEntries, keysFor, type Entry } from "../../lib/search";
 import type { Stories } from "../../lib/space/stories";
 import { SCENES3, type Report, type SceneId, type Target } from "../../lib/space/engine";
 import { BODIES } from "../../lib/space/worlds";
 import { SPACE_BASE } from "../../lib/space/universe";
-import { nextWonder, wondersOf } from "../../lib/guide/wonders";
 import { Icon, PillButton, RoundButton } from "../frame";
 import { SearchBox } from "../search/SearchBox";
 import { auraOf, css } from "./aura";
 import { Card } from "./Card";
 import { Crowd } from "./Crowd";
 import type { Journey } from "./journeys";
+import { useLife } from "./life";
 import { cardFor, countedFor, insideOf, isCluster, resolve, where, type DeepNames, type Names, type Ready } from "./look";
-import { OwnTable, type Opened } from "./OwnTable";
+import type { Opened } from "./OwnTable";
 import { isNew, markFar, markFound, markStop, useProgress } from "./progress";
 import { Rail } from "./Rail";
 import { readings } from "./readings";
@@ -40,12 +40,11 @@ import { dateOf, Timeline } from "./Timeline";
 import { voiceOf, type Voice } from "./voice";
 import { Voyage } from "./Voyage";
 
+const OwnTable = lazy(() => import("./OwnTable").then((o) => ({ default: o.OwnTable }))); // few people ever open a table of their own
 const StarPanel = lazy(() => import("../panel").then((p) => ({ default: p.StarPanel })));
 const popover = { popover: "auto" } as Record<string, string>;
 const opens = (id: string) => ({ popoverTarget: id }) as Record<string, string>;
 const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-/** Is anything that the clock moves in view? */
-const inSolarSystem = (r: Report): boolean => r.stage === "off" && !r.flying && r.fromSunLy < 0.02 && (r.standing || r.reachLy < 0.02);
 /** The figures on the sky mean something among the near stars, and from the ground of any world or star. */
 const hasFigures = (r: Report): boolean => r.standing || r.target.kind === "star" || (r.target.kind === "scene" && (r.target.id === "neighbours" || r.target.id === "sky"));
 
@@ -83,7 +82,9 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
     universe?.setFigures(on);
   }, [universe]);
   /** Leaves whatever is open, and goes. */
-  const hop = useCallback((t: Target) => {
+  const inward = useRef(false);
+  const hop = useCallback((t: Target, heart = false) => {
+    inward.current = heart; // on arrival the trip goes on, to the black hole in its middle
     setTrip(null);
     document.querySelector<HTMLElement>(".space [popover]:popover-open")?.hidePopover();
     go(t);
@@ -107,6 +108,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
 
   const target = report?.target ?? null;
   const picked = report?.picked ?? null;
+  const alive = useLife(ready, (target?.kind === "star" || target?.kind === "far") && report?.standing === false ? target : null);
   useEffect(() => { if (picked !== null) { setTrip(null); setShut(false); setFresh(false); } }, [picked]);
   useEffect(() => {
     // A file may be dropped anywhere on the page.
@@ -128,15 +130,16 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
     const { landmarks } = ready.space.index;
     const { near } = ready.space.measured;
     const holes = near.map((s, i): Entry => ({ target: { kind: "landmark", index: landmarks.length - near.length + i }, label: s.name, note: `${s.feeds === null ? "sleeping " : ""}black hole, about ${formatLy(Number(s.ly.toPrecision(2)))} light years`, keys: keysFor(s.name, s.name.replace("Gaia ", ""), s.feeds?.also ?? "", "black hole"), rank: 10 }));
-    const worlds = BODIES.map((b): Entry => ({ target: { kind: "body", name: b.name }, label: b.name === "Moon" ? "The Moon" : b.name, note: b.name === "Pluto" ? "dwarf planet" : b.orbit === undefined ? "planet of the Sun" : b.name === "Moon" ? "our moon" : `moon of ${b.orbit.of}`, keys: keysFor(b.name), rank: -40 }));
+    const worlds = BODIES.map((b): Entry => ({ target: { kind: "body", name: b.name }, label: b.name === "Moon" ? "The Moon" : b.name, note: b.name === "Pluto" ? "dwarf planet" : b.orbit === undefined ? "planet of the Sun" : b.name === "Moon" ? "our moon" : `moon of ${b.orbit.of}`, keys: keysFor(b.name, b.orbit === undefined && b.name !== "Pluto" ? "planet" : ""), rank: -40 }));
     const sun: Entry = { target: { kind: "body", name: "Sun" }, label: "The Sun", note: "our own star", keys: keysFor("Sun"), rank: -40 };
     const wholes = (Object.keys(SCENES3) as SceneId[]).map((id): Entry => ({ target: { kind: "scene", id }, label: SCENES3[id].name, note: "a wide view", keys: keysFor(SCENES3[id].name, SCENES3[id].name.replace(/^(The|Our) /, ""), id === "deep" ? "Hubble Ultra Deep Field" : ""), rank: 0 }));
-    const entries = [sun, ...worlds, ...await buildEntries(ready.stars, deep, ready.planets), ...holes, ...wholes, ...hostEntries(ready.universe.hosts), ...voidEntries(ready.universe.voids)];
+    const entries = [sun, ...worlds, ...await buildEntries(ready.stars, deep, ready.planets, true, ready.universe.planetNames), ...holes, ...wholes, ...hostEntries(ready.universe.hosts, ready.universe.planetNames), ...voidEntries(ready.universe.voids)];
     if (guide === null) return entries;
-    const clouds = await loadCloudEntries(fetchSource(SPACE_BASE)).catch(() => []); // the rest can be found without them
-    const all = [...entries, ...clouds];
+    const space = fetchSource(SPACE_BASE);
+    const more = await Promise.all([loadCloudEntries(space), loadAbroad(space, landmarks), loadQuasarEntries(space)].map((list) => list.catch(() => []))); // the rest can be found without them
+    const all = [...entries, ...more.flat()];
     return guide.knownThings(guide.guideSource).then((known) => withNicknames(all, known, { stars: ready.stars, deepNames }), () => all);
-  }, [ready, deep, deepNames, guide]);
+  }, [ready, names, deep, deepNames, guide]);
   /** A galaxy by its number in the PGC catalogue: 463,752 of them, looked up when somebody asks for one. */
   const beyond = (text: string): Entry | "wait" | null => {
     const number = /^\s*pgc\s*([1-9]\d{0,7})\s*$/i.exec(text)?.[1];
@@ -150,10 +153,18 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
     if (t.kind === "landmark") hop({ kind: "mark", index: t.index });
     else if (t.kind === "deep") hop({ kind: "deep", layer: t.layer, index: t.index });
     else if (t.kind === "body" && t.name === "Sun") hop({ kind: "sun" });
-    else if (t.kind === "nebula" || t.kind === "void" || t.kind === "listed" || t.kind === "host" || t.kind === "world" || t.kind === "body" || t.kind === "scene") hop(t);
+    else if (t.kind === "nebula" || t.kind === "void" || t.kind === "listed" || t.kind === "planet" || t.kind === "host" || t.kind === "world" || t.kind === "body" || t.kind === "scene") hop(t);
     else if (ready !== null && ready.stars.derived.distLy[t.row] > 0) hop({ kind: "star", row: t.row });
     else onProblem("Nobody knows how far away that star is, so it has no place in this view. You can find it on the flat map.");
   };
+
+  // Names in the picture make room for the words on the rail. On a phone the rail lies at the foot, and the engine leaves it alone.
+  const railed = report !== null && trip === null;
+  useEffect(() => {
+    if (universe === null) return;
+    universe.free = railed ? [136, 368] : null;
+    universe.wake();
+  }, [universe, railed]);
 
   /** The card is about what you have picked, or else about what you look at. */
   const shown = picked ?? target;
@@ -168,16 +179,17 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
   }, [missed]);
   useEffect(() => setLost(false), [picked, target]);
   const near = report?.heart === "near" && picked === null;
+  const among = report?.heart === "among" && picked === null ? universe!.heartCard : null;
   const [pairs, setPairs] = useState(false);
   useEffect(() => {
     if (ready === null || guide === null) return;
     let live = true;
-    ready.stars.loadColumns(PAIR_COLUMNS).then(() => { if (live) setPairs(true); }, (e: unknown) => console.warn("double stars keep the card of one", e));
+    ready.stars.loadColumns([...PAIR_COLUMNS, "teff_source", "radius_source"]).then(() => { if (live) setPairs(true); }, (e: unknown) => console.warn("double stars keep the card of one", e));
     return () => { live = false; };
   }, [ready, guide]);
   // What Gaia calls a far star comes with its cube's list of numbers, a moment later than the star.
   const [named, setTold] = useState(0);
-  const farCode = shown?.kind === "far" ? `${shown.key}/${shown.row}` : "";
+  const farCode = shown?.kind === "far" ? `${shown.in ?? ""}/${shown.key}/${shown.row}` : "";
   useEffect(() => {
     if (universe === null || shown?.kind !== "far") return;
     let live = true;
@@ -187,11 +199,11 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
   const loaded = (report?.loaded ?? 0) + 100 * named + 1e6 * (universe?.hosts.length ?? 0); // what is told is told again when more has come
   const card = useMemo(() => {
     if (ready === null || shown === null) return null;
-    const one = cardFor(shown, ready, names, deepNames, near);
+    const one = among ?? cardFor(shown, ready, names, deepNames, near);
     return shown.kind === "star" && !near && pairs && guide !== null && ready.universe.sleeper(shown) === null ? pairCard(one, ready.stars, shown.row) : one;
-  }, [ready, shown, names, deepNames, near, loaded, pairs, guide]);
+  }, [ready, shown, names, deepNames, near, among, loaded, pairs, guide]);
   const counted = useMemo(() => (ready === null || shown === null || near ? null : countedFor(shown, ready)), [ready, shown, near, loaded]);
-  const list = useMemo(() => (ready === null || shown === null ? [] : readings(shown, ready.universe, ready.stars, ready.universe.days, near)), [ready, shown, near, loaded]);
+  const list = useMemo(() => (ready === null || shown === null ? [] : readings(shown, ready.universe, ready.stars, ready.universe.days, near || among !== null)), [ready, shown, near, among, loaded, pairs]);
   const colour = useMemo(() => (universe === null || shown === null ? null : auraOf(shown, universe, near)), [universe, shown, near, loaded]);
   const aura = colour === null ? null : css(colour);
   // The sound, off until somebody wants it. One player lives from "on" to "off".
@@ -212,18 +224,25 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
   }, [sound]);
   useEffect(() => { if (voice !== null) player.current?.play(voice); }, [voice?.root, voice?.bright, voice?.bells, voice?.echo]);
   const world = useMemo(() => (ready === null ? null : { ...ready, names, deepNames }), [ready, names, deepNames]);
-  const wonders = useMemo(() => (world === null || names === null || stories.size === 0 ? [] : wondersOf(stories, world)), [world, names, stories, loaded]);
+  const wonders = useMemo(() => (world === null || names === null || guide === null || stories.size === 0 ? [] : guide.wonders(stories, world)), [world, names, stories, guide, loaded]);
+  const mine = useMemo(() => new Set(wonders.map((x) => x.name)), [wonders]);
+  if (import.meta.env.MODE === "look") Object.assign(window, { wonders }); // for scripts/glitches.mjs; no other build has this line
 
   const there = report !== null && !report.flying && picked === null;
   const title = card?.title ?? null;
   useEffect(() => {
+    if (!inward.current || !there || report?.heart !== "there") return;
+    inward.current = false;
+    universe?.toHeart();
+  }, [there, report?.heart, title]);
+  useEffect(() => {
     if (!there || report === null) return;
     markFar(report.fromSunLy);
-    if (title !== null && stories.has(title)) markFound(title);
-  }, [there, title, stories, report?.fromSunLy]);
+    if (title !== null && mine.has(title)) markFound(title);
+  }, [there, title, mine, report?.fromSunLy]);
 
   const greeting = fresh && !sent && trip === null && report !== null;
-  const next = wonders.length === 0 || report === null ? null : nextWonder(wonders, new Set(found), report.fromSunLy, title);
+  const next = wonders.length === 0 || report === null || guide === null ? null : guide.nextWonder(wonders, new Set(found), report.fromSunLy, title);
   const starRow = shown !== null && (shown.kind === "star" || shown.kind === "planet") ? shown.row : -1;
   const layers = ready !== null && report?.inside === true && picked === null ? insideOf(ready, target!, title ?? "") : null;
   const showPanel = science && starRow >= 0 && !shut && trip === null;
@@ -251,7 +270,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
     universe.setClear(Object.values(sides).some((x) => x > 0) ? sides : null);
   });
   useEffect(() => { universe?.setQuiet(trip !== null); }, [universe, trip !== null]);
-  const solar = report !== null && inSolarSystem(report);
+  const solar = report?.timed === true;
   const timing = solar && (clock || report?.clock.live === false);
   const tabs = (plain: boolean) => (guide !== null && world !== null && report !== null && shown !== null && layers === null && !near && !report.standing
     ? <guide.CardTabs plain={plain} world={world} target={shown} title={title ?? ""} go={hop} report={report} /> : null);
@@ -264,8 +283,8 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
     watch.observe(foot.current!);
     return () => watch.disconnect();
   }, []);
-  // Said where you have flown to a thing: a wide view looks from far outside, and a star cluster is a crowd that the smooth law leaves out.
-  const crowded = report !== null && target !== null && !report.flying && report.stage === "off" && !report.standing && !(report.lock.on && (target.kind === "scene" || target.kind === "void" || isCluster(target, universe!)));
+  // Said where you have flown to a thing: a wide view looks from far outside, and a star cluster is a crowd that the smooth law leaves out. It leaves out the crowd round our own black hole too, which is far denser than it says.
+  const crowded = report !== null && target !== null && !report.flying && report.stage === "off" && !report.standing && report.heart !== "among" && report.heart !== "near" && !(report.lock.on && (target.kind === "scene" || target.kind === "void" || isCluster(target, universe!)));
   // The wheel turns the view also where a word or a button happens to lie over it. What scrolls by itself keeps its wheel.
   const wheel = (e: React.WheelEvent) => {
     if ((e.target as Element).closest(".space__card, .star-panel, [popover]") === null) canvas.current?.dispatchEvent(new WheelEvent("wheel", e.nativeEvent));
@@ -293,7 +312,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
             <a href="/how-accurate">How accurate is it?</a>
           </div>
         </nav>
-        <div id="own-table" className="space__own" {...popover}><OwnTable universe={universe} dropped={dropped} onOpened={setOwn} /></div>
+        <div id="own-table" className="space__own" {...popover}><Suspense fallback={null}><OwnTable universe={universe} dropped={dropped} onOpened={setOwn} /></Suspense></div>
       </div>
 
       {trip !== null ? (
@@ -308,7 +327,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
           </div>
         </section>
       ) : showPanel || shut || card === null || ready === null || report === null || shown === null ? null : (
-        <Card key={near ? "near" : "far"} ready={ready} report={report} shown={shown} card={card} layers={layers} list={list} stories={stories} counted={counted} own={own} science={science} more={more} onMore={setMore}
+        <Card key={near ? "near" : "far"} ready={ready} report={report} shown={shown} card={card} layers={layers} alive={alive} list={list} stories={stories} wonders={mine} counted={counted} own={own} science={science} more={more} onMore={setMore}
           onScience={() => setScience(true)} go={go} onClose={() => { setShut(true); universe?.pick(null); }}>{more ? tabs(false) : null}</Card>
       )}
 
@@ -330,7 +349,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
         )}
         {trip !== null || greeting ? null : (
           <div className="dock">
-            {next !== null ? <PillButton className="pill--go" onClick={() => hop(next.target)}>Next wonder <Icon name="go" /></PillButton> : null}
+            {next !== null ? <PillButton className="pill--go" onClick={() => hop(next.target, next.heart)}>Next wonder <Icon name="go" /></PillButton> : null}
             <PillButton {...opens("atlas")}><Icon name="atlas" /> Atlas</PillButton>
             {shut && title !== null && target !== null ? <RoundButton label={`About ${title}`} onClick={() => setShut(false)}><Icon name="card" /></RoundButton> : null}
             {report !== null && hasFigures(report) ? <RoundButton label="Constellations" aria-pressed={figures} onClick={() => showFigures(!figures)}><Icon name="figures" /></RoundButton> : null}
@@ -339,7 +358,8 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
         )}
         <p className="space__where"><span role="status">{lost ? "Nothing we know of is there. Try a point of light." : ""}</span>{report === null || lost ? "" : where(report)}{crowded ? <Crowd around={report.around} /> : null}</p>
       </footer>
-      <div id="atlas" className="atlas" role="dialog" aria-label="Atlas" {...popover} onToggle={(e) => setAtlas(e.newState === "open")}>
+      {/* why the target: React hands on the opening and shutting of a chapter inside too, and one that shut emptied the whole Atlas. */}
+      <div id="atlas" className="atlas" role="dialog" aria-label="Atlas" {...popover} onToggle={(e) => { if (e.target === e.currentTarget) setAtlas(e.newState === "open"); }}>
         <RoundButton className="space__shut" label="Close the Atlas" onClick={() => document.getElementById("atlas")?.hidePopover()}><Icon name="close" /></RoundButton>
         {!atlas ? null : guide === null || world === null ? <p>One moment…</p> : (
           <guide.Atlas world={world} wonders={wonders} go={hop} target={target} tab={tab} onTab={setTab} onJourney={visit} setTime={(days) => { hop({ kind: "body", name: "Earth" }); universe?.setTime(days, 1 / 24); }} />

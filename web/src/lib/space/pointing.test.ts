@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { lookOf, GALAXY_UP, project } from "./camera";
 import type { Vec3 } from "./frame";
 import { USUAL } from "./gl/points";
-import { Finder, type Sheet } from "./pointing";
+import { beyondTheStars, Finder, type Sheet } from "./pointing";
 import { grow } from "./tree";
 
 const dice = (seed: number) => () => ((seed = (seed * 48271) % 2147483647) / 2147483647);
@@ -87,6 +87,47 @@ describe("what is under the pointer", () => {
     finder.offer([10, 5, 0], 40, 0, () => "wide");
     finder.offer([0, 0, 0], 2.5, 0, () => "small");
     expect(finder.found.map((f) => f.target)).toEqual(["small", "wide"]);
+  });
+
+  it("means what is in a thing that fills the picture, and the thing itself where nothing else is", () => {
+    // Inside another galaxy every click used to mean the whole galaxy: none of its stars could be picked.
+    const star: Vec3 = [3, 2, 1];
+    const { x, y } = drawn(star);
+    const find = (off: number, radius: number): string => {
+      const finder = new Finder<string>(sheet, x + off, y, 20, (a, b) => a === b);
+      finder.offer([0, 0, 0], radius, 0, () => "galaxy");
+      finder.offer(star, 0, 4, () => "star");
+      return finder.found[0].target;
+    };
+    for (const radius of [45, 80, 400]) expect([0, 6, 12].map((off) => find(off, radius)), `${radius}`).toEqual(["star", "star", "star"]);
+    expect(find(60, 80)).toBe("galaxy");
+  });
+
+  it("means a near star before a galaxy far behind it, unless the galaxy is what you point at", () => {
+    // At Andromeda's edge half the clicks beside a star used to pick a galaxy 500 million light years behind it.
+    const { eye } = sheet.look; // 100 light years from the middle
+    const [near, far]: [Vec3, Vec3] = [[3, 2, 1], [-3 * eye[0], -3 * eye[1], 60 - 3 * eye[2]]];
+    const [a, b] = [drawn(near), drawn(far)];
+    const find = (x: number, y: number, backdrop: number): string => {
+      const finder = new Finder<string>(sheet, x, y, 1e4, (p, q) => p === q);
+      finder.backdrop = backdrop;
+      finder.offer(near, 0, 0, () => "star");
+      finder.offer(far, 0, 0, () => "galaxy");
+      return finder.found[0].target;
+    };
+    const apart = Math.hypot(b.x - a.x, b.y - a.y);
+    const at = (px: number): [number, number] => [b.x + ((a.x - b.x) / apart) * px, b.y + ((a.y - b.y) / apart) * px];
+    expect(apart).toBeGreaterThan(12);
+    expect(find(...at(apart / 2 - 2), Infinity)).toBe("galaxy");
+    expect(find(...at(apart / 2 - 2), 200)).toBe("star");
+    expect(find(...at(0), 200)).toBe("galaxy");
+  });
+
+  it("does not circle a galaxy far behind the stars one flies among", () => {
+    expect(beyondTheStars(11_650, 27e6)).toBe(true); // the Whirlpool Galaxy, from inside Andromeda
+    expect(beyondTheStars(300, 2.5e6)).toBe(true); // Andromeda, from the stars near the Sun
+    expect(beyondTheStars(11_650, 40_000)).toBe(false); // a star across the same galaxy
+    expect(beyondTheStars(260_000, 27e6)).toBe(false); // from outside a galaxy one turns to any other
   });
 
   it("names a thing once, and works out only a dozen", () => {

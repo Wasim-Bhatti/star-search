@@ -55,11 +55,15 @@ SDSS_SLICES = {
 }
 MOST_ROWS = 500_000
 HEASARC = "https://heasarc.gsfc.nasa.gov/xamin/vo/tap/sync?"
-#: All known quasars (Q) and blazars (B) that a small telescope shows: brighter than 17.5 in red.
+#: All known quasars (Q), blazars (B) and galaxies with a bright core (A) that a small telescope
+#: shows: brighter than 17.5 in red. A holds true quasars too, such as PDS 456 and PHL 1811.
 MILLIQUAS = (
-    "SELECT ra, dec, broad_type, redshift FROM milliquas "
-    "WHERE rmag > 1 AND rmag < 17.5 AND (broad_type LIKE 'Q%' OR broad_type LIKE 'B%')"
+    "SELECT ra, dec, broad_type, redshift, rmag FROM milliquas WHERE rmag > 1 AND rmag < 17.5 "
+    "AND (broad_type LIKE 'Q%' OR broad_type LIKE 'B%' OR broad_type LIKE 'A%')"
 )
+#: 6dF's galaxies that are none, by number. 171337 (redshift 0.007) is the quasar PKS 1510-08,
+#: whose redshift is 0.36 (Milliquas, NED).
+NO_GALAXY = {171337}
 
 
 def empty(count: int) -> np.ndarray:
@@ -195,7 +199,10 @@ def six_df(keep: Callable) -> np.ndarray:
     rows = table(
         keep, "list_6df", "VII/259/6dfgs", "Target,RAJ2000,DEJ2000,bJmag,rFmag,cz,e_cz,q_cz,AV"
     )
-    rows = [r for r in rows if r["q_cz"].strip() in ("3", "4") and r["cz"].strip()]
+    rows = [
+        r for r in rows
+        if r["q_cz"].strip() in ("3", "4") and r["cz"].strip() and int(r["Target"]) not in NO_GALAXY
+    ]  # fmt: skip
     out = empty(len(rows))
     out["id"] = [int(r["Target"]) for r in rows]
     out["ra"] = [degrees(r["RAJ2000"], True) for r in rows]
@@ -287,8 +294,8 @@ def quaia(keep: Callable) -> np.ndarray:
 
 
 def milliquas(keep: Callable) -> tuple[np.ndarray, np.ndarray]:
-    """(rows, which are blazars) of the Million Quasars list, version 8: every quasar that anyone
-    has published. It has no numbers and no trustworthy magnitudes: see ``in_gaia``."""
+    """(rows, the kind of each: Q, B or A) of the Million Quasars list, version 8: every quasar
+    that anyone has published. It has no numbers and only rough magnitudes: see ``in_gaia``."""
     form = {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "text/plain", "MAXREC": 200_000}
     url = HEASARC + urllib.parse.urlencode(form | {"QUERY": MILLIQUAS})
     text = keep(
@@ -299,15 +306,16 @@ def milliquas(keep: Callable) -> tuple[np.ndarray, np.ndarray]:
 
 def milliquas_rows(text: str) -> tuple[np.ndarray, np.ndarray]:
     lines = [[x.strip() for x in line.split("|")] for line in text.splitlines() if "|" in line]
-    if not lines or lines[0] != ["ra", "dec", "broad_type", "redshift"]:
+    if not lines or lines[0] != ["ra", "dec", "broad_type", "redshift", "rmag"]:
         raise OSError(f"HEASARC did not answer the question: {text[:200]}")
     # A redshift with one decimal was guessed from colours. "null" is none at all.
     body = [r for r in lines[1:] if re.fullmatch(r"\d\.\d\d+", r[3]) and 0.01 < float(r[3]) < 7]
     out = empty(len(body))
     for i, name in ((0, "ra"), (1, "dec"), (3, "z")):
         out[name] = [float(r[i]) for r in body]
+    out["mag"][:, 1] = [float(r[4]) for r in body]
     out["dz"] = 0.002 * (1 + out["z"])  # lines of a quasar are broad: about 600 km/s
-    return out, np.array([r[2].startswith("B") for r in body], bool)
+    return out, np.array([r[2][0] for r in body], "U1")
 
 
 def in_gaia(rows: np.ndarray, keep: Callable, at_once: int = 90) -> np.ndarray:

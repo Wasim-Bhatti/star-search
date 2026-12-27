@@ -20,6 +20,8 @@ function fakeBuild() {
     "assets/guide.js": "export const d = 4;".repeat(100),
     "assets/face.js": "export const e = 5;".repeat(100),
     "assets/panel.js": "export const f = 6;".repeat(100),
+    "assets/places.js": "export const h = 8;".repeat(150),
+    "assets/measure.js": "export const m = 9;".repeat(170),
     "assets/clouds.js": "export const g = 7;".repeat(100),
     "assets/unused.js": "export const c = 3;".repeat(100),
   };
@@ -28,7 +30,9 @@ function fakeBuild() {
     join(dir, ".vite/manifest.json"),
     JSON.stringify({
       "index.html": { file: "assets/main.js", imports: ["shared"], dynamicImports: ["lazy", "src/components/space/Face.tsx", "src/lib/space/models/clouds.ts"] },
-      "src/components/space/Face.tsx": { file: "assets/face.js", imports: ["shared"], dynamicImports: ["panel", "src/components/guide/index.ts"] },
+      "src/components/space/Face.tsx": { file: "assets/face.js", imports: ["shared"], dynamicImports: ["panel", "src/components/guide/index.ts", "src/components/space/Places.tsx", "src/lib/space/measure.ts"] },
+      "src/components/space/Places.tsx": { file: "assets/places.js", imports: ["panel"] },
+      "src/lib/space/measure.ts": { file: "assets/measure.js" },
       panel: { file: "assets/panel.js" },
       shared: { file: "assets/shared.js" },
       lazy: { file: "assets/lazy.js" },
@@ -63,6 +67,6 @@ describe("measure", () => {
     // What comes after the first picture has limits of its own and is not in the total. A group counts
     // what it brings along, but not what the page has already loaded or what has a group of its own.
     const size = (f: string) => gzipSync(files[f], { level: 9 }).length;
-    expect(r.later).toEqual([size("assets/face.js") + size("assets/panel.js"), size("assets/guide.js"), size("assets/clouds.js"), 0]);
+    expect(r.later).toEqual([size("assets/face.js") + size("assets/panel.js"), size("assets/guide.js"), size("assets/places.js"), size("assets/measure.js"), size("assets/clouds.js"), 0]);
   });
 });

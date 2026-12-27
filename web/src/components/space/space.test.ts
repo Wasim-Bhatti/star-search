@@ -4,12 +4,49 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { decodeCatalogue, parsePlanets, type Planet } from "../../lib/data";
-import { impression } from "../../lib/space/worlds";
+import { impression } from "../../lib/space/models/otherworlds";
 import { NO_FACE } from "../../lib/space/models/faces";
 import { fromCode, toCode } from "./address";
-import { earthThen, faceWords, farGalaxyCard, galaxyCard, lightLeft, lightWords, planetCard, starCard, sunsOf, widthWords } from "./facts";
+import { parseNamed } from "../../lib/space/farnames";
+import { homeOf, placesIn } from "./placelist";
+import { parseQuasars } from "../../lib/space/quasarstories";
+import { earthThen, faceWords, famousQuasarCard, holeCard, farGalaxyCard, farStarCard, type FarStar, galaxyCard, lightLeft, lightWords, planetCard, starCard, sunsOf, widthWords } from "./facts";
 
 const FAR = { key: "r1", row: 0, ly: 2.7e9, quasar: false, mag: -22, kelvin: 5000, radiusLy: 5e4, kind: 3, guessed: { size: true, tilt: true, kind: true, colour: false, brightness: false }, rough: false, who: null } as const;
+describe("places to visit inside another galaxy", () => {
+  const named = parseNamed(JSON.parse(readFileSync("public/data/space/far-stars/named.json", "utf8")));
+  it("are asked for at the galaxy itself and at each star in it, and nowhere else", () => {
+    expect(homeOf({ kind: "mark", index: 3 }, "Andromeda Galaxy")).toBe("m31");
+    expect(homeOf({ kind: "deep", layer: "galaxies", index: 3 }, "Large Magellanic Cloud")).toBe("lmc");
+    expect(homeOf({ kind: "far", in: "m33", key: "r1", row: 0 }, "anything")).toBe("m33");
+    for (const t of [{ kind: "far", key: "r1", row: 0 }, { kind: "star", row: 1 }, { kind: "deep", layer: "galaxies", index: 1 }] as const) expect(homeOf(t, "Messier 81")).toBeNull();
+  });
+  it("say what each is, and lead to its address", () => {
+    for (const home of ["m31", "m33", "lmc", "smc"] as const) expect(placesIn(home, named).length, home).toBeGreaterThan(2);
+    expect(placesIn("lmc", named).find((p) => p.name === "R136a1")).toEqual({ name: "R136a1", what: "The heaviest star known", target: { kind: "listed", list: "lmc", number: "r136a1" } });
+  });
+});
+describe("the card of a famous quasar", () => {
+  const quasars = parseQuasars(JSON.parse(readFileSync("public/data/space/famous-quasars.json", "utf8")));
+  const card = (name: string) => famousQuasarCard(quasars.find((q) => q.name === name)!, farGalaxyCard(name, { ...FAR, quasar: true, who: { list: "quaia", number: "1", by: "quaia", off: null, named: null } }, NO_FACE));
+  it("tells its story first and does not say that it has no name", () => {
+    expect(card("3C 273")).toMatchObject({ title: "3C 273", what: "The first quasar anyone understood." });
+    expect(card("3C 273").lines[0]).toMatch(/^It looks like a faint star/);
+    for (const { name } of quasars) expect(card(name).lines.join(" "), name).not.toMatch(/has no name/);
+  });
+  it("says how its black hole was weighed, and who doubts it", () => {
+    expect(card("3C 273").lines.join(" ")).toContain("weighs about 300 million times as much as the Sun");
+    expect(card("TON 618").lines.join(" ")).toContain("weighs perhaps 66 billion times");
+    expect(card("TON 618").honest).toMatch(/Nobody has measured its weight/);
+    expect(card("TON 618").honest).not.toMatch(/usual weight/);
+    expect(card("H1821+643").lines.join(" ")).toContain("between 1.6 billion and 32 billion times");
+    expect(card("OJ 287").lines.join(" ")).toContain("Those who see two black holes there");
+    expect(card("3C 48").honest).toMatch(/usual weight/);
+    const { hole } = quasars.find((q) => q.name === "J0529-4351")!;
+    expect(holeCard("J0529-4351", hole!.suns, null, 0, null, hole).honest).toMatch(/^Its weight is measured, from how fast the gas.*17 billion/);
+  });
+});
+const LONE: FarStar = { home: "m31", ly: 2.46e6, mag: -5, kelvin: 8000, depth: "disc", story: null };
 const at = (p: string) => `public/data/map/${p}`;
 const names = ["glon_deg", "glat_deg", "dist_pc", "dist_class", "mag", "teff_k", "star_id"] as const;
 const stars = decodeCatalogue(JSON.parse(readFileSync(at("stars/columns.json"), "utf8")), Object.fromEntries(names.map((n) => [n, new Uint8Array(readFileSync(at(`stars/${n}.bin`))).buffer])));
@@ -76,6 +113,13 @@ describe("the words", () => {
     expect(said({ doubt: true })).toContain("Not every astronomer is sure");
     expect(said({ method: "Imaging" })).not.toContain("Without any air");
     expect(said({ method: "Imaging", warmSeen: true })).toContain("Its own glow shows that it is about -43 °C");
+    expect(said({ method: "Transit", radiusEarth: 0.71, atMost: true })).toContain("It is at most about 0.71 times as wide as the Earth.");
+  });
+  it("say that nobody has seen the rings we draw, and only where we draw some", () => {
+    const honest = (name: string): string => planetCard({ ...planets.get(70890)![0], name, radiusEarth: 12, massEarth: 100, periodD: 5000, method: "Radial Velocity" }, 120, 6, "A").honest;
+    const all = Array.from({ length: 12 }, (_, i) => `world ${i}`).map((n) => [honest(n).includes("Nobody has seen rings there."), impression({ name: n, radiusEarth: 12, massEarth: 100, periodD: 5000 }, 120).style.rings]);
+    expect(all.every(([said, drawn]) => said === drawn)).toBe(true);
+    expect(new Set(all.map(([said]) => said)).size).toBe(2);
   });
   it("give the light of a far galaxy fewer years than the galaxy has light years, and the same near us", () => {
     expect(galaxyCard("M", 3, 7e4, 2.5e6).lines[0]).toBe("It is about 2.5 million light years away, so we see it as it was about 2.5 million years ago.");
@@ -93,9 +137,37 @@ describe("the words", () => {
   });
   it("say what the Earth was like when a galaxy's light set out", () => {
     const said = [1.6e5, 2.5e6, 3e7, 1.5e8, 4e8, 7e8, 2e9, 4.5e9, 6e9, 2e10].map((ly) => earthThen(ly)?.words ?? "");
-    const age = ["", "no people like us", "big dinosaurs were gone", "dinosaurs lived", "no dinosaurs yet", "first animals", "no animals yet", "Earth was young", "no Earth yet", "no Earth yet"];
+    const age = ["people like us already lived", "no people like us", "big dinosaurs were gone", "dinosaurs lived", "no dinosaurs yet", "first animals", "no animals yet", "Earth was young", "no Earth yet", "no Earth yet"];
     said.forEach((s, i) => expect(s).toContain(age[i]));
     expect(galaxyCard("M", 3, 7e4, 1.5e8).lines[1]).toBe("When it set out, dinosaurs lived on Earth.");
+  });
+  it("keep quiet about the time when nobody knows whether people like us lived", () => {
+    expect([100, 5e5].map(earthThen)).toEqual([null, null]);
+  });
+  it("say for a star of another galaxy whose distance it has", () => {
+    const lone = farStarCard(LONE, 2026);
+    expect(lone.title).toBe("A star in the Andromeda Galaxy");
+    expect(lone.lines[0]).toMatch(/^Its galaxy is about 2\.5 million light years away\./);
+    expect(lone.lines).toContain("We see it shine like about 8,600 Suns.");
+    expect(lone.honest).toContain("put it in the galaxy's disc");
+    expect(lone.honest).toContain("up to 15 may be stars of our own galaxy");
+    const beating = farStarCard({ ...LONE, home: "smc", ly: 2.05e5, depth: "beat" }, 2026);
+    expect(beating.lines.slice(0, 2)).toEqual(["It is about 210,000 light years away. Its own beat tells us that.", "When it set out, people like us already lived on Earth."]);
+    expect(beating.honest).not.toContain("not known");
+    expect(farStarCard({ ...LONE, home: "smc", depth: "lot" }, 2026).honest).toContain("like that of the beating stars beside it");
+  });
+  it("tell for the hottest that eyes miss most of their light, and that a galaxy with measured stars has some", () => {
+    expect(farStarCard({ ...LONE, kelvin: 46_000 }, 2026).lines.join()).toContain("Most of its light is ultraviolet");
+    expect(farStarCard(LONE, 2026).lines.join()).not.toContain("ultraviolet");
+    expect(galaxyCard("Andromeda Galaxy", 3, 7e4, 2.4e6).honest).toContain("Its brightest stars are real");
+    expect(galaxyCard("Messier 81", 3, 7e4, 1.2e7).honest).toContain("Its single stars are not in our data");
+  });
+  it("tell a far star's story, and claim no light for one that is gone", () => {
+    const gone = farStarCard({ ...LONE, home: "lmc", ly: 1.6e5, mag: null, kelvin: null, story: { name: "V", what: "A star that exploded", story: "It is gone." } }, 2026);
+    expect([gone.title, gone.what, gone.lines[0], gone.lines[1]]).toEqual(["V", "A star that exploded.", "It is gone.", "It is in the Large Magellanic Cloud."]);
+    expect(gone.lines[2]).toBe("Its galaxy is about 160,000 light years away. So what we saw there happened about 160,000 years ago: its light took that long to reach us.");
+    expect(gone.honest).toContain("only marks the place");
+    expect(gone.lines.join() + gone.honest).not.toMatch(/Suns|°C|colour|in front|pattern|you see/);
   });
   it("turn a true brightness into Suns", () => {
     expect([4.65, -21, -22.5, -26.7, -29.6].map(sunsOf)).toEqual(["1", "18 billion", "72 billion", "3.5 trillion", "50 trillion"]);
@@ -108,12 +180,22 @@ describe("the words", () => {
     expect([faceWords({}), faceWords({ bar: { answer: 1, sure } }), faceWords({ bulge: { answer: 2, sure }, merging: { answer: 1, sure } })]).toEqual([null, null, null]);
     expect(galaxyCard("M", 3, 7e4, 2.5e6, { kindBy: "program" }).honest).toContain("program judged its type");
   });
+  it("lets a planet shine by its own heat only where that is hot enough, and only where its star is what heats it", () => {
+    const giant = { massEarth: 900, periodD: 1.5 };
+    const kelt = impression({ ...giant, name: "KELT-9 b", radiusEarth: 21.7 }, 3790, 9270);
+    expect(kelt.style.heat.slice(2)).toEqual([9270, 3790]);
+    expect(kelt.words).toContain("shines");
+    expect(impression({ ...giant, name: "HD 209458 b", radiusEarth: 15 }, 1450, 6070).words).not.toContain("shines");
+    // 0 for the star: it counts for nothing.
+    expect(impression({ ...giant, name: "a young one, hot from its birth", radiusEarth: 15, warmSeen: true }, 2300, 6000).style.heat[2]).toBe(0);
+  });
+
   it("give every real planet a look and a description", () => {
     for (const list of planets.values()) for (const p of list) {
-      const { style, words } = impression(p.name, p.radiusEarth ?? 2, p.kelvin ?? 300);
+      const { style, words } = impression(p, p.kelvin ?? 300);
       expect(words.length).toBeGreaterThan(8);
       expect([...style.colourA, ...style.colourB, ...(style.air?.depth ?? []), style.seed].every((x) => x >= 0 && Number.isFinite(x))).toBe(true);
-      expect(impression(p.name, p.radiusEarth ?? 2, p.kelvin ?? 300).style).toEqual(style); // the same each visit
+      expect(impression(p, p.kelvin ?? 300).style).toEqual(style); // the same each visit
     }
   });
 });

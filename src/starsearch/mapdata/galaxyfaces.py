@@ -18,11 +18,17 @@ Approach and trade-offs:
     Tilt and direction come from the atlas where it has the galaxy. Its widths go farther out
     than HyperLEDA's, by a factor of 1.6 in the middle. They only fill gaps, divided by that.
 
-    Three near discs are known better than any photograph can tell: ``KNOWN_DISCS`` has their
+    The atlas measures large galaxies badly: a strong bar or a second galaxy close by turns its
+    ellipse by up to 90 degrees. So where people looked at each one, theirs goes first: the outer
+    edge in deep Spitzer pictures (S4G, 2,352 galaxies), and before that how the gas turns, seen
+    by ALMA (PHANGS, 67 galaxies). 46 of ours had been wrong by more than 30 degrees.
+
+    Four near discs are known better than any photograph can tell: ``KNOWN_DISCS`` has their
     tilt and their nearer side. All others may be mirror images of the truth, front to back.
 
     This step changes files that ``galaxyshapes.py`` wrote. Flags say what came from here, and a
-    second run takes that back first, so running it again gives the same files.
+    second run takes that back first, so running it again gives the same files. The galaxies in
+    cubes get their faces from the same rules, in ``galaxytiles.py``.
 """
 
 from __future__ import annotations
@@ -35,10 +41,11 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial import cKDTree
 
-from starsearch.data import datalab
+from starsearch.data import datalab, vizier
+from starsearch.data.http import fetch
 from starsearch.mapdata import space
 from starsearch.mapdata.build import keeper
-from starsearch.mapdata.galaxyshapes import NEAR_ARCSEC, WHO, WIDEST_LY, not_named
+from starsearch.mapdata.galaxyshapes import NEAR_ARCSEC, WIDEST_LY
 
 #: Each question: its name in our file, and Zoobot's columns for the answers 1, 2, 3 and so on.
 QUESTIONS = {
@@ -52,6 +59,12 @@ QUESTIONS = {
 }
 FACE = np.dtype([("flags", "u1")] + [(q + s, "u1") for q in QUESTIONS for s in ("", "_sure")])
 JUDGED, KIND_LISTED, KIND_JUDGED, WIDTH_HERE, TILT_HERE, SIDE_KNOWN = 1, 2, 4, 8, 16, 32
+#: The two highest bits together say who measured the tilt; ``ownphotos.py`` sets the third.
+TILT_SPITZER, TILT_TURNING, TILT_PHOTO = 64, 128, 192
+#: Tilts that people checked one by one, the better list last.
+ALL = {"-out.max": "unlimited"}
+SPITZER = {"-source": "J/ApJS/219/4/galaxies", "-out": "Name,PA,Ell,_RA,_DE", **ALL}
+TURNING = {"-source": "J/ApJ/897/122/table1", "-out": "ID,RAJ2000,DEJ2000,PA,i", **ALL}
 #: Place (ra, dec), tilt from flat on the sky, and which side is nearer (degrees from north
 #: towards east). Tilts and long sides: Gaia Collaboration, Jimenez-Arranz and others 2026.
 #: Nearer sides: the Large Cloud's from that paper. For the other two, from which half moves away
@@ -61,7 +74,14 @@ KNOWN_DISCS = {
     "Andromeda": (10.685, 41.269, 80.0, 307.0),
     "Triangulum": (23.462, 30.660, 56.7, 301.0),
     "Large Magellanic Cloud": (80.894, -69.756, 28.5, 48.0),
+    # From how its hydrogen turns: Lucero and others 2015, MNRAS 450, 3935 (76 +- 4 degrees; the
+    # Spitzer outline would have it exactly from its edge). Nearer side: its middle blows gas out
+    # both ways, the southern cloud comes towards us and the disc hides the northern one.
+    "NGC 253": (11.888, -25.288, 76.0, 322.0),
 }
+#: Place (ra, dec) of a ball of stars that wears a band of dust, so that HyperLEDA calls it a disc.
+#: The nearest giant elliptical: Beasley and others 2008, arXiv 0803.1066.
+KNOWN_ROUND = {"Centaurus A": (201.365, -43.019)}
 CREDITS = [
     "Sizes, tilts and kinds of galaxies: Siena Galaxy Atlas 2020, Moustakas and others 2023, ApJS "
     "269, 3, through NOIRLab's Astro Data Lab. The Siena Galaxy Atlas was made possible by funding "
@@ -69,11 +89,17 @@ CREDITS = [
     "under Award Number DE-SC0020086 and from the National Science Foundation under grant "
     "AST-1616414.",
     "Its pictures: DESI Legacy Imaging Surveys, https://www.legacysurvey.org/acknowledgment/",
+    "Tilts of 2,000 near galaxies: the Spitzer Survey of Stellar Structure in Galaxies, Salo and "
+    "others 2015, ApJS 219, 4; of 60 of them from the turning of their gas: PHANGS-ALMA, Lang and "
+    "others 2020, ApJ 897, 122. Both through VizieR.",
     "Tilts of Andromeda, Triangulum and the Large Magellanic Cloud: Gaia Data Release 4 (Gaia "
     "Collaboration, Jimenez-Arranz and others 2026, arXiv 2612.04025).",
+    "Tilt of NGC 253: from how its hydrogen turns (Lucero and others 2015, MNRAS 450, 3935).",
     "Arms, bars, bulges and mergers: judged from those pictures by the program Zoobot, trained on "
     "the answers of Galaxy Zoo's volunteers (Walmsley and others 2023, MNRAS 526, 4768).",
 ]
+#: Our places of large galaxies and theirs can differ by this much.
+DISC_ARCSEC = 40.0
 #: Shares of people above which the program's word is taken for the kind.
 SURE_SPIRAL, SURE_ROUND = 0.7, 0.7
 #: The atlas's width (to 26 magnitudes) over HyperLEDA's (to 25), the middle one of 67,807.
@@ -141,8 +167,9 @@ class Atlas:
 def undone(shapes: np.ndarray, faces: np.ndarray) -> np.ndarray:
     """The shapes without what an earlier run of this step put in."""
     out = shapes.copy()
-    out[faces["flags"] & (KIND_LISTED | KIND_JUDGED) > 0, 4] = 0
-    out[faces["flags"] & WIDTH_HERE > 0] = 0
+    before = out[: len(faces)]  # a view; galaxies added since then have nothing to take back
+    before[faces["flags"] & (KIND_LISTED | KIND_JUDGED) > 0, 4] = 0
+    before[faces["flags"] & WIDTH_HERE > 0] = 0
     return out
 
 
@@ -174,6 +201,60 @@ def improved(rows: np.ndarray, shapes: np.ndarray, atlas: Atlas) -> tuple[np.nda
     return out, faces
 
 
+def ask_discs(ask: dict[str, str]) -> list[dict[str, str]]:
+    def get(url: str) -> bytes:
+        return fetch(url, timeout=300, retries=2, max_bytes=20_000_000)[1]
+
+    return vizier.query(ask, get)[0]
+
+
+def discs(
+    spitzer: list[dict[str, str]], turning: list[dict[str, str]]
+) -> list[tuple[float, float, float, float, int]]:
+    """Each measured disc: ra, dec, long side, log of long over short side, and our flag."""
+    out = []
+    for r in spitzer:
+        if r["PA"] and r["Ell"] and r["_RA"]:
+            ra, dec, pa, flat = (float(r[k]) for k in ("_RA", "_DE", "PA", "Ell"))
+            out.append((ra, dec, pa, -np.log10(max(1 - flat, 0.01)), TILT_SPITZER))
+    for r in turning:
+        cos = np.cos(np.radians(float(r["i"])))
+        q = np.sqrt(cos**2 * (1 - space.DISC_THICKNESS**2) + space.DISC_THICKNESS**2)
+        # Theirs is the end that moves away, 0 to 360 degrees; ours is just the line.
+        pa = float(r["PA"]) % 180
+        out.append((float(r["RAJ2000"]), float(r["DEJ2000"]), pa, -np.log10(q), TILT_TURNING))
+    return out
+
+
+def turn(rows: np.ndarray, shapes: np.ndarray, faces: np.ndarray, measured: list[tuple]) -> int:
+    """Gives galaxies with a width the tilt of ``measured``; the last word wins. How many."""
+    ra, dec, pa, log_r, flag = np.array(measured).T
+    sky = cKDTree(space.direction(*space.decode(rows)[:2]))
+    lon, lat = space.in_our_axes(np.column_stack([ra, dec, np.zeros(len(ra))]))[:, :2].T
+    apart, row = sky.query(space.direction(lon, lat))
+    axis = space.disc_normal(ra, dec, pa, log_r)
+    turned = set()
+    for i in np.flatnonzero(np.degrees(apart) * 3600 < DISC_ARCSEC):
+        k = row[i]
+        if shapes[k, 3] == 0 or shapes[k, 4] == 11:
+            continue
+        shapes[k, :3] = np.round(axis[i] * 127)
+        faces["flags"][k] &= 255 - (TILT_HERE | TILT_PHOTO)
+        faces["flags"][k] |= int(flag[i])
+        turned.add(int(k))
+    return len(turned)
+
+
+def set_round(rows: np.ndarray, shapes: np.ndarray) -> None:
+    """Make balls of the galaxies in ``KNOWN_ROUND``, which HyperLEDA lists as discs."""
+    sky = cKDTree(space.direction(*space.decode(rows)[:2]))
+    for name, (ra, dec) in KNOWN_ROUND.items():
+        apart, row = sky.query(space.direction(*space.in_our_axes(np.array([[ra, dec, 0]]))[0, :2]))
+        if np.degrees(apart) > 0.05 or shapes[row, 3] == 0:
+            raise ValueError(f"no galaxy with a width where {name} should be")
+        shapes[row, 4] = 10
+
+
 def set_known(rows: np.ndarray, shapes: np.ndarray, faces: np.ndarray) -> None:
     """Turn the discs of ``KNOWN_DISCS`` as they were measured, and say so in the flags."""
     sky = cKDTree(space.direction(*space.decode(rows)[:2]))
@@ -183,7 +264,7 @@ def set_known(rows: np.ndarray, shapes: np.ndarray, faces: np.ndarray) -> None:
         if np.degrees(apart) > 0.05 or shapes[row, 3] == 0:
             raise ValueError(f"no galaxy with a width where {name} should be")
         shapes[row, :3] = np.round(axis * 127)
-        faces["flags"][row] = faces["flags"][row] & ~np.uint8(TILT_HERE) | SIDE_KNOWN
+        faces["flags"][row] = faces["flags"][row] & ~np.uint8(TILT_HERE | TILT_PHOTO) | SIDE_KNOWN
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -202,41 +283,20 @@ def main(argv: list[str] | None = None) -> int:
         rows = np.fromfile(a.space / name, kind)
         return rows.reshape(-1, wide) if wide > 1 else rows
 
-    named, cosmos = read("galaxies.bin", "<u2", 3), read("cosmos.bin", "<u2", 3)
-    shapes, who = read("shapes.bin", np.int8, 5), read("cosmos-who.bin", WHO)
-    points = read("cosmos-shapes.bin", np.int8, 5)
+    named, shapes = read("galaxies.bin", "<u2", 3), read("shapes.bin", np.int8, 5)
     if (a.space / "faces.bin").exists():
         shapes = undone(shapes, read("faces.bin", FACE))
-    before = read("cosmos-faces.bin", FACE) if (a.space / "cosmos-faces.bin").exists() else []
-    if len(before) == len(points):  # else galaxyshapes.py has made the points anew
-        points = undone(points, before)
-        who, points = who[points[:, 3] > 0], points[points[:, 3] > 0]
 
     shapes, faces = improved(named, shapes, atlas)
+    spitzer = keep("tilts_spitzer", lambda: ask_discs(SPITZER), SPITZER)
+    turning = keep("tilts_turning", lambda: ask_discs(TURNING), TURNING)
+    if len(spitzer) != 2352 or len(turning) != 67:
+        raise ValueError(f"2,352 and 67 discs were measured, not {len(spitzer)} and {len(turning)}")
+    print(f"{turn(named, shapes, faces, discs(spitzer, turning)):,} tilts that people checked")
     set_known(named, shapes, faces)
-    # Points that the atlas has and HyperLEDA's old list had not. One point to a galaxy.
-    which = atlas.at(cosmos)
-    which[who["row"]] = -1
-    which[~not_named(cosmos, named)] = -1
-    known = np.isin(atlas.pgc, who["pgc"]) & (atlas.pgc > 0)
-    have = atlas.at(cosmos[who["row"]])
-    known[have[have >= 0]] = True
-    which[(which >= 0) & known[which]] = -1
-    _, first = np.unique(which, return_index=True)
-    new = np.sort(first[which[first] >= 0])
-    who = np.concatenate([who, np.rec.fromarrays([new, atlas.pgc[which[new]]], dtype=WHO)])
-    points = np.concatenate([points, np.zeros((len(new), 5), np.int8)])
-    order = np.argsort(who["row"])
-    who, points = who[order], points[order]
-    points, point_faces = improved(cosmos[who["row"]], points, atlas)
-    good = points[:, 3] > 0
-    who, points, point_faces = who[good], points[good], point_faces[good]
-
-    for name, rows in (
-        ("shapes.bin", shapes), ("faces.bin", faces), ("cosmos-who.bin", who),
-        ("cosmos-shapes.bin", points), ("cosmos-faces.bin", point_faces),
-    ):  # fmt: skip
-        rows.tofile(a.space / name)
+    set_round(named, shapes)
+    shapes.tofile(a.space / "shapes.bin")
+    faces.tofile(a.space / "faces.bin")
     legend = {
         "format": "star-search-faces", "version": 1, "credits": CREDITS,
         "bytes": list(FACE.names), "answers": {
@@ -248,15 +308,15 @@ def main(argv: list[str] | None = None) -> int:
         "flags": {
             "judged": JUDGED, "kind_from_atlas": KIND_LISTED, "kind_judged": KIND_JUDGED,
             "width_from_atlas": WIDTH_HERE, "tilt_from_atlas": TILT_HERE,
-            "near_side_known": SIDE_KNOWN,
+            "near_side_known": SIDE_KNOWN, "tilt_from_spitzer": TILT_SPITZER,
+            "tilt_from_turning_gas": TILT_TURNING, "tilt_from_photo": TILT_PHOTO,
         },
     }  # fmt: skip
     (a.space / "faces.json").write_text(json.dumps(legend, indent=1) + "\n", encoding="utf-8")
-    for name, s, f in (("named", shapes, faces), ("points", points, point_faces)):
-        said = {q: int((f[q] > 0).sum()) for q in QUESTIONS}
-        flags = [int((f["flags"] & b > 0).sum()) for b in (1, 2, 4, 8, 16, 32)]
-        print(f"{name}: {(s[:, 3] > 0).sum():,} of {len(s):,} with a shape, "
-              f"{(s[:, 4] > 0).sum():,} with a kind; flags {flags}; {said}")  # fmt: skip
+    said = {q: int((faces[q] > 0).sum()) for q in QUESTIONS}
+    flags = [int((faces["flags"] & b > 0).sum()) for b in (1, 2, 4, 8, 16, 32, 64, 128)]
+    print(f"{(shapes[:, 3] > 0).sum():,} of {len(shapes):,} with a shape, "
+          f"{(shapes[:, 4] > 0).sum():,} with a kind; flags {flags}; {said}")  # fmt: skip
     return 0
 
 

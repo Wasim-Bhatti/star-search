@@ -66,7 +66,7 @@ export class Galaxies {
   private wish: readonly GalaxyNode[] = [];
 
   /** `named` are the places of those with a name, packed by `log`; `room` is for how many cubes there are discs. `onChange` hears of all that came. */
-  constructor(gl: GL, source: Source, helper: Helper, index: GalaxyIndex, discs: Discs, named: Uint16Array, log: readonly [number, number], room: number, small: boolean, onChange: () => void) {
+  constructor(gl: GL, source: Source, helper: Helper, index: GalaxyIndex, discs: Discs, named: Uint16Array, log: readonly [number, number], room: number, small: boolean, stays: Promise<void>, onChange: () => void) {
     [this.source, this.helper, this.index, this.discs, this.named, this.room, this.onChange] = [source, helper, index, discs, named.length / 3, room, onChange];
     this.sameAs = namesakes(named, log);
     this.nodes = new Map(index.nodes.map((n) => [n.key, n]));
@@ -75,14 +75,16 @@ export class Galaxies {
       const half = halfOf(index, ROOTS[kind]);
       const places = Math.min(half.nodes.length, small ? 140 : 600);
       const crowd = new Crowd(gl, places, false);
-      return new Follower(new Shelf(half, source, places, (file) => helper.ask("cube", { file, stars: false }), (tile, gone) => {
+      const shelf = new Shelf(half, source, places, (file) => helper.ask("cube", { file, stars: false }), (tile, gone) => {
         if (gone !== null) {
           crowd.drop(gone);
           this.undress(gone);
         }
         if (tile !== null) crowd.add(tile);
         onChange();
-      }), crowd);
+      });
+      shelf.hold(stays);
+      return new Follower(shelf, crowd);
     };
     this.sides = { galaxies: side("galaxies"), quasars: side("quasars") };
   }
@@ -93,11 +95,11 @@ export class Galaxies {
     return Math.max(...exposures.map((e) => limitFor(e, LEAST, UNIT)));
   }
   /** Draws them as points under each exposure in turn. True when some are late. Without a dress all have the tint. */
-  draw(kind: Kind, v: PointView, shots: readonly { readonly exposure: Exposure; readonly dressed?: Dressed }[], tint: Vec3, ms: number): boolean {
+  draw(kind: Kind, v: PointView, shots: readonly { readonly exposure: Exposure; readonly dressed?: Dressed }[], tint: Vec3, ms: number, rising: boolean): boolean {
     const side = this.sides[kind];
     if (shots.length === 0) return false;
     const reach = Math.min(...shots.map((s) => s.exposure.reach));
-    const late = side.follow(v.look.eye, Galaxies.limit(shots.map((s) => s.exposure)), 0.05 * reach, ms);
+    const late = side.follow(v.look.eye, Galaxies.limit(shots.map((s) => s.exposure)), 0.05 * reach, ms, rising);
     for (const { exposure, dressed } of shots) side.crowd.draw(v, exposure, dressed ?? { program: this.plain, values: { uTint: tint } }, null);
     return late;
   }
@@ -125,7 +127,8 @@ export class Galaxies {
       return (n.wide * drawnWidth(gap + n.half, away)) / (gap * pixel);
     };
     const size = new Map<GalaxyNode, number>();
-    for (const side of Object.values(this.sides)) for (const key of side.shelf.held.keys()) {
+    // Not those of the quasars: beside such a light the galaxy round it cannot be seen, so it stays a point until its model comes.
+    for (const key of this.sides.galaxies.shelf.held.keys()) {
       const node = this.nodes.get(key)!;
       const pixels = wide(node);
       if (pixels > (this.worn.has(key) ? LOST : WORTH)) size.set(node, pixels);

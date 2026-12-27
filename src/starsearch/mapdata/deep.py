@@ -58,6 +58,7 @@ from astropy.cosmology import Planck18
 from starsearch.data import vizier
 from starsearch.data.http import fetch
 from starsearch.mapdata.build import keeper
+from starsearch.mapdata.spoken import spoken
 
 LY_PER_PC = 3.26156
 #: Globular clusters with the distances of Baumgardt & Vasiliev 2021, which VizieR does not
@@ -187,10 +188,15 @@ def globular_clusters(listed: dict) -> list[dict]:
     ]  # fmt: skip
 
 
+def placed(cf4: list[dict[str, str]]) -> list[dict[str, str]]:
+    """The galaxies of Cosmicflows-4 that have a distance and a place: our rows, in this order."""
+    return [r for r in cf4 if _f(r.get("DM")) and _f(r.get("GLON")) is not None]
+
+
 def galaxies(cf4, survey) -> list[dict]:
     """Cosmicflows-4 galaxies, with a name and brightness from the 2MASS survey where one is
     within 30 arcseconds."""
-    rows = [r for r in cf4 if _f(r.get("DM")) and _f(r.get("GLON")) is not None]
+    rows = placed(cf4)
     named = [(r, tidy_name(r.get("CAT", ""))) for r in survey]
     a = SkyCoord(
         [float(r["RAJ2000"]) for r in rows] * u.deg, [float(r["DEJ2000"]) for r in rows] * u.deg
@@ -369,8 +375,8 @@ def write(out: Path, layers: dict[str, list[dict]], web: dict[str, np.ndarray]) 
         for m in landmarks(layers)
     ]
     names = {
-        "clusters": [r["name"] for r in layers["clusters"]],
-        "globulars": [r["name"] for r in layers["globulars"]],
+        "clusters": [spoken("clusters", r["name"]) for r in layers["clusters"]],
+        "globulars": [spoken("globulars", r["name"]) for r in layers["globulars"]],
         "galaxies": [r["name"] or f"PGC {r['pgc']}" for r in layers["galaxies"]],
     }
     (out / "names.json").write_text(

@@ -4,7 +4,7 @@
 // galaxies to a galaxy.
 //
 // Approach and trade-offs:
-//   A plain walk through all places that keeps the best few. 56,000 galaxies take about a
+//   A plain walk through all places that keeps the best few. 61,000 galaxies take about a
 //   millisecond, once per card, so a tree that finds them faster would only be more to get wrong.
 //   Neighbours are of one's own kind: from Sirius the nearest galaxy is a true answer to a question
 //   nobody asked. How far apart two things are rests on both distances, and far out those are less

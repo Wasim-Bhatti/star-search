@@ -27,7 +27,7 @@ export type RefId = keyof typeof papers.papers;
 /** Every paper by its short name. They are data and not code, so they come in a file of their own: `loadRefs` fills this once, before the guide shows. */
 export const REFS = {} as { readonly [id in RefId]: Ref };
 export async function loadRefs(source: Source): Promise<void> {
-  const json = await source.json("papers.json", 1e5);
+  const json = await source.json("papers.json", 4e5);
   const list = (json as { format?: unknown; papers?: unknown } | null)?.format === "star-search-papers" ? (json as { papers: unknown }).papers : null;
   if (typeof list !== "object" || list === null) throw new DataError("papers.json", "format", "not a list of papers");
   Object.assign(REFS, list);
@@ -46,6 +46,20 @@ const NAMED: readonly (readonly [RegExp, readonly RefId[]])[] = [
   [/\(JSDC\b/, ["jsdc"]],
   [/^TIC\b/, ["tic"]],
   [/Ballesteros/, ["blackbody"]],
+  [/PASTEL/, ["starPapers"]],
+  [/^Derived from width and temperature/, ["starPapers"]], // our own sum, on the heat they published
+  [/^Woodruff/, ["mira"]], // single stars, as starheat.py names their papers
+  [/^Ohnaka et al. 2019/, ["rDoradus"]],
+  [/^Simon-Diaz/, ["trapezium"]],
+  [/^Hummel/, ["alnitak"]],
+  [/^North/, ["gammaVelorum"]],
+  [/^Tkachenko/, ["spica"]],
+  [/^Ohnaka et al. 2013/, ["antares"]],
+  [/^de Almeida/, ["pCygni"]],
+  [/^von Braun/, ["gliese876"]],
+  [/^Levenhagen/, ["achernar"]],
+  [/^Bond et al. 2017/, ["siriusB"]], // white dwarfs, as doubles.py names their papers
+  [/^Bond et al. 2015/, ["procyonB"]],
   [/^NASA/, ["exoplanets"]],
   [/^Berger and others 2020/, ["keplerSizes"]], // planets of far stars, as systems.json names its sources
   [/^Bonomo/, ["giants"]],
@@ -63,6 +77,16 @@ const NAMED: readonly (readonly [RegExp, readonly RefId[]])[] = [
   [/^Rodgers/, ["rcw"]],
   [/^Zucker/, ["cloudDust"]],
   [/^Mendez-Delgado/, ["hiiGaia"]],
+  [/^Frew et al/, ["frew"]],
+  [/^Vickers/, ["vickers"]],
+  [/^Corradi/, ["twinJet"]],
+  [/^Ueta/, ["egg"]],
+  [/^Choi/, ["calabash"]],
+  [/^Smith 2006/, ["homunculus"]],
+  [/^Marchenko/, ["wr124"]],
+  [/^Goeppl/, ["carinaClusters"]],
+  [/^Vargas Alvarez/, ["westerlund2"]],
+  [/^Measured by us on the photograph/, ["skyPictures"]],
   [/^Ranasinghe/, ["remnantDistances"]],
   [/^Green 2025|in the name Green 2025 lists/, ["remnants"]],
   [/^Lin et al/, ["crab"]],
@@ -70,9 +94,20 @@ const NAMED: readonly (readonly [RegExp, readonly RefId[]])[] = [
   [/^Fesen et al. 2018/, ["veil"]],
   [/Chornay & Walton/, ["shells"]],
   [/^Baron et al/, ["algol", "algolHeat"]],
+  [/^Monnier et al. 2007/, ["spunAltair"]], // the stars that bulge, as models/spun.ts names its sources
+  [/^Monnier et al. 2012/, ["spunVega"]],
+  [/^Zhao et al. 2009/, ["spunCepheus"]],
+  [/^Che et al. 2011/, ["spunRegulus"]],
+  [/^Domiciano de Souza et al. 2014/, ["spunAchernar"]],
+  [/^Domiciano de Souza et al. 2018/, ["sargas"]],
+  [/^Touhami et al/, ["beDiscs"]], // discs of gas round hot stars, as models/gasdisc.ts names its sources
+  [/^Meilland et al/, ["dschubba"]],
   [/^Rocha et al/, ["feeders"]], // the black holes that feed, as feeding.json names its sources
   [/^Miller-Jones/, ["cygnus"]],
   [/Nagarajan/, ["holesPlaced"]],
+  [/^Orosz et al. 2007/, ["m33x7orbit"]],
+  [/^Ramachandran/, ["m33x7"]],
+  [/^The distance of its galaxy/, ["flows"]],
   [/^Orosz et al. 2009/, ["lmcx1"]],
   [/^Orosz et al. 2014/, ["lmcx3"]],
   [/^Mata Sanchez/, ["maxi"]],
@@ -83,19 +118,33 @@ const NAMED: readonly (readonly [RegExp, readonly RefId[]])[] = [
   [/\(VSX\)/, ["vsx"]],
   [/^Star Search$/, ["tess"]], // our own measurement, on light that TESS collected
   [/^Hunt/, ["clusters"]],
+  [/^Dias/, ["clusterAges"]],
+  [/^Cantat/, ["clusterAgesToo"]],
+  [/^Itrich/, ["trumpler14"]],
+  [/^Brogaard/, ["ngc6791"]],
+  [/^Cruz Reyes/, ["globularShapes", "globularShapesNew", "globularShapesOld"]],
   [/^Baumgardt/, ["globulars"]],
   [/^Cosmicflows/, ["flows"]],
   [/^Drlica-Wagner/, ["satellites", "localGroup"]], // the small galaxies near us come from both lists
+  [/^HECATE/, ["hecate", "phangsDistances"]],
   [/^GRAVITY/, ["heart"]],
   [/^Naidu/, ["farthest"]],
+  [/^Gillessen/, ["heartStars"]],
 ];
 export const refsFor = (label: string): readonly RefId[] => NAMED.find(([rule]) => rule.test(label))?.[1] ?? [];
+
+/** How a star's heat, width or light is known, by the label of its source: from the star's own light in a
+ * paper or by joined telescopes, by a sum from such numbers, or by what others of its type are like. */
+export const howKnown = (label: string | null): "measured" | "worked out" | "guessed" =>
+  label === null || label === "" || label === "unknown" || /^estimate/.test(label) ? "guessed" : /^Published papers|^Measured|et al\. \d{4}$|& \w+ \d{4}$/.test(label) ? "measured" : "worked out";
 
 /** One line of the card's list of sources. */
 export type Cited = { readonly what: string; readonly value: string; readonly from: string; readonly refs: readonly RefId[] };
 /** Each reference once, in the order the lines need them. */
 export const listOf = (lines: readonly Cited[]): RefId[] => [...new Set(lines.flatMap((l) => l.refs))];
 
+/** The paper behind a link that a data file gives. Null where we have none, so a page can still show the link's own name. */
+export const paperAt = (url: string): RefId | null => (Object.keys(REFS) as RefId[]).find((id) => REFS[id].url === url) ?? null;
 export const linkOf = (r: Ref): string => (r.doi !== undefined ? `https://doi.org/${r.doi}` : (r.url ?? ""));
 export const written = (r: Ref): string => `${r.authors} (${r.year}). ${r.title}. ${r.where}. ${linkOf(r)}`;
 

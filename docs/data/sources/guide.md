@@ -1,6 +1,6 @@
 # The guide: articles, nicknames, borders and places
 
-Read and fetched 2026-12-25. Built by `python -m starsearch.mapdata.guide` into `web/public/data/guide/`.
+Read and fetched 2026-12-25, and all of it again on 2026-12-27: 6,402 things have an entry and 6,116 of them a quotation, some 570 more than before, most of them for galaxies that had been missing from our map. Built by `python -m starsearch.mapdata.guide` into `web/public/data/guide/`.
 
 ## What is in it
 
@@ -18,6 +18,8 @@ A card asks for one of the 64 files, the one its key falls in, so a visitor fetc
 
 By catalogue number, never by place in the sky: Hipparcos for stars (`P528` with `P972` = Q537199), NGC (`P3208`) and PGC (`P4095`) for galaxies and clusters. Planets go by name with everything but letters and digits taken out (`P5653`), because each catalogue spells them its own way. The small galaxies near us go by a list written by hand (`DWARFS`), because Wikidata seldom has a number for them and a name misleads: "Carina II" is a car. Nebulae go by their NGC number, and the rest by a list (`CLOUDS`) in which each article was read first: "HB3" is a supernova remnant to us and a light bulb to Wikipedia. The black holes that feed on a star go by a list too (`FEEDERS`): 16 of the 20 have an article. The things in `facts.json` keep the page chosen there by hand.
 
+Clusters and nebulae are matched by their numbers too, and only then get the name people say ("Messier 2" for NGC 7089). The number then stands among the other names, so both are found.
+
 Matching by place would find more, and would also give one star the story of another beside it.
 
 ## What went wrong on the way, and the rule that came of it
@@ -29,6 +31,7 @@ Matching by place would find more, and would also give one star the story of ano
 | The first line of an article can end in the middle of a sentence, or hold empty brackets where a sound clip stood | Such sentences and brackets are left out. Nothing else is changed |
 | The brightness listed for a nebula is mostly that of the stars inside it, so it promises too much | Only the shell of a dying star keeps it. For the rest the card says how hard they are to see, in words |
 | Four or more finders are usually a survey's team | Who found it is said only up to three names |
+| Wikidata has 1964 for the Andromeda Galaxy, a slip for 964 | Things in the lists NGC, IC and Messier get no year after 1908, when the last of them was printed. Andromeda has an entry by hand (`FINDERS`) with its source in `found_source`: al-Sufi was the first we know of to write it down, in a book of about 964 ([Hafez 2010](https://researchonline.jcu.edu.au/28854/)) |
 
 ## Asking politely
 

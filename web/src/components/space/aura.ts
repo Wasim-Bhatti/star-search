@@ -11,8 +11,9 @@
 //   another star has a guess, the same one its face is drawn with. Each colour is then mixed
 //   with white until words in it can be read on our panels, which keeps the hue and gives up depth.
 import { writeStarColour } from "../../lib/data/derive";
-import type { SceneId, Target, Universe } from "../../lib/space/engine";
-import { impression, widthOf } from "../../lib/space/worlds";
+import { FAR_GALAXIES, type SceneId, type Target, type Universe } from "../../lib/space/engine";
+import { discHeat } from "../../lib/space/models/recipe";
+import { impression } from "../../lib/space/models/otherworlds";
 import { warmthOf } from "../../lib/space/systems";
 
 export type Rgb = readonly [number, number, number];
@@ -22,7 +23,7 @@ const WORLDS: Readonly<Record<string, Rgb>> = {
   Uranus: [168, 226, 230], Neptune: [146, 184, 246], Pluto: [222, 194, 164], Io: [238, 218, 124], Europa: [218, 202, 180], Ganymede: [196, 184, 168], Callisto: [182, 168, 150],
   Titan: [242, 182, 98], Enceladus: [222, 238, 246], Triton: [230, 208, 198], Charon: [194, 186, 178],
 };
-const CLOUDS = { hii: [246, 156, 164], planetary: [142, 226, 200], remnant: [164, 188, 250] } as const;
+const CLOUDS = { hii: [246, 156, 164], planetary: [142, 226, 200], remnant: [164, 188, 250], dust: [178, 196, 244], birth: [255, 178, 128], shed: [250, 170, 204] } as const;
 const [OLD, YOUNG, FAINT]: readonly Rgb[] = [[244, 208, 156], [184, 206, 252], [218, 211, 203]];
 /** By HyperLEDA's type: unknown, round, lens, spiral, barred, shapeless, dwarf. */
 const GALAXIES: readonly Rgb[] = [FAINT, OLD, OLD, YOUNG, YOUNG, YOUNG, FAINT];
@@ -57,35 +58,46 @@ const starRgb = (kelvin: number): Rgb => {
 export function auraOf(t: Target, u: Universe, near: boolean): Rgb {
   const beside = u.sleeper(t);
   if (beside !== null) return beside.feeds === null ? ASLEEP : FED;
-  if (near) return FED;
+  if (near || (t.kind === "galaxy" && t.key.startsWith("q"))) { // of a quasar we see little else
+    const hole = u.hole(t);
+    const hot = hole === null ? null : discHeat(hole);
+    return hot === null ? FED : legible(starRgb(hot));
+  }
   switch (t.kind) {
     case "sun": return starRgb(5772);
     case "body": return WORLDS[t.name] ?? FAINT;
     case "star": return legible(starRgb(u.starNumbers(t.row).kelvin));
     case "far": return legible(starRgb(u.farNumbers(t)?.kelvin ?? 5772));
+    case "invented": return legible(starRgb(u.inventedStar(t)?.kelvin ?? 5772));
     case "host": return legible(starRgb(u.systemOf(t)?.numbers.kelvin ?? 5772));
     case "planet": case "world": {
       const system = u.systemOf(t);
       if (system === null) return FAINT;
       const p = system.planets[t.index];
-      const { style } = impression(p.name, widthOf(p), warmthOf(system, t.index));
+      const { style } = impression(p, warmthOf(system, t.index), system.numbers.kelvin);
       // The land would be grey on both. What one sees first is the sea, and the cracks that glow.
       if (style.look === "sea") return WORLDS.Earth;
       if (style.look === "lava") return MOLTEN;
+      if (style.heat[0] > 2200 || (style.heat[2] === 0 && style.heat[0] > 700)) return legible(starRgb(style.heat[0])); // it shines by itself
       return legible(style.colourB.map((c) => Math.round(255 * Math.min(1, c) ** (1 / 2.2))) as unknown as Rgb);
+    }
+    case "site": {
+      const s = u.siteAt(t);
+      return s?.stars == null || s.real.kind === "cloud" ? CLOUDS[s?.real.kind === "remnant" ? "remnant" : "hii"] : s.stars.years > 1e9 ? OLD : YOUNG;
     }
     case "nebula": return CLOUDS[u.cloud(t.index)?.kind ?? "hii"];
     case "deep": return t.layer === "globulars" ? OLD : t.layer === "clusters" ? YOUNG : GALAXIES[u.galaxyType(t.index)] ?? FAINT;
     case "galaxy": {
       const g = u.galaxyFacts(t);
-      return t.key.startsWith("q") ? FED : g === null || g.guessed.kind ? FAINT : GALAXIES[g.kind] ?? FAINT;
+      return g === null || g.guessed.kind ? FAINT : GALAXIES[g.kind] ?? FAINT;
     }
-    case "listed": return FAINT;
+    // Seen from home, before anybody has gone there: most stars that we have in other galaxies are hot and blue, and a quasar is the light of its disc.
+    case "listed": return (FAR_GALAXIES as readonly string[]).includes(t.list) ? YOUNG : FED;
     case "mark": {
       const row = u.clusterRow(t.index);
       if (row !== null) return row.layer === "globulars" ? OLD : YOUNG;
       const galaxy = u.galaxyRow(t.index);
-      return galaxy === null ? OLD : GALAXIES[u.galaxyType(galaxy)] ?? FAINT;
+      return u.isFarthest(t) ? YOUNG : galaxy === null ? OLD : GALAXIES[u.galaxyType(galaxy)] ?? FAINT;
     }
     case "void": return HOLLOW;
     case "field": return SCENES.deep;

@@ -42,7 +42,7 @@ Since 2026-12-26. The picture is the page; what lies over it keeps to the edges.
 
 **Voids.** 809 of them can be visited (`#void-1`). The 23 with a name are in the search; the others say on their card that they are only a number in a list. The card says how many galaxies are left in them, counted on our own map ([`../../data/sources/voids.md`](../../data/sources/voids.md)). The journey "Full and empty" goes from a crowd through two of them.
 
-**Planets of far stars.** `#host-12` is a star with planets that is not in our own list of stars, `#host-12-0` its first planet. Each number on their cards names its paper.
+**Planets of far stars.** `#host-12` is a star with planets that is not in our own list of stars, `#host-12-0` its first planet. Each number on their cards names its paper. A star with planets opens with their orbits round it, seen slantwise from above; a planet more than 40 times as far out as the innermost one is left for those who back away. A planet too small to see has a ring with a spot of the colour we give it, and answers a tap. Among the near stars a fine ring stands round every star with known planets, and fades beyond about 100 light years, where the rings would lie over each other.
 
 **Sound.** Off until somebody turns it on, in the menu or on a journey. It is made on the spot from three numbers (`voice.ts`): farther from home is lower, blue is brighter than red, and each bell is a neighbour, so a void falls nearly still. The menu says that space is silent.
 
@@ -53,8 +53,13 @@ Since 2026-12-26. The picture is the page; what lies over it keeps to the edges.
 | Layer | Measured | Drawn by us |
 |---|---|---|
 | Stars | place, brightness, colour, width | the pattern on the surface; the faint outer gas |
+| A star's glare, and how far the sky behind it steps back | the visible light that reaches the eye there, from the star's light and distance | how strong both are in all, since no screen is as bright as a sun. In truth no other star would be seen beside one. A pulsar gets a small glare as well, though its light is too faint for an eye |
 | Stars that change | why (their type in the Variable Star Index), the length of a repeat, and the curve of their light (TESS) | patches, breathing and waves are drawn stronger than they are, and faster: one repeat takes 14 seconds. The strip under the star says by how much the light really changes |
-| Pairs that hide each other | the curve; for Algol, Spica and Capella also sizes, heat, distance and tilt | for the others the shape is our own fit to one curve, and another pair could give nearly the same. How far apart they are rests on a guess of their weight |
+| Supernova 1987A | how wide the three rings are, how they lean and where they hang in space, how fast the wreck flies apart (so it grows with the clock) | the knots in the rings and the lumps in the wreck; how thick the rings are; how bright all of it is |
+| The shell round M31N 2008-12a | its length, width, thickness and direction, and where the star is in it | how deep it is; its threads; how bright it is |
+| Three pairs in the Clouds of Magellan: VFTS 352, Melnick 34, HD 5980 | widths, weights, heat, time of a round, tilt (`FAR_PAIRS` in `living.ts` names each paper) | the pattern on their surfaces; the tilt of Melnick 34, which only makes two ways of weighing agree; the heat of the second star of HD 5980; which way each orbit lies on the sky |
+| Pairs that hide each other | the curve; for Algol, Spica, Capella, Menkalinan and Mizar also sizes, heat, distance and tilt | the cooler star is drawn brighter beside its partner than it is, or nobody would see it; the threads in a stream of gas; for the others the shape is our own fit to one curve, and another pair could give nearly the same. How far apart they are rests on a guess of their weight |
+| The farthest galaxy, MoM-z14 | place, width, that it is four times longer than wide, its blue colour (Naidu and others 2025) | where its bright patches lie; that it is a disc seen from its side and not a cigar. It is shown as from beside it, before space stretched its light to infrared |
 | Clouds of gas (1,047) | place, width, kind, type of shell, heat of the star that lights them, where listed ([`../../data/sources/nebulae.md`](../../data/sources/nebulae.md)) | every lump, thread and lane of dust; which way they are turned; colours as cameras record them, where an eye sees pale grey |
 | The Sun | its spots, from a magnetic map of October and November 2026; its darker edge | the grain of its surface; the ultraviolet view is coloured in from the same magnetic map |
 | Worlds of the Solar System | place today, size, tilt, spin, flattening, side in daylight, surface (photographs), hills (Moon, Mars, Mercury) | parts nobody has photographed (plain colour); the haze of Venus, Titan, Uranus and Neptune |
@@ -63,24 +68,30 @@ Since 2026-12-26. The picture is the page; what lies over it keeps to the edges.
 | Planets of other stars, those of 4,222 far ones included | size, distance from their star | the face, the tilt of the orbit, where on it they are today |
 | Gaia's stars, in pieces | place, brightness; heat from the colour | nothing, but for stars whose colour nobody measured, which are white. Dust makes far ones look a little cooler than they are |
 | Sky glow near the Sun | Gaia's colour map | its strength |
-| Milky Way, from inside and outside | the arms on our side, the bar's size and angle, the disc's thickness; the dust within 9,800 light years of us ([`../../data/sources/dust.md`](../../data/sources/dust.md)) | the far side, the dust there, every clump |
+| Milky Way, from inside and outside | the arms on our side, the bar's size and angle, the disc's thickness; the dust within 9,800 light years of us ([`../../data/sources/dust.md`](../../data/sources/dust.md), and within 4,000 in finer steps, [`../../data/sources/dust-near.md`](../../data/sources/dust-near.md)) | the far side, the dust there, every clump |
 | Voids and crowds | how many galaxies there are beside the usual number, and where no survey has looked ([`../../data/sources/density.md`](../../data/sources/density.md)) | the glow, which stands for a number of galaxies and not for light; the colours |
 | Eight famous galaxies | place, size, tilt, their own photographs | which edge is nearer, but for Andromeda, Triangulum and the Large Magellanic Cloud |
+| 248 more that look wide in our sky | the same (`photos/photos.json` names the survey behind each) | the stars of our own galaxy before them are painted over. One seen from its edge, or a round one, shows its photograph from our side only, and a model from all others |
 | Other named galaxies (29,000) | place, size, tilt, type | the face: from far off a photograph of another galaxy of the same type, from near a model |
 | 56 dwarf galaxies near us, and some thirty more we had | place, size, type | which stars; they are drawn much brighter than an eye would see them |
 | Any galaxy from near | place, size, tilt, type | arms, dust, clouds and every star: see "Models" |
-| The heart of a quasar | how bright it is beside a galaxy of that size | the size of the galaxy round it, in most cases; the glare, and how far the galaxy is dimmed so that both can be seen |
-| Star clusters from near | place; width, age and weight where listed (not the age of globular clusters) | which stars, and where each one stands |
+| The heart of a quasar | how bright it is beside a galaxy of that size; the colour of its glare, from the weight of its hole where one is known | the size of the galaxy round it, in most cases; the glare, and how far the galaxy is dimmed so that both can be seen |
+| 18 famous quasars and blazars, and Messier 87 ([`../../data/sources/quasar-looks.md`](../../data/sources/quasar-looks.md)) | the way and length of four long jets, the speed and angle of ten beams, the pictures of six that are seen several times, the dust before Markarian 231 | how wide the jets are, their knots and their colour; how faint a blazar is from beside its beam, which follows from its speed |
+| Star clusters from near | place; width, age and weight where listed (not the age of globular clusters); for balls of old stars also the core (156 of 161) and how flat they look (31) | which stars, and where each one stands; how deep a flattened one is |
+| 50 glowing clouds and wrecks from near | place and width; from the Earth's side their own photograph, its stars painted over | how deep each is, and so all it shows from any other side |
+| Clouds, wrecks and star clusters inside other galaxies | direction, width, age and weight where a paper gives them | how deep in its galaxy each one lies; the lumps of the clouds; which stars |
 | Black holes of galaxies | that one is there; its mass for about 120 (and none in Triangulum) | the mass of the others, judged from the galaxy (none is guessed in a dwarf); the gas round it |
+| 39 stars round the Milky Way's black hole | their orbits, their kind and their infrared brightness (Gillessen and others 2017) | their colour, which follows from the kind only. The dust that hides them from our eyes is left out |
 | 26 sleeping black holes near us | place, mass, and the orbit of the star beside each | the star's size and colour, worked out from its light. For most, the orbit could be the mirror image, front to back |
-| 20 black holes that feed on a star, Cygnus X-1 first | place, mass, tilt and length of the orbit; the star's weight, heat and width | the disc and the falling gas, always as in a feast; which way the orbit is turned on the sky, and where the star is on it today |
+| 21 black holes that feed on a star, Cygnus X-1 first | place, mass, tilt and length of the orbit; the star's weight, heat and width | the disc and the falling gas, always as in a feast; which way the orbit is turned on the sky, and where the star is on it today |
 | The deep field (8,456 pieces) | each galaxy's shape and colours (Hubble's own picture), and its distance: from lines in its light for 152, judged from its colours for the rest | everything is stretched 1,900 times sideways, or the field would be a thread too thin to see |
+| Single stars of Andromeda, Triangulum and both Magellanic Clouds (565,000), in cubes ([`../../data/sources/far-stars.md`](../../data/sources/far-stars.md)) | direction, brightness, colour; for 4,109 beating stars of the Small Cloud the distance too | how deep in its galaxy each other star stands; its size and surface. Fainter stars between them are invented, never brighter ones |
 | Galaxies of the cosmic web (1.5 million) and quasars (173,000), in cubes ([`../../data/sources/galaxy-cubes.md`](../../data/sources/galaxy-cubes.md)) | place, from the redshift; brightness; colour. For about a third size and tilt, for one in seven the type | the rest, borrowed from a galaxy like it and marked on the card. The colours of the web stand for crowds and not for light |
 | The oldest light | Planck's map | its colours |
 
 ## Models
 
-A photograph has only as much detail as it was taken with. So what you come near becomes a model, worked out from numbers, that gains detail as you approach. Five models, each with a few handles (`web/src/lib/space/models/`):
+A photograph has only as much detail as it was taken with. So what you come near becomes a model, worked out from numbers, that gains detail as you approach. Six models, each with a few handles (`web/src/lib/space/models/`):
 
 | Model | Handles | Where they come from |
 |---|---|---|
@@ -88,7 +99,8 @@ A photograph has only as much detail as it was taken with. So what you come near
 | | share and width of the ball of old stars; how far the arms open; dust and young stars | published averages for the type (named in `recipe.ts`); dust and young stars by eye |
 | | where the arms start, which cloud is where | a number tied to the galaxy, so it is the same on every visit |
 | Star cluster | width, age, number of stars | catalogues, the last one worked out from weight and age; the usual values where none is listed (`measured.ts`) |
-| | places and masses of its stars | laws of Plummer and Kroupa (`population.ts`, CORE C12) |
+| | places and masses of its stars | laws of Plummer and Kroupa (`population.ts`, CORE C12); King's law where the core is measured (`king.ts`); blue and orange helium-burning stars as they were counted (`helium.ts`) |
+| Photographed cloud | depth | its outline blown up like a cushion, then a skin or a filled body by its kind (`worn.ts`). 27 that are nearly round about a line or a point: the photograph peeled skin by skin (Abel's inversion, `turned.ts`) |
 | Black hole | mass | measured where somebody has; otherwise 0.49% of the ball of old stars, good to ten times either way |
 | | how much gas falls in | none for a sleeping one near us; plenty for one of the 20 that feed on a star. For a galaxy's, by judgement: a galaxy we have no word on has a bright middle one time in ten, tied to its number |
 | Pair of stars | widths, tilt, heat, squash of the orbit | found from the light curve (`pair.ts`, CORE C13), or published numbers for three famous ones |
@@ -97,11 +109,13 @@ A photograph has only as much detail as it was taken with. So what you come near
 | | where green-blue gives way to red | the heat of its star: oxygen needs one hotter than about 35,000 degrees |
 | | build: hollow, shell, waist | its kind; seven famous ones by hand (`clouds.ts`) |
 
-Rules: a measured number is never overwritten by a guess. The card says which is which. A model appears when the thing is over 26 pixels wide and has replaced its picture by 60, whatever was clicked. While you move it is drawn from fewer pixels and joined with the picture before (`steady.ts`), or roughly for a black hole (`patient.ts`); when you stop it sharpens. The black hole bends light by Einstein's equations for one that does not spin. A hole that feeds well has a thin, sharp disc, a starving one a thick haze. Behind the holes near us, Gaia's picture of the sky is bent; the single stars in it are invented.
+Rules: a measured number is never overwritten by a guess. The card says which is which. A model appears when the thing is over 26 pixels wide and has replaced its picture by 60, whatever was clicked. While you move it is drawn from fewer pixels and joined with the picture before (`steady.ts`), or roughly for a black hole (`patient.ts`); when you stop it sharpens. The black hole bends light by Einstein's equations for one that does not spin. A hole that feeds well has a thin, sharp disc, a starving one a thick haze. In the middle of a galaxy that disc has the colour of its heat, which follows from the hole's weight and a usual rate of eating: blue, and white round the heaviest. Behind the holes near us, Gaia's picture of the sky is bent; the single stars in it are invented.
 
 "Go to its black hole" on a galaxy's card takes you to its middle. A galaxy known to have none offers none.
 
 A black hole that feeds on a star shows both: the star pulled into a drop, a stream or a wind, and the disc. The disc is one picture from its rim, millions of kilometres out, down to the hole: `gl/pair.ts` draws the outer part and `gl/hole.ts` the part where light bends, and the colours go by what is in view.
+
+On the way to the Milky Way's black hole one stops among the stars that go round it. There the clock starts in 2010, when the star S2 begins to fall, and runs a year a second, unless the visitor has set it or asks for little motion. It goes back to now when one leaves.
 
 Beside a sleeping black hole the star moves as the clock runs, on the orbit Gaia measured. The view opens above the plane of the orbit, or half of them would look like a line.
 
@@ -154,7 +168,7 @@ A star listed as a pair says so on its card: two stars, how long a round takes, 
 | Nearby | The things nearest to it in space, each one press away | The places on the map |
 | Sources | Each number with its paper. Copy the lot as text or as BibTeX | `cite.ts` |
 
-Nebulae have all four parts too, and the search finds them by every name they go by (M42, NGC 1976, Orion Nebula). So do the 20 black holes that feed on a star; 16 of those have an article. Beside them "Nearby" lists other black holes, because our list of stars has nothing near them.
+Nebulae have all four parts too, and the search finds them by every name they go by (M42, NGC 1976, Orion Nebula). So do the 21 black holes that feed on a star; 16 of those have an article. Beside them "Nearby" lists other black holes, because our list of stars has nothing near them.
 
 **Tonight** (in the Atlas, under "Happening now") lists the worlds, clusters, galaxies, six nebulae and the bright stars that are up in the coming night, over your own place. The place is guessed from the device's time zone, so nobody is asked where they are. It can be changed to any city of the list or to two numbers. It stays in the browser.
 
@@ -177,7 +191,11 @@ Drag or arrow keys turn; wheel, pinch, plus and minus zoom on what is locked; a 
 
 Whatever can be seen can be pointed at: the search under the pointer uses the exposure of the picture on the screen (`pointing.ts`, and `tree.ts`, CORE C14). The mouse is looked at once for each picture, before any other work, and pointing draws only names and rings again.
 
-`#measure` in the address opens a page that visits eleven places, turns, moves the mouse, and says as text how long the pictures took. It starts when you press, takes about a minute and a half, and sends nothing (`measure.ts`).
+`#measure` in the address opens a page that visits eleven places, turns, moves the mouse, and says as text how long the pictures took. At the end it makes up to 48 million stars on the card and says how long a picture of them takes in three ways (`millions.ts`, only with WebGPU). It starts when you press, takes about three minutes, and sends nothing (`measure.ts`).
+
+Four other galaxies have real stars as well. As you come near Andromeda, Triangulum or a Magellanic Cloud, the stars that we invent for every galaxy make way for those that Gaia saw there, and each can be tapped and visited. Its card says whose distance it has, since that is seldom measured for a single star. Twenty carry their name and a story, Hubble's star V1 among them; three of those give no light now, and the page shows only their place. An address holds Gaia's number and the way to its cube (`#m33-NUMBER-WAY`), or for a famous one its number or name alone (`#lmc-r136a1`).
+
+**Inside any galaxy there is somewhere to go.** All other stars in other galaxies are invented, since no telescope can list them, and since 2026-12-26 each that is drawn can be tapped and visited as well (`models/invented.ts`). Dice place them, weighted by what is known of the galaxy: its shape, arms and young stars. Each stands in the same spot on every visit, and its address says which galaxy and which roll of the dice (`#invented-9951-8-67-8-m3`). The card is titled "An imagined star" and says that we made it up. They stand about as close together as stars do round the Sun, and closer in a galaxy's heart. A galaxy that fills the view is the scene: a tap there means what lies in it. Its light then crosses the sky as a band, as the Milky Way does here, and the faint far galaxies behind it are left out. None of this depends on what is picked, so a tap never changes the light.
 
 A long trip is a jump: turn, one straight dash with the stars drawn out into lines, and a stop. How fast it may go at each moment is worked out from what is near (`jump.ts`, CORE C10), so it takes a few seconds whether you go to the Moon or to a quasar.
 
@@ -207,7 +225,7 @@ This is the first step towards an engine for other people's data. The parts stan
 
 ## Data
 
-`python -m starsearch.mapdata.space` (stars, galaxies, web), `python -m starsearch.mapdata.pictures` (worlds, sky), `python -m starsearch.mapdata.galaxyphotos`, `python -m starsearch.mapdata.deepfield`, `python -m starsearch.mapdata.measured` (weights, widths, ages and black holes), `python -m starsearch.mapdata.guide` (articles, nicknames, borders), `python -m starsearch.mapdata.dust`, `python -m starsearch.mapdata.density`, `python -m starsearch.mapdata.startiles` (Gaia's stars in pieces). About 50 MB together, before the full set of Gaia's stars, fetched one file at a time when you come near. See their docstrings and [`../../data/MAP_DATA.md`](../../data/MAP_DATA.md).
+`python -m starsearch.mapdata.space` (stars, galaxies, web), `python -m starsearch.mapdata.pictures` (worlds, sky), `python -m starsearch.mapdata.galaxyphotos`, `python -m starsearch.mapdata.deepfield`, `python -m starsearch.mapdata.measured` (weights, widths, ages and black holes), `python -m starsearch.mapdata.guide` (articles, nicknames, borders), `python -m starsearch.mapdata.dust`, `python -m starsearch.mapdata.density`, `python -m starsearch.mapdata.startiles` (Gaia's stars in pieces). About 50 MB together, before the full set of Gaia's stars, fetched one file at a time when you come near. On a phone a visitor who only opens the map gets some 5 to 6 MB: the first picture and the twelve best cubes. In the cosmic web the first galaxies show after 2.7 MB. The rest, some 12 MB, comes once somebody touches the page or has looked for ten seconds (`stay.ts`). See their docstrings and [`../../data/MAP_DATA.md`](../../data/MAP_DATA.md).
 
 ## Not built yet
 

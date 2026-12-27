@@ -48,15 +48,28 @@ checks. What the sky map needs from the data is in [MAP_DATA.md](MAP_DATA.md).
 | [guide.md](sources/guide.md) | Openings of articles (Wikipedia, Wikidata), nicknames (OpenNGC), borders of the constellations, places of time zones | In use since 2026-12-25 |
 | [nebulae.md](sources/nebulae.md) | Clouds of glowing gas, remnants of supernovas, dying stars (ten lists) | File ready since 2026-12-25; the model that draws them is being built |
 | [neighbours.md](sources/neighbours.md) | The small galaxies near us, and names for 7,600 others | In use since 2026-12-25 |
+| [more-galaxies.md](sources/more-galaxies.md) | 4,836 galaxies with a measured distance that Cosmicflows-4 lacks, Messier 81 among them (HECATE) | In use since 2026-12-27 |
 | [feeding.md](sources/feeding.md) | Black holes that pull gas from a star, such as Cygnus X-1 | On the map since 2026-12-25 |
+| [heart.md](sources/heart.md) | The stars that go round the Milky Way's own black hole | In use since 2026-12-27 |
 | [dust.md](sources/dust.md) | A measured 3D map of the dust between the stars | In use since 2026-12-26 |
-| [dust-near.md](sources/dust-near.md) | The dust within 4,000 light years in finer steps (Edenhofer and others 2024) | Built 2026-12-26, for the page to read next |
+| [dust-near.md](sources/dust-near.md) | The dust within 4,000 light years in finer steps (Edenhofer and others 2024) | Built 2026-12-26, drawn since then |
 | [density.md](sources/density.md) | How crowded with galaxies each place is, and where nobody has looked: our own count of four surveys | In use since 2026-12-26 |
 | [star-tiles.md](sources/star-tiles.md) | Two million of Gaia's stars, cut into cubes of space | In use since 2026-12-26 |
+| [far-stars.md](sources/far-stars.md) | 565,000 real stars of Andromeda, Triangulum and both Magellanic Clouds (Gaia DR4), and 20 with a story | Built 2026-12-26, drawn since then |
+| [galaxy-places.md](sources/galaxy-places.md) | 98 places with a story in 32 other galaxies (NED, Wikipedia), and 1,506 stars that blew up in 1,202 galaxies (Asiago Supernova Catalogue) | Built 2026-12-27; the list on a galaxy's card is being taught to use them |
 | [far-planets.md](sources/far-planets.md) | 5,567 confirmed planets of 4,222 stars beyond our own list, from NASA's archive and five large papers | In use since 2026-12-26 |
 | [voids.md](sources/voids.md) | 809 voids between the galaxies | In use since 2026-12-26 |
 | [galaxy-shapes.md](sources/galaxy-shapes.md) | Measured size and tilt for 142,000 galaxies, and arms, bars and mergers (HyperLEDA, Siena Galaxy Atlas, Zoobot) | In use since 2026-12-26 |
-| [galaxy-cubes.md](sources/galaxy-cubes.md) | 1.48 million galaxies and 173,000 quasars of nine surveys, each once, in cubes (DESI, SDSS, 2MRS, 6dFGS, 2dFGRS, GAMA, HIZOA, Quaia, Milliquas) | Built 2026-12-26, for the page to read next |
+| [star-clusters.md](sources/star-clusters.md) | How old, wide and heavy 4,084 open clusters are, and how packed and flat 161 globular ones | In use since 2026-12-27 |
+| [double-stars.md](sources/double-stars.md) | Measured orbits of 478 double stars (Sixth Catalog of Orbits of Visual Binary Stars) | In use since 2026-12-27 |
+| [planet-faces.md](sources/planet-faces.md) | What telescopes found on 25 planets of other stars: day and night heat, how dark, clouds or bare rock | In use since 2026-12-27 |
+| [star-heat.md](sources/star-heat.md) | Published heats of 5,800 of our stars (PASTEL), eleven single papers, and how width and light follow from them | In use since 2026-12-27 |
+| [own-photos.md](sources/own-photos.md) | Own photographs of 265 galaxies, from raw light (Legacy Surveys, SDSS, Digitized Sky Survey, NSNS, Gaia). 40 of them are not for profit | Built 2026-12-27 |
+| [nebula-photos.md](sources/nebula-photos.md) | Pictures of 69 nebulae without their stars (Northern Sky Narrowband Survey, Hubble, Webb, ESO, NOIRLab, Chandra and others; Gaia for the stars). 24 of them are not for profit | Built 2026-12-27 |
+| [galaxy-cubes.md](sources/galaxy-cubes.md) | 1.48 million galaxies and 173,000 quasars of nine surveys, each once, in cubes (DESI, SDSS, 2MRS, 6dFGS, 2dFGRS, GAMA, HIZOA, Quaia, Milliquas) | In use since 2026-12-26 |
+| [planet-names.md](sources/planet-names.md) | 160 official names of planets and known names for 261 of their stars (NASA Exoplanet Archive, IAU), and 28 famous stars named by hand | Built 2026-12-26; the search is being taught to use it |
+| [quasar-looks.md](sources/quasar-looks.md) | Jets, beams, dust and the several pictures of the famous quasars, from nine papers and the CASTLES survey | In use since 2026-12-27 |
+| [famous-quasars.md](sources/famous-quasars.md) | Names, stories and weights for 33 famous quasars and blazars (Milliquas for their places, a paper for each story) | Built 2026-12-26; the search is being taught to use it |
 | [next-catalogues.md](sources/next-catalogues.md) | Fifteen open catalogues and four that are locked or worth asking about | Survey of 2026-12-25, in the order to add them. Numbers 2 to 5 are in use |
 
 ## What the matching engine needs

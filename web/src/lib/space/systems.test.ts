@@ -6,8 +6,9 @@
 import { describe, expect, it } from "vitest";
 import { length } from "./frame";
 import { LY_PER_AU } from "./planets";
+import { amidOld, dazzle } from "./starlook";
 import { widthOf } from "./worlds";
-import { hostNumbers, orbitOf, parseHosts, systemOfHost, warmthOf } from "./systems";
+import { hostNumbers, openingOrbit, orbitOf, parseHosts, systemOfHost, warmthOf } from "./systems";
 
 const planet = { name: "Made-up b", periodD: 365.25, radiusEarth: 1, massEarth: 1, au: null, warmK: null, method: "Transit", year: 2020 };
 const host = { name: "Made-up", l: 40, b: 10, ly: 900, M: 4.83, heat: 5772, key: "r07", row: 12, mass: 1, radius: null, planets: [planet] };
@@ -60,6 +61,27 @@ it("gives a planet that was only weighed the usual width for its weight", () => 
   expect(wide(318, 5)).toBe(5);
 });
 
+describe("how a star blinds the eye", () => {
+  const sun = { kelvin: 5772, radiusSuns: 1, lightSuns: 1 };
+  const proxima = { kelvin: 2900, radiusSuns: 0.154, lightSuns: 0.00155 };
+  it("follows the light that arrives, so four times as bright at half the distance", () => {
+    expect(dazzle(sun, 5).light / dazzle(sun, 10).light).toBeCloseTo(4 ** 0.42, 2);
+    expect(dazzle(proxima, 1).light).toBeLessThan(dazzle(sun, 1).light / 10);
+    // Seen from among its own planets a small star is still a sun: 250 times the full Moon and more.
+    expect(dazzle(proxima, 0.1).light).toBeGreaterThan(1);
+  });
+  it("closes the eye step by step, and never past what we chose", () => {
+    let last = 0;
+    for (let au = 1e5; au > 0.001; au /= 1.2) {
+      const { dim } = dazzle(sun, au);
+      expect(dim).toBeGreaterThanOrEqual(last);
+      expect(dim - last).toBeLessThan(0.1);
+      last = dim;
+    }
+    expect([dazzle(sun, 1e5).dim, last]).toEqual([0, 3]);
+  });
+});
+
 describe("the list the site ships", async () => {
   const { readFileSync } = await import("node:fs");
   const hosts = parseHosts(JSON.parse(readFileSync("public/data/space/systems.json", "utf8")));
@@ -75,5 +97,29 @@ describe("the list the site ships", async () => {
         expect(warmthOf(s, i), p.name).toBeLessThan(10_000); // the hottest go round the bare, burning heart of a star
       });
     }
+  });
+  it("opens every star wide enough for its innermost world, and for all of them unless one is far outside the rest", () => {
+    let whole = 0;
+    for (const h of hosts) {
+      const s = systemOfHost(h);
+      const known = s.planets.flatMap((p, i) => (p.periodD === null && p.au == null ? [] : [orbitOf(s, i).orbit]));
+      const shown = openingOrbit(s);
+      if (known.length === 0) expect(shown).toBeNull();
+      else {
+        expect(shown!.orbit, h.name).toBeGreaterThanOrEqual(Math.min(...known));
+        expect(shown!.orbit / Math.min(...known), h.name).toBeLessThanOrEqual(40);
+        if (shown!.orbit === Math.max(...known)) whole++;
+      }
+    }
+    expect(whole / hosts.length).toBeGreaterThan(0.95);
+  });
+});
+
+describe("how the eye closes among the old stars round our galaxy's middle", () => {
+  it("clears the fog round a cluster there, leaves all else, and never does it in a jump", () => {
+    expect(amidOld(2900, 200)).toBeLessThan(0.15); // NGC 6522
+    expect(amidOld(26_000, 200)).toBe(1); // round the Sun
+    expect(amidOld(2900, 20_000)).toBe(1); // the whole middle in view
+    for (let reach = 20_000; reach > 100; reach *= 0.97) expect(Math.abs(amidOld(2900, reach * 0.97) - amidOld(2900, reach))).toBeLessThan(0.02);
   });
 });

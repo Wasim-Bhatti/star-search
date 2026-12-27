@@ -163,6 +163,7 @@ Why, and how each number was found: [`../quality/accuracy.md`](../quality/accura
 
 - **17,837 stars.** 72 were missing: 56 near ones from the 10 parsec census and CNS5 (`data/censuses.py`; ids from 2,000,000 and 2,100,000), and 16 that can be seen by eye but were never in Hipparcos (`primary.unlisted`; ids from 2,200,000).
 - **Distance classes use the realistic error**, not the published one (`mapdata/distance.py`). New column `plx_err_used_mas`; `plx_err_mas` is still what the catalogue printed. `plx_over_err`, `dist_lo_pc` and `dist_hi_pc` now use the realistic one. 16,445 sure, 1,247 rough, 145 unknown.
+- **24 second stars of pairs stand where their measured orbit puts them** at the start of 2027, beside the first star (`mapdata/doubles.py`, [sources/double-stars.md](sources/double-stars.md)). The orbits are in `doubles.json`.
 - **`dist_note`**: `companion` (did not move like a single star) or `disagree` (Gaia and Hipparcos contradict each other); 255 = neither.
 - **`radius_factor`, `lum_factor`**: the truth is within this many times either way for about two stars in three.
 - **Widths** in order: measured directly (JMDC), Gaia FLAME, from colours (JSDC), the TIC, our own sum (`mapdata/widths.py`).
@@ -263,8 +264,8 @@ names):
 | `colour_index` | `<f4` | magnitudes | B−V or BT−VT, see `colour_system` |
 | `teff_k` | `<f4` | kelvin | Temperature |
 | `teff_is_estimate` | `u1` bool | | 1 when the temperature is estimated from the spectral type: **show it as an estimate** ("about 9,700 K, estimated from its type") |
-| `radius_rsun` | `<f4` | Sun = 1 | Radius from the TIC (version 20190415) |
-| `lum_lsun` | `<f4` | Sun = 1 | Luminosity from the TIC |
+| `radius_rsun` | `<f4` | Sun = 1 | Radius; `radius_source` says from where ([sources/star-heat.md](sources/star-heat.md)) |
+| `lum_lsun` | `<f4` | Sun = 1 | Luminosity; `lum_source` says from where |
 | `pm_ra_mas_yr`, `pm_dec_mas_yr` | `<f4` | mas per year | Proper motion (RA component includes cos Dec) |
 | `rv_km_s` | `<f4` | km/s | Radial velocity |
 | `vsx_period_d` | `<f4` | days | Period listed in VSX (not Star Search's) |
@@ -473,9 +474,17 @@ record; version 2 above supersedes it. Points 1 to 3 are resolved by version 2.
 Built by `python -m starsearch.mapdata.space --out ... --stars web/public/data/map/stars --cache ...` and `python -m starsearch.mapdata.pictures --out ... --cache ...`.
 
 - `space.json`: the layers and their counts, landmarks with all three coordinates, constellation figures as runs of our star numbers, credits.
-- `hot`, `cosmos`, `quasars`, `clusters`, `globulars`, `galaxies` (`.bin`): 6 bytes an object, three little-endian 16-bit numbers. Longitude = (n + 0.5) / 65536 x 360. Latitude = n / 65535 x 180 - 90. Distance = 10^(1 + n / 65535 x 10) light years. `clusters`, `globulars` and `galaxies` are in the same order as the flat map's files, so `data/deep/names.json` names them too.
+- `hot`, `clusters`, `globulars`, `galaxies` (`.bin`): 6 bytes an object, three little-endian 16-bit numbers. Longitude = (n + 0.5) / 65536 x 360. Latitude = n / 65535 x 180 - 90. Distance = 10^(1 + n / 65535 x 10) light years. `clusters`, `globulars` and `galaxies` are in the same order as the flat map's files, so `data/deep/names.json` names them too.
+- `far-stars/`: real stars of four other galaxies, each in a box of its own ([sources/far-stars.md](sources/far-stars.md)).
+- `galaxy-places.json` and `supernovae.json`: real places inside other galaxies, by the galaxy's name in `../deep/names.json` ([sources/galaxy-places.md](sources/galaxy-places.md)).
+- `../map/planet-names.json`: official names of planets, their names written out, and the names people know for stars that are only a number on our map ([sources/planet-names.md](sources/planet-names.md)).
+- `famous-quasars.json`: names, stories and weights for 33 quasars in the cubes ([sources/famous-quasars.md](sources/famous-quasars.md)).
 - `shapes.bin`: 5 signed bytes per row of `galaxies`. The disc's axis (x, y, z, 127 = 1), 20 x log10(radius / 100 light years) or 0 where no size is listed, and 10 x type + stage. 11 is a faint round dwarf.
 - After both `deep` and `space`, run `python -m starsearch.mapdata.neighbours --data web/public/data --cache ...`: it adds the small galaxies near us at the end of `galaxies` and gives names to others ([sources/neighbours.md](sources/neighbours.md)).
+- After that, `python -m starsearch.mapdata.moregalaxies --data web/public/data --cache ...` adds galaxies that Cosmicflows-4 lacks, again at the end ([sources/more-galaxies.md](sources/more-galaxies.md)). `added` in `deep.json` and `space.json` lists from which row on each other list begins. Then run `galaxyfaces` and `galaxytiles`, and last `ownphotos`, which measures 69 tilts on its pictures.
+- `photos/`: a photograph for each of 265 galaxies, all of them on one small sheet, and the list of where each comes from ([sources/own-photos.md](sources/own-photos.md)).
+- `nebulae/`: a picture without stars for each of 96 nebulae, and the list of where each lies and comes from ([sources/nebula-photos.md](sources/nebula-photos.md)). Made by `python -m starsearch.mapdata.nebulaphotos`.
+- The names people say ("Messier 2" for NGC 7089) come from one table, `spoken.py`, which `deep`, `nebulae` and `guide` use for what they write. Since the third round of wonders it has 19 nicknames of galaxies too ("Sculptor Galaxy" for NGC 253). The number stays as another name in `guide/names.json`.
 - `field.bin`, `field.json`: the pieces of the Hubble Ultra Deep Field, 9 little-endian 16-bit numbers each. `field.json` names the columns, their ranges and the credits.
 - `*.webp`: maps with longitude 0 in the middle, growing to the right for worlds and to the left for the sky. `night`: city light. `clouds`: how much cloud, white is all. `*_relief`: red and green are the slope of the ground to the east and to the north. `sun_field`: the Sun's magnetism, grey is none. `rings`: Saturn's rings from the inside out. `galaxies`: 64 photographs on one sheet; `famous`: eight more. `deepfield`: the cut-outs. `*_small`: the same for phones. `oldest_light`: grey, 128 is the average, one step is 300/127 millionths of a degree. `pictures.json` holds the share of each world nobody has photographed.
 - `tiles/<map>/<column>_<row>.webp`: the same maps cut into 1,024-pixel squares with an 8-pixel rim, for close up. Only the ones in view are fetched.

@@ -34,6 +34,14 @@ export function basisFor(up: Vec3): Basis {
   return [flat, cross(u, flat), u];
 }
 
+/** The way a jet or a pole points, from how it lies on the sky. `home` is the way from us to it, `north` that to the sky's north pole; `turn` goes from north through east, and `lean` is 0 when it points at us, both in degrees. */
+export function wayOf(home: Vec3, north: Vec3, turn: number, lean: number): Vec3 {
+  const up = unit(minus(north, scaled(home, dot(north, home))));
+  const east = cross(up, home);
+  const [a, t] = [(turn * Math.PI) / 180, (lean * Math.PI) / 180];
+  return plus(scaled(home, -Math.cos(t)), scaled(plus(scaled(up, Math.cos(a)), scaled(east, Math.sin(a))), Math.sin(t)));
+}
+
 export function directionOf(p: Pose): Vec3 {
   const [c, s] = [Math.cos(p.pitch), Math.sin(p.pitch)];
   const [e1, e2, up] = p.basis;
@@ -91,4 +99,11 @@ export function flyTo(from: Pose, to: Pose): { length: number; at(t: number): Po
       };
     },
   };
+}
+
+/** The ways on the sky at a place, as seen from home: towards us, west and north, turned by `turn` degrees from north to west. */
+export function skyFrame(at: Vec3, north: Vec3, turn: number): readonly [near: Vec3, west: Vec3, north: Vec3] {
+  const home = unit(at), up = unit(minus(north, scaled(home, dot(north, home)))), east = cross(up, home);
+  const [c, s] = [Math.cos(turn * (Math.PI / 180)), Math.sin(turn * (Math.PI / 180))];
+  return [scaled(home, -1), plus(scaled(east, -c), scaled(up, -s)), plus(scaled(up, c), scaled(east, -s))];
 }

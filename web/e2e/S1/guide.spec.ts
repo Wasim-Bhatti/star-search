@@ -5,8 +5,13 @@
 // reload; and the game. The sums behind them are tested in `src/lib/guide`.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { sayWhatWasThere } from "../evidence";
 
+sayWhatWasThere();
 test.use({ timezoneId: "Asia/Karachi", permissions: ["clipboard-read", "clipboard-write"], contextOptions: { reducedMotion: "reduce" }, launchOptions: { executablePath: process.env.CHROMIUM_PATH, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
+
+// GitHub draws in software, where one page can take half a minute to settle, also while the page of the test before is being closed. Tests that need still longer say so.
+test.describe.configure({ timeout: 120_000 });
 
 async function open(page: Page, code: string, title: string): Promise<string[]> {
   const errors: string[] = [];
@@ -75,6 +80,24 @@ test("a nebula is found by its number, tells its story, and names its papers", a
   expect(errors).toEqual([]);
 });
 
+test("a famous star of another galaxy is found by its short name, tells its story, and names its paper", async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors = await open(page, "#body-Earth", "Earth");
+  await more(page);
+  await expect(tab(page, "Story")).toBeVisible({ timeout: 40_000 });
+  await page.getByRole("combobox").first().fill("S Dor");
+  await page.getByRole("option", { name: /S Doradus/ }).first().click({ timeout: 20_000 });
+  await expect(page.getByRole("heading", { name: "S Doradus", exact: true })).toBeVisible({ timeout: 40_000 });
+  await expect(page).toHaveURL(/#lmc-\d+$/);
+  await more(page);
+  const card = page.locator(".space__card");
+  await expect(card).toContainText("It is in the Large Magellanic Cloud.");
+  await tab(page, "Sources").click();
+  await expect(card.getByRole("link", { name: /luminous blue variable R71/ })).toHaveAttribute("href", "https://doi.org/10.1051/0004-6361/201731829");
+  await readable(page, ".space__card");
+  expect(errors).toEqual([]);
+});
+
 test("a black hole that feeds has its story, its place in the sky and its own papers", async ({ page }) => {
   test.setTimeout(180_000);
   await open(page, "#mark-47", "Cygnus X-1");
@@ -119,7 +142,7 @@ test("a mission is done by going there, however you go, and stays done", async (
   await book.getByRole("button", { name: "Keep it" }).click();
   await expect(book).toContainText("1 of 13 done");
   await tab(page, "Field guide").click();
-  await expect(book).toContainText("You have been to 1 of 27 kinds");
+  await expect(book).toContainText("You have been to 1 of 30 kinds");
   await book.getByRole("button", { name: "Show me: Globular cluster" }).click();
   await expect(page.getByText("New in your field guide: Globular cluster.")).toBeVisible({ timeout: 40_000 });
 });
@@ -138,6 +161,38 @@ test("the game asks, answers with the numbers and their source, and keeps the sc
   await expect(choices.first()).toContainText(/\d/);
   await game.getByRole("button", { name: "Next one" }).click();
   await expect(game.getByText("Both are known well enough to tell.")).toBeVisible();
+});
+
+test("a second chapter of the Atlas opens, with a few riddles and then all of them", async ({ page }) => {
+  // Until 2026-12-27 the first chapter shut the Atlas's inside as it shut itself, and an empty panel was left.
+  await page.goto("/#body-Earth");
+  await page.getByRole("button", { name: "Atlas" }).click({ timeout: 40_000 });
+  const chapter = page.locator(".chapter", { hasText: "Worlds of other suns" });
+  await chapter.locator("summary").click({ timeout: 40_000 });
+  await expect(chapter.locator("li")).toHaveCount(8);
+  await chapter.getByRole("button", { name: /more to find/ }).click();
+  expect(await chapter.locator("li").count()).toBeGreaterThan(20);
+  await chapter.getByRole("button", { name: "Show fewer" }).click();
+  await expect(chapter.locator("li")).toHaveCount(8);
+});
+
+test("the riddle of a black hole leads to its stars and then to the hole, and a quasar counts as a find", async ({ page }) => {
+  // Until 2026-12-27 the trip ended in the fog of the galaxy's middle, with a line that said which button to press next.
+  test.setTimeout(150_000);
+  await page.goto("/#body-Earth");
+  const atlas = page.getByRole("button", { name: "Atlas" });
+  await atlas.click({ timeout: 40_000 });
+  await page.locator(".chapter", { hasText: "What gives no light" }).locator("summary").click({ timeout: 40_000 });
+  await page.getByRole("button", { name: /Its first picture was shown to the world/ }).click();
+  const title = page.locator(".space__card h2");
+  await expect(title).toHaveText("The stars round the black hole", { timeout: 40_000 });
+  await page.getByRole("button", { name: "Go to its black hole" }).click();
+  await expect(title).toHaveText("The black hole in the Milky Way", { timeout: 40_000 });
+  await atlas.click();
+  await page.locator(".chapter", { hasText: "Far galaxies that shine" }).locator("summary").click();
+  await page.getByRole("button", { name: /It looks like a faint star/ }).click();
+  await expect(title).toHaveText("3C 273", { timeout: 60_000 });
+  await expect(page.locator(".space__find")).toContainText(/Your find number 3 of \d+ wonders/, { timeout: 20_000 }); // the Earth, where one began, is the first
 });
 
 test("everything fits a phone", async ({ page }) => {

@@ -26,7 +26,8 @@ export type Target =
   /** Only the 3D view has these. */
   | { readonly kind: "nebula"; readonly index: number }
   | { readonly kind: "void"; readonly index: number }
-  | { readonly kind: "listed"; readonly list: "pgc"; readonly number: string }
+  | { readonly kind: "listed"; readonly list: string; readonly number: string; readonly way?: string }
+  | { readonly kind: "planet"; readonly row: number; readonly index: number }
   | { readonly kind: "host"; readonly index: number }
   | { readonly kind: "world"; readonly host: number; readonly index: number }
   | { readonly kind: "body"; readonly name: string }

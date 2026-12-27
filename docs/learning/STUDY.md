@@ -744,6 +744,138 @@ The ranking is fixed (brightness, name, row) and the placement has no randomness
 The arrays the buffers were filled from, so they can be uploaded again.
 </details>
 
+### Few samples, and still the right answer
+
+**In one line.** To add up something along a line you may look at a few places only, as long as each place counts for the stretch it stands for, and the places move a little every time.
+
+**Picture it.** You want to know how much rain falls along a road, but have 12 buckets and not 200. Put more buckets where it usually rains, and let each count for its own stretch: long stretches count more. Move all of them a little each day. One day's sum is rough, and the mean over many days is exact. As a formula: the integral of f(t) dt equals the mean of f(t(s)) times t'(s), with one random s in each of n equal parts. The slope t'(s) is the length of the stretch.
+
+**Here.** `web/src/lib/space/gl/galaxy.ts`. The gas of a galaxy is a thin sheet, but we took 44 even steps through a box much thicker than that, so most of them met nothing. Now 12 to 22 steps crowd where the gas is. Measured in software drawing on Andromeda: a third of the time or less, the same grain in a single picture, and a mean within 0.1% of the sum with 200 steps. The old steps were off by up to 5% on other galaxies, because each sample counted for the stretch before it and not for its own.
+
+**Check yourself.** Why must a sample in a crowded stretch count for less than one in a sparse stretch?
+
+<details><summary>Answer</summary>
+Because crowded samples stand for short stretches. If all counted the same, the crowded part would be counted too often and the sum would come out too high there.
+</details>
+
+### Why a heavier hole has a cooler disc
+
+**In one line.** A bigger black hole eats more, but its disc has far more room, so each patch of gas gives off less heat and is cooler.
+
+**Picture it.** Two campfires: one with ten times the wood, spread over a hundred times the ground. The big one gives more light in all, and is cooler to stand in. As a formula: what falls in grows with the weight M, the area of the disc with M squared, so the heat per area goes as 1/M. Glowing things give off heat as the fourth power of their temperature, so the temperature goes as M to the power of minus a quarter.
+
+**Here.** `discKelvin` in `web/src/lib/space/models/recipe.ts`, with the law worked out from the start in `models.test.ts`. A hole of 100 million Suns has gas of about 73,000 kelvins at its hottest ring and a blue disc. One of 66 billion has 14,000 and a white one. How fast a hole eats is a guess: we take 5% of the most it could.
+
+**Check yourself.** One hole weighs 10,000 times as much as another, and both eat the same share of what they could. How do the temperatures of their discs compare?
+
+<details><summary>Answer</summary>
+The fourth root of 10,000 is 10, so the disc of the heavy one is 10 times cooler.
+</details>
+
+### A world from dice
+
+**In one line.** A place made of random numbers that come out the same each time, because the only thing they depend on is the place itself. Nothing is stored.
+
+**Picture it.** A dice that knows its table. Throw it on the third table from the left and it shows a five, today and next year. Then you need no list of what every table shows: you walk up to one and throw.
+
+**Here.** `models/invented.ts`. Space in another galaxy is cut into cubes. The numbers of a cube go into `dice`, and out come four numbers: three for where in the cube the star stands, one for whether there is a star at all. The graphics card does this for 13,824 cubes of each size in every picture, and the page does it again for the few cubes that lie under the pointer. Both get the same star, so what is drawn can be picked, although no list of it exists. It works because the dice use whole numbers only, which the card and the page add and multiply alike. With fractions the two would differ in the last digit, and a star would be here for one and gone for the other.
+
+**Check yourself.** Why does the size of the cube go into the dice too, and not only its place?
+
+<details><summary>Answer</summary>
+Cube number (3, 1, 2) exists in every size. Without the size the big cubes and the small ones would all throw the same, and their stars would stand in the same pattern, once large and once small.
+</details>
+
+### Two widths tell a whole cluster
+
+**In one line.** If you know the law, two measured lengths are enough to place every star of a cluster.
+
+**Picture it.** Honey poured on a plate: say how high the middle is and how far half of it reaches, and you can guess where it ends. King's law for the light at distance R is (1/√(1 + (R/c)²) − 1/√(1 + (e/c)²))², with the core c and the edge e. We know c and the half-light width, and look for the e that makes both true.
+
+**Here.** `web/src/lib/space/models/king.ts`. The edge has no formula, so we halve the range fifty times (bisection). That is safe because a wider edge always moves the half-light width outwards.
+
+**Check yourself.** Messier 15 and NGC 288 have cores of 0.2 and 11.4 light years. Why can Plummer's law not tell them apart?
+
+<details><summary>Answer</summary>
+It has a single length. Its core is always about two thirds of its half-light width, so all clusters are one picture at different sizes.
+</details>
+
+### Depth from a flat photograph
+
+**In one line.** One photograph cannot say how deep a cloud is, so we choose a depth and make sure that the view from the Earth stays the photograph.
+
+**Picture it.** Sew two sheets of the cloud's outline together and blow air in: thick in the middle, thin at the rim. That is Poisson's equation, the same that gives a soap film its bulge. Then share the light of each pixel out along its line of sight. However it is shared, the sum along the line is the pixel again.
+
+**Here.** `web/src/lib/space/models/worn.ts` (the cushion) and `gl/worn.ts` (the light along the line).
+
+**Check yourself.** Why does the card call the side view a guess, though all its colours were measured?
+
+<details><summary>Answer</summary>
+The colours were measured along whole lines of sight. Where on its line each bit of light sits was not, and that is all the side view shows.
+</details>
+
+### Counting stars is measuring time
+
+**In one line.** Of stars born together, a stage of life that lasts twice as long shows twice as many stars.
+
+**Picture it.** Photograph a school at noon. If lunch takes 40 minutes and play takes 20, about twice as many children are eating as playing. Nobody had to follow a single child.
+
+**Here.** `web/src/lib/space/models/helium.ts`. In old clusters there are about 1.5 stars that burn helium in their heart for each brighter giant. So that stage lasts 1.5 times as long as the time a giant spends above that brightness, and that is how long we make it.
+
+**Check yourself.** A cluster has 300 such stars and 200 giants brighter than they are. Suppose a giant spends 65 million years up there. How long does the helium last?
+
+<details><summary>Answer</summary>
+300 / 200 = 1.5 times as long, so about 98 million years. Models of such stars say about 100 million.
+</details>
+
+### Looking inside without cutting: Abel's inversion
+
+**In one line.** If a thing is round, one photograph of its shine tells how bright every layer inside it is.
+
+**Picture it.** Hold a glass onion to the light. A line of sight that just grazes it passes through the outermost skin only, so what you see there is that skin. A little further in the line crosses the outer skin, which you know now, and one more. Take away what you know, and the rest is the new skin. Go on to the middle.
+
+**Here.** `web/src/lib/space/models/turned.ts`, for the Butterfly Nebula and 26 others. A bright rim comes out as a hollow wall, and nobody had to say that the cloud is hollow.
+
+**Why it is safe.** Real clouds are only nearly round, so the answer is wrong in places. We add the skins up again along each line and divide by that sum. From the Earth's side the picture is therefore the photograph, whatever the skins are.
+
+**Check yourself.** Why does an error at the rim matter more than one near the middle?
+
+<details><summary>Answer</summary>
+Each line further in crosses the outer skins too, and takes away what we believed about them. So an error at the rim is carried into every skin inside it. That is why the skins are averaged with their neighbours at the end.
+</details>
+
+### Adding up light instead of drawing points: compute shaders
+
+**In one line.** For a star smaller than a pixel, all the picture needs is one sum: this pixel gets that much more light.
+
+**Picture it.** A room full of people drop coins into a wall of money boxes, one box for each pixel. Nobody waits for the others, except when two reach for the same slot at the same moment: then one goes after the other, and no coin is lost. On a graphics card that is an "atomic add".
+
+**Here.** `web/src/lib/space/millions.ts` makes up to 48 million stars and draws them both ways: as ordinary points, which go the long road made for triangles, and as sums. The measuring page (`#measure`) runs it and says how long each took.
+
+**The catch.** These boxes take whole coins only. So light is counted in 4,096ths, and a star that is worth half a coin puts in one or none, by a throw of dice that comes out the same in every picture. A million faint stars then keep their light together, and none of them twinkles. The other way has a catch too: ordinary points are added in small decimal numbers, and to a bright pixel a faint star adds nothing at all. With 17 million stars that lost up to 8% of the light.
+
+**Check yourself.** Why do we time thirty pictures together, and not one?
+
+<details><summary>Answer</summary>
+The page only hands the work over and goes on. The card does it later. Only when it reports that everything handed over is done do we know the time, and with thirty the little waits at the start and the end count for less.
+</details>
+
+### When is a picture done? Fences
+
+**In one line.** Handing work to the graphics card and the work being done are two moments, and a fence tells you the second.
+
+**Picture it.** A kitchen takes orders on slips. The waiter puts a slip on the hook in a second, and believes the kitchen is quick. Ten slips later the guests wait for an hour. So the waiter puts a red slip after each order, and looks whether it is still on the hook before taking the next one.
+
+**Here.** `web/src/lib/space/gl/queue.ts`. Until December 2026 browsers held the page up when the hook was full, so nobody noticed. Chrome 160 does not do that on a computer without a graphics card: our page answered nothing for seven seconds, and the rule that draws fewer pixels on slow machines never woke, because it saw 60 pictures a second handed over.
+
+**The catch.** On a quick card the red slip is gone long before the next order, but the news takes a few refreshes to arrive. Whoever waits for the news each time halves the speed for nothing. So several pictures may be under way as long as the oldest is young.
+
+**Check yourself.** A picture was under way for 48 ms, on a card that needs 14 for each. How can that be?
+
+<details><summary>Answer</summary>
+It waited behind two others. Its own cost begins when the one before it was done. That is why the queue remembers that moment.
+</details>
+
 ### Still to add, as we reach them
 
 - API Gateway: the front door with an address
@@ -779,6 +911,9 @@ Questions that are not answered yet. Move each one into an entry when it is.
 | 2026-12-26 | Entries added with the renderer: "Keeping the last picture", "Loading only the stars you could see", "Leave out what nobody would see", "Empty, or not looked at" | Not yet reviewed |
 | 2026-12-25 | Entries added with CORE C13: "Forward modelling: guess, work out, compare", "Try, and wait longer after each failure" | Not yet reviewed |
 | 2026-12-26 | Entries added with CORE C14: "A tree of balls", "A little in each picture, the mouse first" | Not yet reviewed |
+| 2026-12-26 | Entry added with the galaxies: "Few samples, and still the right answer" | Not yet reviewed |
+| 2026-12-26 | Entry added with the discs of quasars: "Why a heavier hole has a cooler disc" | Not yet reviewed |
+| 2026-12-26 | Entry added with the stars of other galaxies: "A world from dice" | Not yet reviewed |
 
 ## Entry template
 

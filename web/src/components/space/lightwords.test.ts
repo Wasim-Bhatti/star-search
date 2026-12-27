@@ -2,7 +2,8 @@
 //
 // The words on the light strip, made from lives we know the answer to.
 import { describe, expect, it } from "vitest";
-import { knownCouple, KNOWN_PAIRS, lifeOfOne, lifeOfPair } from "../../lib/space/living";
+import { knownCouple, KNOWN_PAIRS, lifeOfOne, lifeOfPair, lifeOfRound } from "../../lib/space/living";
+import { besideOf } from "../../lib/space/models/doubles";
 import { lightWords, shareWords, spanWords } from "./lightwords";
 
 const place = [20, 60, -30] as const;
@@ -22,6 +23,16 @@ describe("the words on the light strip", () => {
     const measured = (hip: number) => lightWords(lifeOfPair(knownCouple(KNOWN_PAIRS[hip]), place, "s1", 2.867328, "EA/SD", [0.66, 1, 0.95, 1])).line;
     expect(measured(14576)).toContain("at least 34% of the light is gone, as TESS saw it in red light. To the eye it goes from magnitude 2.1 to 3.4, a loss of 70% (AAVSO).");
     expect(lightWords(lifeOfPair(knownCouple(KNOWN_PAIRS[14576]), place, "s1", 2.867328, "EA/SD", null)).line).not.toContain("at least");
+  });
+  it("tell a wide pair in years, with whose orbit it is and what is not known", () => {
+    const sun = { kelvin: 5772, lightSuns: 1, radiusSuns: 1 };
+    const alula = { star: 55203, other: 0, days: 21874.9, squash: 0.40432, au: 21.875, nearest: -23679, axes: [[1, 0, 0], [0, 1, 0]] as const, grade: 1, by: "Izm2019", partner: sun };
+    const w = lightWords(lifeOfRound(besideOf(alula, false, sun, -1)));
+    expect(w.title).toBe("Two stars, once round every 59.9 years");
+    expect(w.line).toBe("At their closest they are 13 times as far apart as the Earth is from the Sun, and 31 times at their farthest.");
+    expect(w.honest).toContain("orbit Izm2019");
+    expect(w.honest).toContain("mirror image");
+    expect(w.honest).toContain("follow from its brightness");
   });
   it("do not claim an eclipse for Spica", () => {
     expect(lightWords(lifeOfPair(knownCouple(KNOWN_PAIRS[65474]), place, "s1", 4.0145, "ELL", null)).line).toContain("neither hides the other");

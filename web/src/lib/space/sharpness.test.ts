@@ -53,6 +53,15 @@ describe("how many pixels we draw", () => {
     }
     expect(rule.share).toBe(0.5);
   });
+  it("takes a machine with one picture a second far down after three pictures, and leaves one alone that stopped once", () => {
+    const stuck = new Sharpness();
+    expect([1, 2, 3].map((i) => stuck.after(1000, 1000 * i, 990))).toEqual([false, false, true]);
+    expect(stuck.share).toBeLessThan(0.6);
+    const once = new Sharpness();
+    once.after(1000, 1000, 990);
+    play(once, 12, 30, 1000);
+    expect(once.share).toBe(1);
+  });
   it("takes no notice of a file that took its time, however often", () => {
     const rule = new Sharpness();
     for (let i = 1; i < 50; i++) expect(rule.after(400, 400 * i, 20)).toBe(false);

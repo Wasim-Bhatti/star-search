@@ -16,11 +16,10 @@ import numpy as np
 import pytest
 
 from starsearch.mapdata import galaxyfaces as faces
-from starsearch.mapdata import galaxyshapes, galaxytiles, space
+from starsearch.mapdata import galaxytiles, space
 
 SPACE = Path(__file__).parent.parent / "web/public/data/space"
 NAMED = np.fromfile(SPACE / "faces.bin", faces.FACE)
-POINTS = np.fromfile(SPACE / "cosmos-faces.bin", faces.FACE)
 SHAPES = np.fromfile(SPACE / "shapes.bin", np.int8).reshape(-1, 5)
 
 
@@ -68,6 +67,9 @@ def test_what_was_put_in_can_be_taken_back():
     said["flags"] = [faces.JUDGED, faces.KIND_JUDGED, faces.WIDTH_HERE | faces.KIND_LISTED]
     before = faces.undone(shapes, said)
     assert before.tolist() == [[1, 2, 3, 50, 34], [1, 2, 3, 50, 0], [0, 0, 0, 0, 0]]
+    # A galaxy added since that run has no face yet and keeps its shape.
+    grown = np.vstack([shapes, [[1, 2, 3, 40, 30]]]).astype(np.int8)
+    assert faces.undone(grown, said)[3].tolist() == [1, 2, 3, 40, 30]
 
 
 @pytest.mark.parametrize(
@@ -88,7 +90,8 @@ def test_famous_galaxies_look_as_in_the_textbooks(name, l, b, want):  # noqa: E7
 
 
 @pytest.mark.parametrize(
-    ("name", "turns", "recedes"), [("Andromeda", 1, 37), ("Triangulum", -1, 211)]
+    ("name", "turns", "recedes"),
+    [("Andromeda", 1, 37), ("Triangulum", -1, 211), ("NGC 253", -1, 232)],
 )
 def test_the_nearer_side_agrees_with_how_a_galaxy_turns(name, turns, recedes):
     """Seen turning from north to east (1) or to west (-1), one end of the long side must move
@@ -103,6 +106,40 @@ def test_the_nearer_side_agrees_with_how_a_galaxy_turns(name, turns, recedes):
     assert np.degrees(np.arccos(-axis @ away)) == pytest.approx(tilt, abs=0.5)
     side = np.degrees(np.arctan2(-axis @ east, -axis @ north)) % 360
     assert side == pytest.approx(near, abs=0.5)
+
+
+def test_a_tilt_that_people_checked_goes_before_the_atlas():
+    spitzer = [{"_RA": "50", "_DE": "-30", "PA": "10", "Ell": "0.5"},
+               {"_RA": "60", "_DE": "-30", "PA": "", "Ell": ""}]  # fmt: skip
+    turning = [{"RAJ2000": "50", "DEJ2000": "-30", "PA": "212", "i": "60"}]
+    measured = faces.discs(spitzer, turning)
+    assert [m[2] for m in measured] == [10, 32]  # the end that moves away is only one end
+    l, b = space.in_our_axes(np.array([[50, -30, 0], [60, -30, 0]]))[:, :2].T  # noqa: E741
+    rows = space.encode(l, b, np.array([5e7, 5e7]))
+    shapes = np.array([[127, 0, 0, 50, 34], [127, 0, 0, 50, 34]], np.int8)
+    said = np.zeros(2, faces.FACE)
+    said["flags"] = faces.JUDGED | faces.TILT_HERE
+    assert faces.turn(rows, shapes, said, measured) == 1
+    want = space.disc_axis(50, -30, 32, np.cos(np.radians(60)))
+    assert np.abs(shapes[0, :3] - 127 * want).max() <= 0.5 and shapes[1, 0] == 127
+    assert said["flags"].tolist() == [faces.JUDGED | faces.TILT_TURNING,
+                                      faces.JUDGED | faces.TILT_HERE]  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("name", "ra", "dec", "pa", "tilt"),
+    # From how the gas turns: Lang and others 2020, table 1. The atlas has the first at 89 degrees.
+    [("NGC 1365", 53.4015, -36.1404, 210.7, 55.4), ("NGC 3351", 160.9906, 11.7037, 188.4, 45.1)],
+)
+def test_large_barred_galaxies_lie_as_their_gas_turns(name, ra, dec, pa, tilt):
+    want = space.disc_axis(ra, dec, pa % 180, np.cos(np.radians(tilt)))
+    assert np.degrees(np.arccos(min(1, shipped_axis(ra, dec) @ want))) < 1.5, name
+
+
+def test_centaurus_a_is_a_ball_with_a_band_of_dust_and_no_disc():
+    names = json.loads((SPACE.parent / "deep/names.json").read_text("utf-8"))["galaxies"]
+    size, kind = SHAPES[names.index("NGC 5128"), 3:]
+    assert size > 0 and kind // 10 == 1
 
 
 def test_the_large_clouds_north_east_is_nearer():
@@ -130,10 +167,8 @@ def test_the_example_in_the_specification_is_a_galaxy_we_have():
 
 def test_the_files_go_together():
     assert len(NAMED) == len(SHAPES)
-    assert len(POINTS) == (SPACE / "cosmos-who.bin").stat().st_size // galaxyshapes.WHO.itemsize
     legend = json.loads((SPACE / "faces.json").read_text("utf-8"))
     assert legend["bytes"] == list(faces.FACE.names)
-    for f in (NAMED, POINTS):
-        for q, answers in legend["answers"].items():
-            assert len(answers) == len(faces.QUESTIONS[q]) >= f[q].max()
-            assert ((f[q] > 0) == (f[q + "_sure"] >= 50)).all()
+    for q, answers in legend["answers"].items():
+        assert len(answers) == len(faces.QUESTIONS[q]) >= NAMED[q].max()
+        assert ((NAMED[q] > 0) == (NAMED[q + "_sure"] >= 50)).all()

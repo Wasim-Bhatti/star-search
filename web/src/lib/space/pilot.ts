@@ -90,6 +90,8 @@ export class Pilot {
   held = false;
   /** No motion: every trip arrives at once. */
   calm = false;
+  /** Whether somebody has turned, zoomed or moved since the last trip was asked for: then where the eye is, is their choice. */
+  steered = false;
   private want: { yaw: number; pitch: number; height: number; fov: number };
   private swing = { yaw: 0, pitch: 0, at: 0 };
   private pull: Vec3 | null = null;
@@ -147,6 +149,7 @@ export class Pilot {
   }
 
   arrive(goal: Goal): void {
+    this.steered = false;
     this.trip = null;
     this.jumpLook = null;
     this.turning = null;
@@ -163,6 +166,7 @@ export class Pilot {
 
   /** Sets off. Works from anywhere, in the middle of another trip too. `near` is how close to things both ends are, when their distance does not say. */
   fly(goal: Goal, now: number, close?: number): void {
+    this.steered = false;
     if (this.calm) return this.arrive(goal);
     const here = this.look();
     if (this.jumpLook !== null) this.pose = this.poseFromLook(here, this.jumpReach);
@@ -226,6 +230,7 @@ export class Pilot {
   /** `at` is the time of the movement in milliseconds, so that letting go carries on at the finger's speed. */
   turn(dx: number, dy: number, screenHeight: number, at: number): void {
     if (this.trip !== null) this.interrupt();
+    this.steered = true;
     const k = this.turnPerPixel(screenHeight) * (this.standing ? -1 : 1);
     const [yaw, pitch] = [-dx * k, dy * k];
     this.want.yaw += yaw;
@@ -244,6 +249,7 @@ export class Pilot {
   /** `hold`: a place to keep still on the screen, in and out. Without it the zoom is along the line to what is locked. */
   zoom(factor: number, hold: Vec3 | null = null): void {
     if (this.trip !== null) this.interrupt();
+    this.steered = true;
     if (this.standing) {
       this.want.fov = Math.max(MIN_FOV, Math.min(MAX_FOV, this.want.fov * factor));
       return;
@@ -290,6 +296,7 @@ export class Pilot {
   }
 
   private shift(by: Vec3): void {
+    this.steered = true;
     if (!this.loose) {
       this.want.height += this.radius;
       this.loosen();

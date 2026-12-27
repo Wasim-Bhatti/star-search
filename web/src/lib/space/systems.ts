@@ -75,7 +75,7 @@ export function parseHosts(json: unknown): readonly Host[] {
         return {
           name: text(p.name, "a planet's name"), method: text(p.method, "a method"), year: maybe(p.year, "year", 3000), periodD: maybe(p.periodD, "periodD", 1e9),
           radiusEarth: maybe(p.radiusEarth, "radiusEarth", 1e4), massEarth: maybe(p.massEarth, "massEarth", 1e6), kelvin: maybe(p.warmK, "warmK", 1e5), au: maybe(p.au, "au", 1e5), from: cited(p.from),
-          atLeast: mark(p.atLeast), doubt: mark(p.doubt), warmSeen: mark(p.warmSeen),
+          atLeast: mark(p.atLeast), atMost: mark(p.atMost), doubt: mark(p.doubt), warmSeen: mark(p.warmSeen),
         };
       }),
     };
@@ -106,6 +106,12 @@ export function orbitOf(s: System, index: number): Orbit {
     from: [0, 1, 2].map((i) => orbit * (Math.cos(angle) * a[i] + Math.sin(angle) * b[i])) as unknown as Vec3,
     radiusLy: widthOf(p) * EARTH_RADIUS_LY, orbit, up,
   };
+}
+/** The orbit that the first view of a star is made for, so that its worlds are in the picture: the widest, but none over 40 times the innermost,
+ * since the inner ones would shrink to a dot. Null where no world has a known orbit. */
+export function openingOrbit(s: System): Orbit | null {
+  const orbits = s.planets.flatMap((p, i) => (p.periodD === null && p.au == null ? [] : [orbitOf(s, i)])).sort((a, b) => a.orbit - b.orbit);
+  return orbits.filter((o) => o.orbit <= 40 * orbits[0].orbit).at(-1) ?? null;
 }
 /** A planet's warmth in kelvin: from the list, or from its star's light and its distance. */
 export function warmthOf(s: System, index: number): number {

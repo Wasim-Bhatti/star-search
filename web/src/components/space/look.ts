@@ -6,18 +6,20 @@
 // Approach and trade-offs:
 //   Kept apart from the components so that the card, the journeys and the line at the bottom ask
 //   the same questions in one place, and so that none of it is loaded before the first picture.
+import { namesLine } from "../../lib/space/planetnames";
 import { DIST_ROUGH, type Catalogue, type Planets, type Source } from "../../lib/data";
 import { formatLy } from "../../lib/render";
 import { standsOut } from "../../lib/space/stories";
 import { SCENES3, type Report, type Target, type Universe } from "../../lib/space/engine";
 import { length } from "../../lib/space/frame";
+import { discHeat } from "../../lib/space/models/recipe";
 import { kindOf, massGuess } from "../../lib/space/starlook";
 import type { Space } from "../../lib/space/universe";
 import { bodyNamed, bodyPlace, EARTH_RADIUS_LY, KM_PER_LY, orbitLy } from "../../lib/space/worlds";
 import { orbitOf, warmthOf } from "../../lib/space/systems";
 import { LY_PER_AU } from "../../lib/space/planets";
-import { cloudCard } from "./cloudcard";
-import { bodyCard, fieldCard, galaxyCard, insideCard, planetCard, farGalaxyCard, SCENE_WORDS, starCard, SUN_CARD, type Card, clusterCard, holeCard, sleeperCard } from "./facts";
+import { cloudCard, siteCard } from "./cloudcard";
+import { bodyCard, FAR_HOMES, famousQuasarCard, farStarCard, fieldCard, galaxyCard, insideCard, inventedStarCard, planetCard, farGalaxyCard, SCENE_WORDS, spunCard, discCard, windyCard, starCard, SUN_CARD, type Card, clusterCard, holeCard, sleeperCard } from "./facts";
 import type { Stop } from "./journeys";
 
 export type Ready = { readonly universe: Universe; readonly stars: Catalogue; readonly space: Space; readonly planets: Planets | null; readonly source: Source };
@@ -73,7 +75,7 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
   const sleeper = u.sleeper(t);
   if (sleeper !== null) return sleeperCard(sleeper, near);
   const hole = near ? u.hole(t) : null;
-  if (hole !== null) return holeCard(hole.where, hole.suns, hole.source, hole.off);
+  if (hole !== null) return holeCard(hole.where, hole.suns, hole.source, hole.off, discHeat(hole), hole.told);
   const year = new Date().getFullYear();
   if (t.kind === "scene") return { title: SCENES3[t.id].name, what: SCENE_WORDS[t.id].what, lines: [], honest: SCENE_WORDS[t.id].honest };
   if (t.kind === "sun")
@@ -87,20 +89,33 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
     const row = u.clusterRow(t.index);
     if (row !== null) return clusterCard(m.name, row.layer === "globulars", m.ly, u.clusterNumbers(row.layer, row.index));
     const galaxy = /Cluster$/.test(m.name) ? null : u.galaxyRow(t.index);
-    if (galaxy !== null) return { ...galaxyCard(m.name, u.galaxyType(galaxy), u.galaxyRadius(galaxy), m.ly, u.faceOf(t)), what: `${m.what[0].toUpperCase()}${m.what.slice(1)}.` };
-    return { title: m.name, what: `${m.what[0].toUpperCase()}${m.what.slice(1)}.`, lines: [`About ${formatLy(Number(m.ly.toPrecision(2)))} light years away.`], honest: `Distance from ${m.source}.` };
+    if (galaxy !== null) return { ...galaxyCard(m.name, u.galaxyType(galaxy), u.galaxyRadius(galaxy), m.ly, u.faceOf(t), u.portraitOf(t)), what: `${m.what[0].toUpperCase()}${m.what.slice(1)}.` };
+    return { title: m.name, what: `${m.what[0].toUpperCase()}${m.what.slice(1)}.`, lines: [`About ${formatLy(Number(m.ly.toPrecision(2)))} light years away.`], honest: `Distance from ${m.source}.${u.alsoMeasured(t)}` };
   }
   if (t.kind === "deep") {
     const name = u.nameOf(t) || deepNames?.[t.layer]?.[t.index] || "A galaxy";
     if (!u.has(t.layer)) return { title: name, what: "Looking up where it is…", lines: [], honest: "" };
     const ly = length(u.placeOf(t));
-    if (t.layer === "galaxies") return galaxyCard(name, u.galaxyType(t.index), u.galaxyRadius(t.index), ly, u.faceOf(t));
+    if (t.layer === "galaxies") {
+      const [card, famous] = [galaxyCard(name, u.galaxyType(t.index), u.galaxyRadius(t.index), ly, u.faceOf(t), u.portraitOf(t)), u.quasarOf(t)];
+      return famous === null ? card : famousQuasarCard(famous, card, u.alsoMeasured(t));
+    }
     return clusterCard(name, t.layer === "globulars", ly, u.clusterNumbers(t.layer, t.index));
   }
-  if (t.kind === "listed") return { title: u.nameOf(t), what: u.lookUp(t) === null ? "This number is not on our map. We have galaxies whose distance somebody has measured, and not yet all of those." : "Looking up where it is…", lines: [], honest: "" };
+  if (t.kind === "listed") return { title: u.nameOf(t), what: u.lookUp(t) === null ? Object.hasOwn(FAR_HOMES, t.list) ? "This star is not on our map. In other galaxies we have only the brightest stars." : "This number is not on our map. We have galaxies whose distance somebody has measured, and not yet all of those." : "Looking up where it is…", lines: [], honest: "" };
   if (t.kind === "galaxy") {
     const g = u.galaxyFacts(t);
-    return g === null ? { title: u.nameOf(t), what: "Looking up where it is…", lines: [], honest: "" } : farGalaxyCard(u.nameOf(t), g, u.faceOf(t));
+    if (g === null) return { title: u.nameOf(t), what: "Looking up where it is…", lines: [], honest: "" };
+    const [card, famous] = [farGalaxyCard(u.nameOf(t), g, u.faceOf(t)), u.quasarOf(t)];
+    return famous === null ? card : famousQuasarCard(famous, card, u.alsoMeasured(t));
+  }
+  if (t.kind === "invented") {
+    const s = u.inventedStar(t);
+    return s === null ? { title: u.nameOf(t), what: "Looking up where it is…", lines: [], honest: "" } : inventedStarCard(s);
+  }
+  if (t.kind === "far" && t.in !== undefined) {
+    const f = u.farStarFacts(t);
+    return f === null ? { title: u.nameOf(t), what: "Looking up what it is…", lines: [], honest: "" } : farStarCard(f, year);
   }
   if (t.kind === "far") {
     const n = u.farNumbers(t);
@@ -112,15 +127,18 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
       honest: "The Gaia spacecraft measured where it is, how bright and what colour. Its size is a guess from those two, and its surface is drawn as such stars look.",
     };
   }
-  if (t.kind === "nebula") return cloudCard(u.cloud(t.index));
+  if (t.kind === "nebula") return cloudCard(u.cloud(t.index), u.cloudPhoto(t.index));
+  if (t.kind === "site") return siteCard(u.siteAt(t));
   if (t.kind === "own") return { title: u.nameOf(t), what: `About ${formatLy(Number(length(u.placeOf(t)).toPrecision(3)))} light years from the Sun.`, lines: [], honest: "This comes from the table you opened. We have not checked it." };
   if (t.kind === "field") return fieldCard(u.nameOf(t), u.fieldFacts(t.index));
   if (t.kind === "host" || t.kind === "world") {
     const system = u.systemOf(t);
     if (system === null) return { title: "A star with planets", what: "Looking up where it is…", lines: [], honest: "" };
-    if (t.kind === "world") return planetCard(system.planets[t.index], warmthOf(system, t.index), orbitOf(system, t.index).orbit / LY_PER_AU, system.id);
+    if (t.kind === "world") return planetCard(system.planets[t.index], warmthOf(system, t.index), orbitOf(system, t.index).orbit / LY_PER_AU, system.id, namesLine(system.planets[t.index].name, u.planetNames), system.numbers.kelvin);
+    const official = u.planetNames.hosts.get(system.id);
     const { lyOff, unseen } = u.hosts[t.index];
-    const card = starCard(system.id, system.numbers, length(system.at), system.planets.length, lyOff !== null, year);
+    const bare = starCard(system.id, system.numbers, length(system.at), system.planets.length, lyOff !== null, year);
+    const card = official === undefined ? bare : { ...bare, lines: [`Its official name is ${official}.`, ...bare.lines] };
     if (!unseen) return card;
     // Nobody knows how hot these are, so the card does not say.
     return { ...card, lines: card.lines.filter((l) => !l.startsWith("Its surface")), honest: kindOf(system.numbers) === "pulsar" ? "Its pulses and its weight were measured. Its width is the usual one for a pulsar, and its colour is a guess." : "Nobody has seen this star, only weighed it. Its light, colour and size are the usual ones for its weight." };
@@ -138,9 +156,13 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
   const n = u.starNumbers(t.row);
   if (t.kind === "planet") {
     const p = u.planetsOf(t.row)[t.index];
-    return planetCard(p, u.warmth(t.row, t.index), orbitLy(p.periodD ?? 30, massGuess(n)) / LY_PER_AU, star);
+    return planetCard(p, u.warmth(t.row, t.index), orbitLy(p.periodD ?? 30, massGuess(n)) / LY_PER_AU, star, namesLine(p.name, u.planetNames), n.kelvin);
   }
-  return starCard(star, n, r.stars.derived.distLy[t.row], u.planetsOf(t.row).length, r.stars.derived.distClass[t.row] === DIST_ROUGH, year);
+  const card = starCard(star, n, r.stars.derived.distLy[t.row], u.planetsOf(t.row).length, r.stars.derived.distClass[t.row] === DIST_ROUGH, year);
+  const spun = u.spunOf(t);
+  if (spun !== null) return spunCard(card, spun);
+  const disc = u.discOf(t);
+  return disc !== null ? discCard(card, disc) : n.kelvin > 11_000 && n.lightSuns > 1e4 ? windyCard(card) : card;
 }
 
 export function insideOf(r: Ready, t: Target, title: string): ReturnType<typeof insideCard> | null {

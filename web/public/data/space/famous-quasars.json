@@ -1,0 +1,772 @@
+{
+ "format": "star-search-famous-quasars",
+ "version": 1,
+ "credits": [
+  "Places and redshifts of the famous quasars: Million Quasars (Milliquas) v8 (Flesch 2023, OJAp 6, 49), from NASA's HEASARC.",
+  "Their stories and the weights of their black holes: each from the source named with it."
+ ],
+ "quasars": [
+  {
+   "name": "3C 273",
+   "redshift": 0.158,
+   "kind": "quasar",
+   "what": "The first quasar anyone understood",
+   "story": "It looks like a faint star. In 1963 Maarten Schmidt saw how far its light was stretched, and knew that it was no star but something very bright and very far away.",
+   "source": [
+    "https://arxiv.org/abs/1304.3627"
+   ],
+   "also": [
+    "PG 1226+023",
+    "PKS 1226+02"
+   ],
+   "hole": {
+    "suns": 300000000.0,
+    "how": "measured",
+    "source": "https://arxiv.org/abs/1811.11195",
+    "to": null,
+    "doubt": "",
+    "doubt_source": ""
+   },
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "3700386905605055360",
+     "way": "q522226452475"
+    }
+   ]
+  },
+  {
+   "name": "TON 618",
+   "redshift": 2.22,
+   "kind": "quasar",
+   "what": "One of the heaviest black holes we know of",
+   "story": "Its black hole may weigh as much as 66 billion Suns. Nobody has measured that directly: it comes from how bright it is and how fast its gas seems to whirl.",
+   "source": [
+    "https://arxiv.org/abs/astro-ph/0406559"
+   ],
+   "also": [
+    "Tonantzintla 618",
+    "B2 1225+31"
+   ],
+   "hole": {
+    "suns": 66000000000.0,
+    "how": "estimated",
+    "source": "https://arxiv.org/abs/astro-ph/0406559",
+    "to": null,
+    "doubt": "",
+    "doubt_source": ""
+   },
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "4015522743604478848",
+     "way": "q651110464211"
+    }
+   ]
+  },
+  {
+   "name": "3C 48",
+   "redshift": 0.367,
+   "kind": "quasar",
+   "what": "The quasar that was a riddle",
+   "story": "In 1960 it was the first radio source that seemed to be a star, and nobody could read its light. The answer, that it is very far away, seemed too wild until 3C 273 was understood.",
+   "source": [
+    "https://arxiv.org/abs/1304.3627"
+   ],
+   "also": [
+    "PKS 0134+329"
+   ],
+   "hole": null,
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "316083930556737152",
+     "way": "q255525670643"
+    }
+   ]
+  },
+  {
+   "name": "3C 279",
+   "redshift": 0.538,
+   "kind": "blazar",
+   "what": "A jet aimed almost at us",
+   "story": "The Event Horizon Telescope, which took the first picture of a black hole, looked at the foot of its jet. The jet is twisted there, where everyone had expected it to be straight.",
+   "source": [
+    "https://www.mpg.de/14660592/archetypal-blazar-3c-279"
+   ],
+   "also": [
+    "PKS 1253-05"
+   ],
+   "hole": {
+    "suns": 800000000.0,
+    "how": "estimated",
+    "source": "https://arxiv.org/abs/0908.1618",
+    "to": null,
+    "doubt": "",
+    "doubt_source": ""
+   },
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "3677618218816419456",
+     "way": "q522607153354"
+    }
+   ]
+  },
+  {
+   "name": "3C 454.3",
+   "redshift": 0.859,
+   "kind": "blazar",
+   "what": "A blazar with huge flares",
+   "story": "In November 2010 it became about five times brighter in gamma rays than Vela, which is usually the brightest thing in that sky, although it is billions of light years away.",
+   "source": [
+    "https://arxiv.org/abs/1102.0277"
+   ],
+   "also": [
+    "PKS 2251+158"
+   ],
+   "hole": null,
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "2828719856907485056",
+     "way": "q344262053713"
+    }
+   ]
+  },
+  {
+   "name": "BL Lacertae",
+   "redshift": 0.069,
+   "kind": "blazar",
+   "what": "The one that gave blazars a name",
+   "story": "It was found as a star that changes its brightness, and has a star's name to this day. Much later it turned out to be the bright heart of another galaxy.",
+   "source": [
+    "https://aavso.org/node/73859"
+   ],
+   "also": [
+    "BL Lac"
+   ],
+   "hole": {
+    "suns": 400000000.0,
+    "how": "estimated",
+    "source": "https://arxiv.org/abs/1004.2161",
+    "to": 600000000.0,
+    "doubt": "Weighed another way in the same study, it comes out 20 to 30 times lighter.",
+    "doubt_source": "https://arxiv.org/abs/1004.2161"
+   },
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "1960066225988786048",
+     "way": "q255555773505"
+    }
+   ]
+  },
+  {
+   "name": "OJ 287",
+   "redshift": 0.306,
+   "kind": "blazar",
+   "what": "Perhaps two black holes",
+   "story": "It flares up about every twelve years, and some think a second black hole plunges past the first. They foretold a flare in 2019 to within four hours. The next one, in October 2022, did not come.",
+   "source": [
+    "https://arxiv.org/abs/2004.13392",
+    "https://arxiv.org/abs/2302.11646"
+   ],
+   "also": [
+    "PKS 0851+202"
+   ],
+   "hole": {
+    "suns": 100000000.0,
+    "how": "estimated",
+    "source": "https://arxiv.org/abs/2302.11646",
+    "to": null,
+    "doubt": "Those who see two black holes there need one of more than 10 billion Suns.",
+    "doubt_source": "https://arxiv.org/abs/2302.11646"
+   },
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "660820614442429056",
+     "way": "q433361205774"
+    }
+   ]
+  },
+  {
+   "name": "Twin Quasar",
+   "redshift": 1.416,
+   "kind": "quasar",
+   "what": "One quasar, seen twice",
+   "story": "A galaxy in front bends its light, so that we see it twice. One picture shows us every change about 420 days after the other. In 1979 it was the first such mirage found.",
+   "source": [
+    "https://arxiv.org/abs/astro-ph/0102112",
+    "https://pages.astronomy.ua.edu/keel/agn/q0957.html"
+   ],
+   "also": [
+    "Q0957+561",
+    "QSO 0957+561",
+    "Double Quasar"
+   ],
+   "hole": null,
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "1045166002126206848",
+     "way": "q614137571216"
+    },
+    {
+     "list": "quaia",
+     "number": "1045166002126206720",
+     "way": "q614137571216"
+    }
+   ]
+  },
+  {
+   "name": "APM 08279+5255",
+   "redshift": 3.911,
+   "kind": "quasar",
+   "what": "A quasar wrapped in water",
+   "story": "Astronomers found steam around it: 140 trillion times all the water in the oceans of the Earth.",
+   "source": [
+    "https://www.jpl.nasa.gov/news/astronomers-find-largest-most-distant-reservoir-of-water/",
+    "https://arxiv.org/abs/1106.4301"
+   ],
+   "also": [],
+   "hole": {
+    "suns": 10000000000.0,
+    "how": "measured",
+    "source": "https://arxiv.org/abs/1512.03195",
+    "to": null,
+    "doubt": "A galaxy in front makes it look brighter than it is. A later study that allows for this finds a lighter one.",
+    "doubt_source": "https://arxiv.org/abs/1804.10038"
+   },
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "1028742871820608896",
+     "way": "q605714123155"
+    }
+   ]
+  },
+  {
+   "name": "TXS 0506+056",
+   "redshift": 0.336,
+   "kind": "blazar",
+   "what": "Perhaps the source of a ghost particle",
+   "story": "On 22 September 2017 a detector in the ice of the South Pole caught a neutrino, a particle that flies through almost everything. It came from the direction of this blazar, which was flaring just then.",
+   "source": [
+    "https://arxiv.org/abs/1807.08816",
+    "https://arxiv.org/abs/1807.08794"
+   ],
+   "also": [
+    "MG J0509+0541"
+   ],
+   "hole": null,
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "3239205274549727488",
+     "way": "q077760623752"
+    }
+   ]
+  },
+  {
+   "name": "J0529-4351",
+   "redshift": 3.962,
+   "kind": "quasar",
+   "what": "A record for brightness",
+   "story": "In 2024 it was called the most luminous thing known. Its black hole was thought to weigh 17 billion Suns and to swallow one Sun a day. A closer look in 2025 found it far lighter.",
+   "source": [
+    "https://arxiv.org/abs/2402.15101",
+    "https://arxiv.org/abs/2509.13911"
+   ],
+   "also": [
+    "SMSS J0529-4351"
+   ],
+   "hole": {
+    "suns": 800000000.0,
+    "how": "measured",
+    "source": "https://arxiv.org/abs/2509.13911",
+    "to": null,
+    "doubt": "Its light alone had suggested 17 billion Suns.",
+    "doubt_source": "https://arxiv.org/abs/2402.15101"
+   },
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "4805630493655815040",
+     "way": "q053621211315"
+    }
+   ]
+  },
+  {
+   "name": "S5 0014+81",
+   "redshift": 3.387,
+   "kind": "blazar",
+   "what": "Real or apparent monster?",
+   "story": "Its light looks like that of gas falling into a black hole of 40 billion Suns. Those who worked it out asked in their title whether it is a real or an apparent monster.",
+   "source": [
+    "https://arxiv.org/abs/0906.0575"
+   ],
+   "also": [
+    "S5 0014+813"
+   ],
+   "hole": {
+    "suns": 40000000000.0,
+    "how": "estimated",
+    "source": "https://arxiv.org/abs/0906.0575",
+    "to": null,
+    "doubt": "If its gas is shaped like a funnel it could be lighter, but that fits its light less well.",
+    "doubt_source": "https://arxiv.org/abs/0906.0575"
+   },
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "566773097086885888",
+     "way": "q630541725434"
+    }
+   ]
+  },
+  {
+   "name": "Cloverleaf",
+   "redshift": 2.551,
+   "kind": "quasar",
+   "what": "One quasar, seen four times",
+   "story": "Something heavy in front bends its light into four pictures, so close together that they look like a clover with four leaves.",
+   "source": [
+    "https://www.eso.org/public/news/eso8806"
+   ],
+   "also": [
+    "H1413+117",
+    "Cloverleaf Quasar"
+   ],
+   "hole": null,
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "1225461582386571008",
+     "way": "q562333730611"
+    }
+   ]
+  },
+  {
+   "name": "PG 1115+080",
+   "redshift": 1.736,
+   "kind": "quasar",
+   "what": "Four pictures and a clock",
+   "story": "A galaxy in front shows it to us four times. The pictures flicker one after the other, and that delay was used in 1996 to work out how fast space expands.",
+   "source": [
+    "https://arxiv.org/abs/astro-ph/9611216"
+   ],
+   "also": [],
+   "hole": null,
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "3817878828361980544",
+     "way": "q437503457553"
+    }
+   ]
+  },
+  {
+   "name": "HE 0435-1223",
+   "redshift": 1.689,
+   "kind": "quasar",
+   "what": "Four pictures that flicker in turn",
+   "story": "A galaxy in front turns it into four pictures. Astronomers watched them for 13 years, to time their flicker and measure how fast space expands.",
+   "source": [
+    "https://arxiv.org/abs/1607.01790"
+   ],
+   "also": [],
+   "hole": null,
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "3178020716640423680",
+     "way": "q072565502472"
+    }
+   ]
+  },
+  {
+   "name": "RX J1131-1231",
+   "redshift": 0.654,
+   "kind": "quasar",
+   "what": "A black hole that spins fast",
+   "story": "A galaxy in front works like a magnifying glass. With its help astronomers could tell that the black hole spins at about 87 per cent of the fastest spin possible.",
+   "source": [
+    "https://arxiv.org/abs/1403.4973"
+   ],
+   "also": [],
+   "hole": null,
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "3586098513053631232",
+     "way": "q522424271607"
+    }
+   ]
+  },
+  {
+   "name": "3C 186",
+   "redshift": 1.069,
+   "kind": "quasar",
+   "what": "Perhaps thrown out of its home",
+   "story": "It stands about 36,000 light years from the middle of its galaxy. Perhaps two black holes merged there, and the kick threw the new one out. That is not certain yet.",
+   "source": [
+    "https://arxiv.org/abs/1611.05501",
+    "https://arxiv.org/abs/2204.12499"
+   ],
+   "also": [],
+   "hole": null,
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "919952965120774528",
+     "way": "q432732652211"
+    }
+   ]
+  },
+  {
+   "name": "3C 9",
+   "redshift": 2.019,
+   "kind": "quasar",
+   "what": "Once the farthest thing known",
+   "story": "In 1965 nothing farther away was known. Its light is stretched to three times its length, so that light our eyes cannot see arrives as light they can.",
+   "source": [
+    "https://calteches.library.caltech.edu/249/1/berry.pdf"
+   ],
+   "also": [
+    "PKS 0017+15"
+   ],
+   "hole": null,
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "2792568082089075584",
+     "way": "q253431170300"
+    }
+   ]
+  },
+  {
+   "name": "CTA 102",
+   "redshift": 1.037,
+   "kind": "blazar",
+   "what": "Taken for a message from aliens",
+   "story": "In 1965 newspapers in Moscow reported that its radio waves might be a signal from another civilisation. The band The Byrds made a song about it. It is a black hole with a jet that points at us.",
+   "source": [
+    "https://arxiv.org/abs/2302.06446"
+   ],
+   "also": [
+    "PKS 2230+11",
+    "4C +11.69"
+   ],
+   "hole": null,
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "2730046556694317312",
+     "way": "q346005154215"
+    }
+   ]
+  },
+  {
+   "name": "PKS 2155-304",
+   "redshift": 0.116,
+   "kind": "blazar",
+   "what": "Bursts that last minutes",
+   "story": "In the night of 28 July 2006 its strongest gamma rays came in bursts of about three minutes. For something that heavy, that is astonishingly quick.",
+   "source": [
+    "https://arxiv.org/abs/0706.0797"
+   ],
+   "also": [],
+   "hole": null,
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "6616660280724162688",
+     "way": "q344440571046"
+    }
+   ]
+  },
+  {
+   "name": "PKS 0637-752",
+   "redshift": 0.651,
+   "kind": "quasar",
+   "what": "The first thing Chandra saw",
+   "story": "The space telescope Chandra looked at this quasar before anything else in the sky. That first look held a surprise: a long jet that shines in X-rays.",
+   "source": [
+    "https://arxiv.org/abs/astro-ph/0005227"
+   ],
+   "also": [
+    "PKS 0637-75"
+   ],
+   "hole": null,
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "5261519281893469568",
+     "way": "q166403716310"
+    }
+   ]
+  },
+  {
+   "name": "PG 1302-102",
+   "redshift": 0.286,
+   "kind": "quasar",
+   "what": "It brightens every five years",
+   "story": "It grows brighter and fainter again about every five years. Two black holes going round each other could do that, but it is not certain.",
+   "source": [
+    "https://arxiv.org/abs/1501.01375"
+   ],
+   "also": [],
+   "hole": null,
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "3622979843899961472",
+     "way": "q522261471406"
+    }
+   ]
+  },
+  {
+   "name": "PG 1553+113",
+   "redshift": 0.36,
+   "kind": "blazar",
+   "what": "It seems to keep time",
+   "story": "Its gamma rays seem to rise and fall about every two years and two months. Nobody knows for sure why.",
+   "source": [
+    "https://arxiv.org/abs/1509.02063"
+   ],
+   "also": [],
+   "hole": null,
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "4456196249421914624",
+     "way": "q700056113701"
+    }
+   ]
+  },
+  {
+   "name": "PKS 2000-330",
+   "redshift": 3.783,
+   "kind": "quasar",
+   "what": "The record of 1982",
+   "story": "When it was found in 1982 it was the most distant thing anyone knew.",
+   "source": [
+    "https://ntrs.nasa.gov/citations/19820022362"
+   ],
+   "also": [],
+   "hole": null,
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "6747142216109250048",
+     "way": "q350434731435"
+    }
+   ]
+  },
+  {
+   "name": "OQ 172",
+   "redshift": 3.541,
+   "kind": "quasar",
+   "what": "The second one so far away",
+   "story": "In 1973 it was only the second quasar found whose light has been stretched to more than four times its length.",
+   "source": [
+    "https://www.nature.com/articles/243336a0"
+   ],
+   "also": [
+    "PKS 1442+101"
+   ],
+   "hole": null,
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "1174584976051272320",
+     "way": "q741053003040"
+    }
+   ]
+  },
+  {
+   "name": "H1821+643",
+   "redshift": 0.297,
+   "kind": "quasar",
+   "what": "A giant that spins gently",
+   "story": "It sits in a great cluster of galaxies. Its black hole spins at a moderate speed, which hints that it grew by meals from all sides.",
+   "source": [
+    "https://arxiv.org/abs/2205.12974"
+   ],
+   "also": [
+    "E1821+643"
+   ],
+   "hole": {
+    "suns": 1600000000.0,
+    "how": "estimated",
+    "source": "https://arxiv.org/abs/2205.12974",
+    "to": 32000000000.0,
+    "doubt": "",
+    "doubt_source": ""
+   },
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "2160562892865099392",
+     "way": "q611137534425"
+    }
+   ]
+  },
+  {
+   "name": "Markarian 421",
+   "redshift": 0.031,
+   "kind": "blazar",
+   "what": "First beyond our galaxy",
+   "story": "In 1992 a telescope on the ground caught the strongest kind of gamma rays from it. It was the first source of them found outside our own galaxy.",
+   "source": [
+    "https://ned.ipac.caltech.edu/level5/Sept04/Catanese/Catanese4.html"
+   ],
+   "also": [
+    "Mrk 421",
+    "UGC 6132"
+   ],
+   "hole": null,
+   "listed": [
+    {
+     "list": "pgc",
+     "number": "33452",
+     "way": "r611111150544"
+    }
+   ]
+  },
+  {
+   "name": "Markarian 501",
+   "redshift": 0.033,
+   "kind": "blazar",
+   "what": "Found from the ground first",
+   "story": "Its strongest gamma rays were found in 1995 with a telescope on the ground, before any satellite had seen gamma rays from it. That had never happened before.",
+   "source": [
+    "https://ned.ipac.caltech.edu/level5/Sept04/Catanese/Catanese4.html"
+   ],
+   "also": [
+    "Mrk 501",
+    "UGC 10599"
+   ],
+   "hole": null,
+   "listed": [
+    {
+     "list": "pgc",
+     "number": "59214",
+     "way": "r700000061241"
+    }
+   ]
+  },
+  {
+   "name": "Markarian 231",
+   "redshift": 0.041,
+   "kind": "quasar",
+   "what": "The nearest quasar",
+   "story": "It is the nearest galaxy to us with a quasar in it. In 2015 some astronomers thought that two black holes circle each other there. Others found that this does not fit its light.",
+   "source": [
+    "https://science.nasa.gov/missions/hubble/hubble-finds-that-the-nearest-quasar-is-powered-by-a-double-black-hole/",
+    "https://arxiv.org/abs/1604.03456"
+   ],
+   "also": [
+    "Mrk 231",
+    "UGC 8058"
+   ],
+   "hole": null,
+   "listed": [
+    {
+     "list": "pgc",
+     "number": "44117",
+     "way": "r611111156776"
+    }
+   ]
+  },
+  {
+   "name": "PDS 456",
+   "redshift": 0.184,
+   "kind": "quasar",
+   "what": "The quasar with a storm",
+   "story": "It blows gas away at 20 to 30% of the speed of light. A new X-ray telescope, XRISM, saw that this wind is no even stream: it may be torn into as many as a million clumps.",
+   "source": [
+    "https://arxiv.org/abs/2505.09171"
+   ],
+   "also": [],
+   "hole": {
+    "suns": 170000000.0,
+    "how": "measured",
+    "source": "https://arxiv.org/abs/2401.07676",
+    "to": null,
+    "doubt": "Rules of thumb had made it ten times heavier.",
+    "doubt_source": "https://arxiv.org/abs/2401.07676"
+   },
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "4137524313328406144",
+     "way": "q700010076434"
+    }
+   ]
+  },
+  {
+   "name": "PHL 1811",
+   "redshift": 0.192,
+   "kind": "quasar",
+   "what": "The quasar that hid its X-rays",
+   "story": "It is bright, but for over twenty years it gave hardly any X-rays, and nobody knew why. In 2024 they suddenly flared up. It seems that clouds of its own wind had been in the way.",
+   "source": [
+    "https://arxiv.org/abs/2606.09981"
+   ],
+   "also": [],
+   "hole": null,
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "2617926847748964608",
+     "way": "q344443061017"
+    }
+   ]
+  },
+  {
+   "name": "Markarian 205",
+   "redshift": 0.07,
+   "kind": "quasar",
+   "what": "Half of an odd couple",
+   "story": "In photographs it stands close beside the spiral galaxy NGC 4319, like a neighbour. In truth it only shines past that galaxy, from more than 14 times as far away.",
+   "source": [
+    "https://esahubble.org/images/opo0223a/"
+   ],
+   "also": [
+    "Mrk 205"
+   ],
+   "hole": null,
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "1692458874039243904",
+     "way": "q611111700754"
+    }
+   ]
+  },
+  {
+   "name": "3C 249.1",
+   "redshift": 0.313,
+   "kind": "quasar",
+   "what": "The quasar that blew its gas away",
+   "story": "Clouds of glowing gas lie far round it, together about as heavy as a thousand million Suns. Most likely the quasar itself drove them out, over some 10 million years.",
+   "source": [
+    "https://arxiv.org/abs/astro-ph/0606502"
+   ],
+   "also": [
+    "PG 1100+772"
+   ],
+   "hole": null,
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "1128389102385082368",
+     "way": "q611170064245"
+    }
+   ]
+  }
+ ]
+}

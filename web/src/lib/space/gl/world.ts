@@ -23,10 +23,10 @@ import { NOISE } from "./kit";
 import { INNER, RIM_PIXELS, TILE_PIXELS } from "./tiles";
 
 /** What a world is made to look like. The first three have photographs; the rest are worked out. */
-export const LOOKS = ["ground", "earth", "clouds", "haze", "gas", "ice", "rock", "lava", "sea"] as const;
+export const LOOKS = ["ground", "earth", "clouds", "haze", "gas", "ice", "rock", "lava", "sea", "mist"] as const;
 export type WorldLook = (typeof LOOKS)[number];
 
-export const WORLD = `${BALL}
+const BEFORE = `${BALL}
 ${NOISE}
 ${INSIDE}
 uniform sampler2D uMap, uRelief, uClouds, uNight, uRingMap, uIndex; uniform highp sampler2DArray uTiles, uExtra;
@@ -92,7 +92,8 @@ vec4 ringAt(float r, float wide) {
   bool front = uSun.z * -uCentre.z > 0.0;
   vec3 c = linear(textureGrad(uRingMap, vec2(u, front ? 0.125 : 0.375), g, vec2(0.0)).rgb);
   return vec4(c, linear(textureGrad(uRingMap, vec2(u, 0.625), g, vec2(0.0)).rgb).r) * inRange;
-}
+}`;
+const AFTER = `
 void main() {
   bool hit = meet();
   vec3 c = vec3(0.0); float cover = 0.0;
@@ -152,29 +153,14 @@ void main() {
     else if (uLook == 3) {
       float streak = fbm(vec3(at.xy * 1.1, at.z * uBands) + uSeed + 0.7 * fbm(at * 1.7 + uSeed, 3), 4);
       base = mix(uColourA, uColourB, clamp(0.5 + 0.8 * streak, 0.0, 1.0));
-    } else if (uLook == 4) {
-      float swirl = fbm(vec3(at.xy * 2.2, at.z * uBands) + uSeed + vec3(uTime * 0.01, 0.0, 0.0), 4);
-      float band = noise4(vec3(uSeed, 1.7, at.z * uBands + swirl * 0.55)).x;
-      float storm = smoothstep(0.80, 0.86, noise4(at * vec3(3.0, 3.0, 6.0) + uSeed * 2.0).z);
-      base = mix(uColourA, uColourB, smoothstep(0.25, 0.75, band + swirl * 0.35)) * (0.86 + 0.28 * fbmFine(vec3(at.xy * 5.0, at.z * uBands * 3.0) + uSeed, 6, fine * 14.0));
-      base = mix(base, uColourB * 1.2, storm * 0.5);
-    } else if (uLook == 5) {
-      float cracks = pow(ridges(at * 5.0 + uSeed, 5), 6.0);
-      base = mix(uColourA, uColourB, smoothstep(-0.2, 0.35, fbmFine(at * 2.0 + uSeed, 8, fine * 2.0))) * (1.0 - 0.6 * cracks);
-    } else if (uLook < 8) {
-      float high = fbmFine(at * 2.3 + uSeed, 9, fine * 2.3);
-      float pits = smoothstep(0.55, 0.95, ridges(at * 7.0 + uSeed, 4));
-      base = mix(uColourA, uColourB, smoothstep(-0.25, 0.3, high)) * (0.72 + 0.5 * pits);
-      float relief = fbmFine(at * 14.0 + uSeed, 7, fine * 14.0);
-      lit *= 1.0 + 0.7 * relief;
-      if (uLook == 7) { float melt = smoothstep(0.50, 0.72, ridges(at * 3.4 + uSeed, 5)); extra += melt * vec3(0.95, 0.30, 0.05) * (0.7 + 0.5 * relief); base *= 1.0 - 0.6 * melt; }
     } else {
-      float land = smoothstep(0.08, 0.11, fbmFine(at * 1.9 + uSeed, 9, fine * 1.9));
-      vec3 wind = vec3(uTime * 0.004, 0.0, 0.0);
-      float cloud = smoothstep(0.02, 0.45, fbmFine(at * vec3(2.6, 2.6, 4.0) + uSeed * 2.0 + wind + 0.6 * fbm(at * 1.5 + uSeed, 3), 8, fine * 4.0));
-      base = mix(uColourA, uColourB, land);
-      extra += (1.0 - land) * (1.0 - cloud) * pow(max(dot(reflect(ray, n), uSun), 0.0), 60.0) * 0.3 * step(0.0, day);
-      base = mix(base, vec3(0.86), cloud * 0.9);
+#ifdef FACES
+      Face f = face(at, fine, mu, day, ray);
+      base = pow(max(f.base, vec3(0.0)), vec3(2.2)); extra += pow(f.glow, vec3(2.2)) / uSunColour; // mixed as colours on a screen, which is how an eye compares them
+      if (uLook > 4 && uLook < 8) lit = max(dot(f.normal, uSun), 0.0) * smoothstep(-0.03, 0.05, day);
+#else
+      base = pow(uColourB, vec3(2.2)); // for the moment until the faces are here (gl/otherworlds.ts)
+#endif
     }
     // How light comes back. 0: evenly spread (Lambert). 1: like the Moon's dust, flat to the edge.
     // Above 1: like deep cloud, darker towards the edge (Minnaert).
@@ -223,3 +209,10 @@ void main() {
   }
   o = vec4(c, cover);
 }`;
+
+/** The planets and moons of the Sun. */
+export const WORLD = BEFORE + AFTER;
+/** The same with the faces of worlds nobody has seen, which most visitors of the Earth never need. */
+export const worldWith = (faces: string): string => `${BEFORE}
+#define FACES
+${faces}${AFTER}`;

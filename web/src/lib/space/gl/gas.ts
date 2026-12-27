@@ -101,7 +101,7 @@ void main() {
     if (g.x + g.z + g.w <= 0.0) continue;
     float r = g.y;
     vec3 oxygen = vec3(0.09, 0.60, 0.52), hydrogen = vec3(1.0, 0.13, 0.19), sulphur = vec3(1.0, 0.22, 0.05), tone;
-    if (uForm == 1) tone = mix(oxygen * 1.25, hydrogen, smoothstep(0.42, 0.62, noise4(p * 1.7 + seed).z + 0.25 * (r - 0.8)));
+    if (uForm == 1) tone = uOxygen <= 0.0 ? mix(hydrogen, sulphur, 0.35) : mix(oxygen * 1.25, hydrogen, smoothstep(0.42, 0.62, noise4(p * 1.7 + seed).z + 0.25 * (r - 0.8)));
     else if (uForm == 2) tone = mix(vec3(1.0, 0.42, 0.14), mix(oxygen, vec3(1.0, 0.20, 0.10), 0.35), smoothstep(0.55, 0.75, noise4(p * 2.3 + seed).z));
     else {
       float cool = smoothstep(uOxygen - 0.20, uOxygen + 0.20, r);

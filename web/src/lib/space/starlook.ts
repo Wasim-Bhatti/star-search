@@ -17,11 +17,23 @@ export type StarNumbers = { readonly kelvin: number; readonly radiusSuns: number
 /** True brightness in Suns, in the yellow-green light that magnitudes here are measured in. */
 export const sunsOf = (M: number): number => 10 ** (-0.4 * (M - 4.83));
 /** All the light of a star in Suns, from its absolute magnitude: hot and cool stars give much of theirs where eyes see nothing. A fit to the usual correction, within about a fifth from 3,300 to 30,000 kelvin (Reed 1998, JRASC 92, 36). */
-export const allLight = (mag: number, kelvin: number): number => {
+export const allLight = (mag: number, kelvin: number): number => 10 ** (-0.4 * (mag + unseen(kelvin) - 4.74));
+const unseen = (kelvin: number): number => {
   const x = Math.log10(Math.max(3300, Math.min(50_000, kelvin))) - 4;
-  const unseen = -8.499 * x ** 4 + 13.421 * x ** 3 - 8.131 * x ** 2 - 3.901 * x - 0.438;
-  return 10 ** (-0.4 * (mag + unseen - 4.74));
+  return -8.499 * x ** 4 + 13.421 * x ** 3 - 8.131 * x ** 2 - 3.901 * x - 0.438;
 };
+/** How many Suns it gives in light that eyes see. */
+export const visibleSuns = (s: Pick<StarNumbers, "lightSuns" | "kelvin">): number => sunsOf(4.74 - 2.5 * Math.log10(s.lightSuns) - unseen(s.kelvin));
+/**
+ * What a star does to an eye that is `au` times as far from it as the Earth is from the Sun: how strong its glare looks (`light`,
+ * for gl/glare.ts), and by how many magnitudes the eye closes, so that faint stars sink into the dark. Both follow the visible light
+ * that arrives, the glare by the law of all our stars (USUAL in gl/points.ts). How strong they are in all is ours: a screen is no sun.
+ */
+export function dazzle(s: StarNumbers, au: number): { readonly light: number; readonly dim: number } {
+  const visible = visibleSuns(s) / au ** 2; // 1 for the Sun seen from the Earth
+  // The full Moon gives a 400,000th of the Sun's light, and already hides most stars.
+  return { light: Math.min(11, 8 * visible ** 0.42), dim: 3 * between(Math.log10(visible), -6.5, 0) };
+}
 export type StarKind = "pulsar" | "white dwarf" | "red dwarf" | "orange dwarf" | "Sun-like star" | "white star" | "blue star" | "subgiant" | "giant" | "supergiant";
 
 /** Mass in Suns, estimated from light: L grows as about M to the 3.5 for hydrogen-burning stars. */
@@ -79,6 +91,10 @@ export function starLook(s: StarNumbers, seed: number): StarLook {
     seed,
     corona: kind === "pulsar" || kind === "white dwarf" ? 0.35 : kind === "supergiant" ? 1.5 : kind === "blue star" ? 1.35 : 1,
     ragged: boil * (spots > 0 ? 1 : 0.4),
+    // Real rule: above some 11,000 K a thin layer boils a little under the skin of a bright star, and its patches come through.
+    hot: between(s.kelvin, 9000, 13_000) * (0.45 + 0.55 * between(Math.log10(s.lightSuns), 2.5, 5)) * (s.radiusSuns > 0.5 ? 1 : 0),
+    // Real rule: light itself drives gas off a hot star, and the more so the brighter it is. Drawn far brighter than it is.
+    wind: between(s.kelvin, 8500, 15_000) * between(Math.log10(s.lightSuns), 3.6, 5.6),
     // Bent on purpose: a blue star gives 100 times the light of a red one for its size, and drawn
     // truly one of them would always be a blank white or black disc.
     light: 0.42 + 0.75 * between(Math.log10(s.kelvin), 3.5, 4.3),
@@ -96,4 +112,13 @@ export const KIND_WORDS: Record<StarKind, string> = {
   subgiant: "A star that has begun to swell as it runs out of fuel in its core.",
   giant: "A giant: an old star, swollen after using up the fuel in its core.",
   supergiant: "A supergiant: a heavy star near the end of its life. Many of these explode.",
+};
+
+/**
+ * How much of our galaxy's glow stays for an eye that looks at one thing among the old stars round its middle, `inner` light years
+ * from there. Their light comes from all sides, and some thirty clusters stood in it as in fog. The eye closes as one comes near.
+ */
+export const amidOld = (inner: number, reach: number): number => {
+  const ease = (x: number, a: number, b: number): number => between(Math.log(Math.max(x, 1)), Math.log(a), Math.log(b));
+  return 1 - 0.87 * (1 - ease(inner, 8000, 16_000)) * (1 - ease(reach, 400, 5000));
 };

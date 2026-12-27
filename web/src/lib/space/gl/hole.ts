@@ -21,12 +21,14 @@
 //   holes near us the sky behind is Gaia's own picture, bent; the single stars in it are invented.
 //   Not in here: spin, which real holes have, and which squashes the shadow a little and lets the
 //   gas come nearer. A thin bright disc stands for a hole that feeds well, and a thick dim one for a
-//   hole that starves, as ours does. The colours of the thin one are those of heat, in steps the eye
-//   can tell apart (true ones would all be blue-white, and the bright side thousands of times the
-//   other); the thick one
-//   has the colours that the Event Horizon Telescope's pictures were given, since it shines in radio light.
+//   hole that starves, as ours does. In the middle of a galaxy the thin one has the colour of its own
+//   heat (`discKelvin` in models/recipe.ts): blue, and white round the heaviest holes, whose gas is cooler.
+//   Beside a star the gas is some hundred times hotter still and would be one even blue, so there the
+//   colours are steps the eye can tell apart. The brightness is softened in both: the bright side would
+//   be thousands of times the other. The thick disc has the colours that the Event Horizon Telescope's
+//   pictures were given, since it shines in radio light.
 import type { Vec3 } from "../frame";
-import { HOLE_REACH } from "../models/recipe";
+import { DISC_FED, HOLE_REACH } from "../models/recipe";
 import { bind, HEAT, NOISE, Program, SCREEN_VERTEX, type GL } from "./kit";
 
 /** The pull on light at a place, times its distance: the one line of physics, here for the tests too. */
@@ -35,7 +37,7 @@ export const BEND = 1.5;
 const HOLE = `
 in vec2 vUv; out vec4 o;
 ${NOISE}
-uniform vec3 uFrom, uRight, uUp, uAhead; uniform vec2 uFocal, uShift, uNudge; uniform float uShake, uFed, uTime, uSeed, uShare, uPixelAngle, uSkyShare, uOut, uDazzle;
+uniform vec3 uFrom, uRight, uUp, uAhead; uniform vec2 uFocal, uShift, uNudge; uniform float uShake, uFed, uTime, uSeed, uShare, uPixelAngle, uSkyShare, uOut, uDazzle, uHot;
 uniform sampler2D uSky; uniform mat3 uOwn;
 const float REACH = ${HOLE_REACH.toFixed(1)}, IN = 3.0;
 ${HEAT}
@@ -76,7 +78,10 @@ vec4 sheet(vec3 c, vec3 way) {
   float shift = sqrt(1.0 - 1.0 / r) * sqrt(1.0 - beta * beta) / (1.0 + beta * dot(vec3(-c.y, c.x, 0.0) / r, way));
   float warm = pow(IN / r, 0.75) * pow(max(1.0 - sqrt(IN / r), 0.0), 0.25) / 0.488;
   if (uDazzle > 0.0) warm = min(warm * pow(uDazzle / 7.8, 0.75), 1.3);
-  return vec4(heat(2.35 * warm * shift) * (pow(warm, 2.4) * 1.9 + (uOut > 20.0 ? 0.05 : 0.0)) * pow(shift, 2.6) * gas, uOut > 20.0 ? 1.0 : min(gas * 1.5, 0.96));
+  // By its true heat the colour goes from orange at 2,500 K over white at 5,000 to blue-white at 10,000, and on to the clear blue that nothing hot gets past, at some 30,000.
+  float colour = uHot > 0.0 ? 1.0 + log2(max(uHot * warm * shift, 1.0) / 2500.0) : 2.35 * warm * shift;
+  vec3 glow = uHot > 0.0 ? mix(heat(max(colour, 0.0)), vec3(0.36, 0.53, 1.0), smoothstep(2.6, 4.6, colour)) : heat(colour);
+  return vec4(glow * (pow(warm, 2.4) * 1.9 + (uOut > 20.0 ? 0.05 : 0.0)) * pow(shift, 2.6) * gas, uOut > 20.0 ? 1.0 : min(gas * 1.5, 0.96));
 }
 /** The thick, thin-spread gas round a starving hole, for one step of length dt. It holds itself up partly
  *  by its own heat, so it goes round slower than a free orbit and the two sides differ less. */
@@ -101,7 +106,7 @@ void main() {
   vec3 turn = cross(p, v); float h2 = dot(turn, turn);
   vec3 light = vec3(0.0); float through = 1.0; bool fell = false;
   float shake = fract(uShake + fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))));
-  bool solid = uFed > 0.3, thin = uFed > 0.0 && !solid;
+  bool solid = uFed > ${DISC_FED.toFixed(1)}, thin = uFed > 0.0 && !solid;
   if (solid && !past && uFrom.z * p.z < 0.0) { vec4 s = sheet(mix(uFrom, p, uFrom.z / (uFrom.z - p.z)), v); light = s.rgb; through = 1.0 - s.a; }
   if (!past) for (int i = 0; i < 260; i++) {
     float r = length(p);
@@ -142,7 +147,7 @@ void main() {
 export type HoleShot = {
   readonly from: Vec3; readonly right: Vec3; readonly up: Vec3; readonly ahead: Vec3;
   readonly focal: readonly [number, number]; readonly shift: readonly [number, number]; readonly pixelAngle: number;
-  readonly fed: number; /** See `dazzle` in models/recipe.ts; 0 for a disc that is seen whole. */ readonly dazzle: number; /** Where its thin disc ends, in radii of the hole; past 20 it counts as one that gl/pair.ts goes on with. */ readonly out: number; readonly seed: number; readonly share: number;
+  readonly fed: number; /** See `dazzle` in models/recipe.ts; 0 for a disc that is seen whole. */ readonly dazzle: number; /** The heat of its hottest ring in kelvins, if its colours follow that; 0 for colours in steps. */ readonly hot: number; /** Where its thin disc ends, in radii of the hole; past 20 it counts as one that gl/pair.ts goes on with. */ readonly out: number; readonly seed: number; readonly share: number;
   /** The axes of the hole in the map's own directions, and the picture of the sky with how bright it is behind this. */
   readonly own: readonly number[]; readonly sky: number;
 };
@@ -162,7 +167,7 @@ export class Holes {
     const part = (k: number): number => (sample * k) % 1;
     this.program.use({
       uNoise: bind(this.gl, 0, this.noise, this.gl.TEXTURE_3D), uFrom: h.from, uRight: h.right, uUp: h.up, uAhead: h.ahead, uFocal: h.focal, uShift: h.shift, uPixelAngle: h.pixelAngle,
-      uNudge: sample === 0 ? [0, 0] : [(2 * part(0.754878) - 1) / width, (2 * part(0.569841) - 1) / height], uShake: part(0.618034), uFed: h.fed, uOut: h.out, uDazzle: h.dazzle, uSeed: h.seed, uShare: h.share, uTime: time,
+      uNudge: sample === 0 ? [0, 0] : [(2 * part(0.754878) - 1) / width, (2 * part(0.569841) - 1) / height], uShake: part(0.618034), uFed: h.fed, uOut: h.out, uDazzle: h.dazzle, uHot: h.hot, uSeed: h.seed, uShare: h.share, uTime: time,
       uSky: bind(this.gl, 1, sky), uSkyShare: h.sky, uOwn: h.own,
     });
     this.gl.drawArrays(this.gl.TRIANGLES, 0, 3);

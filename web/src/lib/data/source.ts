@@ -10,6 +10,7 @@
 // cookies, refuses redirects, stops reading a file that is too big, and turns a bad answer
 // into an error that names the file.
 import { DataError } from "./types";
+import { stamped } from "./stamp";
 
 export const FIXTURES_BASE = "/fixtures/map/";
 /** The real catalogue, built by `python -m starsearch.mapdata.build`. */
@@ -90,7 +91,7 @@ export function fetchSource(base: string, fetchFn: typeof fetch = (...a) => fetc
     let res: Response;
     try {
       // why same-origin: behind a login (a protected address) a request without the cookie is refused
-      res = await fetchFn(base + path, { credentials: "same-origin", redirect: "error", referrerPolicy: "no-referrer" });
+      res = await fetchFn(stamped(base + path), { credentials: "same-origin", redirect: "error", referrerPolicy: "no-referrer" });
     } catch {
       throw new DataError(path, "network", "the request failed or was redirected");
     }

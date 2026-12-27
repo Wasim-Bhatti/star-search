@@ -23,12 +23,24 @@ const [MOST, WORTH] = [12, 8];
 const ENOUGH = 60_000;
 /** A thing wider than this many pixels hides what is behind it. */
 const COVERS = 4;
+/** A thing whose radius is more than this share of the picture's height is the scene itself, and then a thing in it is meant from so many pixels away. */
+const [SCENE, AROUND] = [0.35, 12];
+/** How many pixels farther from the pointer a thing in the backdrop counts. */
+const BEHIND = 8;
+/** Who circles something nearer than this many light years flies among the stars of a galaxy, */
+export const AMONG_STARS = 3e4;
+/**
+ * and what is farther away than this lies outside that galaxy. The view must not circle it from in there: what is drawn and what
+ * can be picked goes by how far one is from what one circles, so all stars round the eye would give way to galaxies.
+ */
+export const beyondTheStars = (reach: number, away: number): boolean => reach < AMONG_STARS && away > 1.5e5;
 
 export type Near<T> = { readonly target: T; readonly at: Vec3; readonly score: number };
 /** The picture that is pointed at: its size, and where its middle is, in CSS pixels. */
 export type Sheet = { readonly look: Look; readonly focal: number; readonly width: number; readonly height: number; readonly shift: readonly [number, number] };
 /** Things that are drawn as points: where they stand, how bright each is (as the shader has it), and how it is exposed. */
 export type Points = {
+  /** Where the eye is in the axes in which these stand, when they are not the map's own. */ readonly eye?: Vec3;
   readonly tree: Tree; readonly at: ArrayLike<number>; readonly light: (i: number) => number; readonly exposure: Exposure;
   /** What stands before one or dresses it: how much of its light is left. Asked only of those under the pointer. */ readonly left?: (i: number, at: Vec3) => number;
   /** The most that `left` can be. */ readonly most?: number;
@@ -39,25 +51,29 @@ export class Finder<T> {
   readonly found: Near<T>[] = [];
   /** How many things and balls were looked at: what a look costs, without the clock. */
   looked = 0;
-  private readonly look: Look;
+  readonly look: Look;
   private readonly perAngle: number;
   private readonly middle: readonly [number, number];
   private readonly px: number;
   private readonly py: number;
   private readonly reach: number;
-  private readonly way: Vec3;
+  private readonly height: number;
+  /** The line of sight that the pointer means. */
+  readonly way: Vec3;
   /** The cone's width for each light year of its length. */
-  private readonly wide: number;
+  readonly wide: number;
   private readonly same: (a: T, b: T) => boolean;
   /** Nothing farther from the eye than this can be meant: there is a world before it. */
   private wall = Infinity;
+  /** What is farther from the eye than this is the backdrop: a galaxy seen between the stars that we fly among. A star beside it is meant first, and it is still found where no star is. */
+  backdrop = Infinity;
 
   constructor(sheet: Sheet, px: number, py: number, reach: number, same: (a: T, b: T) => boolean) {
     const { look, focal, width, height, shift } = sheet;
     this.look = look;
     this.perAngle = focal * (height / 2);
     this.middle = [(width / 2) * (1 + shift[0]), (height / 2) * (1 - shift[1])];
-    [this.px, this.py, this.reach, this.same] = [px, py, reach, same];
+    [this.px, this.py, this.reach, this.height, this.same] = [px, py, reach, height, same];
     const [x, y] = [(px - this.middle[0]) / this.perAngle, (this.middle[1] - py) / this.perAngle];
     const long = Math.hypot(1, x, y);
     this.way = [0, 1, 2].map((i) => (look.ahead[i] + x * look.right[i] + y * look.up[i]) / long) as unknown as Vec3;
@@ -78,10 +94,14 @@ export class Finder<T> {
     return { off: Math.hypot(this.middle[0] + dot(v, right) * k - this.px, this.middle[1] - dot(v, up) * k - this.py), size: radius * k };
   }
 
-  /** How far from the pointer something is drawn, in pixels: less than 0 inside a wide thing. */
+  /** How far from the pointer something is drawn, in pixels: less than 0 inside a wide thing, but more inside one that is the whole scene, such as the galaxy we are in: there what lies in it is meant first. */
   private scoreOf(at: Vec3, radius: number): number {
     const s = this.place(at[0], at[1], at[2], radius);
-    return s === null ? Infinity : s.off < s.size ? (s.off / s.size - 1) * Math.min(s.size, 12) : s.off - s.size;
+    if (s === null) return Infinity;
+    if (s.off < s.size && s.size > SCENE * this.height) return AROUND + s.off / s.size;
+    const { eye } = this.look;
+    const behind = this.backdrop < Infinity && Math.hypot(at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]) > this.backdrop ? BEHIND : 0;
+    return behind + (s.off < s.size ? (s.off / s.size - 1) * Math.min(s.size, 12) : s.off - s.size);
   }
   /** Is this near enough to be among the best? */
   private counts(score: number): boolean {
@@ -112,8 +132,8 @@ export class Finder<T> {
   }
 
   /** Goes through the part of a tree that the cone meets, and counts. `may` is asked as in `walk`, `each` gets the things that are left. */
-  through(tree: Tree, may: (x: number, y: number, z: number, round: number, most: number) => boolean, each: (i: number) => void): void {
-    walk(tree, this.look.eye, (x, y, z, round, most) => ++this.looked < ENOUGH && may(x, y, z, round, most), (from, to) => {
+  through(tree: Tree, may: (x: number, y: number, z: number, round: number, most: number) => boolean, each: (i: number) => void, eye = this.look.eye): void {
+    walk(tree, eye, (x, y, z, round, most) => ++this.looked < ENOUGH && may(x, y, z, round, most), (from, to) => {
       this.looked += to - from;
       for (let k = from; k < to; k++) each(tree.order[k]);
     });
@@ -128,23 +148,25 @@ export class Finder<T> {
   points(p: Points, make: (i: number) => T): void {
     const { tree, at, light, exposure: e } = p;
     if (!(e.gain > 0)) return;
-    const { eye } = this.look;
+    const here0 = this.look.eye, eye = p.eye ?? here0;
     const least = leastOf(e);
     const full = e.gain * e.reach * e.reach;
     this.through(tree, (x, y, z, round, most) => this.meets(x, y, z, round, 0) && full * most >= least * Math.max(0, Math.sqrt(x * x + y * y + z * z) - round) ** 2, (i) => {
       const [x, y, z] = [at[3 * i] - eye[0], at[3 * i + 1] - eye[1], at[3 * i + 2] - eye[2]];
       const bare = (full * light(i)) / (x * x + y * y + z * z);
       if (bare * (p.most ?? 1) < least || !this.meets(x, y, z, 0, 0)) return;
-      const here: Vec3 = [at[3 * i], at[3 * i + 1], at[3 * i + 2]];
-      const worth = (light: number): number => (p.bonus ?? 0) + Math.min(WORTH, 4 * Math.log10(1 + 10 * light ** (light < 1 ? (e.power ?? USUAL) : USUAL)));
+      const here: Vec3 = p.eye === undefined ? [at[3 * i], at[3 * i + 1], at[3 * i + 2]] : [here0[0] + x, here0[1] + y, here0[2] + z];
+      const worthy = (light: number): number => (p.bonus ?? 0) + worth(light, e.power);
       // What stands before it takes longest to reckon, so that comes last, and only for one that could be meant.
-      if (!this.counts(this.scoreOf(here, 0) - worth(bare * (p.most ?? 1)))) return;
+      if (!this.counts(this.scoreOf(here, 0) - worthy(bare * (p.most ?? 1)))) return;
       const seen = bare * (p.left?.(i, here) ?? 1) * (e.near === undefined ? 1 : fade(Math.hypot(x, y, z), e.near));
-      if (seen >= least) this.offer(here, 0, worth(seen), () => make(i));
-    });
+      if (seen >= least) this.offer(here, 0, worthy(seen), () => make(i));
+    }, eye);
   }
 }
 
+/** How many pixels nearer to the pointer something counts for its light. */
+export const worth = (light: number, power = USUAL): number => Math.min(WORTH, 4 * Math.log10(1 + 10 * light ** (light < 1 ? power : USUAL)));
 /** The least light that is seen: the law of `show` (gl/points.ts), the other way round. */
 const leastOf = (e: Exposure): number => FAINT ** (1 / (e.power ?? USUAL));
 /** As `smoothstep` in the shader. */

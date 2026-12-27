@@ -14,20 +14,24 @@
 //   The arms are logarithmic spirals: they cross every circle at the same angle, as most real ones
 //   nearly do. Clumps are looked up in coordinates that wind with the arms, so they are drawn out
 //   along them, as turning draws out real gas.
-//   Eight famous galaxies keep their own photograph for everything as big as its pixels, and take
+//   Galaxies that look wide in our sky keep their own photograph for everything as big as its pixels, and take
 //   from the model only what is finer. So the large shapes there are real.
 //   Single stars are points. Far off, they are a fair sample of the disc. Close in, space is cut
 //   into cubes round the eye, in several sizes at once, with at most one star in each: few big cubes for the
 //   rare bright stars, many small ones for the common faint ones. As you move in, smaller cubes
 //   take over, so there are always new stars ahead, at no cost in memory. All of them are invented;
 //   nobody has a list of the stars in another galaxy but for the brightest of the nearest few.
+import { cross } from "../camera";
 import type { Vec3 } from "../frame";
+import { ALONG, CLOSEST_AT, CUBE_GAIN, sampleOf, sampleShare, saltOf, sizesAt, type Cube } from "../models/invented";
 import type { GalaxyRecipe } from "../models/recipe";
+import { Glare } from "./glare";
+import { UNFILMED } from "./post";
 import { bind, NOISE, Program, SCREEN_VERTEX, type GL } from "./kit";
 
 /** Where the arms run; used by the gas and by the stars alike, or they would come apart. */
 const SHAPE = `
-uniform float uArms, uWind, uBar, uBroken, uSeed, uBulgeWide, uCore, uThick, uForm, uBent; uniform vec3 uFrom;
+uniform float uArms, uWind, uBar, uBroken, uSeed, uBulgeWide, uCore, uThick, uForm, uBent; uniform vec3 uFrom; uniform vec3 uTint;
 /** A neighbour has pulled at it: the farther out, the more it lies to one side. */
 vec2 pulled(vec2 p) { return p - uBent * 0.2 * dot(p, p) * vec2(cos(uSeed * 17.0), sin(uSeed * 17.0)); }
 /** How strong the arms are at a place in the plane: x the arm, y the dust lane on its inner edge. */
@@ -44,7 +48,7 @@ const LIGHT = `
 in vec2 vUv; out vec4 o;
 ${NOISE}
 ${SHAPE}
-uniform vec3 uRight, uUp, uAhead, uEast, uTop; uniform vec2 uFocal, uShift, uNudge; uniform float uPixelAngle, uShare, uShake, uBulge, uFlat, uDust, uGas, uOwn, uOwnWide, uTilt;
+uniform vec3 uRight, uUp, uAhead, uEast, uTop, uSheet; uniform vec2 uFocal, uShift, uNudge; uniform float uPixelAngle, uShare, uShake, uBulge, uFlat, uDust, uGas, uOwn, uOwnWide, uOwnPixels, uTilt; uniform vec4 uOwnPart;
 uniform sampler2D uFamous;
 float upTo(float t, float A) { return t * (3.0 * A + 2.0 * t * t) / (3.0 * A * A * pow(A + t * t, 1.5)); }
 /** The middle's light between two places on the line. */
@@ -60,42 +64,74 @@ float ball(vec3 d, float from, float to) {
   }
   return sum / k;
 }
-vec3 linear(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
+vec3 linear(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }${UNFILMED}
 vec3 photo(vec3 p, float wide) {
   vec2 at = vec2(-dot(p, uEast), -dot(p, uTop)) / uOwnWide;
   if (dot(at, at) >= 0.98) return vec3(0.0);
-  vec2 cell = vec2(mod(uOwn, 4.0), floor(uOwn / 4.0));
-  return linear(textureLod(uFamous, (cell + 0.5 + at * 0.49) / vec2(4.0, 2.0), max(0.0, log2(wide / uOwnWide * 250.0))).rgb) * smoothstep(0.98, 0.7, dot(at, at));
+  return unfilmed(linear(textureLod(uFamous, uOwnPart.xy + (0.5 + at * 0.49) * uOwnPart.zw, max(0.0, log2(wide / uOwnWide * uOwnPixels * 0.49))).rgb)) * smoothstep(0.98, 0.7, dot(at, at));
+}
+/** What is finer than the photograph's pixels, made up: uneven gas, dark threads of dust, and clusters of new stars where the photograph is blue. */
+vec3 finer(vec3 c, vec3 p, float wide) {
+  float f = uOwnPixels / uOwnWide * 0.12; // four of its pixels to a clump
+  wide *= f;
+  if (wide > 0.7) return c;
+  vec3 q = vec3(p.xy, p.z * 1.6) * f + uSeed;
+  q += (noise4(q * 0.37).xyz - 0.5) * 0.9; // or the clumps would all be round
+  float seen = 1.0 - smoothstep(0.25, 0.7, wide), light = dot(c, vec3(0.3, 0.6, 0.1)) + 1e-5;
+  float thread = ridges(q * 0.8, 3) / 0.875, blue = smoothstep(-0.05, 0.35, (c.b - c.r) / light);
+  float knot = smoothstep(0.66, 0.84, noise4(q * 2.1).z) * (1.0 - smoothstep(0.12, 0.35, wide));
+  vec3 left = mix(vec3(1.0), vec3(0.62, 0.50, 0.40), seen * smoothstep(0.72, 0.95, thread) * (1.0 - 0.5 * blue));
+  return c * max(0.0, 1.0 + 1.3 * fbmFine(q, 6, wide)) * left + light * knot * blue * vec3(1.6, 2.4, 4.2);
 }
 void main() {
   vec2 q = (vUv * 2.0 - 1.0 + uNudge - uShift) / uFocal;
   vec3 d = normalize(uAhead + q.x * uRight + q.y * uUp);
   // Nothing outside this ball is bright enough to see.
   float mid = -dot(uFrom, d), gap = dot(uFrom, uFrom) - mid * mid, R = 1.45;
+  if (uOwn > 0.5) R = max(R, uOwnWide); // a photograph can hold tails thrown out far beyond the disc
   if (gap > R * R) { o = vec4(0.0); return; }
   float half_ = sqrt(R * R - gap), t0 = max(mid - half_, 0.0), t1 = mid + half_;
   if (t1 <= 0.0) { o = vec4(0.0); return; }
+  if (uOwn > 0.5) { // the photograph as it is, on a sheet in the disc or on one that faces our home
+    float t = -dot(uFrom, uSheet) / dot(d, uSheet);
+    vec3 home = cross(uEast, uTop);
+    // One looks through more of a disc the flatter one looks along it.
+    float more = min(abs(dot(home, uSheet) / dot(d, uSheet)), 2.0);
+    o = vec4(t > 0.0 ? photo(uFrom + d * t, uPixelAngle * t) * more * uShare : vec3(0.0), 0.0);
+    return;
+  }
   vec3 old = vec3(1.0, 0.66, 0.36);
   if (uForm < 0.5) { // round: nothing but old stars
     o = vec4(ball(d, 0.0, 1e3) * smoothstep(R * R, 0.5, gap) * mix(old, vec3(1.0, 0.8, 0.58), 0.3) * 0.42 * uShare, 0.0);
     return;
   }
   vec3 light = vec3(0.0), through = vec3(1.0);
-  float H = uThick * 6.0, dusty = 0.0, dustAt = 0.0;
+  // A photograph's light keeps to the disc. A model has old stars far above it.
+  float H = uThick * (uOwn >= 0.0 ? 3.2 : 6.0), dusty = 0.0, dustAt = 0.0;
   // The part of the line inside the flat box that holds the disc.
   float a = (-H - uFrom.z) / d.z, b = (H - uFrom.z) / d.z;
   if (abs(d.z) < 1e-5) { a = -1e3; b = 1e3; }
   float s0 = max(t0, min(a, b)), s1 = min(t1, max(a, b));
-  const int STEPS = 44;
-  bool within = s0 < 1e-4;
   if (s1 > s0) {
-    float before = s0;
-    for (int i = 0; i < STEPS; i++) {
-      float s = (float(i) + uShake + fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))))) / float(STEPS + 1);
-      s = min(s, 1.0);
-      float t = s0 + (s1 - s0) * (within ? s * s * s : s), dt = t - before;
-      before = t;
-      if (dt <= 0.0) continue;
+    // One sample in each of so many equal parts of the walk, at a place in its part that differs from pixel to pixel and from
+    // picture to picture. The parts are short where the gas is: near the eye when it is in the disc, and else round the middle
+    // of the disc. Each sample counts for the length its part has there (the slope of t), so the mean over many pictures is
+    // the true sum, however few samples each takes.
+    bool within = s0 < 1e-4;
+    float crossing = abs(d.z) < 1e-5 ? -1.0 : -uFrom.z / d.z, wholeWay = s1 - s0;
+    bool across = !within && crossing > s0 && crossing < s1;
+    int steps = across ? (uOwn >= 0.0 ? 12 : 16) : (uOwn >= 0.0 ? 18 : 22);
+    float jitter = fract(uShake + fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))));
+    for (int i = 0; i < steps; i++) {
+      float s = (float(i) + jitter) / float(steps), t, dt;
+      if (across) {
+        float x = 2.0 * s - 1.0, side = x < 0.0 ? crossing - s0 : s1 - crossing;
+        t = crossing + side * x * (0.25 + 0.75 * x * x);
+        dt = 2.0 * side * (0.25 + 2.25 * x * x) / float(steps);
+      } else {
+        t = s0 + wholeWay * (within ? s * s * s : s);
+        dt = wholeWay * (within ? 3.0 * s * s : 1.0) / float(steps);
+      }
       vec3 p = uFrom + d * t;
       float edge = uBent > 0.0 ? smoothstep(1.42, 0.95, length(p.xy)) : 1.0; // where the walk ends, whatever is pulled out to there
       if (uOwn < 0.0) p.xy = pulled(p.xy);
@@ -105,7 +141,16 @@ void main() {
         light += through * old * vec3(1.0, 1.06, 1.18) * exp(-r / 0.30) * smoothstep(1.42, 0.95, r) * edge * exp(-z / uThick) / uThick * 0.13 * (1.0 - uBulge * 0.6) * dt;
         continue;
       }
-      float wide = max(uPixelAngle * t, within ? dt * 0.12 : 0.0);
+      float wide = max(uPixelAngle * t, within ? dt * 0.05 : 0.0);
+      vec3 shown = vec3(0.0);
+      // Its own photograph spread through the disc, with only what is finer than its pixels added.
+      // The higher above the middle of the disc, the softer: or every bright spot would stand there as an upright column.
+      if (uOwn >= 0.0) shown = finer(photo(p, max(wide, z)), p, wide) * exp(-z / (uThick * 0.6)) / (1.2 * uThick) * uTilt;
+      bool clear = z > uThick * 1.3; // too high for dust
+      if (uOwn >= 0.0 && clear) {
+        light += through * shown * dt;
+        continue;
+      }
       vec4 n = noise4(vec3(p.xy * 2.6, uSeed * 31.0));
       float wander = (n.x - 0.5) * mix(0.5, 1.5, uBroken) + (n.y - 0.5) * 0.25;
       vec2 arm = armsAt(p.xy, wander);
@@ -120,11 +165,8 @@ void main() {
       float core = uBar > 0.0 ? smoothstep(uBar * 0.55, uBar * 1.2, r) : smoothstep(uBulgeWide * 0.5, uBulgeWide * 2.4, r);
       float clump = max(0.0, 0.62 + 1.25 * fine + 0.7 * feather);
       float sheet = exp(-z / (uThick * 0.4)) / uThick;
-      vec3 glow;
-      if (uOwn >= 0.0) {
-        // Its own photograph spread through the disc, with only what is finer than its pixels added.
-        glow = photo(p, wide) * exp(-z / (uThick * 0.6)) / (1.2 * uThick) * uTilt * max(0.0, 1.0 + 1.5 * fbmFine(vec3(p.xy, p.z * 1.6) * 70.0 + uSeed, 6, wide * 70.0)) * 0.95;
-      } else {
+      vec3 glow = shown;
+      if (uOwn < 0.0) {
         float dim = 1.0 - uBulge * 0.6;
         glow = old * vec3(1.0, 1.06, 1.18) * fall * exp(-z / uThick) / uThick * 0.15 * dim * (0.6 + 0.5 * strength);
         glow += vec3(0.30, 0.52, 1.0) * fall * sheet * strength * clump * clump * core * uGas * 0.95;
@@ -140,19 +182,20 @@ void main() {
           arm.y = max(arm.y, exp(-pow(abs(w.x) / uBar, 6.0)) * smoothstep(uBar * 0.10, 0.0, abs(abs(w.y) - uBar * 0.09)) * step(0.0, w.x * w.y));
         }
       }
-      float cloud = max(0.0, 0.42 + 1.9 * ridges(vec3(p.xy * 11.0, p.z * 14.0) + uSeed * 3.0, 3) - 1.45 + 0.9 * fine + 0.5 * feather);
+      float cloud = max(0.0, 0.42 + 1.9 * (clear ? 0.0 : ridges(vec3(p.xy * 11.0, p.z * 14.0) + uSeed * 3.0, 3)) - 1.45 + 0.9 * fine + 0.5 * feather);
       float dust = (arm.y * 1.5 + 0.34 + 0.3 * strength) * cloud * exp(-z / (uThick * 0.32)) / uThick * smoothstep(1.15, 0.7, r) * smoothstep(0.0, uBulgeWide * 1.6 + 0.02, r) * uDust * 1.9;
       if (uOwn >= 0.0) dust *= 0.28; // the photograph has its dust already
-      light += through * glow * dt;
+      vec3 left = exp(-dust * dt * vec3(0.62, 0.95, 1.4));
+      light += through * (0.5 + 0.5 * left) * glow * dt; // the light of a part comes through half of its dust
       dusty += dust * dt; dustAt += dust * dt * t;
-      through *= exp(-dust * dt * vec3(0.62, 0.95, 1.4));
+      through *= left;
     }
   }
   // The ball in the middle: what is on our side of the dust is clear, and what is behind it is dimmed.
   float cut = dusty > 1e-6 ? dustAt / dusty : 1e3;
   float mine = uOwn >= 0.0 ? 0.10 : 1.0;
   light += uBulge * mine * 0.62 * smoothstep(R * R, 0.4, gap) * old * vec3(1.0, 1.05, 1.1) * (ball(d, 0.0, cut) + through * (cut < 1e3 ? ball(d, cut, 1e3) : 0.0));
-  o = vec4(light * uShare, 0.0);
+  o = vec4(light * (uOwn >= 0.0 ? vec3(1.0) : uTint) * uShare, 0.0);
 }`;
 
 const DICE = `
@@ -167,9 +210,9 @@ vec4 share(uvec4 v) { return vec4(v >> 8u) / 16777216.0; }`;
 const STARS = `
 ${SHAPE}
 ${DICE}
-uniform vec3 uRight, uUp, uAhead; uniform vec2 uFocal, uShift; uniform float uPixel, uGain, uGas, uBulge, uFlat, uCell, uEnds; uniform ivec3 uBase; uniform vec3 uRest; uniform int uMode; uniform uint uSalt;
+uniform vec3 uRight, uUp, uAhead; uniform vec2 uFocal, uShift; uniform float uPixel, uGain, uGas, uBulge, uFlat, uCell, uEnds, uSize, uRadiusLy; uniform ivec3 uBase, uSkip; uniform vec3 uRest; uniform int uMode, uSkips; uniform uint uSalt;
 out vec4 vColour;
-const int N = 24;
+const int N = ${ALONG};
 void main() {
   gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0;
   vec3 v; float light; vec4 r, k;
@@ -189,10 +232,14 @@ void main() {
   } else {
     ivec3 i = ivec3(gl_VertexID % N, (gl_VertexID / N) % N, gl_VertexID / (N * N)) - N / 2;
     ivec3 cube = uBase + i;
+    if (uSkips == 1 && cube == uSkip) return; // we are so near that it is a ball
     r = share(dice(uvec4(uvec3(cube), uSalt)));
     k = share(dice(uvec4(uvec3(cube), uSalt + 77u)));
     v = (vec3(i) - uRest + r.xyz) * uCell;
     vec3 p = uFrom + v;
+    // How many sizes wider this cube is than the smallest at its place, by the rule in models/invented.ts.
+    float far = length(p) * uRadiusLy, larger = uSize - ${CLOSEST_AT};
+    if (larger < 0.0) return;
     float flat_ = length(p.xy), ball = length(vec3(p.xy, p.z / uFlat));
     float arm = uForm < 0.5 ? 0.0 : armsAt(pulled(p.xy), 0.0).x;
     float full = uForm < 0.5 ? 0.0 : exp(-flat_ / 0.4) * exp(-abs(p.z) / uThick) * (0.45 + 0.9 * arm);
@@ -202,6 +249,9 @@ void main() {
     // Thin out towards the last cubes, or their edge would show as a box round the eye.
     light = uGain * uEnds * (0.12 / (k.y + 0.03)) * 60.0 / (d * d) * smoothstep(12.0, 7.0, d);
     k.z *= 0.35 + 0.65 * arm * step(uBulgeWide * 1.5, flat_);
+    // The commonest stars are small and red, and only the rarer, brighter ones can be blue.
+    if (larger < 2.5) k.z = 0.0;
+    if (larger < 1.5) k.w = 1.0;
   }
   vec3 s = vec3(dot(v, uRight), dot(v, uUp), dot(v, uAhead));
   float seen = pow(min(light, 1e6), 0.42);
@@ -215,26 +265,8 @@ const DOT = `
 in vec4 vColour; out vec4 o;
 void main() { vec2 p = gl_PointCoord * 2.0 - 1.0; float r2 = dot(p, p); if (r2 > 1.0) discard; o = vec4(vColour.rgb * exp(-4.5 * r2) * 1.5, 1.0); }`;
 
-/** How wide the glare of a quasar is drawn at most, in pixels of the page. */
-const GLARE = 420;
-const HEART = `
-uniform vec3 uFrom, uRight, uUp, uAhead; uniform vec2 uFocal, uShift; uniform float uPixel;
-void main() {
-  vec3 s = vec3(dot(-uFrom, uRight), dot(-uFrom, uUp), dot(-uFrom, uAhead));
-  gl_Position = s.z > 0.0 ? vec4(s.xy * uFocal + uShift * s.z, 0.0, s.z) : vec4(2.0, 2.0, 2.0, 1.0);
-  gl_PointSize = ${GLARE}.0 * uPixel;
-}`;
-const GLOW = `
-uniform float uLight; out vec4 o;
-void main() {
-  float r = length(gl_PointCoord * 2.0 - 1.0);
-  if (r > 1.0) discard;
-  float at = r * ${GLARE / 2}.0; // pixels from the middle
-  // A point, and round it the glare that every eye and lens adds, which falls with the square of the distance.
-  float point = exp(-at * at / 5.0) * 2.5, glare = 0.9 / (1.0 + at * at / 60.0);
-  o = vec4((point + glare) * uLight * (1.0 - smoothstep(0.2, 1.0, r)) * mix(vec3(0.36, 0.58, 1.0), vec3(0.85, 0.92, 1.0), exp(-at / 6.0)), 1.0);
-}`;
-
+/** A photograph on the card, and the part of it that shows one galaxy: its corner and its width and height, from 0 to 1. */
+export type Own = { readonly picture: WebGLTexture; readonly part: readonly [number, number, number, number]; readonly pixels: number };
 /** A galaxy as the eye sees it: everything in the galaxy's own axes and in radii of its disc. */
 export type GalaxyShot = {
   readonly recipe: GalaxyRecipe;
@@ -250,21 +282,21 @@ export type GalaxyShot = {
   readonly radiusLy: number;
   /** How bright the feeding hole in its middle looks beside it, as the eye sees it; 0 for all but quasars. */
   readonly heart: number;
-  /** For a famous one: which photograph, half its width in radii, and east and north there. */
-  readonly own: { readonly index: number; readonly wide: number; readonly east: Vec3; readonly north: Vec3; readonly tilt: number } | null;
+  /** The colour of the glare round its bright middle. */
+  readonly tint: Vec3;
+  /** Invent no stars farther apart than this many light years: the brighter ones are real there. Null where all are invented. */
+  readonly apart: number | null;
+  /** An invented star that is drawn as a ball instead. */
+  readonly skip: { readonly size: number; readonly cube: Cube } | null;
+  /** For one with a photograph: the picture and the part of it, how many pixels wide that is, half its width in radii, and east and north there. `laid` is how much of it is laid down as it is, 0 to 1: in the plane of the disc, or where it says nothing of the disc on a sheet that `faces` our home. The rest is spread through the thick disc, or is an invented one. */
+  readonly own: Own & { readonly wide: number; readonly east: Vec3; readonly north: Vec3; readonly tilt: number; readonly faces: boolean; readonly laid: number } | null;
 };
-/** Sizes of cube at once, each twice the last. */
-const SIZES = 8;
-/** The smallest cube, as a power of two in light years. */
-const CLOSEST = -5;
-const PER_CUBE = 24 ** 3;
-const SAMPLE = 36_000;
 
 export class Galaxies {
   private readonly gl: GL;
   private readonly light: Program;
   private readonly stars: Program;
-  private readonly heart: Program;
+  private readonly glare: Glare;
   private readonly noise: WebGLTexture;
   private readonly none: WebGLVertexArrayObject;
 
@@ -273,7 +305,7 @@ export class Galaxies {
     this.noise = noise;
     this.light = new Program(gl, SCREEN_VERTEX, LIGHT);
     this.stars = new Program(gl, STARS, DOT);
-    this.heart = new Program(gl, HEART, GLOW);
+    this.glare = new Glare(gl);
     this.none = gl.createVertexArray();
   }
 
@@ -282,52 +314,46 @@ export class Galaxies {
     return {
       uFrom: g.from, uRight: g.right, uUp: g.up, uAhead: g.ahead, uFocal: g.focal, uShift: g.shift, uForm: r.form === "round" ? 0 : r.form === "disc" ? 1 : 2,
       uArms: r.arms, uWind: r.pitch > 0 ? 1 / Math.tan((r.pitch * Math.PI) / 180) : 0, uBar: r.bar, uBroken: r.broken, uBent: g.own === null ? r.bent : 0, /* a photograph is out of shape by itself */ uSeed: g.seed, uBulge: r.bulge, uBulgeWide: r.bulgeWide, uCore: r.core,
-      uFlat: r.flat, uThick: r.form === "ragged" ? 0.05 : 0.016, uGas: r.gas, uDust: r.dust,
+      uFlat: r.flat, uThick: r.form === "ragged" && g.own === null ? 0.05 : 0.016, // a photograph has no depth: spread through a thick disc its stars become spokes
+      uGas: r.gas, uDust: r.dust, uTint: r.tint,
     };
   }
 
-  /** One sample of the gas and the unresolved stars, into whatever is being drawn. `nudge` moves it by a part of a pixel, `shake` (0 to 1) moves the walk's steps. */
-  paint(g: GalaxyShot, famous: WebGLTexture, nudge: readonly [number, number], shake: number): void {
+  /** One sample of the gas and the unresolved stars, or with `laid` the photograph alone, into whatever is being drawn. `nudge` moves it by a part of a pixel, `shake` (0 to 1) moves the walk's steps. */
+  paint(g: GalaxyShot, blank: WebGLTexture, nudge: readonly [number, number], shake: number, laid = false): void {
     this.light.use({
-      ...this.shape(g), uNoise: bind(this.gl, 0, this.noise, this.gl.TEXTURE_3D), uFamous: bind(this.gl, 1, famous), uShare: g.share, uShake: shake,
+      ...this.shape(g), uNoise: bind(this.gl, 0, this.noise, this.gl.TEXTURE_3D), uFamous: bind(this.gl, 1, g.own?.picture ?? blank), uShare: g.share, uShake: shake,
       uNudge: nudge, uPixelAngle: g.pixelAngle,
-      uOwn: g.own?.index ?? -1, uOwnWide: g.own?.wide ?? 1, uEast: g.own?.east ?? [1, 0, 0], uTop: g.own?.north ?? [0, 1, 0], uTilt: g.own?.tilt ?? 1,
+      uOwn: g.own === null ? -1 : laid ? 1 : 0, uSheet: g.own?.faces ? cross(g.own.east, g.own.north) : [0, 0, 1], uOwnWide: g.own?.wide ?? 1, uOwnPart: g.own?.part ?? [0, 0, 1, 1], uOwnPixels: g.own?.pixels ?? 1, uEast: g.own?.east ?? [1, 0, 0], uTop: g.own?.north ?? [0, 1, 0], uTilt: g.own?.tilt ?? 1,
     });
     this.gl.drawArrays(this.gl.TRIANGLES, 0, 3);
   }
 
   /** The heart of a quasar: light from a place no wider than our solar system, so a point with glare from everywhere. */
   drawHeart(g: GalaxyShot): void {
-    if (g.heart <= 0) return;
-    this.gl.bindVertexArray(this.none);
-    this.heart.use({ uFrom: g.from, uRight: g.right, uUp: g.up, uAhead: g.ahead, uFocal: g.focal, uShift: g.shift, uPixel: g.pixel, uLight: g.heart });
-    this.gl.drawArrays(this.gl.POINTS, 0, 1);
-    this.gl.bindVertexArray(null);
+    this.glare.draw({ look: { eye: g.from, right: g.right, up: g.up, ahead: g.ahead }, focal: g.focal, shift: g.shift, pixel: g.pixel }, [-g.from[0], -g.from[1], -g.from[2]], g.heart, g.tint);
   }
 
-  /** The stars one by one: a sample of the whole from afar, and cubes of them round the eye. */
-  drawStars(g: GalaxyShot, reach: number): void {
+  /** The stars one by one: a sample of the whole from afar, and cubes of them round the eye (models/invented.ts has the same stars for the pointer). */
+  drawStars(g: GalaxyShot): void {
     const { gl } = this;
     gl.bindVertexArray(this.none);
     const far = Math.hypot(...g.from);
     const common = { ...this.shape(g), uPixel: g.pixel };
-    const salt = Math.floor(g.seed * 1e6);
-    this.stars.use({ ...common, uMode: 0, uGain: g.starShare * 0.012 * Math.min(1, far / 0.3) ** 1.5 * (g.own === null ? 1 : 0.6), uCell: 1 });
-    gl.uniform1ui(gl.getUniformLocation(this.stars.handle, "uSalt"), salt);
-    gl.drawArrays(gl.POINTS, 0, SAMPLE);
-    // From the size that fills the view down, but no closer together than stars are even in a crowded
-    // middle: some hundredths of a light year. Those last cubes stay, as the sky round the black hole.
-    const top = Math.max(CLOSEST + 1, Math.log2((Math.min(reach, 0.8) / 5) * g.radiusLy));
-    const bottom = Math.max(CLOSEST, top - SIZES);
-    for (let k = Math.ceil(bottom); k <= Math.floor(top); k++) {
+    const some = sampleShare(g, far);
+    if (some > 0) {
+      this.stars.use({ ...common, uMode: 0, uGain: g.starShare * some * (g.own === null ? 1 : 0.6), uCell: 1 });
+      gl.uniform1ui(gl.getUniformLocation(this.stars.handle, "uSalt"), saltOf(g, 0));
+      gl.drawArrays(gl.POINTS, 0, sampleOf(g));
+    }
+    for (const { k, ends } of sizesAt(g, g.from)) {
       const cell = 2 ** k / g.radiusLy;
-      if (cell * 12 < far - 1.4) continue; // its cubes do not reach the galaxy
       const base = g.from.map((x) => Math.floor(x / cell)) as [number, number, number];
-      const ends = Math.min(1, top - k) * Math.min(1, k - bottom + (bottom === CLOSEST ? 1 : 0));
-      this.stars.use({ ...common, uMode: 1, uGain: g.starShare * 0.004, uCell: cell, uRest: g.from.map((x, i) => x / cell - base[i]), uEnds: ends });
+      this.stars.use({ ...common, uMode: 1, uGain: g.starShare * CUBE_GAIN, uCell: cell, uRest: g.from.map((x, i) => x / cell - base[i]), uEnds: ends, uSize: k, uRadiusLy: g.radiusLy, uSkips: g.skip?.size === k ? 1 : 0 });
+      if (g.skip?.size === k) gl.uniform3i(gl.getUniformLocation(this.stars.handle, "uSkip"), ...g.skip.cube);
       gl.uniform3i(gl.getUniformLocation(this.stars.handle, "uBase"), ...base);
-      gl.uniform1ui(gl.getUniformLocation(this.stars.handle, "uSalt"), salt + k);
-      gl.drawArrays(gl.POINTS, 0, PER_CUBE);
+      gl.uniform1ui(gl.getUniformLocation(this.stars.handle, "uSalt"), saltOf(g, k));
+      gl.drawArrays(gl.POINTS, 0, ALONG ** 3);
     }
     gl.bindVertexArray(null);
   }

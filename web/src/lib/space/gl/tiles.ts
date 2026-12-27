@@ -12,6 +12,7 @@
 //   than that the whole-world map is sharp enough anyway.
 //   The smaller copies are made by the browser away from the drawing thread. Asking the card to
 //   make them would redo all twelve pages for each new one, which is a visible hitch.
+import { stamped } from "../../data/stamp";
 import { bind, type GL } from "./kit";
 
 export const TILE_PIXELS = 1024;
@@ -152,7 +153,7 @@ export class Tiles {
 /** One square of a tile file, with its smaller copies. */
 async function piece(path: string, square: number): Promise<ImageBitmap[]> {
   if (!/^[a-z_]+\/\d{1,2}_\d$/.test(path)) throw new Error("not one of our tiles");
-  const res = await fetch(`/data/pictures/tiles/${path}.webp`, { credentials: "same-origin", redirect: "error" });
+  const res = await fetch(stamped(`/data/pictures/tiles/${path}.webp`), { credentials: "same-origin", redirect: "error" });
   if (!res.ok) throw new Error(`${path}: the server answered ${res.status}`);
   const blob = await res.blob();
   return Promise.all(Array.from({ length: HALVINGS + 1 }, (_, level) =>

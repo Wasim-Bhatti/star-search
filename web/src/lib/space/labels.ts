@@ -15,6 +15,8 @@ export type Label = {
   readonly offset: number;
   /** A small ring marks the place, for things too small to see. */
   readonly dot?: boolean;
+  /** The colour of a world too small to see: a spot of it stands inside the ring. */
+  readonly fill?: string;
   readonly home?: boolean;
   readonly faint?: boolean;
   /** Only the ring, no words. */
@@ -86,11 +88,17 @@ export function drawLabels(p: Paper, fades: Fades, wanted: readonly Label[], sec
     if (words && show) taken.push(box);
     ink.globalAlpha = f.share * share * (l.strong ? 1 : l.faint ? 0.5 : 0.82);
     if (l.dot) {
-      ink.strokeStyle = l.home ? "#e3c58a" : "#a9a59d";
+      ink.strokeStyle = l.home ? "#e3c58a" : l.fill ?? "#a9a59d";
       ink.lineWidth = 1.25;
       ink.beginPath();
-      ink.arc(x, y, 5, 0, 2 * Math.PI);
+      ink.arc(x, y, l.fill === undefined ? 5 : 7.5, 0, 2 * Math.PI);
       ink.stroke();
+      if (l.fill !== undefined) {
+        ink.fillStyle = l.fill;
+        ink.beginPath();
+        ink.arc(x, y, 4, 0, 2 * Math.PI);
+        ink.fill();
+      }
       if (show) taken.push([x - 6, y - 6, x + 6, y + 6]);
     }
     if (words) write(ink, l.text, left, y, l.home ? "#e3c58a" : l.strong ? "#edebe6" : "#c9c5bd");

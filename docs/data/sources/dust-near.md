@@ -1,6 +1,6 @@
 # The dust near us, in finer steps
 
-Fetched and built on 2026-12-26 by `python -m starsearch.mapdata.dustnear --space web/public/data/space --cache DIR` into `web/public/data/space/dust/` (9.3 MB in 16 files, one minute once the source is there). The page does not read it yet. Round it and beyond it the wide map stays in use: [dust.md](dust.md).
+Fetched and built on 2026-12-26 by `python -m starsearch.mapdata.dustnear --space web/public/data/space --cache DIR` into `web/public/data/space/dust/` (9.3 MB in 16 files, one minute once the source is there). The page fetches it once somebody flies within 9,000 light years of the Sun, and not on small screens (`web/src/lib/space/finedust.ts`). Only the glow and the dark lanes of our galaxy use it: how much a single star is dimmed is still worked out from the wide map, at both ends of the sum. Round it and beyond it the wide map stays in use: [dust.md](dust.md).
 
 ## What is in it
 

@@ -11,20 +11,24 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Report, Target } from "../space/engine";
 import { foundWords, guidePage, knownThings, parseKnown, parseShard, shardOf, versionOf } from "./articles";
-import { asText, bibtex, linkOf, listOf, loadRefs, REFS, refsFor, written, type RefId } from "./cite";
-import { findOne, kindHere, KINDS } from "./kinds";
+import { howKnown, asText, bibtex, linkOf, listOf, loadRefs, paperAt, REFS, refsFor, written, type RefId } from "./cite";
+import { findOne, kindHere, KINDS, planetKind } from "./kinds";
 import { EMPTY, readLogbook, writeLogbook } from "./logbook";
 import { doneNow, MISSIONS, sunToMoon } from "./missions";
 import { apartWords, around, nearest } from "./near";
+import { wonderAt } from "./wonders";
 import { withNicknames } from "./nicknames";
+import { byNumber, parseQuasars } from "../space/quasarstories";
 import { find, keysFor } from "../search";
 import { apart, nextQuestion, TOPICS } from "./quiz";
 import { CLOUD_AID, inSky, keyOf, SHINES, WORLD_AID } from "./subject";
 import { cityOf, clockAt, guessSpot, moonFace, parseZones, tonight, whereWords } from "./tonight";
 import type { Card } from "../../components/space/facts";
+import { abroadLines, quasarLines } from "../../components/guide/sources";
+import { parseNamed } from "../space/farnames";
 import { parseClouds } from "../space/models/clouds";
 import { BODIES } from "../space/worlds";
-import { cloudEntries } from "./nicknames";
+import { abroadEntries, cloudEntries, quasarEntries } from "./nicknames";
 import { pairCard } from "./pairs";
 import { readJson, shippedWorld, sourceOf } from "./world.testing";
 
@@ -32,9 +36,12 @@ const w = await shippedWorld();
 await loadRefs(sourceOf("guide"));
 const star = (name: string): Target & { kind: "star" } => ({ kind: "star", row: w.names!.proper.indexOf(name) });
 const mark = (name: string): Target => ({ kind: "mark", index: w.space.index.landmarks.findIndex((m) => m.name === name) });
-const cloud = (name: string): Target => { let index = 0; while (w.universe.cloud(index)?.name !== name) index++; return { kind: "nebula", index }; };
+const cloud = (name: string): Target => {
+  for (let index = 0, c = w.universe.cloud(0); c !== null; c = w.universe.cloud(++index)) if (c.name === name) return { kind: "nebula", index };
+  throw new Error(`no cloud is called ${name}`);
+};
 const report = (target: Target, more: Partial<Report> = {}): Report => ({
-  target, standing: false, reachLy: 1, fromSunLy: 1, flying: false, speed: 0, picked: null, choices: [], missed: 0, lock: { target, on: true }, inside: false, stage: "off", heart: "none", loaded: 6, around: { scale: "stars", name: null, ratio: 1, nearestLy: 1, known: true }, clock: { days: 9855, rate: 0, live: true }, ...more,
+  target, standing: false, reachLy: 1, fromSunLy: 1, flying: false, speed: 0, picked: null, choices: [], missed: 0, lock: { target, on: true }, inside: false, stage: "off", heart: "none", timed: false, loaded: 6, around: { scale: "stars", name: null, ratio: 1, nearestLy: 1, known: true }, clock: { days: 9855, rate: 0, live: true }, ...more,
 });
 const day = (iso: string): number => Date.parse(iso) / 86_400_000 - 10_957.5;
 
@@ -57,9 +64,14 @@ describe("articles", () => {
     expect(foundWords({ ...e, year: 1785 })).toBe("Found in 1785.");
     expect(foundWords({ ...e, by: "William Herschel", year: 1785 })).toBe("Found by William Herschel in 1785.");
   });
+  it("names who first wrote of Andromeda, and the thesis that says so", async () => {
+    const { entry } = await guidePage(sourceOf("guide"), "galaxies:Messier 31");
+    expect(foundWords(entry!)).toBe("First written about by Abd al-Rahman al-Sufi, in about 964.");
+    expect(paperAt(entry!.foundIn!)).toBe("alSufi");
+  });
   it.runIf(existsSync("public/data/guide/names.json"))("has the well-known things, each with its version", async () => {
     const guide = sourceOf("guide");
-    for (const t of [star("Sirius"), star("Betelgeuse"), mark("Pleiades"), { kind: "body", name: "Saturn" } as const, { kind: "sun" } as const, cloud("Orion Nebula"), cloud("Abell 21")]) {
+    for (const t of [star("Sirius"), star("Betelgeuse"), mark("Pleiades"), { kind: "body", name: "Saturn" } as const, { kind: "sun" } as const, cloud("Orion Nebula"), cloud("Medusa Nebula")]) {
       const { entry } = await guidePage(guide, keyOf(t, w)!);
       expect(entry?.article?.says.length, JSON.stringify(t)).toBeGreaterThan(40);
       expect(versionOf(entry!.article!)).toMatch(/^https:\/\/en\.wikipedia\.org\/w\/index\.php\?oldid=\d+$/);
@@ -71,12 +83,39 @@ describe("articles", () => {
 });
 
 describe("references", () => {
+  it("stand behind every story of a star in another galaxy", () => {
+    const stories = parseNamed(readJson("space/far-stars/named.json"));
+    expect(stories.length).toBeGreaterThan(10);
+    for (const s of stories) for (const url of s.sources) expect(paperAt(url), url).not.toBeNull();
+    expect(paperAt("https://example.org/")).toBeNull();
+    const facts = { home: "m31", ly: 2.4e6, mag: -5, kelvin: 4800, depth: "disc", story: null, gaia: "123", g: 19, off: null } as const;
+    const lone = abroadLines(facts);
+    expect(lone.find((l) => l.what === "Its galaxy")).toEqual({ what: "Its galaxy", value: "very likely the Andromeda Galaxy", from: "Gaia DR4's lists of the stars of near galaxies", refs: ["farStars"] });
+    expect(lone.find((l) => l.what === "How far away")?.refs).toEqual(["flows"]);
+    const v1 = abroadLines({ ...facts, story: stories.find((s) => s.name === "Hubble's star V1")! });
+    expect(v1[0]).toMatchObject({ what: "Its story", from: "Templeton, M. and others 2011", refs: ["hubbleV1"] });
+    expect(v1.find((l) => l.what === "Its galaxy")?.refs).toEqual(["hubbleV1"]); // Gaia's lists leave it out
+    expect(abroadLines({ ...facts, home: "smc", depth: "beat", off: 6 })[0]).toMatchObject({ value: "about 2.4 million light years, give or take 6%", refs: ["farStars"] });
+    expect(abroadLines({ ...facts, mag: null, kelvin: null, g: null, gaia: null }).map((l) => l.what)).toEqual(["How far away", "Its galaxy", "The Earth at that time"]);
+  });
   it("stand behind every source the catalogue names", () => {
     for (const column of ["dist_source", "teff_source", "radius_source", "lum_source"] as const)
       for (const label of w.stars.categories(column)) if (label !== "unknown" && label !== "no parallax error given") expect(refsFor(label), label).not.toEqual([]);
     for (const m of w.space.index.landmarks) expect(refsFor(m.source), m.source).not.toEqual([]);
     for (const source of (readJson("space/feeding.json") as { sources: string[] }).sources.filter((s) => !/^(?:Avakyan|Fortin|Liu)/.test(s))) expect(refsFor(source), source).not.toEqual([]); // those three give places, which no line shows
     for (const source of (readJson("space/nebulae.json") as { sources: string[] }).sources) expect(refsFor(source), source).not.toEqual([]);
+  });
+  it("say how a star's number is known", () => {
+    expect(howKnown("Published papers, middle value (PASTEL, Soubiran et al. 2016)")).toBe("measured");
+    expect(howKnown("Measured directly (JMDC, Duvert 2016)")).toBe("measured");
+    expect(howKnown("Ohnaka et al. 2019")).toBe("measured");
+    expect(howKnown("Levenhagen & Leister 2006")).toBe("measured");
+    expect(howKnown("From colours (JSDC v2, Bourges et al. 2017)")).toBe("worked out");
+    expect(howKnown("Derived from width and temperature (Stefan-Boltzmann)")).toBe("worked out");
+    expect(howKnown("Gaia DR3 GSP-Phot")).toBe("worked out");
+    expect(howKnown("estimate from spectral type, by published stars of that type (PASTEL)")).toBe("guessed");
+    expect(howKnown("unknown")).toBe("guessed");
+    expect(howKnown(null)).toBe("guessed");
   });
   it("are whole, and read as BibTeX", () => {
     for (const id of Object.keys(REFS) as RefId[]) {
@@ -140,12 +179,25 @@ describe("tonight", () => {
 });
 
 describe("kinds", () => {
+  it("takes the most that a world can be for a small one, and never for a giant", () => {
+    const p = { name: "", year: null, method: "Transit", periodD: 0.4, massEarth: 383, kelvin: null, atMost: true } as const;
+    expect([planetKind({ ...p, radiusEarth: 0.71 }), planetKind({ ...p, radiusEarth: 4.4 })]).toEqual(["rocky", null]);
+  });
   it("can each be found on our map, and what is found is of that kind", () => {
     for (const k of KINDS) for (const chance of [0, 0.37, 0.99]) {
       const one = findOne(k.id, w, null, chance);
       expect(one, k.name).not.toBeNull();
       if (k.id !== "galaxy heart") expect(kindHere(report(one!.target), w), `${k.name}: ${JSON.stringify(one)}`).toBe(k.id);
     }
+  });
+  it("know the planets of far stars as well as those of near ones", () => {
+    const host = w.universe.hosts.findIndex((h) => h.name === "HD 209458");
+    expect(kindHere(report({ kind: "world", host, index: 0 }), w)).toBe("hot giant");
+    expect(wonderAt("HD 209458 b", w)).toEqual({ kind: "world", host, index: 0 });
+    expect(wonderAt("TRAPPIST-1 e", w)).toMatchObject({ kind: "planet" });
+    expect(wonderAt("NGC 6791", w)).toMatchObject({ kind: "deep", layer: "clusters" });
+    expect(wonderAt("Messier 64", w)).toMatchObject({ kind: "deep", layer: "galaxies" });
+    expect(wonderAt("Nothing of the kind", w)).toBeNull();
   });
   it("are told from measurements only", () => {
     expect(kindHere(report(star("Betelgeuse")), w)).toBe("supergiant");
@@ -236,7 +288,7 @@ it("keeps the logbook, and trusts nothing it reads", () => {
 describe("nearby", () => {
   it("lists the neighbours of a star, and gives no number for a pair", async () => {
     const sirius = (await around(star("Sirius"), w, 9855))!;
-    expect(sirius.list[0]).toMatchObject({ name: "GJ 244 B", beside: true }); // Sirius B: in truth 20 times as far as the Earth is from the Sun
+    expect(sirius.list[0]).toMatchObject({ name: "Sirius B", beside: true }); // in truth 20 times as far as the Earth is from the Sun
     expect(sirius.list.map((n) => n.name)).toContain("Procyon");
     expect(sirius.list.find((n) => n.name === "Procyon")!.beside).toBe(false);
     const sun = (await around({ kind: "sun" }, w, 9855))!;
@@ -300,6 +352,45 @@ describe("nebulae in the search", () => {
   });
 });
 
+describe("famous stars of other galaxies in the search", () => {
+  const all = abroadEntries(parseNamed(readJson("space/far-stars/named.json")), w.space.index.landmarks);
+  it("are found by every name they go by, and lead to their own address", () => {
+    for (const [question, name] of [["hubble's star", "Hubble's star V1"], ["S Dor", "S Doradus"], ["supernova 1987a", "Sanduleak -69 202"], ["r136a1", "R136a1"]]) expect(find(all, question)[0]?.label, question).toBe(name);
+    expect(find(all, "r136a1")[0]).toMatchObject({ target: { kind: "listed", list: "lmc", number: "r136a1" }, note: "star, in the Large Magellanic Cloud" });
+    expect(find(all, "supernova 1987a")[0].note).toBe("a star that is gone, in the Large Magellanic Cloud");
+  });
+  it("are left out where the map has the place as a landmark", () => {
+    expect(all.some((e) => w.space.index.landmarks.some((m) => m.name === e.label))).toBe(false);
+  });
+});
+
+describe("quasars with a name", () => {
+  const quasars = parseQuasars(readJson("space/famous-quasars.json"));
+  const all = quasarEntries(quasars);
+  it("are found by every name they go by, and lead to their number and their cube", () => {
+    for (const [question, name] of [["3c273", "3C 273"], ["PKS 1226+02", "3C 273"], ["ton 618", "TON 618"], ["double quasar", "Twin Quasar"]]) expect(find(all, question)[0]?.label, question).toBe(name);
+    expect(find(all, "3C 273")[0]).toMatchObject({ target: { kind: "listed", list: "quaia", number: "3700386905605055360", way: expect.stringMatching(/^q[0-7]+$/) }, note: "quasar: the first quasar anyone understood" });
+    expect(find(all, "blazar", 50).length).toBe(quasars.filter((q) => q.blazar).length);
+  });
+  it("can be asked for by the number of either picture of one that we see twice", () => {
+    const by = byNumber(quasars);
+    const twin = quasars.find((q) => q.name === "Twin Quasar")!;
+    expect(twin.listed).toHaveLength(2);
+    for (const l of twin.listed) expect(by.get(`${l.list} ${l.number}`)).toBe(twin);
+  });
+  it("never give a weight without saying how it was found", () => {
+    for (const q of quasars.filter((q) => q.hole !== null)) expect(quasarLines(q)[1].from, q.name).toMatch(/^(Measured from the gas|Worked out from its light)/);
+    expect(quasarLines(quasars.find((q) => q.name === "TON 618")!)[1].value).toBe("perhaps 66 billion Suns");
+    expect(quasarLines(null)).toEqual([]);
+  });
+  it("are refused when the file is not what it should be", () => {
+    const good = readJson("space/famous-quasars.json") as { quasars: object[] };
+    const one = good.quasars[0];
+    for (const broken of [{ ...one, name: 3 }, { ...one, source: ["javascript:alert(1)"] }, { ...one, listed: [] }, { ...one, listed: [{ list: "quaia", number: "1", way: "../x" }] }, { ...one, hole: { suns: 3e8, how: "guessed", source: "https://a.b", to: null, doubt: "", doubt_source: "" } }])
+      expect(() => parseQuasars({ ...good, quasars: [broken] }), JSON.stringify(broken).slice(0, 60)).toThrow();
+  });
+});
+
 describe("double stars", () => {
   const one = (name: string): Card => ({ title: name, what: "A blue star: hot.", lines: ["It is about 90 light years away. The light left.", "It is about 3 times as wide as the Sun."], honest: "" });
   const card = (name: string): Card => pairCard(one(name), w.stars, star(name).row);
@@ -314,7 +405,14 @@ describe("double stars", () => {
   it("promise a dip only where one hides the other", () => {
     expect(card("Capella").lines[0]).toBe("They go round each other once every 104 days.");
     expect(card("Menkalinan").lines[0]).toContain("their light dips");
-    expect(card("Menkalinan").honest).toContain("Variable Star Index");
+    expect(card("Mizar").lines[0]).toBe("They go round each other once every 20.5 days.");
+    // One that nobody measured by itself, only its light:
+    expect(card("Alsephina").lines[0]).toContain("their light dips");
+    expect(card("Alsephina").honest).toContain("Variable Star Index");
+  });
+  it("say that a picture may show one star only where it may", () => {
+    expect(card("Alsephina").honest).toContain("shows them as one star");
+    expect(card("Mizar").honest).not.toContain("shows them as one star");
   });
   it("say perhaps where the index does, and leave single stars alone", () => {
     expect(card("Acamar").what).toMatch(/^Perhaps two stars/);

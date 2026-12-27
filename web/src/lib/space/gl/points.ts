@@ -44,11 +44,13 @@ void show(vec3 at, vec3 colour, float power) {
   gl_PointSize = size * 1.6 * uPixel;
   vColour = vec4(colour * colour * min(seen, 1.0 + 0.35 * seen) , 1.0);
 }`;
+/** How wide the ring round a star with planets is, in pixels of the page. */
+const RING_WIDE = 17;
 const STAR = `
 in vec3 aAt; in vec4 aColour; in float aPower; in float aShow;
 ${LAW}
-uniform int uSkip;
-void main() { show(aAt, aColour.rgb, gl_VertexID == uSkip ? 0.0 : aPower * aShow); }`;
+uniform int uSkip[2];
+void main() { show(aAt, aColour.rgb, gl_VertexID == uSkip[0] || gl_VertexID == uSkip[1] ? 0.0 : aPower * aShow); }`;
 /** A star as the line it swept since the last picture: two ends, one now and one then. */
 const STREAK = `
 in vec3 aAt; in vec4 aColour; in float aPower;
@@ -102,8 +104,34 @@ void main() {
   o = vec4(vColour.rgb * exp(-4.5 * r2) * 1.6, 1.0);
 }`;
 
+/** A fine ring round a point, of one size wherever it stands: it says something about a star, and is not light. */
+const RING = `
+in vec3 aAt;
+uniform vec3 uEye, uRight, uUp, uAhead; uniform vec2 uFocal, uShift; uniform float uPixel, uFar, uShare;
+out float vShare;
+void main() {
+  vec3 v = aAt - uEye, s = vec3(dot(v, uRight), dot(v, uUp), dot(v, uAhead));
+  float d = length(v);
+  vShare = uShare * (1.0 - smoothstep(0.5, 1.0, d / uFar)) * smoothstep(0.02, 0.05, d / uFar);
+  gl_Position = s.z > 0.0 && vShare > 0.01 ? vec4(s.xy * uFocal + uShift * s.z, 0.0, s.z) : vec4(2.0, 2.0, 2.0, 1.0);
+  gl_PointSize = ${RING_WIDE}.0 * uPixel;
+}`;
+const HOOP = `
+in float vShare; out vec4 o; uniform float uPixel;
+void main() {
+  float off = abs(length(gl_PointCoord - 0.5) * ${RING_WIDE}.0 - ${(RING_WIDE / 2 - 1.5).toFixed(1)});
+  o = vec4(vec3(0.62, 0.50, 0.30) * vShare * smoothstep(0.55 + 0.5 / uPixel, 0.55 - 0.5 / uPixel, off), 1.0);
+}`;
+
 export type PointView = { look: Look; focal: readonly [number, number]; pixel: number; /** Where the middle of the view sits on the screen, from -1 to 1 across and up. */ shift: readonly [number, number] };
 export type Exposure = { reach: number; gain: number; near?: readonly [number, number]; most?: number; /** USUAL where nothing is said. */ power?: number };
+
+/** How a star of `suns` in visible light looks as a point from `ly` away: half its width in pixels of the page, and its strength. The law of `show` above, for what takes its place. */
+export function asPoint(suns: number, ly: number, e: Exposure): { readonly half: number; readonly strong: number } {
+  const light = Math.min(1e8, e.gain * suns * (e.reach / ly) ** 2);
+  const seen = light ** (light < 1 ? (e.power ?? USUAL) : USUAL);
+  return { half: 0.8 * Math.max(1.9, Math.min(e.most ?? 9, 1.9 + 1.5 * (seen - 0.35))), strong: Math.min(seen, 1 + 0.35 * seen) };
+}
 
 export type Dressed = { readonly program: Program; readonly values: Parameters<Program["use"]>[0] };
 
@@ -174,11 +202,29 @@ export class PointLayers {
     return this.layers.has(id);
   }
 
-  drawStars(v: PointView, e: Exposure, skip: number): void {
+  drawStars(v: PointView, e: Exposure, skip: readonly [number, number]): void {
     if (this.stars === null || e.gain <= 0) return;
     this.star.use({ ...common(v, e), uSkip: skip });
     this.gl.bindVertexArray(this.stars.vao);
     this.gl.drawArrays(this.gl.POINTS, 0, this.stars.count);
+  }
+
+  private rings: { readonly program: Program; readonly vao: WebGLVertexArrayObject; readonly count: number } | null = null;
+  /** The stars that have planets. */
+  setRings(at: Float32Array): void {
+    const program = new Program(this.gl, RING, HOOP);
+    const vao = this.gl.createVertexArray();
+    this.gl.bindVertexArray(vao);
+    this.column(program, "aAt", at, 3, this.gl.FLOAT, "float");
+    this.gl.bindVertexArray(null);
+    this.rings = { program, vao, count: at.length / 3 };
+  }
+  /** Those up to `far` light years off get a ring, and fade out before that. */
+  drawRings(v: PointView, far: number, share: number): void {
+    if (this.rings === null || share <= 0.01) return;
+    this.rings.program.use({ uEye: v.look.eye, uRight: v.look.right, uUp: v.look.up, uAhead: v.look.ahead, uFocal: v.focal, uShift: v.shift, uPixel: v.pixel, uFar: far, uShare: share });
+    this.gl.bindVertexArray(this.rings.vao);
+    this.gl.drawArrays(this.gl.POINTS, 0, this.rings.count);
   }
 
   /** Star clusters built one star at a time; the oldest is let go when there are more than a few. */
@@ -189,7 +235,7 @@ export class PointLayers {
   /** Places are from the cluster's own middle, so 32 bits are plenty. */
   setFamily(id: string, at: Float32Array, colour: Uint8Array, power: Float32Array): void {
     const { gl } = this;
-    const oldest = [...this.families.keys()].find((k) => k !== "clouds" && k !== "hosts"); // those that are always in the picture stay
+    const oldest = [...this.families.keys()].find((k) => k !== "clouds" && k !== "hosts" && k !== "farthest"); // those that are always in the picture stay
     if (this.families.size >= 6 && oldest !== undefined) {
       const gone = this.families.get(oldest)!;
       gl.deleteVertexArray(gone.vao);
@@ -205,11 +251,18 @@ export class PointLayers {
     gl.bindVertexArray(null);
     this.families.set(id, { vao, buffers, count: power.length });
   }
+  /** New places for the same stars. */
+  moveFamily(id: string, at: Float32Array): void {
+    const f = this.families.get(id);
+    if (f === undefined) return;
+    this.gl.bindBuffer(this.gl.ARRAY_BUFFER, f.buffers[0]);
+    this.gl.bufferSubData(this.gl.ARRAY_BUFFER, 0, at);
+  }
   /** `v.look.eye` is the eye as seen from the cluster's middle; `skip` one that is drawn as a ball instead. */
   drawFamily(id: string, v: PointView, e: Exposure, skip = -1): void {
     const f = this.families.get(id);
     if (f === undefined) return;
-    this.star.use({ ...common(v, e), uSkip: skip });
+    this.star.use({ ...common(v, e), uSkip: [skip, -1] });
     this.gl.bindVertexArray(f.vao);
     this.gl.drawArrays(this.gl.POINTS, 0, f.count);
   }
@@ -233,7 +286,7 @@ export class PointLayers {
   drawOwn(v: PointView, reach: number): void {
     if (this.own === null || this.own.count === 0) return;
     // A crowd of points is dimmed, or their sum would be a white blot.
-    this.star.use({ ...common(v, { reach, gain: 2.2 / (1 + this.own.count / 4000) ** 0.8, most: 8 }), uSkip: -1 });
+    this.star.use({ ...common(v, { reach, gain: 2.2 / (1 + this.own.count / 4000) ** 0.8, most: 8 }), uSkip: [-1, -1] });
     this.gl.bindVertexArray(this.own.vao);
     this.gl.drawArrays(this.gl.POINTS, 0, this.own.count);
   }

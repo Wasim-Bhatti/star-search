@@ -8,7 +8,7 @@ import { length, place, type Vec3 } from "./frame";
 import { arrange, type Arranged } from "./gl/discs";
 import { fillGaps } from "./models/gaps";
 import { CUBES, shapesOf } from "./galaxytiles";
-import { prepare, TILES, type Prepared } from "./startiles";
+import { prepare, TILES, type Box, type Prepared } from "./startiles";
 import { grow, type Tree } from "./tree";
 
 /** A layer of galaxies or quasars. `log` is the least and the greatest power of ten of the distances; `most` is how bright the brightest of any row can be. */
@@ -32,7 +32,7 @@ export type Jobs = {
   /** Bare places, three numbers each, and how much light each sends. */
   readonly tree: { readonly job: { readonly at: Float32Array; readonly light: Float32Array }; readonly result: Tree };
   readonly dust: { readonly job: Uint8Array; readonly result: null };
-  readonly cube: { readonly job: { readonly file: ArrayBuffer; readonly stars: boolean }; readonly result: Prepared };
+  readonly cube: { readonly job: { readonly file: ArrayBuffer; readonly stars: boolean; /** For the stars of another galaxy, before which our map has no dust. */ readonly box?: Box }; readonly result: Prepared };
   /** How the galaxies of a cube look, whose places are known already: what the discs need. */
   readonly look: { readonly job: { readonly at: Float32Array; readonly look: Uint8Array; readonly named: readonly number[]; readonly first: number }; readonly result: Arranged };
   readonly dims: { readonly job: Float32Array; readonly result: Uint8Array | null };
@@ -54,7 +54,7 @@ const DO: { readonly [K in Kind]: (job: Jobs[K]["job"]) => Jobs[K]["result"] } =
   seats: seat,
   tree: ({ at, light }) => grow(at, (i) => light[i]),
   dust: (map) => ((dust = map), null),
-  cube: ({ file, stars }) => (stars ? prepare(file, dust, TILES) : prepare(file, null, CUBES)),
+  cube: ({ file, stars, box }) => (box !== undefined ? prepare(file, null, box.pack, box) : stars ? prepare(file, dust, TILES) : prepare(file, null, CUBES)),
   look: ({ at, look, named, first }) => arrange(at, shapesOf(look, named), first),
   dims: (at) => (dust === null ? null : dimsOf(dust, at)),
 };

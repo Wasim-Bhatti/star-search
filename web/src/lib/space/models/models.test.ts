@@ -13,9 +13,10 @@ import { Pilot } from "../pilot";
 import type { Vec3 } from "../frame";
 import { KM_PER_LY } from "../worlds";
 import { BEND } from "../gl/hole";
-import { galaxyRecipe, guessType, holeRadiusLy } from "./recipe";
+import { SAMPLE, sampleOf } from "./invented";
+import { discKelvin, galaxyRecipe, guessType, holeRadiusLy } from "./recipe";
 import { fillGaps } from "./gaps";
-import { heartOf, nextHeroes, outshines, squint, type GalaxyModel, type Hero } from "./show";
+import { followed, heartOf, nextHeroes, outshines, reachesIn, squint, type GalaxyModel, type Hero } from "./show";
 import { drawnWidth } from "../gl/discs";
 
 const even = (n: number): number => (n * 0.618034) % 1;
@@ -105,6 +106,15 @@ describe("light near a black hole", () => {
   it("far out, turns by twice the radius over the distance, which Eddington measured beside the Sun", () => {
     expect(pass(200)! * 200).toBeCloseTo(2, 1);
   });
+  it("has a disc as hot as the law of a thin disc says, worked out here from the start in grams and centimetres", () => {
+    const [G, c, sigma, sun] = [6.674e-8, 2.998e10, 5.67e-5, 1.989e33];
+    for (const suns of [5e6, 1e8, 1e9, 6.6e10]) {
+      const edge = (6 * G * suns * sun) / c ** 2; // three radii of the hole: nearer in, no circle is stable
+      const eaten = (0.05 * 1.26e38 * suns) / (0.0572 * c ** 2); // a twentieth of the most, with 5.7% of it turned into light
+      const slow = 0.488 * ((3 * G * suns * sun * eaten) / (8 * Math.PI * edge ** 3 * sigma)) ** 0.25;
+      expect(discKelvin(suns) / slow, String(suns)).toBeCloseTo(1, 1);
+    }
+  });
   it("has an edge 2.95 km from the middle for each Sun", () => {
     expect(holeRadiusLy(1) * KM_PER_LY).toBeCloseTo(2.953, 2);
   });
@@ -171,5 +181,33 @@ describe("models that come and go", () => {
     const near = nextHeroes(far, [a], () => 1.9e6, 1000, 1.9e6, 1 / 60);
     expect(near[0].radiusLy / 1.9e6).toBeGreaterThan(far[0].radiusLy / 2e6);
     expect(far[0].grown).toBe(1); // no time passes, so nothing fades
+  });
+});
+
+describe("passing one galaxy on the way to another", () => {
+  it("keeps the model of a galaxy that one is in, wherever one looks", () => {
+    expect(reachesIn(-1, 0.7, 1 / 0.85)).toBe(true); // in Andromeda, with its middle behind the eye. Its model went, and its flat picture was a fog
+    expect(reachesIn(-1, 0.7, 0.5)).toBe(false);
+    expect(reachesIn(Math.cos(0.9), 0.7, 0.2)).toBe(true); // its middle is just outside the picture
+    expect([0, 0.5].map((own) => reachesIn(Math.cos(1.1), 0.7, 0.1, own))).toEqual([false, true]); // the Antennae, of which only a tail is in the picture
+  });
+  it("follows the widest in view and not the one that is looked at, and nothing from inside", () => {
+    const companion = { radiusLy: 4000, far: 12, share: 1 };
+    const [outside, inside] = [2, 0.9].map((far) => followed([companion, { radiusLy: 76_000, far, share: 1 }]));
+    expect(outside.of).toBe(1);
+    expect(outside.near).toBe(4000 * (12 - 0.9)); // the companion shifts against it
+    expect(inside).toEqual({ of: -1, near: 0.02 * 76_000 });
+    expect(followed([{ ...companion, share: 0 }, { radiusLy: 76_000, far: 2, share: 1 }]).near).toBe(76_000 * 4); // one that is not drawn says nothing
+  });
+});
+
+describe("pale dwarf galaxies", () => {
+  const plain = { recipe: { pale: 1 }, radiusLy: 2000 } as Parameters<typeof sampleOf>[0];
+  it("have fewer bright stars the smaller they are, and other galaxies all of them", () => {
+    const [small, large] = [1500, 9000].map((radiusLy) => sampleOf({ recipe: { ...plain.recipe, pale: 0.05 }, radiusLy }));
+    expect(large).toBe(SAMPLE);
+    expect(small).toBeLessThan(SAMPLE / 20);
+    expect(small).toBeGreaterThan(300);
+    expect(sampleOf(plain)).toBe(SAMPLE);
   });
 });

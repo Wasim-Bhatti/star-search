@@ -19,6 +19,7 @@ import {
   WebGPURenderer, type UniformNode,
 } from "three/webgpu";
 import { attribute, float, positionGeometry, texture, uniform, uv, vec2, vec3, vec4, wgsl, wgslFn } from "three/tsl";
+import { stamped } from "../../data/stamp";
 import type { Vec3 } from "../frame";
 import { EDGE, GROUND, HELPERS } from "./shade";
 
@@ -75,7 +76,7 @@ function patch(across: number, i: number, j: number, flat: number): BufferGeomet
 }
 
 async function picture(path: string, wrap: boolean): Promise<Texture> {
-  const res = await fetch(`/data/pictures/${path}.webp`, { credentials: "same-origin", redirect: "error" });
+  const res = await fetch(stamped(`/data/pictures/${path}.webp`), { credentials: "same-origin", redirect: "error" });
   if (!res.ok) throw new Error(`${path}: the server answered ${res.status}`);
   const t = new Texture(await createImageBitmap(await res.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" }));
   t.colorSpace = NoColorSpace; // the shader turns screen colours into light itself
@@ -271,6 +272,15 @@ export class Worlds3 {
     this.wake = wake;
     this.eye.matrixAutoUpdate = false;
     this.eye.matrixWorldAutoUpdate = false;
+    this.show(false);
+  }
+  /**
+   * Takes the canvas off the page while no world is on it. Until 2026-12-27 it lay over every star and galaxy as well, clear
+   * and as large as the window, and the browser had to blend it into each picture.
+   */
+  private show(some: boolean): void {
+    this.empty = !some;
+    this.renderer.domElement.style.visibility = some ? "" : "hidden"; // why not display: showing it again would lay out the page
   }
 
   /** Null where WebGPU is missing or refuses. */
@@ -302,8 +312,8 @@ export class Worlds3 {
   /** Draws these worlds, given farthest first. */
   draw(shots: readonly WorldShot[], frame: Frame): void {
     if (shots.length === 0 && this.empty) return;
-    this.empty = shots.length === 0;
     this.renderer.clear();
+    this.show(shots.length > 0);
     for (const shot of shots) {
       const w = this.worlds.get(shot.looks.name)!;
       w.prepare(shot, frame, this.eye);

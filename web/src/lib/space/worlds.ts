@@ -13,7 +13,7 @@
 import { moonFrom, moonOfEarth } from "./moons";
 import { cross, plus, scaled, unit } from "./camera";
 import { length, place, type Vec3 } from "./frame";
-import { PLAIN_STYLE, type Air, type WorldStyle } from "./gl/bodies";
+import type { WorldStyle } from "./gl/bodies";
 import type { TileSet } from "./gl/tiles";
 import { LY_PER_AU, planetPlace, type PlanetName } from "./planets";
 
@@ -132,9 +132,6 @@ export function chance(text: string, salt = 0): number {
   return ((Math.imul(h, 1597334677) >>> 0) % 100000) / 100000;
 }
 
-/** Clear air of a colour: what it scatters most is what we see. */
-const airOf = (colour: Vec3, strength: number): Air => ({ depth: scaled(colour, strength * 0.4), height: 0.006, colour: [1, 1, 1], lobe: 0 });
-
 /** How wide a planet is in Earths: from the list, or the usual width for its weight (Chen & Kipping 2017, ApJ 834, 17), or twice the Earth where nobody knows either. */
 export function widthOf(p: { readonly radiusEarth: number | null; readonly massEarth: number | null }): number {
   if (p.radiusEarth !== null) return p.radiusEarth;
@@ -142,27 +139,6 @@ export function widthOf(p: { readonly radiusEarth: number | null; readonly massE
   if (m === null || !(m > 0)) return 2;
   return m < 2.04 ? 1.008 * m ** 0.279 : m < 132 ? 0.808 * m ** 0.589 : 17.74 * m ** -0.044; // rock, then ice and gas, then giants that hardly grow
 }
-/** An artist's impression of a planet nobody has seen, from its size (in Earths) and warmth (in kelvin). */
-export function impression(name: string, radiusEarth: number, kelvin: number): { style: WorldStyle; words: string } {
-  const pick = chance(name, 1);
-  const base: WorldStyle = { ...PLAIN_STYLE, look: "rock", colourA: [0.12, 0.10, 0.09], colourB: [0.36, 0.30, 0.25], air: null, bands: 8, seed: chance(name, 2) * 40, gain: 1.15 };
-  if (radiusEarth > 6) {
-    const giant: WorldStyle = { ...base, look: "gas", limb: 1.42 };
-    if (kelvin > 1400) return { words: "a giant so hot that it glows", style: { ...giant, colourA: [0.10, 0.03, 0.03], colourB: [0.75, 0.22, 0.08], air: airOf([1, 0.35, 0.15], 0.5), bands: 5 } };
-    if (kelvin > 800) return { words: "a hot giant with clouds of dust", style: { ...giant, colourA: [0.05, 0.08, 0.18], colourB: [0.26, 0.32, 0.50], air: airOf([0.3, 0.5, 1], 0.5), bands: 6 } };
-    if (kelvin > 250) return { words: "a warm giant with white water clouds", style: { ...giant, colourA: [0.40, 0.48, 0.58], colourB: [0.84, 0.87, 0.90], air: airOf([0.5, 0.75, 1], 0.3), bands: 7 } };
-    return { words: "a cold giant like Jupiter", style: { ...giant, colourA: [0.34, 0.21, 0.12], colourB: [0.80, 0.70, 0.54], bands: 9 + 5 * pick, rings: pick > 0.8 } };
-  }
-  if (radiusEarth > 2) {
-    const a: Vec3 = kelvin > 700 ? [0.34, 0.26, 0.28] : [0.16, 0.36, 0.52];
-    return { words: "between Earth and Neptune in size, probably with deep air", style: { ...base, look: "haze", limb: 1.38, colourA: a, colourB: [a[0] + 0.14, a[1] + 0.14, a[2] + 0.14], air: airOf([0.5, 0.75, 1], 0.5), bands: 4 } };
-  }
-  if (kelvin > 1100) return { words: "a rocky world hot enough to melt", style: { ...base, look: "lava", colourA: [0.04, 0.03, 0.027], colourB: [0.13, 0.09, 0.08] } };
-  if (kelvin > 330) return { words: "a hot, dry, rocky world", style: { ...base, colourA: [0.26, 0.14, 0.08], colourB: [0.56, 0.38, 0.24], air: airOf([1, 0.7, 0.5], 0.08) } };
-  if (kelvin > 190) return { words: "a rocky world where water might be liquid. The seas are a guess", style: { ...base, look: "sea", colourA: [0.008, 0.03, 0.075], colourB: [0.17, 0.14, 0.075], air: airOf([0.24, 0.48, 1], 0.6), limb: 0.1 } };
-  return { words: "a frozen world", style: { ...base, look: "ice", limb: 0.3, colourA: [0.42, 0.50, 0.58], colourB: [0.80, 0.86, 0.90] } };
-}
-
 /** How far a planet is from its star, in light years, from its year and the star's mass (Kepler's third law). */
 export function orbitLy(periodDays: number, starMassSuns: number): number {
   return Math.cbrt(starMassSuns * (periodDays / 365.25) ** 2) * LY_PER_AU;

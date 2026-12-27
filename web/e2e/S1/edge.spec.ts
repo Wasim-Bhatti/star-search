@@ -3,7 +3,9 @@
 // The far end of the map in a real browser: every point of light among the galaxies answers a tap, one can be
 // flown to, zooming goes where the pointer is, a tap on nothing says so, and a number finds a far galaxy.
 import { expect, test, type Page } from "@playwright/test";
+import { sayWhatWasThere } from "../evidence";
 
+sayWhatWasThere();
 test.use({ contextOptions: { reducedMotion: "reduce" }, launchOptions: { executablePath: process.env.CHROMIUM_PATH, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
 
 const line = (page: Page) => page.locator(".space__where");
@@ -17,7 +19,7 @@ async function open(page: Page, code: string): Promise<string[]> {
   return errors;
 }
 /** Places in the picture itself, with no name or button over them: the brightest single points, the brightest patches, or the darkest. */
-async function places(page: Page, what: "points" | "patches" | "nothing"): Promise<{ x: number; y: number }[]> {
+async function places(page: Page, what: "points" | "patches" | "nothing"): Promise<{ x: number; y: number; light: number }[]> {
   const show = (v: string) => page.locator(".space__names").evaluate((e, to) => { (e as HTMLElement).style.visibility = to; }, v);
   await show("hidden");
   const png = (await page.screenshot()).toString("base64");
@@ -53,8 +55,9 @@ for (const [code, scale, what] of [["#scene-web", "the web", "points"], ["#scene
   await page.waitForLoadState("networkidle");
   const name = (await card(page).textContent())!;
   for (let i = 0; i < 3; i++) {
-    const [at] = (await places(page, what)).slice(i);
-    expect(at, "a point to tap").toBeDefined();
+    let at = { x: 0, y: 0, light: 0 };
+    // why waited for: a file that has come is drawn a moment later, and until the quasars are there the brightest patch is one of the oldest light.
+    await expect.poll(async () => (at = (await places(page, what))[i] ?? at).light, "a point to tap").toBeGreaterThan(what === "patches" ? 100_000 : 240);
     await page.mouse.click(at.x, at.y);
     await expect(card(page)).not.toHaveText(name);
     if (i < 2) await page.goto(`/${code}`).then(() => page.reload());
@@ -91,11 +94,12 @@ test("the wheel goes to the galaxy under the pointer, and not to the empty space
 test("a far galaxy is found by its number in the PGC catalogue", async ({ page }) => {
   const errors = await open(page, "#scene-web");
   const box = page.getByRole("combobox");
-  await box.fill("PGC 14993");
-  await expect(page.getByRole("option").first()).toContainText("PGC 14993", { timeout: 30_000 });
+  // PGC 14993 stood here until 2026-12-27, when it got its name, NGC 1572. This is about one without.
+  await box.fill("PGC 14992");
+  await expect(page.getByRole("option").first()).toContainText("PGC 14992", { timeout: 30_000 });
   await box.press("Enter");
-  await expect(card(page)).toHaveText("PGC 14993");
-  await expect(page).toHaveURL(/#pgc-14993$/);
+  await expect(card(page)).toHaveText("PGC 14992");
+  await expect(page).toHaveURL(/#pgc-14992$/);
   await box.fill("PGC 99999999");
   await expect(page.getByText("Nothing here has that name.")).toBeVisible();
   expect(errors).toEqual([]);

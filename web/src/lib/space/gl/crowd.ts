@@ -20,9 +20,16 @@ import { DIM, TAPS } from "../dust";
 import type { Finder, Points } from "../pointing";
 import { gapTo, heatOf, TILES, type Packing, type Shelf, type Tile } from "../startiles";
 import { nearestIn } from "../tree";
-import { bind, bytesTexture, Program, type GL } from "./kit";
-import { block, DUSTY } from "./milky";
+import { bind, block, bytesTexture, Program, type GL } from "./kit";
+import { DUSTY } from "./milky";
 import { DOT, LAW, common, type Dressed, type Exposure, type PointView } from "./points";
+
+/** The dress of cubes whose places are given inside each: none. */
+export const BOXED = "void dress(vec3 at, inout vec3 colour, inout float power) {}";
+/** How long a cube takes to its full light, milliseconds. */
+const RISE = 450;
+/** The least light worth a point under the usual law: a star with less is a fourteenth of white on the screen. */
+export const LEAST_SEEN = 2e-3;
 
 /**
  * The shader for the things of such cubes. `unit` is the absolute magnitude that has a power of 1. `dress` may change the
@@ -32,13 +39,13 @@ export const inCubes = (pack: Packing, unit: number, dress: string): string => `
 layout(location = 0) in uvec3 aRow; layout(location = 1) in uvec2 aLook; layout(location = 2) in float aDim;
 ${LAW}
 ${dress}
-uniform sampler2D uHeat; uniform int uSkip;
+uniform sampler2D uHeat; uniform int uSkip; uniform vec4 uBox; // the way from the eye to the cube's middle, and half its edge
 void main() {
   if (gl_VertexID == uSkip) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
-  float l = (float(aRow.x) + 0.5) * 9.587379924285257e-5;
+  ${pack.boxed ? "vec3 at = uBox.xyz + (vec3(aRow) / 32767.5 - 1.0) * uBox.w;" : `float l = (float(aRow.x) + 0.5) * 9.587379924285257e-5;
   float b = float(aRow.y) * 4.793763e-5 - 1.5707963267948966;
   float d = pow(10.0, ${pack.logMin.toFixed(1)} + float(aRow.z) / 65535.0 * ${(pack.logMax - pack.logMin).toFixed(1)});
-  vec3 at = d * vec3(cos(b) * cos(l), cos(b) * sin(l), sin(b));
+  vec3 at = d * vec3(cos(b) * cos(l), cos(b) * sin(l), sin(b));`}
   float power = pow(10.0, -0.4 * (${pack.brightest.toFixed(1)} + float(aLook.x) / 255.0 * ${pack.span.toFixed(1)} - ${unit.toFixed(2)}));
   vec3 colour = texelFetch(uHeat, ivec2(int(aLook.y), 0), 0).rgb;
   dress(at, colour, power);
@@ -79,7 +86,7 @@ export class Dusty {
 /** From where an eye looks that sees down to `limit`; what is picked for it stays right until it has moved by `slack`. */
 type Asked = { readonly eye: Vec3; readonly limit: number; readonly slack: number };
 /** A cube's place in the buffers, and which of its stars were to be seen when it was last sifted: so many from the front, and so many in its part of the list. */
-type Slot = { readonly slot: number; readonly tile: Tile; sure: number; more: number; when: Asked | null };
+type Slot = { readonly slot: number; readonly tile: Tile; sure: number; more: number; when: Asked | null; readonly came: number };
 /** How many magnitudes fainter than asked we pick, so that a small change of the exposure changes nothing. */
 const SPARE = 0.25;
 
@@ -98,6 +105,10 @@ export class Crowd {
   private asked: Asked | null = null;
   /** The cube the next picture starts to sift with. */
   private turn = 0;
+  /** When the last cube came. */
+  private latest = -Infinity;
+  /** Whether cubes rise to their light now, or have it at once. */
+  private rising = false;
   /** How many stars the last picture had, for measuring. */
   drawn = 0;
 
@@ -134,7 +145,8 @@ export class Crowd {
     if (slot === undefined) return; // cannot happen while the shelf has as many places as we do
     gl.bindBuffer(gl.ARRAY_BUFFER, this.rows);
     gl.bufferSubData(gl.ARRAY_BUFFER, slot * TILES.most * TILES.bytes, tile.bytes);
-    const s: Slot = { slot, tile, sure: 0, more: 0, when: null };
+    const s: Slot = { slot, tile, sure: 0, more: 0, when: null, came: performance.now() };
+    this.latest = s.came;
     this.slots.set(tile.node.key, s);
     if (tile.dims !== null) this.dim(tile.node.key, tile.dims);
     if (this.asked === null) return;
@@ -170,9 +182,10 @@ export class Crowd {
    * Picks out anew the stars of those cubes whose pick is getting old, for `ms` milliseconds at most, and goes on with the rest
    * in the next picture. All 300 at once take 10 ms, which is a jolt in every third picture of a flight. A cube is taken in
    * hand when half its slack is used up, so that it is seldom late; those round the eye come first and are never late, since
-   * near stars are the ones whose absence would show. True when some are late.
+   * near stars are the ones whose absence would show. With `rising` a new cube comes up slowly. True when some are late or on their way up.
    */
-  sift(eye: Vec3, limit: number, slack: number, ms: number): boolean {
+  sift(eye: Vec3, limit: number, slack: number, ms: number, rising: boolean): boolean {
+    this.rising = rising;
     const now = (this.asked = { eye: [...eye], limit, slack });
     const age = ({ when }: Slot): number =>
       when === null ? Infinity : Math.max(Math.hypot(eye[0] - when.eye[0], eye[1] - when.eye[1], eye[2] - when.eye[2]) / Math.min(when.slack, slack), Math.abs(limit - when.limit) / SPARE);
@@ -194,7 +207,7 @@ export class Crowd {
     }
     if (next >= 0) this.turn = next;
     this.gl.bindVertexArray(null);
-    return late;
+    return late || (rising && performance.now() - this.latest < RISE);
   }
   private pick(s: Slot, asked: Asked): void {
     const { gl, found } = this;
@@ -210,8 +223,13 @@ export class Crowd {
     const hidden = skip === null ? undefined : this.slots.get(skip.key);
     program.use({ ...common(v, e), ...values, uHeat: bind(gl, 0, this.heat), uSkip: hidden === undefined ? -1 : hidden.slot * TILES.most + skip!.row });
     this.bindAll();
-    for (const { slot, tile, sure, more } of this.slots.values()) {
+    const now = performance.now();
+    for (const { slot, tile, sure, more, came } of this.slots.values()) {
       if (sure + more === 0 || !inSight(tile.node.middle, tile.node.half, v)) continue;
+      const { middle, half } = tile.node, { eye } = v.look;
+      // A cube that came all at once would show its straight sides for a moment.
+      program.set("uGain", e.gain * (this.rising ? Math.min(1, (now - came) / RISE) ** 2 : 1));
+      program.set("uBox", [middle[0] - eye[0], middle[1] - eye[1], middle[2] - eye[2], half]);
       if (sure > 0) gl.drawArrays(gl.POINTS, slot * TILES.most, sure);
       if (more > 0) gl.drawElements(gl.POINTS, more, gl.UNSIGNED_INT, 4 * slot * TILES.most);
       this.drawn += sure + more;
@@ -240,14 +258,14 @@ export class Follower {
     this.next = next;
     this.asked = null;
   }
-  /** Fetches what an eye can see that sees down to `limit`, and picks it out, for `ms` milliseconds at most. True when some of it is late. */
-  follow(eye: Vec3, limit: number, slack: number, ms: number): boolean {
+  /** Fetches what an eye can see that sees down to `limit`, and picks it out, for `ms` milliseconds at most; `rising` as in `Crowd.sift`. True when the next picture has more to do. */
+  follow(eye: Vec3, limit: number, slack: number, ms: number, rising: boolean): boolean {
     const was = this.asked;
     if (was === null || Math.abs(was.limit - limit) > 0.25 || Math.hypot(eye[0] - was.eye[0], eye[1] - was.eye[1], eye[2] - was.eye[2]) > Math.min(slack, was.slack)) {
       this.asked = { eye: [...eye], limit, slack };
       this.shelf.look(eye, limit, this.next);
     }
-    return this.crowd.sift(eye, limit, slack, ms);
+    return this.crowd.sift(eye, limit, slack, ms, rising);
   }
   /** Offers those that the pointer could mean (pointing.ts), as this exposure shows them. `powerOf` says how much light an absolute magnitude is; `left` and `most` are as in `Points`. */
   offer<T>(finder: Finder<T>, eye: Vec3, exposure: Exposure, powerOf: (M: number) => number, more: Pick<Points, "left" | "most" | "bonus">, make: (row: number, tile: Tile) => T): void {
@@ -256,7 +274,7 @@ export class Follower {
       const [x, y, z] = [middle[0] - eye[0], middle[1] - eye[1], middle[2] - eye[2]];
       // Most cubes are not under the pointer, and what is in them needs no tree.
       if (!finder.meets(x, y, z, half * Math.sqrt(3), 0) || !finder.shows(exposure, powerOf(top) * (more.most ?? 1), Math.max(0, Math.hypot(x, y, z) - half * Math.sqrt(3)))) continue;
-      finder.points({ tree: tile.tree, at: tile.places, light: (i) => powerOf(tile.mag(i)), exposure, ...more }, (row) => make(row, tile));
+      finder.points({ eye, tree: tile.tree, at: tile.places, light: (i) => powerOf(tile.mag(i)), exposure, ...more }, (row) => make(row, tile));
     }
   }
   /** The nearest that we hold, in light years; Infinity when none is held. */

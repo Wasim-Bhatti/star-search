@@ -16,6 +16,8 @@ Owned by the data lead; front-end packages read these files and never edit them.
   amplitude uses a provisional definition, and the matches are placeholders, because
   Star Search's own period search, fingerprint and matching (CORE C4 to C6) have not run.
   Show the "Illustrative" tag while these are loaded.
+- `planet-names.json`: five lines of the real list, added 2026-12-26.
+- `doubles.json`: empty, added 2026-12-27. The test of a pair on its orbit brings one of its own.
 
 Licences: as in `stars/NOTICE.txt`. The star data are CC BY-SA 4.0 (from AT-HYG) and
 contain Gaia data (CC BY-NC 3.0 IGO); Star Search is non-commercial.

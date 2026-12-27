@@ -98,7 +98,7 @@ export type InSky = {
 };
 /** Where to look for it from the Earth; null for the Earth itself, for whole scenes and for what stands in no sky chart. */
 export function inSky(t: Target, w: World): InSky | null {
-  if (t.kind === "scene" || t.kind === "own" || t.kind === "sun" || (t.kind === "body" && t.name === "Earth")) return null;
+  if (t.kind === "scene" || t.kind === "own" || t.kind === "invented" || t.kind === "sun" || (t.kind === "body" && t.name === "Earth")) return null;
   if (t.kind === "body") {
     const home = bodyNamed(t.name)?.orbit?.of; // a moon stands beside its planet, seen from here
     const name = home === undefined || home === "Earth" ? t.name : home;
@@ -121,7 +121,7 @@ export function inSky(t: Target, w: World): InSky | null {
   }
   if (t.kind === "planet") return { at, moves: false, mag: null, wide: false, aid: starAid(w.stars.column("mag")[t.row]) };
   // why no words for a small shell: its brightness is its own, and the guide has it.
-  if (cloud !== null) return { at, moves: false, mag: null, wide: true, aid: CLOUD_AID[cloud.name] ?? (cloud.kind === "planetary" ? null : CLOUD_FAINT) };
+  if (cloud !== null) return { at, moves: false, mag: null, wide: true, aid: CLOUD_AID[cloud.name] ?? (cloud.kind === "planetary" || cloud.kind === "shed" ? null : CLOUD_FAINT) };
   if (t.kind === "void") return w.universe.voids[t.index] === undefined ? null : { at, moves: false, mag: null, wide: true, aid: "There is nothing to see there, and that is how it was found." };
   if (t.kind === "field") return { at, moves: false, mag: null, wide: true, aid: "Only the largest telescopes show it, after many hours of looking." };
   if (t.kind === "mark") {
@@ -164,6 +164,6 @@ export function numbersOf(t: Target, w: World): Numbers {
   if (t.kind === "nebula") return { ...none, ly: w.universe.cloud(t.index)?.ly ?? NaN };
   if (t.kind === "void") return { ...none, ly: w.universe.voids[t.index]?.ly ?? NaN };
   if (t.kind === "galaxy") return { ...none, ly: w.universe.galaxyFacts(t)?.ly ?? NaN };
-  if (t.kind === "deep") return { ...none, ly: length(w.universe.placeOf(t)) };
+  if (t.kind === "deep" || t.kind === "site") return { ...none, ly: length(w.universe.placeOf(t)) };
   return none;
 }

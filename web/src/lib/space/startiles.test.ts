@@ -103,6 +103,18 @@ describe("the shelf", () => {
     await settle();
     expect([...seen].sort()).toEqual([...shelf.held.keys()].sort());
   });
+  it("brings a passer-by the best twelve cubes, and the rest to somebody who stays", async () => {
+    let stay = (): void => undefined;
+    const shelf = new Shelf(index, disk, 40, async (file) => prepare(file, null), () => undefined);
+    shelf.hold(new Promise((resolve) => (stay = resolve)));
+    shelf.look([0, 0, 0], 9);
+    await settle();
+    const best = wanted(index, [0, 0, 0], 9).slice(0, 12).map((w) => w.node.key);
+    expect([...shelf.held.keys()].sort()).toEqual(best.sort());
+    stay();
+    await settle();
+    expect(shelf.held.size).toBeGreaterThan(20);
+  });
   it("stops asking for a cube that keeps failing", async () => {
     let asked = 0;
     const broken = { json: async () => file, bytes: async () => { asked++; throw new Error("gone"); } } as unknown as Source;

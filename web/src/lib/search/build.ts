@@ -5,21 +5,29 @@
 import type { Catalogue, Planets } from "../data";
 import { unpack, type DeepSky } from "../deep";
 import { formatLy } from "../render";
+import { NO_PLANET_NAMES, renamed, type PlanetNames } from "../space/planetnames";
 import type { Host } from "../space/systems";
 import type { Void } from "../space/voids";
 import { keysFor, type Entry } from "./search";
 
 const about = (ly: number): string => `${formatLy(Number(ly.toPrecision(2)))} light years`;
 
-/** `planets` may be null (not loaded, or not there): stars are then found by their own names only. */
-export async function buildEntries(stars: Catalogue, deep: DeepSky | null, planets: Planets | null = null): Promise<Entry[]> {
+/** The search shows an official name with the one of our list, so that whoever typed "Dimidium" sees why this is it. */
+const officially = (name: string | null | undefined): string => (name == null ? "" : `${name}, `);
+const otherNames = (planet: string, { planets }: PlanetNames): string[] => [planets.get(planet)?.official ?? "", planets.get(planet)?.spelled ?? ""];
+
+/** Whoever knows no planet by name can still ask for one. */
+const ANY_PLANET = ["exoplanet", "planet of another star"];
+
+/** `planets` may be null (not loaded, or not there): stars are then found by their own names only. `apart` gives each planet its own line, for a view that can go to one. */
+export async function buildEntries(stars: Catalogue, deep: DeepSky | null, planets: Planets | null = null, apart = false, known: PlanetNames = NO_PLANET_NAMES): Promise<Entry[]> {
   await stars.loadColumns(["hip", "hd", "tic_id"]);
-  const text = await stars.text();
   const hip = stars.column("hip");
   const hd = stars.column("hd");
   const tic = stars.column("tic_id");
   const mag = stars.column("mag");
   if (planets !== null) await stars.loadColumns(["star_id"]);
+  const text = planets === null ? await stars.text() : renamed(await stars.text(), stars.column("star_id"), known);
   const out: Entry[] = [];
   for (let row = 0; row < stars.rows; row++) {
     const ly = stars.derived.distLy[row];
@@ -31,12 +39,13 @@ export async function buildEntries(stars: Catalogue, deep: DeepSky | null, plane
       label,
       note: `${worlds}, ${ly === ly ? about(ly) : "distance unknown"}`,
       keys: keysFor(
-        label, text.name[row], hip[row] > 0 ? `HIP ${hip[row]}` : "", hd[row] > 0 ? `HD ${hd[row]}` : "",
+        label, text.name[row], ...(planets === null ? [] : known.stars.get(stars.column("star_id")[row])?.also ?? []), hip[row] > 0 ? `HIP ${hip[row]}` : "", hd[row] > 0 ? `HD ${hd[row]}` : "",
         tic[row] === tic[row] ? `TIC ${tic[row]}` : "", text.gaia_dr3[row] === "" ? "" : `Gaia DR3 ${text.gaia_dr3[row]}`,
-        ...around.map((p) => p.name), // "TRAPPIST-1 e" finds its star, and so does the part before the letter
+        ...(apart ? [] : around.map((p) => p.name)), // "TRAPPIST-1 e" finds its star, and so does the part before the letter
       ),
       rank: (text.proper[row] === "" ? 20 : 0) + mag[row],
     });
+    if (apart) around.forEach((p, index) => out.push({ target: { kind: "planet", row, index }, label: p.name, note: `${officially(known.planets.get(p.name)?.official)}planet of ${label}, ${about(ly)}`, keys: keysFor(p.name, ...otherNames(p.name, known), ...ANY_PLANET), rank: 40 + Math.min(9, ly / 100) }));
   }
   if (deep === null) return out;
   deep.index.landmarks.forEach((m, index) => {
@@ -56,12 +65,12 @@ export async function buildEntries(stars: Catalogue, deep: DeepSky | null, plane
 }
 
 /** Stars with planets that are not in our own list of stars, and their planets. */
-export function hostEntries(hosts: readonly Host[]): Entry[] {
+export function hostEntries(hosts: readonly Host[], known: PlanetNames = NO_PLANET_NAMES): Entry[] {
   return hosts.flatMap((h, host): Entry[] => {
     const [many, ly] = [h.planets.length, about(h.ly)];
     return [
-      { target: { kind: "host", index: host }, label: h.name, note: `star with ${many === 1 ? "a planet" : `${many} planets`}, ${ly}`, keys: keysFor(h.name), rank: 45 - Math.min(many, 8) },
-      ...h.planets.map((p, index): Entry => ({ target: { kind: "world", host, index }, label: p.name, note: `planet of ${h.name}, ${ly}`, keys: keysFor(p.name), rank: 50 })),
+      { target: { kind: "host", index: host }, label: h.name, note: `${officially(known.hosts.get(h.name))}star with ${many === 1 ? "a planet" : `${many} planets`}, ${ly}`, keys: keysFor(h.name, known.hosts.get(h.name) ?? ""), rank: 45 - Math.min(many, 8) },
+      ...h.planets.map((p, index): Entry => ({ target: { kind: "world", host, index }, label: p.name, note: `${officially(known.planets.get(p.name)?.official)}planet of ${h.name}, ${ly}`, keys: keysFor(p.name, ...otherNames(p.name, known), ...ANY_PLANET), rank: 50 })),
     ];
   });
 }

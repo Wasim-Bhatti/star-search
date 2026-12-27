@@ -11,6 +11,7 @@
 //   out" for what follows from that by a law, "measured roughly" where the error is
 //   large, "guessed" for what is only usual for its kind.
 import { DIST_ROUGH, widthSeen, type Catalogue } from "../../lib/data";
+import { howKnown } from "../../lib/guide/cite";
 import { formatLy } from "../../lib/render";
 import type { Target, Universe } from "../../lib/space/engine";
 import { lightTook } from "../../lib/space/field";
@@ -41,6 +42,8 @@ export function spell(years: number): string {
   if (s < 5400) return of(s / 60, "minute");
   if (s < 129_600) return of(s / 3600, "hour");
   if (years < 1.5) return of(s / 86_400, "day");
+  // why finer: rounded to two digits the light of the farthest galaxy, 13.5 billion years, would be older than the universe.
+  if (years >= 1e10) return `${(years / 1e9).toFixed(1).replace(/\.0$/, "")} billion years`;
   return of(years, "year");
 }
 const clamp = (x: number): number => Math.max(0, Math.min(1, x));
@@ -63,10 +66,11 @@ export function readings(t: Target, u: Universe, stars: Catalogue, days: number,
   if (beside !== null || near) {
     const hole = beside ?? u.hole(t);
     if (hole === null) return [];
-    const guess = beside === null && u.hole(t)!.source === null;
+    const told = beside === null ? u.hole(t)!.told : null;
+    const guess = beside === null && u.hole(t)!.source === null && told?.how !== "measured";
     const km = 2 * holeRadiusLy(hole.suns) * KM_PER_LY;
     return [
-      { name: "Weight", value: `${about(hole.suns)} Suns`, sure: guess ? "guessed" : "measured", draw: { kind: "line", at: clamp(Math.log10(hole.suns) / 10.5), heat: false } },
+      { name: "Weight", value: `${about(hole.suns)} Suns`, sure: told?.how === "estimated" ? "worked out" : guess ? "guessed" : "measured", draw: { kind: "line", at: clamp(Math.log10(hole.suns) / 10.5), heat: false } },
       { name: "Width", value: km > 1.4e6 ? against(km / 1.392e6, "Sun", "Suns") : `${about(km)} km`, sure: guess ? "guessed" : "worked out", draw: { kind: "line", at: clamp(Math.log10(km) / 11), heat: false } },
       farOff(beside?.ly ?? length(hole.at)),
     ];
@@ -82,22 +86,32 @@ export function readings(t: Target, u: Universe, stars: Catalogue, days: number,
     }
     case "star": {
       const n = u.starNumbers(t.row);
-      const known = stars.column("radius_rsun")[t.row] > 0;
-      const warm = stars.column("teff_k")[t.row] > 0;
+      // Until the names of the sources are here, no more than "worked out" is claimed.
+      const known = (source: "teff_source" | "radius_source", value: number): Sure => (stars.has(source) ? howKnown(stars.label(source, t.row)) : value > 0 ? "worked out" : "guessed");
+      const spun = u.spunOf(t) !== null; // its shape was measured, and that paper's width is the one shown
       const ly = stars.derived.distLy[t.row];
       return [
-        wide(n.radiusSuns, 1, "Sun", known ? "worked out" : "guessed", against(n.radiusSuns, "Sun", "Suns")),
+        wide(n.radiusSuns, 1, "Sun", spun ? "measured" : known("radius_source", stars.column("radius_rsun")[t.row]), against(n.radiusSuns, "Sun", "Suns")),
         light(ly, stars.derived.distClass[t.row] === DIST_ROUGH ? "measured roughly" : "measured"),
-        heat("Surface", n.kelvin, warm ? "worked out" : "guessed"),
+        heat("Surface", n.kelvin, known("teff_source", stars.column("teff_k")[t.row])),
       ];
     }
     case "far": {
       const n = u.farNumbers(t);
+      const elsewhere = u.farStarFacts(t); // its distance is seldom its own there
+      if (elsewhere !== null) return [
+        ...(n === null ? [] : [wide(n.radiusSuns, 1, "Sun", "guessed", against(n.radiusSuns, "Sun", "Suns"))]), light(elsewhere.ly, elsewhere.depth === "beat" ? "worked out" : "measured roughly"),
+        ...(elsewhere.kelvin === null ? [] : [heat("Surface", elsewhere.kelvin, "worked out")]),
+      ];
       if (n === null) return [];
       return [
         wide(n.radiusSuns, 1, "Sun", "guessed", against(n.radiusSuns, "Sun", "Suns")), light(length(u.placeOf(t)), "measured"),
         ...(n.measured ? [heat("Surface", n.kelvin, "worked out")] : []),
       ];
+    }
+    case "invented": {
+      const s = u.inventedStar(t);
+      return s === null ? [] : [wide(s.radiusSuns, 1, "Sun", "guessed", against(s.radiusSuns, "Sun", "Suns")), light(length(s.place), "measured roughly"), heat("Surface", s.kelvin, "guessed")];
     }
     case "host": {
       const system = u.systemOf(t);
@@ -115,7 +129,7 @@ export function readings(t: Target, u: Universe, stars: Catalogue, days: number,
       const p = system.planets[t.index];
       const size = widthOf(p);
       return [
-        wide(size, 1, "Earth", p.radiusEarth === null ? "guessed" : widthSeen(p) ? "measured" : "worked out", against(size, "Earth", "Earths")),
+        { ...wide(size, 1, "Earth", p.radiusEarth === null ? "guessed" : widthSeen(p) ? "measured" : "worked out", against(size, "Earth", "Earths")), ...(p.atMost ? { name: "Width at most" } : {}) },
         ...(p.periodD === null ? [] : [{ name: "Its year", value: spell(p.periodD / 365.25), sure: "measured", draw: { kind: "line", at: clamp(Math.log10(p.periodD / 0.2) / 6), heat: false } } as const]),
         ...(p.warmSeen ? [heat("Its glow", p.kelvin!, "measured")] : p.method === "Imaging" ? [] : [heat("Without air", warmthOf(system, t.index), "worked out")]),
       ];
@@ -124,6 +138,16 @@ export function readings(t: Target, u: Universe, stars: Catalogue, days: number,
       const v = u.voids[t.index];
       if (v === undefined) return [];
       return [{ name: "Width", value: `${about(2 * v.radiusLy)} light years`, sure: "measured", draw: { kind: "line", at: wayAlong(2 * v.radiusLy), heat: false } }, light(v.ly, "measured")];
+    }
+    case "site": {
+      const s = u.siteAt(t);
+      if (s === null) return [];
+      const { look } = s.real, across = look?.long != null ? 2 * s.radiusLy : look?.half != null ? 2 * look.half : null;
+      return [
+        ...(across === null ? [] : [{ name: look?.long != null ? "Width" : "Width of its bright half", value: `${about(across)} light years`, sure: "measured", draw: { kind: "line", at: wayAlong(across), heat: false } } as const]),
+        light(length(u.placeOf(t)), "measured"),
+        ...(look?.age == null ? [] : [{ name: "Age", value: spell(look.age), sure: "worked out", draw: { kind: "line", at: clamp(Math.log10(look.age) / 10), heat: false } } as const]),
+      ];
     }
     case "nebula": {
       const c = u.cloud(t.index);

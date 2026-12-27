@@ -1,7 +1,8 @@
 // Study tier: SUPPORTING
 //
 // The measuring page: add "#measure" to the address, press once, and get plain text that says how fast this computer
-// draws eleven well-known places, and which part of the work takes the time. Nothing is sent anywhere.
+// draws eleven well-known places, which part of the work takes the time, and how many millions of stars its card could draw
+// (millions.ts). Nothing is sent anywhere.
 //
 // Approach and trade-offs:
 //   Our own test machine has no graphics card, so only a visitor's can say what a card takes. At each place we fly in, turn
@@ -103,7 +104,7 @@ export class Stopwatch {
 const add = (to: Map<string, number[]>, name: string, x: number): void => void (to.get(name)?.push(x) ?? to.set(name, [x]));
 
 /** Counts the calls to the card and the bytes sent to it, by standing in front of the functions that do it. */
-function count(gl: WebGL2RenderingContext): { calls: number; bytes: number; readonly stop: () => void } {
+export function count(gl: WebGL2RenderingContext): { calls: number; bytes: number; readonly stop: () => void } {
   const seen = { calls: 0, bytes: 0, stop: () => names.forEach((name) => delete (gl as unknown as Record<string, unknown>)[name]) };
   const names = ["drawArrays", "drawElements", "drawArraysInstanced", "bufferData", "bufferSubData", "texSubImage2D", "texSubImage3D"] as const;
   for (const name of names) {
@@ -112,7 +113,9 @@ function count(gl: WebGL2RenderingContext): { calls: number; bytes: number; read
       configurable: true,
       value: (...args: unknown[]) => {
         if (name.startsWith("draw")) seen.calls++;
-        for (const a of args) if (ArrayBuffer.isView(a)) seen.bytes += a.byteLength;
+        // A block of dust is cut from one long list, of which only its own box goes to the card, one byte for each place in it.
+        const box = name === "texSubImage3D" ? Number(args[5]) * Number(args[6]) * Number(args[7]) : Infinity;
+        for (const a of args) if (ArrayBuffer.isView(a)) seen.bytes += Math.min(a.byteLength, box);
         real.apply(gl, args);
       },
     });
@@ -180,6 +183,12 @@ async function run(u: Universe, canvas: HTMLCanvasElement, say: (text: string) =
         ...(watch.hasClock ? [`  card by part (middle/slowest in 20): ${card || "no answer"}`] : []),
         `  for each picture: ${Math.round(calls)} calls, ${Math.round(bytes / 1024)} kB sent, sharpness ${Math.round(100 * u.sharp)}%`);
     }
+    say("Last: what the wait between pictures is made of.");
+    lines.push(...await sheets(u, canvas, () => key("ArrowLeft")));
+    // At a place where our own picture stands still, so that it takes nothing from the card meanwhile.
+    u.jump({ kind: "scene", id: "neighbours" }, { dist: 3000 });
+    await during(2500, () => undefined);
+    lines.push(...await (await import("./millions")).tryMillions(canvas, say, during, spread));
   } finally {
     u.onStage = null;
     seen.stop();
@@ -187,12 +196,40 @@ async function run(u: Universe, canvas: HTMLCanvasElement, say: (text: string) =
   return lines.join("\n");
 }
 
+/** The page lays up to three sheets over each other: the picture, the worlds drawn by WebGPU, and the names. A browser has to
+ *  put them together for every refresh, also when none has changed. So we take sheets away and look what the wait does. */
+async function sheets(u: Universe, canvas: HTMLCanvasElement, turn: () => void): Promise<string[]> {
+  const all = [...(canvas.parentElement?.querySelectorAll("canvas") ?? [])];
+  const [worlds, names] = [all.filter((c) => c.className.includes("over")), all.filter((c) => c.className.includes("names"))];
+  const without = async (gone: readonly HTMLCanvasElement[], each: () => void): Promise<string> => {
+    for (const c of gone) c.style.display = "none";
+    await during(300, each);
+    const gaps = await during(1000, each);
+    for (const c of gone) c.style.removeProperty("display");
+    return spread(gaps);
+  };
+  const nothing = (): void => undefined;
+  u.go({ kind: "body", name: "Saturn" });
+  await during(FLIGHT_MS, nothing, () => !u.flying);
+  await during(1500, nothing);
+  return [
+    "", "Where the time between pictures goes, at Saturn",
+    `  nothing moves: ${await without([], nothing)}`,
+    `  nothing moves, no sheet at all: ${await without(all, nothing)}`,
+    `  turning: ${await without([], turn)}`,
+    `  turning, without the sheet of worlds: ${await without(worlds, turn)}`,
+    `  turning, without the sheet of names: ${await without(names, turn)}`,
+    `  turning, the picture alone: ${await without([...worlds, ...names], turn)}`,
+    `  turning, drawn but not shown: ${await without(all, turn)}`,
+  ];
+}
+
 /** Puts the panel on the page. */
 export function offerMeasuring(u: Universe, canvas: HTMLCanvasElement): void {
   const make = <K extends keyof HTMLElementTagNameMap>(tag: K, name: string, text = ""): HTMLElementTagNameMap[K] => Object.assign(document.createElement(tag), { className: name, textContent: text });
   const panel = make("section", "measure");
   panel.setAttribute("aria-label", "Measure this computer");
-  const said = make("p", "", "This visits eleven places and takes about two minutes. It shows how fast your computer draws them. Nothing is sent.");
+  const said = make("p", "", "This visits eleven places, then draws up to 50 million made-up stars. It takes about three minutes and shows how fast your computer draws them. Nothing is sent.");
   said.setAttribute("role", "status");
   const start = Object.assign(make("button", "pill pill--go", "Measure"), { type: "button" });
   const result = Object.assign(make("textarea", ""), { readOnly: true, hidden: true, rows: 12 });

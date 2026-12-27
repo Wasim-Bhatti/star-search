@@ -1,6 +1,6 @@
 // Study tier: SUPPORTING
 //
-// Draws the 56,000 named galaxies near us, and those of the 1.65 million in cubes (galaxies.ts) that are near enough to be more
+// Draws the 61,000 named galaxies near us, and those of the 1.65 million in cubes (galaxies.ts) that are near enough to be more
 // than a point, each as a disc or ball of light standing at its true angle in space and wearing a photograph.
 //
 // Approach and trade-offs:
@@ -11,7 +11,7 @@
 //   for those that have them; the others get usual ones (models/gaps.ts). The photograph is that of a
 //   real galaxy of the same type, borrowed (galaxyphotos.py), because most of these have never
 //   been pictured well; the page says so.
-//   Eight famous ones wear their own. A photograph is what we see from here, so each point of the
+//   Those that look wide in our sky wear their own. A photograph is what we see from here, so each point of the
 //   disc takes the colour of the spot of sky it covers: from the Earth it looks as in the picture.
 //   Round (elliptical) galaxies are balls, so they look the same from every side, which real ones
 //   do not quite.
@@ -28,15 +28,11 @@
 import type { Vec3 } from "../frame";
 import type { Finder } from "../pointing";
 import { TILES } from "../startiles";
+import { FACING, type Portrait } from "../models/portraits";
 import { grow, nearestIn, walk, type Tree } from "../tree";
 import { bind, Program, type GL } from "./kit";
+import { UNFILMED } from "./post";
 import type { PointView } from "./points";
-
-/** The famous ones, in the order of their photographs, with half the width of each (degrees). */
-export const FAMOUS: readonly (readonly [string, number])[] = [
-  ["Andromeda Galaxy", 1.55], ["Triangulum Galaxy", 0.52], ["Large Magellanic Cloud", 4.2], ["Small Magellanic Cloud", 2.4],
-  ["Whirlpool Galaxy", 0.115], ["Pinwheel Galaxy", 0.22], ["Sombrero Galaxy", 0.09], ["Centaurus A", 0.2],
-];
 
 /** The spaces between galaxies are some 20 times their size, so from a few million light years true ones would be specks. */
 const [TRUE, POWER, WIDEST, BEHIND] = [1e6, 0.7, 24, 4];
@@ -81,14 +77,14 @@ const PALE = "0.3";
 const VERTEX = `
 #define ACROSS ${ACROSS}
 uniform highp usampler2D uAll; uniform int uFirst;
-uniform vec3 uEye, uRight, uUp, uAhead, uNorth; uniform vec2 uFocal, uShift; uniform float uGain, uPixelAngle, uReach, uAway, uFade, uDots; uniform int uHero[3]; uniform float uGone[3]; uniform int uOwn[8]; uniform float uWidth[8];
-out vec2 vAt; flat out vec3 vCentre, vAxis, vEast, vTop; flat out vec4 vLook; flat out float vRadius, vPhoto, vTurn; flat out int vOwn;
+uniform vec3 uEye, uRight, uUp, uAhead, uNorth; uniform vec2 uFocal, uShift; uniform float uGain, uPixelAngle, uReach, uAway, uFade, uDots; uniform int uHero[3]; uniform float uGone[3]; uniform vec2 uWorn; // how far each sheet of photographs has come over the borrowed ones
+out vec3 vSpot; flat out vec3 vCentre, vAxis, vEast, vTop; flat out vec4 vLook; flat out float vRadius, vPhoto, vTurn, vWorn; flat out ivec2 vOwn;
 void main() {
   gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   int one = uFirst + gl_InstanceID;
   ivec2 seat = ivec2(2 * (one % ACROSS), one / ACROSS);
   uvec4 a = texelFetch(uAll, seat, 0);
-  uvec2 b = texelFetch(uAll, seat + ivec2(1, 0), 0).xy;
+  uvec4 b = texelFetch(uAll, seat + ivec2(1, 0), 0);
   vec3 aAt = uintBitsToFloat(a.xyz), aAxis = (vec3(uvec3(a.w, a.w >> 8, a.w >> 16) & 255u) - 128.0) / 127.0;
   vec2 aKind = vec2(a.w >> 24, b.x); uint aId = b.y;
   if (aKind.x < 0.5) return;
@@ -97,8 +93,13 @@ void main() {
   float far = max(length(c), 1e-3);
   float d = length(aAt); vec3 dir = aAt / d;
   float radius = 100.0 * pow(10.0, aKind.x / 20.0) * 1.3;
-  vOwn = -1;
-  for (int i = 0; i < 8; i++) if (uOwn[i] == int(aId)) { vOwn = i; radius = d * tan(uWidth[i]); }
+  // A photograph of its own: x says how it lies (0 none, 1 and 2 in the disc from the first and the second sheet, 5 and 6 flat from them), y which field.
+  vOwn = ivec2(b.z >> 16, b.z & 65535u); vWorn = 0.0;
+  if (vOwn.x > 0) {
+    radius = d * tan(uintBitsToFloat(b.w));
+    vWorn = (vOwn.x & 3) == 1 ? uWorn.x : uWorn.y;
+    if (vOwn.x > 4) vWorn *= smoothstep(${FACING[0]}, ${FACING[1]}, abs(dot(v, dir)) / max(length(v), 1e-3));
+  }
   radius *= clamp(pow(min(${BEHIND.toFixed(1)} * uAway, far) / ${TRUE.toFixed(1)}, ${POWER}), 1.0, ${WIDEST}.0);
   if (c.z < -radius) return;
   float smallest = uPixelAngle * far * 1.2;
@@ -114,8 +115,8 @@ void main() {
   // The square faces the eye, so it covers the galaxy at any tilt.
   vec3 ahead = c / far, side = normalize(cross(ahead, vec3(0.0, 1.0, 0.0))), top = cross(side, ahead);
   vec3 p = c + (corner.x * side + corner.y * top) * size * 1.12;
-  if (p.z < 1e-6 * far) return;
-  vAt = p.xy / p.z;
+  // A corner may lie behind the eye when one is in the galaxy: the card cuts there. Leaving out that corner alone would draw the rest with a width of nothing, which is no number.
+  vSpot = p;
   vCentre = c; vRadius = size;
   vAxis = normalize(vec3(dot(aAxis, uRight), dot(aAxis, uUp), dot(aAxis, uAhead)));
   float any = fract(sin(float(int(aId)) * 78.233) * 43758.5453), kind = floor(aKind.y / 10.0), stage = mod(aKind.y, 10.0);
@@ -128,36 +129,42 @@ void main() {
   gl_Position = vec4(p.xy * uFocal + uShift * p.z, 0.0, p.z);
 }`;
 const FRAGMENT = `
-in vec2 vAt; flat in vec3 vCentre, vAxis, vEast, vTop; flat in vec4 vLook; flat in float vRadius, vPhoto, vTurn; flat in int vOwn; out vec4 o;
-uniform sampler2D uTypical, uFamous;
-vec3 linear(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
+in vec3 vSpot; flat in vec3 vCentre, vAxis, vEast, vTop; flat in vec4 vLook; flat in float vRadius, vPhoto, vTurn, vWorn; flat in ivec2 vOwn; out vec4 o;
+uniform sampler2D uTypical, uFamous, uSmall; uniform float uLines;
+vec3 linear(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }${UNFILMED}
 vec3 typical(vec2 at, float lod) {
   if (dot(at, at) >= 0.98) return vec3(0.0);
   vec2 cell = vec2(mod(vPhoto, 8.0), floor(vPhoto / 8.0));
   return linear(textureLod(uTypical, (cell + 0.5 + at * 0.49) / 8.0, lod).rgb);
 }
-vec3 famous(vec3 p, float lod) {
+vec3 mine(vec3 p, float wide) {
   vec2 at = vec2(-dot(p, vEast), -dot(p, vTop)) / vRadius;
   if (dot(at, at) >= 0.98) return vec3(0.0);
-  vec2 cell = vec2(float(vOwn % 4), float(vOwn / 4));
-  return linear(textureLod(uFamous, (cell + 0.5 + at * 0.49) / vec2(4.0, 2.0), lod).rgb);
+  bool first = (vOwn.x & 3) == 1; int across = first ? 4 : 16;
+  vec2 place = vec2(float(vOwn.y % across), float(vOwn.y / across)) + 0.5 + at * 0.49;
+  if (first) return unfilmed(linear(textureLod(uFamous, place / vec2(4.0, 2.0), max(0.0, log2(wide * 251.0) - 0.4)).rgb));
+  return unfilmed(linear(textureLod(uSmall, place / vec2(16.0, uLines), clamp(log2(wide * 31.0) - 0.4, 0.0, 4.0)).rgb));
 }
 void main() {
-  vec3 ray = normalize(vec3(vAt, 1.0));
+  vec3 ray = normalize(vSpot);
   float along = dot(vCentre, ray);
   vec3 near = ray * along - vCentre;           // the line of sight's closest point to the middle
   float r = length(near) / vRadius, kind = vLook.y;
   if (r > 1.0) discard;
   // How many pixels of the photograph fall on one of the screen's.
-  float wide = length(fwidth(vAt)) * vCentre.z / vRadius;
+  // why max: inside a galaxy its middle may lie behind the eye. The logarithm of less than nothing is no number, and the glow of bright things would spread it over the whole picture.
+  float wide = length(fwidth(vSpot.xy / vSpot.z)) * max(vCentre.z, 0.02 * vRadius) / vRadius;
   vec3 c;
-  if (vLook.w > 0.5) c = exp(-3.0 * r * r) * (kind < 2.5 ? vec3(0.5, 0.38, 0.26) : vec3(0.40, 0.42, 0.46));
+  if (vLook.w > 0.5) c = exp(-3.0 * r * r) * (kind < 2.5 ? vec3(0.5, 0.38, 0.26) : vec3(0.45, 0.42, 0.36));
   else {
-    float lod = max(0.0, log2(wide * (vOwn < 0 ? 125.0 : 251.0)) - 0.4);
+    float lod = max(0.0, log2(wide * 125.0) - 0.4);
     float tilt = dot(ray, vAxis);
-    if (kind < 1.5 && vOwn < 0) {
+    vec3 own = vec3(0.0);
+    if (vOwn.x > 4 && vWorn > 0.0) own = mine(near, wide);
+    if (kind < 1.5 && vWorn < 1.0) {
       vec3 u = normalize(cross(ray, abs(ray.x) < 0.9 ? vec3(1, 0, 0) : vec3(0, 1, 0))), w = cross(ray, u);
       c = typical(vec2(dot(near, u), dot(near, w)) / vRadius, lod);
+      c = dot(c, vec3(0.30, 0.59, 0.11)) * vec3(1.32, 0.92, 0.57) * 1.35; // the light and the colour of the model that takes over: one of these photographs is greenish, another red
     } else {
       // Seven samples through the disc, gathered where the line of sight crosses its middle plane.
       // A thin sheet would be simpler, but it vanishes when you see it from the side.
@@ -172,14 +179,16 @@ void main() {
         vec3 p = near + ray * (middleOf + spread * (float(i) - 3.0 + shake) / 3.0);
         float h = dot(p, vAxis) / vRadius, weight = exp(-abs(h) / 0.022);
         vec2 q = vec2(dot(p, u), dot(p, w)) / vRadius;
-        c += weight * (vOwn < 0 ? typical(vec2(q.x * ct - q.y * st, q.x * st + q.y * ct), lod) : famous(p, lod));
+        if (vWorn < 1.0) c += weight * typical(vec2(q.x * ct - q.y * st, q.x * st + q.y * ct), lod) * (1.0 - vWorn);
+        if (vWorn > 0.0 && vOwn.x < 4) c += weight * mine(p, wide) * vWorn;
         sum += weight;
       }
       // From the side we look through more of it, so it is brighter, but not without end.
       c *= (1.0 / max(sum, 1e-3)) * min(1.0 + 0.8 * (1.0 - abs(tilt)), 1.8) * min(sum, 1.0);
       // The bulge is a ball, and stays round from every side.
-      if (vOwn < 0 && kind < 4.5) c += typical(vec2(0.0), 5.0) * exp(-r * 22.0) * 1.2 * (1.0 - abs(tilt));
+      if (kind < 4.5) c += typical(vec2(0.0), 5.0) * exp(-r * 22.0) * 1.2 * (1.0 - abs(tilt)) * (1.0 - vWorn);
     }
+    c += own * vWorn;
   }
   o = vec4(c * vLook.x, 1.0);
 }`;
@@ -321,13 +330,27 @@ export class Discs {
       if (finder.meets(x, y, z, 0, radius) && this.light(radius, far) * bright[i] >= SEEN) finder.offer([at[3 * i], at[3 * i + 1], at[3 * i + 2]], radius, 0, () => make(i));
     });
   }
+  /** Tells the card which of the named galaxies have a photograph of their own, and where it lies. */
+  wearOwn(portraits: ReadonlyMap<number, Portrait>): void {
+    const { gl } = this, named = this.lots.get(NAMED);
+    if (named === undefined) return;
+    gl.bindTexture(gl.TEXTURE_2D, this.all);
+    named.tree.order.forEach((row, k) => {
+      const p = portraits.get(row);
+      if (p === undefined) return;
+      const words = named.words.slice(k * WORDS + 4, (k + 1) * WORDS);
+      words[2] = ((p.sheet + (p.flat ? 5 : 1)) << 16) | p.cell;
+      new Float32Array(words.buffer)[3] = p.half;
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 2 * (k % ACROSS) + 1, Math.floor(k / ACROSS), 1, 1, gl.RGBA_INTEGER, gl.UNSIGNED_INT, words);
+    });
+  }
   /** Says that this picture has none. */
   rest(): void {
     this.shown = null;
   }
 
-  /** `away` is how far what we look at is; `dots` says that the points of the cubes are in this picture; `pixelAngle` the size of one screen pixel in radians; `own` the rows of the famous ones, -1 where not known yet. */
-  draw(v: PointView, reach: number, gain: number, pixelAngle: number, away: number, dots: boolean, typical: WebGLTexture | null, famous: WebGLTexture | null, own: readonly number[], north: Vec3, heroes: readonly { readonly index: number; readonly share: number }[]): void {
+  /** `away` is how far what we look at is; `dots` says that the points of the cubes are in this picture; `pixelAngle` the size of one screen pixel in radians; `sheets` the photographs of their own and how far those have come over the borrowed ones, 0 to 1. */
+  draw(v: PointView, reach: number, gain: number, pixelAngle: number, away: number, dots: boolean, typical: WebGLTexture | null, sheets: readonly { readonly texture: WebGLTexture | null; readonly worn: number }[], lines: number, north: Vec3, heroes: readonly { readonly index: number; readonly share: number }[]): void {
     this.drawn = this.stretches = 0;
     this.shown = null;
     if (this.lots.size === 0 || typical === null || gain < 1e-4) return;
@@ -337,7 +360,8 @@ export class Discs {
     this.program.use({
       uEye: v.look.eye, uRight: v.look.right, uUp: v.look.up, uAhead: v.look.ahead, uFocal: v.focal, uShift: v.shift,
       uGain: gain, uPixelAngle: pixelAngle, uReach: reach, uAway: away, uFade: fade, uDots: dots ? 1 : 0, uNorth: north,
-      uTypical: bind(gl, 0, typical), uFamous: bind(gl, 1, famous ?? typical), uAll: bind(gl, 2, this.all), uOwn: famous === null ? FAMOUS.map(() => -1) : own, uWidth: FAMOUS.map((f) => (f[1] * Math.PI) / 180),
+      uTypical: bind(gl, 0, typical), uFamous: bind(gl, 1, sheets[0].texture ?? typical), uAll: bind(gl, 2, this.all), uSmall: bind(gl, 3, sheets[1].texture ?? typical), uLines: Math.max(1, lines),
+      uWorn: sheets.map(({ texture, worn }) => (texture === null ? 0 : worn)),
       uHero: [0, 1, 2].map((i) => heroes[i]?.index ?? -1), uGone: [0, 1, 2].map((i) => heroes[i]?.share ?? 0),
     });
     gl.bindVertexArray(this.vao);

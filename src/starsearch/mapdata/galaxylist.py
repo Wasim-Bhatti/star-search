@@ -299,6 +299,13 @@ def lacking(rows: np.ndarray, listed: np.ndarray) -> np.ndarray:
     return cKDTree(at[1]).query(at[0])[0] > chord(ON_TOP)
 
 
+def outshining(rows: np.ndarray, kind: np.ndarray) -> np.ndarray:
+    """Which of Milliquas' rows are quasars by custom. It files a quasar whose galaxy shows round
+    it as a galaxy with a bright core ("A"), and most of those cores are fainter than quasars."""
+    z = np.maximum(rows["z"], 1e-4)
+    return (kind != "A") | (quasar_light(rows, deep.comoving_ly(z))[0] < QUASAR)
+
+
 def settled(g: Galaxies, q: Galaxies, blazar: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """(galaxies to take out, quasars to keep) where both lists have the same thing. A quasar
     that takes a galaxy's place takes its number too, so that addresses go on working."""

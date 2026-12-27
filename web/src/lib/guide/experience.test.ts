@@ -10,13 +10,17 @@ import { bodyNamed, bodyPlace } from "../space/worlds";
 import { length, minus } from "../space/frame";
 import { coming, ECLIPSES, eclipseWords, sunLongitude, SHOWERS, showerWords, untilWords, whenSunAt } from "./events";
 import { sunToMoon } from "./missions";
+import { parseNamed } from "../space/farnames";
+import { parseQuasars } from "../space/quasarstories";
+import { talesOf } from "./tales";
 import { NOWHERE, readProgress } from "./progress";
 import { readJson, shippedWorld } from "./world.testing";
 import { CHAPTERS, nextWonder, outward, wondersOf } from "./wonders";
 
 const w = await shippedWorld();
 const stories = parseStories(readJson("space/facts.json"));
-const all = wondersOf(stories, w);
+const tales = talesOf(parseNamed(readJson("space/far-stars/named.json")), parseQuasars(readJson("space/famous-quasars.json")));
+const all = wondersOf(stories, w, tales);
 const iso = (d: number): string => new Date((d + 10_957.5) * 86_400_000).toISOString().slice(0, 10);
 
 describe("wonders", () => {
@@ -27,6 +31,17 @@ describe("wonders", () => {
   });
   it("ask a riddle that does not name the thing", () => {
     for (const x of all) expect(x.riddle.toLowerCase(), x.name).not.toContain(x.name.toLowerCase());
+  });
+  it("count each thing once, with the stars of other galaxies and the quasars", () => {
+    expect(new Set(all.map((x) => x.name)).size).toBe(all.length);
+    expect(all.length).toBe(stories.size + tales.length);
+    const ly = (name: string) => all.find((x) => x.name === name)!.ly / 1e9;
+    expect(ly("3C 273")).toBeCloseTo(2.2, 1); // redshift 0.158, by Planck's cosmology
+    expect(ly("TON 618")).toBeCloseTo(18.2, 0);
+  });
+  it("never ask the same riddle twice", () => {
+    const twice = all.filter((x) => all.some((y) => y !== x && y.riddle === x.riddle)).map((x) => x.name);
+    expect(twice).toEqual([]);
   });
   it("lead outward from home to the edge, and back", () => {
     const found = new Set<string>();
@@ -57,6 +72,7 @@ describe("wonders", () => {
 describe("readings and colours", () => {
   it("give every wonder numbers that can be read, and a colour words can wear", () => {
     for (const { name, target } of all) {
+      if (target.kind === "listed") continue; // its numbers come when somebody goes there, and then it is a star or a galaxy of the map
       const list = readings(target, w.universe, w.stars, 9855, false);
       expect(list.length, name).toBeGreaterThan(0);
       expect(list.length, name).toBeLessThan(4);
@@ -71,12 +87,18 @@ describe("readings and colours", () => {
     }
   });
   it("say how long light needs, in the unit one would use", () => {
-    expect([spell(1.3 / 31_557_600), spell(499 / 31_557_600), spell(4.2e-4 * 4), spell(4.24), spell(2.5e6)]).toEqual(["1.3 seconds", "8.3 minutes", "15 hours", "4.2 years", "2.5 million years"]);
+    expect([spell(1.3 / 31_557_600), spell(499 / 31_557_600), spell(4.2e-4 * 4), spell(4.24), spell(2.5e6), spell(1.353e10), spell(1.2e10)]).toEqual(["1.3 seconds", "8.3 minutes", "15 hours", "4.2 years", "2.5 million years", "13.5 billion years", "12 billion years"]);
     expect([against(1, "Sun", "Suns"), against(1.7, "Sun", "Suns"), against(0.15, "Sun", "Suns"), against(0.0084, "Sun", "Suns")]).toEqual(["1 Sun", "1.7 Suns", "15% of the Sun", "1/120 of the Sun"]);
   });
   it("never call a guess measured", () => {
     const row = [...w.stars.column("radius_rsun")].findIndex((r, i) => !(r > 0) && w.stars.derived.distLy[i] > 0);
     expect(readings({ kind: "star", row }, w.universe, w.stars, 0, false)[0].sure).toBe("guessed");
+  });
+  it("say of a star's heat how its source knows it", () => {
+    const of = (name: string) => readings(all.find((x) => x.name === name)!.target, w.universe, w.stars, 0, false).at(-1)!.sure;
+    expect(of("Mira")).toBe("measured"); // from a paper on this star alone
+    const byType = [...w.stars.column("teff_source")].findIndex((_, i) => /^estimate from spectral type/.test(w.stars.label("teff_source", i) ?? "") && w.stars.derived.distLy[i] > 0);
+    expect(readings({ kind: "star", row: byType }, w.universe, w.stars, 0, false).at(-1)!.sure).toBe("guessed");
   });
 });
 

@@ -15,6 +15,7 @@ describe("how crowded it is here", () => {
     expect(crowdWords(at({ ratio: 0.12 }))).toBe("This is a void: for every 100 galaxies elsewhere, about 12 here. The nearest galaxy on our map is 20 million light years off.");
     expect(crowdWords(at({ ratio: 8.4 }))).toBe("Crowded: about 8 times as many galaxies here as usual.");
     expect(crowdWords(at({}))).toBe("About as many galaxies here as anywhere.");
+    expect(crowdWords(at({ scale: "far stars", name: "m31", ratio: null, nearestLy: 12 }))).toBe("In the Andromeda Galaxy. The nearest star on our map is 12 light years off. Most stars here are too faint for us to see.");
   });
   it("measures stars by those round the Sun, and says which part of the galaxy it is", () => {
     expect(crowdWords(at({ scale: "stars", name: "Local Bubble", ratio: 1 }))).toBe("In the Local Bubble. About as many stars here as round the Sun.");

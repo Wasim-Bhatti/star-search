@@ -20,13 +20,15 @@ export type Planet = {
   readonly weightByRule?: true;
   /** Its weight is the least it can have: from its star's wobble alone one learns no more. */
   readonly atLeast?: true;
+  /** Its width is the most it can have: nobody saw the planet itself, or a wider one would be pulled apart. */
+  readonly atMost?: true;
   /** A published paper questions this planet. */
   readonly doubt?: true;
   /** `kelvin` was seen in the planet's own glow. */
   readonly warmSeen?: true;
 };
-/** Whether its width was seen, as a dip in its star's light. The width of a planet known only by its glow comes from a model. */
-export const widthSeen = (p: Planet): boolean => p.radiusEarth !== null && p.widthByRule !== true && p.method !== "Imaging";
+/** Whether its width was seen, as a dip in its star's light. The width of a planet known only by its glow comes from a model, and a limit is no width. */
+export const widthSeen = (p: Planet): boolean => p.radiusEarth !== null && p.widthByRule !== true && p.atMost !== true && p.method !== "Imaging";
 /** A mark that is there only when it is true. */
 export const mark = (x: unknown): true | undefined => (x === true ? true : undefined);
 export type Planets = ReadonlyMap<number, readonly Planet[]>;

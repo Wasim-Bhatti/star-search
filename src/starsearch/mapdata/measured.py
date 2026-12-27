@@ -25,6 +25,22 @@ Approach and trade-offs:
     the stars whose speed was measured too the choice is real; for the others it is a coin toss, and
     `sure` says which.
 
+    One list of ages would be simpler, but none is right everywhere. Hunt & Reffert (2024) have the
+    most clusters, and make the old ones half as old as everybody else does: 3.8 billion years for
+    NGC 6791, where the best single study finds 8.3. So Dias and others (2021), who also used
+    measured metals, go first, then Cantat-Gaudin and others (2020). Below 10 million years it is
+    the other way round: both of those give clusters whose hot stars still light their birth cloud,
+    such as NGC 2244, some 13 million years. There Hunt & Reffert stay.
+
+    Two papers measured the shapes of globular clusters, and an older list has more of them. A
+    shape is given only where the angle is known well and the newest paper does not contradict it.
+    What we see is the shape on the sky: a cluster may be flatter than it looks, never rounder.
+
+    How many blue stars stand among the orange giants of a globular cluster is an old count: blue
+    minus red over all, for the stars that burn helium in their heart. W. E. Harris collected it
+    until 2003 and then took the column out of his list, so it comes from that edition and the
+    metals from the last one, of 2010.
+
 Command line::
 
     python -m starsearch.mapdata.measured --out web/public/data/space/measured.json \\
@@ -51,6 +67,7 @@ from starsearch.data.http import fetch
 from starsearch.mapdata.build import keeper
 from starsearch.mapdata.deep import LY_PER_PC
 from starsearch.mapdata.space import decode
+from starsearch.mapdata.spoken import number
 
 HOLES_SQL = "SELECT * FROM gaiadr4.bh_two_body_orbit"
 #: Gaia counts the days of its fourth release from the middle of 2017; we count from noon on
@@ -64,11 +81,55 @@ CREDITS = [
     "licence CC BY-NC 3.0 IGO.",
     "Weights of black holes in galaxies: collected by van den Bosch 2016, ApJ 831, 134 (VizieR "
     "J/ApJ/831/134). Each card names who weighed it.",
-    "Widths, ages and weights of open star clusters: Hunt & Reffert 2024, A&A 686, A42 (VizieR "
-    "J/A+A/686/A42), from Gaia DR3.",
-    "Widths and weights of globular clusters: Baumgardt & Hilker 2018, MNRAS 478, 1520 (VizieR "
-    "J/MNRAS/478/1520).",
+    "Widths, weights and some ages of open star clusters: Hunt & Reffert 2024, A&A 686, A42 "
+    "(VizieR J/A+A/686/A42), from Gaia DR3.",
+    "Ages of open star clusters: Dias and others 2021, MNRAS 504, 356 (VizieR J/MNRAS/504/356), "
+    "and Cantat-Gaudin and others 2020, A&A 640, A1 (VizieR J/A+A/640/A1). Trumpler 14: Itrich "
+    "and others 2024, A&A 685, A100. NGC 6791: Brogaard and others 2021, A&A 649, A178.",
+    "Widths and weights of globular clusters: H. Baumgardt's database, version 4, March 2023, "
+    "described in Baumgardt & Hilker 2018, MNRAS 478, 1520.",
+    "Shapes of globular clusters: Cruz Reyes & Anderson 2024, A&A 689, A232 (VizieR "
+    "J/A+A/689/A232); Freour and others 2026, arXiv 2603.08432, CC BY 4.0; White & Shawl 1987, "
+    "ApJ 317, 246, as listed by W. E. Harris.",
+    "Blue and red stars, and metals, of globular clusters: Harris 1996, AJ 112, 1487, editions "
+    "of 2003 (VizieR VII/202) and 2010 (physics.mcmaster.ca/~harris/mwgc.dat); NGC 6388 and NGC "
+    "6441: Torelli and others 2019, A&A 629, A53.",
 ]
+#: Who says how old an open cluster is, in the order of `age_by` in the file.
+AGE_PAPERS = [
+    "Dias and others 2021", "Cantat-Gaudin and others 2020", "Hunt & Reffert 2024",
+    "Itrich and others 2024", "Brogaard and others 2021",
+]  # fmt: skip
+#: Ages from a paper on that one cluster, as a power of ten, where the lists are far apart.
+#: Trumpler 14 is about 1 million years old by 717 of its light stars; the lists say 5 and 63.
+#: NGC 6791 is 8.3 billion, give or take 0.3, by pairs of stars that hide each other.
+OWN_AGE = {"Trumpler 14": (6.0, 3), "NGC 6791": (9.92, 4)}
+#: Below this power of ten Hunt & Reffert are believed first (see above).
+YOUNG = 7.0
+GLOBULARS_URL = "https://people.smp.uq.edu.au/HolgerBaumgardt/globular/combined_table.txt"
+#: Our names for globular clusters that the database lists under another.
+ALSO_CALLED = {"BH 229": "HP 1", "BH 184": "Lynga 7", "Pal 7": "IC 1276", "E 1": "AM 1",
+               "ESO 45211": "ESO 452-SC11", "ESO 28006": "ESO 280-SC06",
+               "VVVCL 001": "VVV-CL001"}  # fmt: skip
+HARRIS_URL = "https://physics.mcmaster.ca/~harris/mwgc.dat"
+#: Blue minus red over all stars that burn helium in their heart, where Harris has no number.
+#: Omega Centauri is our own sum: 8 in 100 are red (Tailo and others 2016, MNRAS 457, 4525) and
+#: we take 6 for those that beat as RR Lyrae stars.
+#: The other two are Torelli's 1.30 and 1.26, which count from 1 to 3.
+ALSO_BLUE = {"NGC 5139": 0.8, "NGC 6388": -0.7, "NGC 6441": -0.74}
+#: How much shorter the short way across is, and its error, by Freour and others 2026, table 6.
+#: Only those that Cruz Reyes & Anderson measured well too.
+FREOUR = {
+    "NGC 104": (0.076, 0.012), "NGC 2808": (0.13, 0.007), "NGC 4590": (0.052, 0.02),
+    "NGC 5053": (0.183, 0.029), "NGC 5286": (0.096, 0.009), "NGC 6205": (0.10, 0.011),
+    "NGC 6341": (0.11, 0.017), "NGC 7078": (0.062, 0.018),
+}  # fmt: skip
+#: Clusters whose long axis lies 40 degrees and more apart in the two papers, each sure of itself.
+DISPUTED = {"NGC 3201", "NGC 5904", "NGC 5986"}
+#: A shape needs at least this many times its error, and an angle at most this error in degrees.
+SHAPE_SURE, ANGLE_OFF = 3.0, 15.0
+#: Flatter than this by less, a cluster is drawn round.
+ROUND = 0.02
 
 
 def _num(text: str | None) -> float | None:
@@ -163,7 +224,10 @@ def weighed_holes(rows, refs, places, names: list[str]) -> list[list]:
 
     ``places`` is our galaxies' longitude, latitude and distance, and ``names`` their names."""
     who = {
-        r["Ref"]: f"{r['Auth'].replace(' et al.', ' and others')} {r['BibCode'][:4]}" for r in refs
+        # why the other end: one paper was not out when the list was made, so it has no year.
+        r["Ref"]: r["Auth"].replace(" et al.", " and others")
+        + (f" {r['BibCode'][:4]}" if r["BibCode"] else ", in van den Bosch 2016")
+        for r in refs
     }
     good = []
     for r in rows:
@@ -193,15 +257,9 @@ def weighed_holes(rows, refs, places, names: list[str]) -> list[list]:
     return [best[i][1] for i in sorted(best)]
 
 
-def cluster_numbers(names: list[str], listed: dict[str, dict]) -> dict[str, list]:
-    """One per cluster, 0 where unknown: half-width in light years, log10 of the age, weight."""
-    keys = ("half", "age", "suns")
-    out: dict[str, list] = {k: [] for k in keys}
-    for n in names:
-        found = listed.get(n, {})
-        for k in keys:
-            out[k].append(found.get(k) or 0)
-    return out
+def column(names: list[str], listed: dict[str, dict], key: str) -> list:
+    """One value per cluster in the order of our map, 0 where nobody knows."""
+    return [listed.get(n, {}).get(key) or 0 for n in names]
 
 
 def open_listed(rows) -> dict[str, dict]:
@@ -217,16 +275,100 @@ def open_listed(rows) -> dict[str, dict]:
     return {r["Name"].replace("_", " "): one(r) for r in rows}
 
 
-def globular_listed(rows) -> dict[str, dict]:
-    """Ages are not in the list; the view uses 12 billion years for all of them."""
-    return {
-        r["Cluster"]: {
-            "half": round(float(r["rmlp"]) * LY_PER_PC, 1),
-            "suns": float(f"{float(r['Mass']):.2g}"),
+def aged(names, dias, cantat, hunt: dict[str, dict]) -> tuple[list[float], list[int]]:
+    """The age of each cluster as a power of ten, and the row of AGE_PAPERS it is from."""
+    lists = [
+        {r["Cluster"].replace("_", " "): _num(r["logage"]) for r in dias},
+        {r["Cluster"].replace("_", " "): _num(r["AgeNN"]) for r in cantat},
+        {name: r["age"] for name, r in hunt.items()},
+    ]
+    ages, by = [], []
+    for n in names:
+        order = (2, 0, 1) if 0 < (lists[2].get(n) or 0) < YOUNG else (0, 1, 2)
+        found = OWN_AGE.get(n) or next(((lists[k][n], k) for k in order if lists[k].get(n)), (0, 0))
+        ages.append(round(found[0], 2))
+        by.append(found[1])
+    return ages, by
+
+
+def database_name(ours: str) -> str:
+    """Our name of a globular cluster as Baumgardt's database spells it, with spaces."""
+    n = ALSO_CALLED.get(ours, ours)
+    for long, short in (("Palomar", "Pal"), ("Terzan", "Ter"), ("Djorg", "Djor")):
+        n = n.replace(long, short)
+    return n
+
+
+def globular_listed(text: str) -> dict[str, dict]:
+    """Baumgardt's table. Ages are not in it; the view uses 12 billion years for all of them."""
+    head = next(x for x in text.splitlines() if x.startswith("# Cluster"))
+    if head.split()[10:21] != "Mass DM V Delta_V M/L_V DM/L rc rh,l rh,m rt rho_c".split():
+        raise ValueError("the columns of the globular clusters have changed")
+    out = {}
+    for line in text.splitlines():
+        if line.startswith("#") or not line.strip():
+            continue
+        r = line.split()
+        out[r[0].replace("_", " ")] = {
+            "suns": float(f"{float(r[9]):.2g}"),
+            "core": round(float(r[15]) * LY_PER_PC, 2),
+            "half": round(float(r[16]) * LY_PER_PC, 1),
         }
-        for r in rows
-        if _num(r["rmlp"]) and _num(r["Mass"])
-    }
+    return out
+
+
+def harris_name(theirs: str) -> str:
+    """A cluster of Harris's list as Baumgardt's database spells it."""
+    also = {"1636-283": "ESO 452-SC11", "ESO-SC06": "ESO 280-SC06", "ESO280-SC06": "ESO 280-SC06",
+            "2MS-GC01": "2MASS-GC01", "2MS-GC02": "2MASS-GC02"}  # fmt: skip
+    return also.get(theirs, theirs.replace("Terzan", "Ter").replace("Djorg", "Djor"))
+
+
+def with_metals(text: str) -> dict[str, float]:
+    """[Fe/H] from the second part of Harris's list: {cluster: power of ten beside the Sun}."""
+    part = text.split("Part II:")[1].split("Part III:")[0]
+    head = next(x for x in part.splitlines() if x.lstrip().startswith("ID"))
+    if head.split()[1] != "[Fe/H]":
+        raise ValueError("the columns of Harris's list have changed")
+    rows = re.finditer(r"^ (\S.{10}) +(-?\d\.\d\d) +\d+ ", part, re.MULTILINE)
+    return {harris_name(m[1].strip()): float(m[2]) for m in rows}
+
+
+def blue_or_red(rows) -> dict[str, float]:
+    """-1 where all the stars that burn helium are red, 1 where all are blue."""
+    return {harris_name(r["ID"]): _num(r["HBR"]) for r in rows if r["HBR"]} | ALSO_BLUE
+
+
+def shaped(sizes, angles) -> dict[str, dict]:
+    """How flat a globular cluster looks, and how it lies: {name: {flat, turn}}.
+
+    `flat` is 1 minus short over long. `turn` is the angle of the long axis in degrees, from
+    galactic north towards growing galactic longitude, 0 to 180."""
+
+    def short(name: str) -> str:
+        return re.sub(r"^(NGC \d+) .*", r"\1", name.replace("_", " "))
+
+    angle = {short(r["Cluster"]): (_num(r["PA"]), _num(r["e_PA"])) for r in angles}
+    out = {}
+    for r in sizes:
+        n = short(r["Cluster"])
+        flat, off, old = _num(r["e"]), _num(r["e_e"]), _num(r["eH10"])
+        way, way_off = angle.get(n, (None, None))
+        if None in (flat, off, way, way_off) or n in DISPUTED:
+            continue
+        if flat < SHAPE_SURE * off or way_off > ANGLE_OFF:
+            continue
+        # why not their own number first: it comes out at half of what the two others find, for
+        # Omega Centauri 0.06 against 0.17. Its angles agree with theirs, and with how they turn.
+        flat = FREOUR[n][0] if n in FREOUR else flat if old is None else old
+        if flat < ROUND:
+            continue
+        here = SkyCoord(float(r["_RA"]) * u.deg, float(r["_DE"]) * u.deg)
+        # The paper counts from east towards north. Astronomers count from north towards east.
+        there = here.directional_offset_by((90 - way) * u.deg, 0.01 * u.deg).galactic
+        turn = here.galactic.position_angle(there).deg % 180
+        out[n] = {"flat": round(flat, 3), "turn": round(turn, 1) % 180}
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -254,23 +396,56 @@ def main(argv: list[str] | None = None) -> int:
         decode(galaxies),
         names["galaxies"],
     )
-    clusters = cluster_numbers(
-        names["clusters"],
-        open_listed(
-            table(
-                "cluster_masses", "J/A+A/686/A42/clusters", "Name,r50pc,logAge50,MassTot,e_MassTot"
-            )
-        ),
+    names_open = [number("clusters", n) for n in names["clusters"]]
+    hunt = open_listed(
+        table("cluster_masses", "J/A+A/686/A42/clusters", "Name,r50pc,logAge50,MassTot,e_MassTot")
     )
-    globulars = cluster_numbers(
-        names["globulars"], globular_listed(table("globular_masses", "J/MNRAS/478/1520/table2"))
+    ages, by = aged(
+        names_open,
+        table("cluster_ages_dias", "J/MNRAS/504/356/table12", "Cluster,logage"),
+        table("cluster_ages_cantat", "J/A+A/640/A1/table1", "Cluster,AgeNN"),
+        hunt,
     )
-    print("near", len(near), "galaxies", len(holes))
+    clusters = {
+        "half": column(names_open, hunt, "half"), "age": ages, "age_by": by,
+        "suns": column(names_open, hunt, "suns"),
+    }  # fmt: skip
+    text = keep("globulars_2023", lambda: fetch(GLOBULARS_URL, timeout=120, retries=2)[1], "")
+    balls = globular_listed(text.decode("utf-8"))
+    shapes = shaped(
+        table("globular_shapes", "J/A+A/689/A232/tablea1"),
+        table("globular_angles", "J/A+A/689/A232/tablea3"),
+    )
+    names_old = [number("globulars", n) for n in names["globulars"]]
+    in_list = [database_name(n) for n in names_old]
+    print(
+        "not in the database:",
+        [n for n, d in zip(names_old, in_list, strict=True) if d not in balls],
+    )
+    globulars = {k: column(in_list, balls, k) for k in ("half", "core", "suns")}
+    globulars |= {k: column(names_old, shapes, k) for k in ("flat", "turn")}
+    globulars["age"] = [0] * len(names_old)
+    # A zero is a measurement here, so what nobody knows is null.
+    blue = blue_or_red(table("globular_blue", "VII/202/catalog", "ID,HBR"))
+    list_2010 = keep("harris_2010", lambda: fetch(HARRIS_URL, timeout=120, retries=2)[1], "")
+    metals = with_metals(list_2010.decode("latin-1"))
+    globulars |= {
+        "blue": [blue.get(n) for n in in_list],
+        "metals": [metals.get(n) for n in in_list],
+    }
+    print("in Harris only:", sorted((set(blue) | set(metals)) - set(in_list)))
+    print("near", len(near), "galaxies", len(holes), "shapes", sum(map(bool, globulars["flat"])))
     for name, c in (("clusters", clusters), ("globulars", globulars)):
-        print(name, {k: sum(1 for x in v if x) for k, v in c.items()}, "of", len(c["half"]))
+        print(
+            name,
+            {k: sum(1 for x in v if x not in (0, None)) for k, v in c.items()},
+            "of",
+            len(c["half"]),
+        )
     out = {
         "format": "star-search-measured", "version": 1, "credits": CREDITS,
-        "near": near, "galaxies": holes, "clusters": clusters, "globulars": globulars,
+        "near": near, "galaxies": holes, "age_papers": AGE_PAPERS,
+        "clusters": clusters, "globulars": globulars,
     }  # fmt: skip
     args.out.write_text(
         json.dumps(out, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8"

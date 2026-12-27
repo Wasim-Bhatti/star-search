@@ -3,6 +3,8 @@
 // The few WebGL2 chores every drawing part shares: compiling a program, sending uniforms by
 // name, making textures and drawing into them. Uniforms are looked up once, from the list the
 // graphics card itself gives, so a shader and its numbers cannot get out of step silently.
+import { stamped } from "../../data/stamp";
+
 export type GL = WebGL2RenderingContext;
 type Value = number | readonly number[] | Float32Array | { readonly unit: number };
 
@@ -12,7 +14,7 @@ export const HEAT = `vec3 heat(float t) { return t < 1.0 ? mix(vec3(0.42, 0.045,
 /**
  * A shader pair. Making one only asks the graphics driver for it, and most drivers then build it beside
  * everything else. Any question about it (did it work? where is this uniform?) makes the page stand still
- * until it is built, so those wait for its first use.
+ * until it is built, so those wait for its first use. `built` says when that no longer makes anybody wait.
  */
 export class Program {
   private readonly gl: GL;
@@ -32,6 +34,7 @@ export class Program {
       return s;
     });
     gl.linkProgram(handle);
+    building.set(handle, gl);
     this.made = handle;
     this.parts = parts;
   }
@@ -44,6 +47,7 @@ export class Program {
   private finish(parts: readonly WebGLShader[]): void {
     const { gl, made: handle } = this;
     this.parts = null;
+    building.delete(handle);
     if (!gl.getProgramParameter(handle, gl.LINK_STATUS))
       throw new Error(`a shader failed: ${parts.map((s) => gl.getShaderInfoLog(s)).join(" ")} ${gl.getProgramInfoLog(handle)}`);
     for (const s of parts) gl.deleteShader(s);
@@ -58,19 +62,35 @@ export class Program {
   use(values: Record<string, Value>): void {
     const gl = this.gl;
     gl.useProgram(this.handle);
-    for (const [name, v] of Object.entries(values)) {
-      const u = this.where.get(name);
-      if (u === undefined) continue; // the compiler drops what a shader does not use
-      if (typeof v === "object" && "unit" in v) gl.uniform1i(u.loc, v.unit);
-      else if (typeof v === "number") (u.type === gl.INT || u.type === gl.BOOL ? gl.uniform1i : gl.uniform1f).call(gl, u.loc, v);
-      else if (u.type === gl.INT) gl.uniform1iv(u.loc, v);
-      else if (u.type === gl.FLOAT_MAT3) gl.uniformMatrix3fv(u.loc, false, v);
-      else if (u.type === gl.FLOAT) gl.uniform1fv(u.loc, v);
-      else if (u.type === gl.FLOAT_VEC4) gl.uniform4fv(u.loc, v);
-      else if (u.type === gl.FLOAT_VEC3) gl.uniform3fv(u.loc, v);
-      else gl.uniform2fv(u.loc, v);
-    }
+    for (const name in values) this.set(name, values[name]);
   }
+  /** Changes one value of the program in use. */
+  set(name: string, v: Value): void {
+    const { gl } = this;
+    const u = this.where.get(name);
+    if (u === undefined) return; // the compiler drops what a shader does not use
+    if (typeof v === "object" && "unit" in v) gl.uniform1i(u.loc, v.unit);
+    else if (typeof v === "number") (u.type === gl.INT || u.type === gl.BOOL ? gl.uniform1i : gl.uniform1f).call(gl, u.loc, v);
+    else if (u.type === gl.INT) gl.uniform1iv(u.loc, v);
+    else if (u.type === gl.FLOAT_MAT3) gl.uniformMatrix3fv(u.loc, false, v);
+    else if (u.type === gl.FLOAT) gl.uniform1fv(u.loc, v);
+    else if (u.type === gl.FLOAT_VEC4) gl.uniform4fv(u.loc, v);
+    else if (u.type === gl.FLOAT_VEC3) gl.uniform3fv(u.loc, v);
+    else gl.uniform2fv(u.loc, v);
+  }
+}
+
+const building = new Map<WebGLProgram, GL>();
+/**
+ * Waits until the driver has built every program asked for so far, without making the page stand still. What comes into a
+ * running picture waits for this before it is first drawn. A driver that cannot be asked builds it at first use, as ever.
+ */
+export async function built(gl: GL): Promise<void> {
+  const asking = gl.getExtension("KHR_parallel_shader_compile");
+  if (asking === null) return;
+  const mine = [...building].flatMap(([handle, of]) => (of === gl ? [handle] : []));
+  // A lost context answers null for ever, so only a plain "not yet" is waited for.
+  while (mine.some((handle) => building.has(handle) && gl.getProgramParameter(handle, asking.COMPLETION_STATUS_KHR) === false)) await new Promise((r) => setTimeout(r, 30));
 }
 
 /** One triangle that covers the screen, with no buffer at all. */
@@ -110,8 +130,8 @@ function smoothEdges(gl: GL, wrap: number = gl.CLAMP_TO_EDGE): void {
 
 /** Fetches a picture from this site and puts it on the card, with smaller copies for far away. */
 export async function loadPicture(gl: GL, path: string): Promise<WebGLTexture> {
-  if (!/^\/data\/pictures\/[a-z0-9_]+\.webp$/.test(path)) throw new Error("not one of our pictures");
-  const res = await fetch(path, { credentials: "same-origin", redirect: "error" });
+  if (!/^\/data\/(?:pictures\/[a-z0-9_]+|space\/photos\/(?:\d{1,6}|photos)|space\/nebulae\/[a-z0-9_]+)\.webp$/.test(path)) throw new Error("not one of our pictures");
+  const res = await fetch(stamped(path), { credentials: "same-origin", redirect: "error" });
   if (!res.ok) throw new Error(`${path}: the server answered ${res.status}`);
   const image = await createImageBitmap(await res.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
   const texture = gl.createTexture();
@@ -198,3 +218,14 @@ float ridges(vec3 p, int octaves) {
   for (int i = 0; i < octaves; i++) { sum += size * (1.0 - abs(noise4(p).y * 2.0 - 1.0)); p = p * 2.03 + 11.7; size *= 0.5; }
   return sum;
 }`;
+
+/** A block of single bytes, smooth in between; all zero when none are given. */
+export function block(gl: GL, wide: number, high: number, bytes: Uint8Array | null): WebGLTexture {
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_3D, texture);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, wide, wide, high, 0, gl.RED, gl.UNSIGNED_BYTE, bytes);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+  for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE]] as const) gl.texParameteri(gl.TEXTURE_3D, name, value);
+  return texture;
+}

@@ -19,7 +19,7 @@ Marks on a row, there only when true:
 
 | Mark | Means |
 |---|---|
-| `atLeast` | `massEarth` is the least it can weigh. From a star's wobble alone one learns no more (487 planets) |
+| `atLeast` | `massEarth` is the least it can weigh. From a star's wobble alone one learns no more (503 planets) |
 | `doubt` | The archive says that a published paper questions this planet (33) |
 | `warmSeen` | `warmK` was seen in the planet's own glow, not worked out (41) |
 | `lyOff` (star) | The distance may be off by this many percent. Given where it is over 10 (197 stars) |
@@ -27,6 +27,12 @@ Marks on a row, there only when true:
 | `dead` (star) | `pulsar` (2) or `white dwarf` (1, UCAC4 328-061594). Nobody has seen the pulsars shine: their `M` and `heat` are what a ball of 12 km at a guessed 100,000 K would have. The white dwarf's heat and width are from [Gentile Fusillo and others 2021](https://doi.org/10.1093/mnras/stab2672). Other white dwarfs with planets have measured numbers and no mark |
 
 **Left empty:** numbers that the archive filled in by a rule. It says so itself ("Calculated Value", "M-R relationship"), for about half of all weights and a quarter of all widths. In our near list, `data/map/planets.json`, such numbers stay but are marked (`radius_by_rule`, `mass_by_rule`, `mass_at_least`): 517 of its 683 widths are of this kind.
+
+**A limit is no weight.** For 229 planets the archive's weight is only an upper limit, "not heavier than", and only the column `pl_bmasselim` says so. Until 27 December 2026 we showed those as weights: HD 7924 b had 2,058 Earths and truly has about 8. `python -m starsearch.mapdata.planetlimits` now runs last. It takes the newest paper that measured the weight to better than half of itself, and otherwise leaves the weight empty: 42 were replaced and 185 emptied, in this file and the near list together.
+
+**Too heavy to be true.** 16 more weights, nearly all from a study of planets that tug at each other (Hadden and Lithwick 2014), would make a planet over 2.5 times as heavy as a ball of iron of its width: Kepler-203 c would be 2.4 times as wide as the Earth and 750 times as heavy. They have no weight in our file any more. A ball of iron as heavy as the Earth is 0.79 Earths wide ([Fortney and others 2007](https://arxiv.org/abs/astro-ph/0612671), equation 8), and heavier ones we let grow like rock (power 1/3.7). The factor of 2.5 is ours.
+
+**At most this wide** (`atMost`): K2-22 b, Kepler-1520 b and PSR J1719-1438 b. See [planet-faces.md](planet-faces.md).
 
 **Left out:** 233 planets whose star has no distance good to 30%, or no stated error, or no known light; and two round a star of our own list, under a name that list does not have.
 

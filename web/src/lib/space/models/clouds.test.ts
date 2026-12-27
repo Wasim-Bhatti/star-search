@@ -7,13 +7,17 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cloudCard } from "../../../components/space/cloudcard";
 import { dot, scaled, unit } from "../camera";
-import { axisOf, cloudRadius, parseClouds, recipeOf, type Cloud } from "./clouds";
+import { axisOf, cloudRadius, parseClouds, recipeOf, sizeShare, type Cloud } from "./clouds";
 
 const file = JSON.parse(readFileSync("public/data/space/nebulae.json", "utf8")) as { list: Record<string, unknown>[] };
 const { list, famous } = parseClouds(file);
 const named = (name: string): Cloud => list.find((c) => c.name === name)!;
 
 describe("the list of clouds", () => {
+  it("shows the cloud we fly to while it is a small patch, and others only when they are wide", () => {
+    expect([sizeShare(10), sizeShare(40)]).toEqual([0, 1]);
+    expect([sizeShare(3, true), sizeShare(10, true)]).toEqual([0, 1]);
+  });
   it("holds a thousand, the well-known ones first", () => {
     expect(list.length).toBeGreaterThan(1000);
     expect(list.slice(0, famous).map((c) => c.name)).toEqual(expect.arrayContaining(["Orion Nebula", "Crab Nebula", "Ring Nebula", "Helix Nebula", "Eagle Nebula"]));

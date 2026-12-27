@@ -114,14 +114,14 @@ test("how-it-works: with script off, the page reads in full and says what the si
 });
 
 test("about-the-data: if the manifest cannot be loaded, the page says so in plain words", async ({ page }) => {
-  await page.route("**/stars/manifest.json", (r) => r.abort());
+  await page.route("**/stars/manifest.json*", (r) => r.abort());
   await page.goto("/about-the-data");
   await expect(page.locator("#credits")).toContainText("could not be loaded");
   await expect(page.locator("main")).toContainText("Gaia Catalogue of Nearby Stars");
 });
 
 test("about-the-data: a damaged manifest is refused, not shown", async ({ page }) => {
-  await page.route("**/stars/manifest.json", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ product: "x", built_at: "never", sources: [{ name: "Invented source" }] }) }));
+  await page.route("**/stars/manifest.json*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ product: "x", built_at: "never", sources: [{ name: "Invented source" }] }) }));
   await page.goto("/about-the-data");
   await expect(page.locator("#credits")).toContainText("could not be loaded");
   await expect(page.locator("main")).not.toContainText("Invented source");

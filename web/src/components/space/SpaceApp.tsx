@@ -14,6 +14,9 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { DATA_BASE, fetchSource, loadCatalogue, loadPlanets, plainMessage } from "../../lib/data";
 import { DEEP_BASE, loadDeepSky, type DeepSky } from "../../lib/deep";
+import { somebodyStays } from "../../lib/space/stay";
+import { loadPlanetNames, NO_PLANET_NAMES, renamed } from "../../lib/space/planetnames";
+import { byNumber, loadQuasars } from "../../lib/space/quasarstories";
 import { loadStories, type Stories } from "../../lib/space/stories";
 import { Universe, type Report } from "../../lib/space/engine";
 import { loadField } from "../../lib/space/field";
@@ -62,6 +65,7 @@ export function SpaceApp() {
         return;
       }
       const u = universe;
+      if (import.meta.env.MODE === "look") Object.assign(window, { universe: u }); // for scripts/glitches.mjs; no other build has this line
       u.onReport = setReport;
       u.source = fetchSource(SPACE_BASE);
       u.bringField = () => loadField(fetchSource(SPACE_BASE));
@@ -86,14 +90,23 @@ export function SpaceApp() {
       const measuring = location.hash === "#measure"; // read before the address is written anew
       setSent(asked !== null || measuring);
       setReady({ universe: u, stars, space, planets, source });
+      // Whoever follows a link to one thing wants that thing; whoever only opens the map on a phone may be gone in a moment.
+      if (u.small && (asked === null || /^(body|sun|scene)$/.test(asked.kind))) u.stays = somebodyStays(10_000);
       u.go(asked ?? { kind: "body", name: "Earth" });
       shown = true;
       askWorlds();
       if (measuring) import("../../lib/space/measure").then((m) => live && m.offerMeasuring(u, canvas.current!), (e: unknown) => console.warn("The measuring page did not load", e));
       import("../guide").then(async (g) => { await g.ready(); if (live) setGuide(() => g); }, (e: unknown) => console.warn("The guide did not load", e)); // the cards work without it
+      loadQuasars(fetchSource(SPACE_BASE)).then((q) => { if (live) { u.quasars = byNumber(q); u.wake(); } }, (e: unknown) => console.warn("The quasars have no names now", e));
       loadStories(fetchSource(SPACE_BASE)).then((s) => { if (live) setStories(s); }, () => undefined); // the cards work without them
-      stars.text().then((t) => { if (live) { u.setText(t); setNames(t); } }, () => undefined);
-      loadDeepSky(fetchSource(DEEP_BASE)).then(async (d) => { const n = await d.names(); if (live) { u.deepNames = n; setDeep(d); setDeepNames(n); } }, () => undefined);
+      u.picture.then(() => Promise.all([stars.text(), loadPlanetNames(source).catch(() => NO_PLANET_NAMES), stars.loadColumns(["star_id"])])).then(([t, known]) => {
+        if (!live) return;
+        const named = renamed(t, stars.column("star_id"), known);
+        u.planetNames = known;
+        u.setText(named);
+        setNames(named);
+      }, () => undefined);
+      u.stays.then(() => loadDeepSky(fetchSource(DEEP_BASE))).then(async (d) => { const n = await d.names(); if (live) { u.nameDeep(n); setDeep(d); setDeepNames(n); } }, () => undefined);
     };
     start().catch((e: unknown) => live && setProblem(plainMessage(e)));
     return () => {

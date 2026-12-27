@@ -12,6 +12,9 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: "list",
+  // why not the usual 5 seconds: without a graphics card one picture of the 3D page can hold the whole page for seconds, several in a row
+  // on GitHub, and a check then finds the page as it was before. It waits longer, and asks for the same.
+  expect: { timeout: 20_000 },
   use: {
     baseURL: `http://127.0.0.1:${port}`,
     launchOptions: process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {},

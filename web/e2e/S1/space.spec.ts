@@ -5,8 +5,12 @@
 // each flight is a jump and nothing here waits for an animation.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { sayWhatWasThere } from "../evidence";
 
 test.use({ contextOptions: { reducedMotion: "reduce" }, launchOptions: { executablePath: process.env.CHROMIUM_PATH, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
+
+// GitHub draws in software, where one page can take half a minute to settle, also while the page of the test before is being closed. Tests that need still longer say so.
+test.describe.configure({ timeout: 120_000 });
 
 const HOME = "#scene-neighbours";
 /** Opens the lower half of the card, where the finer points are. */
@@ -21,6 +25,7 @@ async function open(page: Page, code = HOME): Promise<string[]> {
   return errors;
 }
 
+sayWhatWasThere();
 test("a first visit begins at home, and the way to the edge starts with one press", async ({ page }) => {
   const errors = await open(page, "");
   await expect(page.getByRole("heading", { name: "This is home." })).toBeVisible();
@@ -125,7 +130,7 @@ test("search finds a star, and Science opens its full record", async ({ page }) 
   await expect(page.getByRole("heading", { name: "Algol" })).toBeVisible();
   await more(page);
   await page.getByRole("button", { name: "All its numbers" }).click();
-  await expect(page.locator(".star-panel table").first()).toBeVisible();
+  await expect(page.locator(".star-panel table").first()).toBeVisible({ timeout: 20_000 }); // Algol's light runs behind it, at about one picture a second in software
   await expect(page.locator(".star-panel")).toContainText("light years");
 });
 
@@ -138,7 +143,7 @@ test("somebody who types before the page has loaded still gets an answer", async
 test("an answer in the search stays while more names arrive", async ({ page }) => {
   let release = (): void => undefined;
   const held = new Promise<void>((go) => (release = go));
-  await page.route("**/data/guide/papers.json", async (route) => { await held; await route.continue(); }); // the guide, and its nicknames, come late
+  await page.route("**/data/guide/papers.json*", async (route) => { await held; await route.continue(); }); // the guide, and its nicknames, come late
   await page.goto("/");
   await page.getByRole("combobox").fill("Algol");
   const first = page.getByRole("option").first();
@@ -147,7 +152,7 @@ test("an answer in the search stays while more names arrive", async ({ page }) =
     const list = document.querySelector(".answers__list")!;
     new MutationObserver(() => { if (list.children.length === 0) document.body.dataset.gone = "yes"; }).observe(list, { childList: true });
   });
-  const more = page.waitForResponse("**/data/guide/names.json");
+  const more = page.waitForResponse("**/data/guide/names.json*");
   release();
   await more;
   await expect(first).toContainText("Algol");
@@ -282,7 +287,7 @@ test("the star goes along between the 3D view and the flat map, and old links st
   await open(page);
   await page.getByRole("combobox").fill("Algol");
   await page.getByRole("option").first().click();
-  await expect(page).toHaveURL(/\/#star-\d+$/);
+  await expect(page).toHaveURL(/\/#star-\d+$/, { timeout: 20_000 }); // the address follows the first picture there, which a machine without a graphics card draws in seconds
   const star = page.url().split("-").at(-1)!;
   await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("link", { name: "See it in 2D" }).click();

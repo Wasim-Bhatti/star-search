@@ -1,0 +1,578 @@
+{
+ "format": "star-search-far-named",
+ "version": 1,
+ "credits": [
+  "Stars of other galaxies: Gaia Data Release 4 (Gaia Collaboration, Jiménez-Arranz and others 2026, arXiv 2612.04025), ESA/Gaia/DPAC, CC BY-NC 3.0 IGO.",
+  "Eye brightness from Gaia's: Riello and others 2021, A&A 649, A3."
+ ],
+ "stars": [
+  {
+   "name": "Hubble's star V1",
+   "also": "M31-V1",
+   "galaxy": "m31",
+   "gaia": "381169658804170880",
+   "at": [
+    24879.2,
+    -21103.1,
+    8178.4
+   ],
+   "ly": 2403746,
+   "g": 19.01,
+   "true": -5.02,
+   "kelvin": 4786,
+   "kelvin_from_spectrum": false,
+   "flags": 8,
+   "cube": null,
+   "gone": null,
+   "hidden": null,
+   "remains": null,
+   "what": "A star that beats, a Cepheid",
+   "story": "It swells and shrinks in 31 days, and that beat tells how bright it truly is. With it Edwin Hubble showed about 100 years ago that Andromeda is a galaxy far outside our own.",
+   "source": [
+    "https://arxiv.org/abs/1111.0262"
+   ]
+  },
+  {
+   "name": "AE Andromedae",
+   "also": "AE And",
+   "galaxy": "m31",
+   "gaia": "381314347667942912",
+   "at": [
+    25406.2,
+    -47935.4,
+    45817.4
+   ],
+   "ly": 2368389,
+   "g": 17.29,
+   "true": -6.98,
+   "kelvin": 8620,
+   "kelvin_from_spectrum": false,
+   "flags": 8,
+   "cube": null,
+   "gone": null,
+   "hidden": null,
+   "remains": null,
+   "what": "A giant blue star that flares up",
+   "story": "When it was noticed in 1928 it was the brightest star in its whole galaxy, and it stayed that bright for about 20 years.",
+   "source": [
+    "https://arxiv.org/abs/1407.2259"
+   ]
+  },
+  {
+   "name": "AF Andromedae",
+   "also": "AF And",
+   "galaxy": "m31",
+   "gaia": "369256308582621312",
+   "at": [
+    -23956.5,
+    27211.8,
+    -17414.7
+   ],
+   "ly": 2475093,
+   "g": 16.43,
+   "true": -7.92,
+   "kelvin": 7495,
+   "kelvin_from_spectrum": false,
+   "flags": 8,
+   "cube": null,
+   "gone": null,
+   "hidden": null,
+   "remains": null,
+   "what": "A giant blue star that flares up",
+   "story": "One of the few very bright stars whose outbursts Edwin Hubble and Allan Sandage followed for decades. It has flared up at least five times since 1970.",
+   "source": [
+    "https://arxiv.org/abs/1908.01893"
+   ]
+  },
+  {
+   "name": "M31-2014-DS1",
+   "also": "",
+   "galaxy": "m31",
+   "gaia": "369287369785313152",
+   "at": [
+    -44004.1,
+    33095.2,
+    -8144.2
+   ],
+   "ly": 2486116,
+   "g": 18.94,
+   "true": -3.9,
+   "kelvin": 3281,
+   "kelvin_from_spectrum": false,
+   "flags": 8,
+   "cube": [
+    "r2",
+    531
+   ],
+   "gone": null,
+   "hidden": 2022,
+   "remains": null,
+   "what": "A star that vanished from sight",
+   "story": "By 2022 its visible light had faded to less than a ten thousandth, and nobody saw an explosion. It may have fallen in on itself and become a black hole. Or two stars merged, and dust hides what is left.",
+   "source": [
+    "https://arxiv.org/abs/2601.05317",
+    "https://arxiv.org/abs/2410.14778"
+   ]
+  },
+  {
+   "name": "M31N 2008-12a",
+   "also": "",
+   "galaxy": "m31",
+   "gaia": null,
+   "at": [
+    -27248.4,
+    1313.3,
+    22261.8
+   ],
+   "ly": 2441719,
+   "g": null,
+   "true": null,
+   "kelvin": null,
+   "kelvin_from_spectrum": false,
+   "flags": 8,
+   "cube": null,
+   "gone": null,
+   "hidden": null,
+   "remains": 250.0,
+   "what": "A dead star that flares up each year",
+   "story": "A white dwarf that draws gas from a neighbour until the gas explodes, about once a year. The blasts have swept up a shell of gas over 400 light years long. Its length, width and thickness are measured. Its depth and its threads are drawn by us.",
+   "source": [
+    "https://arxiv.org/abs/1712.04872"
+   ]
+  },
+  {
+   "name": "Variable C",
+   "also": "M33 Var C",
+   "galaxy": "m33",
+   "gaia": "303378141692142720",
+   "at": [
+    3383.9,
+    -283.7,
+    -2339.7
+   ],
+   "ly": 2780469,
+   "g": 16.37,
+   "true": -8.24,
+   "kelvin": 7365,
+   "kelvin_from_spectrum": false,
+   "flags": 8,
+   "cube": [
+    "r",
+    11
+   ],
+   "gone": null,
+   "hidden": null,
+   "remains": null,
+   "what": "A giant blue star that flares up",
+   "story": "It has flared up again and again since the 1940s, for years at a time. A new outburst began in 2011.",
+   "source": [
+    "https://arxiv.org/abs/1407.2259"
+   ]
+  },
+  {
+   "name": "Romano's Star",
+   "also": "GR 290",
+   "galaxy": "m33",
+   "gaia": "303371991297027328",
+   "at": [
+    -20653.8,
+    2767.5,
+    -4503.3
+   ],
+   "ly": 2797675,
+   "g": 18.72,
+   "true": -5.92,
+   "kelvin": 10862,
+   "kelvin_from_spectrum": false,
+   "flags": 8,
+   "cube": [
+    "r",
+    1104
+   ],
+   "gone": null,
+   "hidden": null,
+   "remains": null,
+   "what": "A giant star about to change",
+   "story": "It was born with about 60 times the mass of the Sun and has lost more than half of that. Its big outbursts seem to be over, and it is turning into another kind of star.",
+   "source": [
+    "https://arxiv.org/abs/1603.07284"
+   ]
+  },
+  {
+   "name": "M33 X-7",
+   "also": "",
+   "galaxy": "m33",
+   "gaia": "303377286991610752",
+   "at": [
+    3056.5,
+    -553.0,
+    -5947.6
+   ],
+   "ly": 2782377,
+   "g": 19.37,
+   "true": -5.25,
+   "kelvin": 9443,
+   "kelvin_from_spectrum": false,
+   "flags": 8,
+   "cube": [
+    "r",
+    2767
+   ],
+   "gone": null,
+   "hidden": null,
+   "remains": null,
+   "what": "A giant star with a black hole",
+   "story": "The star has about 38 times the mass of the Sun. A black hole of about 11 goes round it in three and a half days, and passes behind it each time.",
+   "source": [
+    "https://arxiv.org/abs/2208.07773"
+   ]
+  },
+  {
+   "name": "S Doradus",
+   "also": "S Dor",
+   "galaxy": "lmc",
+   "gaia": "4658193814095915776",
+   "at": [
+    -1231.5,
+    362.8,
+    -1487.8
+   ],
+   "ly": 161308,
+   "g": 9.26,
+   "true": -9.15,
+   "kelvin": 7181,
+   "kelvin_from_spectrum": false,
+   "flags": 8,
+   "cube": [
+    "r",
+    2
+   ],
+   "gone": null,
+   "hidden": null,
+   "remains": null,
+   "what": "A giant blue star that flares up",
+   "story": "A whole kind of giant star is named after it. In outbursts that nobody fully understands they can throw off as much gas as several Suns.",
+   "source": [
+    "https://arxiv.org/abs/1709.00160"
+   ]
+  },
+  {
+   "name": "R136a1",
+   "also": "RMC 136a1",
+   "galaxy": "lmc",
+   "gaia": null,
+   "at": [
+    -2318.6,
+    -470.3,
+    3980.8
+   ],
+   "ly": 158902,
+   "g": null,
+   "true": -6.21,
+   "kelvin": 46000,
+   "kelvin_from_spectrum": true,
+   "flags": 8,
+   "cube": null,
+   "gone": null,
+   "hidden": null,
+   "remains": null,
+   "what": "The heaviest star known",
+   "story": "It has about 200 times the mass of the Sun. It stands in the middle of the Tarantula Nebula in such a crowd that Gaia cannot tell it from its nearest neighbour.",
+   "source": [
+    "https://noirlab.edu/public/news/noirlab2220/"
+   ]
+  },
+  {
+   "name": "Sanduleak -69 202",
+   "also": "Supernova 1987A",
+   "galaxy": "lmc",
+   "gaia": null,
+   "at": [
+    -1763.2,
+    -379.3,
+    3112.5
+   ],
+   "ly": 159362,
+   "g": null,
+   "true": null,
+   "kelvin": null,
+   "kelvin_from_spectrum": false,
+   "flags": 8,
+   "cube": null,
+   "gone": 1987,
+   "hidden": null,
+   "remains": 2.2,
+   "what": "The star that exploded in 1987",
+   "story": "This blue giant became Supernova 1987A, the nearest in almost 400 years. It could be seen without a telescope. Three rings of gas that the star had shed long before glow round the place. Their sizes and tilts are measured, the knots in them are drawn by us.",
+   "source": [
+    "https://www.sciencenews.org/article/30-year-anniversary-supernova-1987a",
+    "https://arxiv.org/abs/1008.3387",
+    "https://arxiv.org/abs/2403.14361"
+   ]
+  },
+  {
+   "name": "WOH G64",
+   "also": "",
+   "galaxy": "lmc",
+   "gaia": "4661527262798576768",
+   "at": [
+    -2923.9,
+    4062.8,
+    -6436.9
+   ],
+   "ly": 160876,
+   "g": 14.94,
+   "true": -1.7,
+   "kelvin": 3210,
+   "kelvin_from_spectrum": false,
+   "flags": 12,
+   "cube": [
+    "r25551",
+    2449
+   ],
+   "gone": null,
+   "hidden": null,
+   "remains": null,
+   "what": "A red giant near its end",
+   "story": "The first star outside our galaxy of which there is a close-up picture, taken in 2024. It is some 2,000 times as wide as the Sun and wrapped in an egg of dust.",
+   "source": [
+    "https://www.eso.org/public/news/eso2417/",
+    "https://arxiv.org/abs/2601.02057"
+   ]
+  },
+  {
+   "name": "VFTS 102",
+   "also": "",
+   "galaxy": "lmc",
+   "gaia": "4657690169119005312",
+   "at": [
+    -2098.3,
+    -544.8,
+    3633.2
+   ],
+   "ly": 159178,
+   "g": 15.57,
+   "true": -2.76,
+   "kelvin": 36000,
+   "kelvin_from_spectrum": true,
+   "flags": 8,
+   "cube": [
+    "r4",
+    4783
+   ],
+   "gone": null,
+   "hidden": null,
+   "remains": null,
+   "what": "A star that spins very fast",
+   "story": "Its surface moves at about two million kilometres an hour, 300 times as fast as the Sun's. It is close to the point where it would tear itself apart.",
+   "source": [
+    "https://www.eso.org/public/news/eso1147/"
+   ]
+  },
+  {
+   "name": "VFTS 352",
+   "also": "",
+   "galaxy": "lmc",
+   "gaia": "4657678216202797440",
+   "at": [
+    -2063.2,
+    -489.7,
+    3908.9
+   ],
+   "ly": 158992,
+   "g": 14.42,
+   "true": -3.99,
+   "kelvin": 40300,
+   "kelvin_from_spectrum": true,
+   "flags": 8,
+   "cube": [
+    "r4",
+    49
+   ],
+   "gone": null,
+   "hidden": null,
+   "remains": null,
+   "what": "Two stars that touch",
+   "story": "Two hot giants so close that they share about a third of their gas. They go round each other in little more than a day.",
+   "source": [
+    "https://www.eso.org/public/news/eso1540/",
+    "https://arxiv.org/abs/1509.08940"
+   ]
+  },
+  {
+   "name": "Melnick 34",
+   "also": "BAT99-116",
+   "galaxy": "lmc",
+   "gaia": "4657685534828257792",
+   "at": [
+    -2293.0,
+    -614.7,
+    3899.6
+   ],
+   "ly": 159069,
+   "g": 12.98,
+   "true": -5.39,
+   "kelvin": 53000,
+   "kelvin_from_spectrum": true,
+   "flags": 12,
+   "cube": [
+    "r",
+    1362
+   ],
+   "gone": null,
+   "hidden": null,
+   "remains": null,
+   "what": "Two of the heaviest stars known",
+   "story": "Each has some 130 times the mass of the Sun, and they go round each other in 155 days. It may be the heaviest pair of stars that anybody has found.",
+   "source": [
+    "https://arxiv.org/abs/1901.04769"
+   ]
+  },
+  {
+   "name": "R71",
+   "also": "HD 269006",
+   "galaxy": "lmc",
+   "gaia": "4654621505126284288",
+   "at": [
+    5660.0,
+    99.4,
+    -5323.7
+   ],
+   "ly": 164790,
+   "g": 8.86,
+   "true": -9.54,
+   "kelvin": 6005,
+   "kelvin_from_spectrum": false,
+   "flags": 8,
+   "cube": [
+    "r",
+    0
+   ],
+   "gone": null,
+   "hidden": null,
+   "remains": null,
+   "what": "A giant star in outburst",
+   "story": "It began to flare up in 2005 and grew about six times as bright by 2012. When it was last studied, in 2017, nothing said that the outburst would end soon.",
+   "source": [
+    "https://arxiv.org/abs/1709.00160"
+   ]
+  },
+  {
+   "name": "LMC X-1",
+   "also": "",
+   "galaxy": "lmc",
+   "gaia": "4657637156283982336",
+   "at": [
+    -576.9,
+    -313.8,
+    4400.8
+   ],
+   "ly": 158804,
+   "g": 14.58,
+   "true": -3.77,
+   "kelvin": 33200,
+   "kelvin_from_spectrum": true,
+   "flags": 8,
+   "cube": [
+    "r4",
+    498
+   ],
+   "gone": null,
+   "hidden": null,
+   "remains": null,
+   "what": "A giant star with a black hole",
+   "story": "A black hole of 11 times the mass of the Sun goes round this star in four days. The gas that falls towards it shines in X-rays.",
+   "source": [
+    "https://arxiv.org/abs/0810.3447"
+   ]
+  },
+  {
+   "name": "HD 5980",
+   "also": "",
+   "galaxy": "smc",
+   "gaia": "4690516883290136832",
+   "at": [
+    -8207.6,
+    9463.8,
+    9177.1
+   ],
+   "ly": 193216,
+   "g": 11.45,
+   "true": -7.37,
+   "kelvin": 60000,
+   "kelvin_from_spectrum": true,
+   "flags": 32,
+   "cube": [
+    "r",
+    21
+   ],
+   "gone": null,
+   "hidden": null,
+   "remains": null,
+   "what": "Giant stars that eclipse each other",
+   "story": "Two giant stars circle each other in 19 days, and there may be a third. In 1994 one of them had a great outburst.",
+   "source": [
+    "https://arxiv.org/abs/astro-ph/0208289",
+    "https://arxiv.org/abs/1408.0556"
+   ]
+  },
+  {
+   "name": "HV 2112",
+   "also": "",
+   "galaxy": "smc",
+   "gaia": "4687439865638979712",
+   "at": [
+    -15109.0,
+    15944.7,
+    20527.8
+   ],
+   "ly": 178740,
+   "g": 13.59,
+   "true": -2.91,
+   "kelvin": 2954,
+   "kelvin_from_spectrum": false,
+   "flags": 36,
+   "cube": [
+    "r6",
+    2653
+   ],
+   "gone": null,
+   "hidden": null,
+   "remains": null,
+   "what": "A red giant that puzzled astronomers",
+   "story": "For some years it was the best candidate for a star with a dead star hidden inside. A closer look in 2018 found an old red giant, which is rather more usual.",
+   "source": [
+    "https://arxiv.org/abs/1806.07399"
+   ]
+  },
+  {
+   "name": "HV 821",
+   "also": "OGLE-SMC-CEP-0417",
+   "galaxy": "smc",
+   "gaia": "4685821487608191104",
+   "at": [
+    -2439.1,
+    8586.2,
+    12763.4
+   ],
+   "ly": 193498,
+   "g": 11.68,
+   "true": -6.89,
+   "kelvin": 4839,
+   "kelvin_from_spectrum": false,
+   "flags": 16,
+   "cube": [
+    "r",
+    43
+   ],
+   "gone": null,
+   "hidden": null,
+   "remains": null,
+   "what": "One of Henrietta Leavitt's stars",
+   "story": "It takes 127 days to swell and shrink. With this and 24 others Henrietta Leavitt found in 1912 that slower stars are brighter, and so gave astronomers a way to measure space.",
+   "source": [
+    "https://arxiv.org/abs/2502.17438"
+   ]
+  }
+ ]
+}
