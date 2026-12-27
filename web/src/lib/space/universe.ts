@@ -120,7 +120,7 @@ export async function loadSpace(source: Source): Promise<Space> {
     placeOf,
     rowAt: (rows, at) => {
       const ly = length(at);
-      // What is that near also is about as far from us, and the distance stands in the file as one number. So only a few of 56,000 need their place worked out.
+      // What is that near also is about as far from us, and the distance stands in the file as one number. So only a few of 61,000 need their place worked out.
       const steps = 65535 / (index.logMax - index.logMin);
       const middle = (Math.log10(ly) - index.logMin) * steps;
       let [gap, found] = [ly * 2e-3, -1];

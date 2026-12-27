@@ -12,7 +12,7 @@ Approach and trade-offs:
     on the end, in the order of the two lists, and the rows before them keep place and distance.
     This runs on the files that ``deep.py`` and ``space.py`` have written, after both of them:
     asking the big surveys again for fifty dwarfs would take an hour. Run twice, it cuts off
-    what it added the first time and gives the same files.
+    what it added the first time and gives the same files. ``moregalaxies.py`` comes after it.
 
     What is one galaxy is decided by place, never by name: the same direction and about the
     same distance. The same direction at another distance is a contradiction, and we add nothing.
@@ -228,8 +228,8 @@ def _patched(folder: Path, index_file: str, count: int, step: int, spaces: dict)
     index = json.loads(path.read_text(encoding="utf-8"))
     for e in index["layers"]:
         if e["id"] == "galaxies":
-            old = e.get("added", {}).get("from", e["count"])
-            e.update(count=count, bytes=step * count, added={"from": old, "source": SOURCE})
+            old = e["added"][0]["from"] if "added" in e else e["count"]
+            e.update(count=count, bytes=step * count, added=[{"from": old, "source": SOURCE}])
     index["credits"] += [c for c in CREDITS if c not in index["credits"]]
     path.write_text(json.dumps(index, ensure_ascii=False, **spaces) + "\n", encoding="utf-8")
 
@@ -240,7 +240,7 @@ def write(data: Path, ours: list[dict], found: list[dict], leda: list[dict[str, 
     shapes = np.fromfile(data / "space/shapes.bin", "i1").reshape(-1, 5)[: len(ours)].copy()
     layers = json.loads((data / "deep/deep.json").read_text(encoding="utf-8"))["layers"]
     here = next(e for e in layers if e["id"] == "galaxies")
-    built = here.get("added", {}).get("from", here["count"])
+    built = here["added"][0]["from"] if "added" in here else here["count"]
     # why: were the built files made from another edition of the list, every name would be on
     # the wrong galaxy and nothing else would show it.
     if len(ours) != built or not np.array_equal(
@@ -293,11 +293,7 @@ def main(argv: list[str] | None = None) -> int:
 
         return keep(f"near_{name}", rows)
 
-    cf4 = [
-        r
-        for r in table("cf4", "J/ApJ/944/94/table2", deep.CF4_COLUMNS)
-        if deep._f(r.get("DM")) and deep._f(r.get("GLON")) is not None
-    ]
+    cf4 = deep.placed(table("cf4", "J/ApJ/944/94/table2", deep.CF4_COLUMNS))
     survey = table("survey", "J/ApJS/199/26/table3", "RAJ2000,DEJ2000,Kcmag,CAT")
     ours = [
         {**row, "ra": float(r["RAJ2000"]), "dec": float(r["DEJ2000"]), "dm": float(r["DM"])}

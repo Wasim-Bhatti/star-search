@@ -67,6 +67,9 @@ def test_what_was_put_in_can_be_taken_back():
     said["flags"] = [faces.JUDGED, faces.KIND_JUDGED, faces.WIDTH_HERE | faces.KIND_LISTED]
     before = faces.undone(shapes, said)
     assert before.tolist() == [[1, 2, 3, 50, 34], [1, 2, 3, 50, 0], [0, 0, 0, 0, 0]]
+    # A galaxy added since that run has no face yet and keeps its shape.
+    grown = np.vstack([shapes, [[1, 2, 3, 40, 30]]]).astype(np.int8)
+    assert faces.undone(grown, said)[3].tolist() == [1, 2, 3, 40, 30]
 
 
 @pytest.mark.parametrize(

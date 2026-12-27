@@ -187,10 +187,15 @@ def globular_clusters(listed: dict) -> list[dict]:
     ]  # fmt: skip
 
 
+def placed(cf4: list[dict[str, str]]) -> list[dict[str, str]]:
+    """The galaxies of Cosmicflows-4 that have a distance and a place: our rows, in this order."""
+    return [r for r in cf4 if _f(r.get("DM")) and _f(r.get("GLON")) is not None]
+
+
 def galaxies(cf4, survey) -> list[dict]:
     """Cosmicflows-4 galaxies, with a name and brightness from the 2MASS survey where one is
     within 30 arcseconds."""
-    rows = [r for r in cf4 if _f(r.get("DM")) and _f(r.get("GLON")) is not None]
+    rows = placed(cf4)
     named = [(r, tidy_name(r.get("CAT", ""))) for r in survey]
     a = SkyCoord(
         [float(r["RAJ2000"]) for r in rows] * u.deg, [float(r["DEJ2000"]) for r in rows] * u.deg

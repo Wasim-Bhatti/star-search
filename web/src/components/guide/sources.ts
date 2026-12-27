@@ -10,7 +10,7 @@
 import { describeStar, figureInput, loadPanelData, type PanelData } from "../panel";
 import { fetchSource, type Planet } from "../../lib/data";
 import { DEEP_BASE, loadDeepSky } from "../../lib/deep";
-import type { DeepLayer } from "../../lib/deep/deep";
+import { broughtBy, type DeepLayer } from "../../lib/deep/deep";
 import { formatLy } from "../../lib/render";
 import { earthThen, FAR_HOMES, sunsOf } from "../space/facts";
 import { lightTook } from "../../lib/space/field";
@@ -145,7 +145,7 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
     return g === null || g.who === null ? [] : [...quasarLines(u.quasarOf(t)), surveyLine(g.ly, g.who), ...lightLine(g), ...thenLine(g.ly), ...(g.quasar ? [] : shapeLines(g.guessed.size ? null : g.radiusLy, g.guessed.kind ? 0 : g.kind, u.faceOf(t)))];
   }
   if (t.kind === "scene" || t.kind === "own" || t.kind === "listed" || t.kind === "invented") return []; // nobody measured an invented star
-  return [...quasarLines(u.quasarOf(t)), ...deepLines(t, w, await newcomers())];
+  return [...quasarLines(u.quasarOf(t)), ...deepLines(t, w, await galaxies())];
 }
 const STRETCHED = "from how far its light has been stretched. We turned that into a distance with Planck's numbers for the universe";
 /** A star of another galaxy. Its story rests on a paper of its own, and its distance most often on that of its galaxy. */
@@ -194,12 +194,12 @@ function surveyLine(ly: number, who: Who): Cited {
 /** How bright it is, and how that becomes a number of Suns. */
 const lightLine = (g: GalaxyFacts): Cited[] => (g.guessed.brightness ? [] : [line("True brightness", `about ${sunsOf(g.mag)} Suns: absolute magnitude ${g.mag.toFixed(1).replace("-", "−")} in red light`, "Worked out by us from its brightness in our sky and its distance. The Sun's own from Willmer 2018", "sunLight")]);
 const thenLine = (ly: number): Cited[] => { const then = earthThen(ly); return then === null ? [] : [line("The Earth at that time", `its light took about ${about(lightTook(ly))} years`, then.by, then.ref)]; };
-/** Galaxies from this row on come from another list, and that list measured their width in another way. */
-let asked: Promise<DeepLayer["added"]> | null = null;
-const newcomers = (): Promise<DeepLayer["added"]> => (asked ??= loadDeepSky(fetchSource(DEEP_BASE)).then((d) => d.index.layers.get("galaxies")?.added).catch((e: unknown) => { asked = null; throw e; }));
+/** The layer of galaxies, which says which of them came from another list. */
+let asked: Promise<DeepLayer | undefined> | null = null;
+const galaxies = (): Promise<DeepLayer | undefined> => (asked ??= loadDeepSky(fetchSource(DEEP_BASE)).then((d) => d.index.layers.get("galaxies")).catch((e: unknown) => { asked = null; throw e; }));
 
 /** Clusters, galaxies and the landmarks among them. */
-function deepLines(t: Target & { kind: "deep" | "mark" }, w: World, added: DeepLayer["added"]): Cited[] {
+function deepLines(t: Target & { kind: "deep" | "mark" }, w: World, layer: DeepLayer | undefined): Cited[] {
   const u = w.universe;
   const { ly } = numbersOf(t, w);
   const mark = t.kind === "mark" ? w.space.index.landmarks[t.index] : null;
@@ -219,7 +219,7 @@ function deepLines(t: Target & { kind: "deep" | "mark" }, w: World, added: DeepL
       ...(n.age > 0 ? [line("Age", `about ${about(10 ** n.age)} years`, by, ref)] : []),
     ];
   }
-  const list = mark?.source ?? (added !== undefined && t.index >= added.from ? added.source : "Cosmicflows-4");
+  const list = mark?.source ?? broughtBy(layer, t.index) ?? "Cosmicflows-4";
   const far = line("How far away", lightYears(ly), list, ...refsFor(list));
   if (t.kind === "mark") return [far, ...(u.galaxyRow(t.index) === null ? [] : thenLine(ly)), ...holeLine];
   const [radius, type] = [u.galaxyRadius(t.index), u.galaxyType(t.index)];

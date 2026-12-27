@@ -232,6 +232,7 @@ nothing else changed.
 | 160 | `src/starsearch/mapdata/heart.py` and `tests/test_heart.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [heart.md](../data/sources/heart.md) | | How a fitted orbit is checked against sightings it must explain, so that no angle can be read the wrong way round |
 | 161 | `web/src/lib/space/models/heart.ts` and `heart.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | Weighing something nobody can see, by the stars that go round it |
 | 162 | `web/src/lib/guide/tales.ts` (tested in `experience.test.ts`) | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | One story kept in one place, and a thing named by its number instead of its row |
+| 163 | `src/starsearch/mapdata/moregalaxies.py` and `tests/test_moregalaxies.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [more-galaxies.md](../data/sources/more-galaxies.md) | | How to notice that a trusted list has holes; joining two lists without counting anything twice or moving a row |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -328,6 +329,8 @@ Newest first. Date, file, old tier, new tier, who decided, why.
 - **2026-12-26** `galaxyfaces.py` and its test, new: SUPPORTING (they decide what kind a galaxy is drawn
   as, and when a program's judgement counts). `datalab.py`, new: PLUMBING. Proposed; Wasim to confirm
   or raise.
+- **2026-12-27** `moregalaxies.py` and its test, new: SUPPORTING (they decide which galaxies are on the
+  map and how far). Proposed; Wasim to confirm or raise.
 - **2026-12-26** `planetnames.py` and its test, new: SUPPORTING (they decide which name a visitor reads for a
   planet or its star). Proposed; Wasim to confirm or raise.
 - **2026-12-26** `nasaplanets.py` and its test, new: SUPPORTING (they decide which planets exist on the

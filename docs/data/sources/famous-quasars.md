@@ -69,7 +69,6 @@ Places and redshifts are those of Milliquas v8 (Flesch 2023, OJAp 6, 49), from N
 
 ## Not in it
 
-- Not in our cubes: PDS 456, PHL 1811, SMSS J2157-3602, SDSS J0100+2802, AO 0235+164. Of the Einstein Cross we have only the galaxy in front. PDS 456 and PHL 1811 are missing because Milliquas files them as galaxies with a bright core (its type A), and the cubes take only its quasars and blazars.
-- At a wrong distance on our map, for the same reason: Markarian 205 (redshift 0.07, drawn at 2.15) and 3C 249.1 (0.31, drawn at 0.39). For these we have only Quaia's guess from their colours, which it marks as unsure by 30% and 44%.
+- Not in our cubes: SMSS J2157-3602, SDSS J0100+2802, AO 0235+164. Of the Einstein Cross we have only the galaxy in front.
+- In our cubes since 2026-12-27 and still without a story: PDS 456, PHL 1811, Markarian 205 and 3C 249.1. The first two were missing before, the others stood at a wrong distance ([galaxy-cubes.md](galaxy-cubes.md)).
 - S5 0716+71: its distance is disputed.
-- PKS 1510-08 is on the map at the right distance, but a galaxy of the 6dF survey stands on the same spot at redshift 0.007, which looks like a mistake of that survey.

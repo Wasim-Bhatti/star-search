@@ -22,7 +22,8 @@
   "Redshift to distance: Planck 2018 cosmology, through Astropy.",
   "Small galaxies round the Milky Way: Drlica-Wagner et al. 2020, ApJ 893, 47.",
   "Small galaxies of our group and near it: McConnachie 2012, AJ 144, 4.",
-  "Other names of galaxies: Paturel et al. 2003, HyperLEDA (VizieR VII/237)."
+  "Other names of galaxies: Paturel et al. 2003, HyperLEDA (VizieR VII/237).",
+  "Galaxies missing there: Kovlakas et al. 2021, HECATE, MNRAS 506, 1896; Anand et al. 2021, MNRAS 501, 3621."
  ],
  "layers": [
   {
@@ -40,12 +41,18 @@
   {
    "id": "galaxies",
    "file": "galaxies.bin",
-   "count": 55933,
-   "bytes": 223732,
-   "added": {
-    "from": 55877,
-    "source": "Drlica-Wagner and others 2020; McConnachie 2012"
-   }
+   "count": 60769,
+   "bytes": 243076,
+   "added": [
+    {
+     "from": 55877,
+     "source": "Drlica-Wagner and others 2020; McConnachie 2012"
+    },
+    {
+     "from": 55933,
+     "source": "HECATE (Kovlakas and others 2021); 23 distances from Anand and others 2021"
+    }
+   ]
   },
   {
    "id": "web",

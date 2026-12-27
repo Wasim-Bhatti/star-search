@@ -117,7 +117,7 @@ class TestBuilt:
     def test_links_that_people_have_kept_still_lead_to_the_same_galaxy(self):
         assert self.names[486] == "Messier 31" and self.names[1182] == "Messier 33"
         layer = next(e for e in self.index["layers"] if e["id"] == "galaxies")
-        assert layer["added"]["from"] == 55_877 and layer["count"] == len(self.names)
+        assert layer["added"][0]["from"] == 55_877 and layer["count"] == len(self.names)
 
     @pytest.mark.parametrize(
         ("name", "ly"),
@@ -134,6 +134,7 @@ class TestBuilt:
     def test_every_newcomer_has_its_own_name_a_size_and_is_near(self):
         shapes = np.fromfile(BUILT / "space/shapes.bin", "i1").reshape(-1, 5)
         count = Counter(self.names)
-        for i in range(55_877, len(self.names)):
+        layer = next(e for e in self.index["layers"] if e["id"] == "galaxies")
+        for i in range(55_877, layer["added"][1]["from"]):  # after that: test_moregalaxies.py
             assert not self.names[i].startswith("PGC") and count[self.names[i]] == 1
             assert shapes[i, 3] > 0 and self.ly[i] < 1e7

@@ -130,13 +130,28 @@ def test_a_quasar_far_behind_a_galaxy_is_no_part_of_it():
 
 def test_the_list_of_all_quasars_is_read_without_guesses():
     text = (
-        "ra |dec |broad_type |redshift \n 187.27791 |2.05239 |QRX |0.158 \n"
-        " 1.0 |2.0 |BR |0.2 \n 1.0 |2.0 |B |null \n 329.7|-30.2 |BR2X |0.116\n Number of rows: 4"
+        "ra |dec |broad_type |redshift |rmag \n 187.27791 |2.05239 |QRX |0.158 |12.8 \n"
+        " 1.0 |2.0 |BR |0.2 |16 \n 1.0 |2.0 |B |null |16 \n 329.7|-30.2 |BR2X |0.116 |13 \n"
+        " 262.08 |-14.27 |ARX |0.184 |14.04 \n Number of rows: 5"
     )
-    rows, blazar = lists.milliquas_rows(text)
-    assert rows["z"] == pytest.approx([0.158, 0.116]) and blazar.tolist() == [False, True]
+    rows, kind = lists.milliquas_rows(text)
+    assert rows["z"] == pytest.approx([0.158, 0.116, 0.184]) and kind.tolist() == ["Q", "B", "A"]
     with pytest.raises(OSError, match="did not answer"):
         lists.milliquas_rows("<VOTABLE>Unsupported format</VOTABLE>")
+
+
+def test_a_galaxy_with_a_bright_core_is_a_quasar_only_where_it_shines_like_one():
+    rows = lists.empty(3)
+    rows["z"], rows["mag"][:, 1] = [0.184, 0.02, 0.02], [14.04, 14, 14]  # the first is PDS 456
+    assert galaxylist.outshining(rows, np.array(["A", "A", "Q"])).tolist() == [True, False, True]
+
+
+def test_the_false_galaxy_on_a_quasar_is_left_out(monkeypatch):
+    row = {"RAJ2000": "15 12 50.5", "DEJ2000": "-09 06 00", "bJmag": "16", "rFmag": "15",
+           "cz": "2100", "e_cz": "45", "q_cz": "3", "AV": "0.3"}  # fmt: skip
+    rows = [row | {"Target": "171337"}, row | {"Target": "171338"}]
+    monkeypatch.setattr(lists, "table", lambda *_, **__: rows)
+    assert lists.six_df(None)["id"].tolist() == [171338]
 
 
 def test_of_several_lights_behind_a_lens_the_brightest_counts():

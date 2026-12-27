@@ -17,7 +17,10 @@ export const NAMED_LAYERS = ["clusters", "globulars", "galaxies"] as const;
 export type NamedLayer = (typeof NAMED_LAYERS)[number];
 
 export type Landmark = { readonly name: string; readonly what: string; readonly glonDeg: number; readonly ly: number; readonly source: string };
-export type DeepLayer = { readonly id: LayerId; readonly file: string; readonly count: number; readonly bytes: number; /** Rows from here on come from another list. */ readonly added?: { readonly from: number; readonly source: string } };
+export type DeepLayer = { readonly id: LayerId; readonly file: string; readonly count: number; readonly bytes: number; /** From each of these rows on, up to the next, they come from another list. */ readonly added: readonly { readonly from: number; readonly source: string }[] };
+
+/** The list that brought a row, where it is not the layer's first. */
+export const broughtBy = (layer: DeepLayer | undefined, row: number): string | null => layer?.added.findLast((a) => row >= a.from)?.source ?? null;
 export type DeepIndex = {
   readonly logMin: number;
   readonly logMax: number;
@@ -51,7 +54,8 @@ export function parseDeepIndex(json: unknown): DeepIndex {
     if (layers.has(id)) return fail("duplicate", `${id} is listed twice`);
     const count = real(e.count, `${id} count`, 1, MAX_OBJECTS);
     if (!Number.isInteger(count) || e.bytes !== count * 4 || e.file !== `${id}.bin`) return fail("bytes", `${id}: the size or the file name is wrong`);
-    const added = isRecord(e.added) ? { from: real(e.added.from, `${id} added`, 0, count), source: text(e.added.source, `${id} source`, 120) } : undefined;
+    const added = list(e.added ?? [], `${id} added`, 9).map((a) => (isRecord(a) ? { from: real(a.from, `${id} added`, 0, count), source: text(a.source, `${id} source`, 120) } : fail("type", `${id} added is not an object`)));
+    if (added.some((a, i) => i > 0 && a.from < added[i - 1].from)) return fail("order", `${id}: the lists added are not in order`);
     layers.set(id, { id, file: `${id}.bin`, count, bytes: count * 4, added });
   }
   const landmarks = list(json.landmarks, "landmarks", 200).map((m) => {

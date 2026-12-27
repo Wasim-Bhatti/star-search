@@ -91,11 +91,12 @@ test("the wheel goes to the galaxy under the pointer, and not to the empty space
 test("a far galaxy is found by its number in the PGC catalogue", async ({ page }) => {
   const errors = await open(page, "#scene-web");
   const box = page.getByRole("combobox");
-  await box.fill("PGC 14993");
-  await expect(page.getByRole("option").first()).toContainText("PGC 14993", { timeout: 30_000 });
+  // PGC 14993 stood here until 2026-12-27, when it got its name, NGC 1572. This is about one without.
+  await box.fill("PGC 14992");
+  await expect(page.getByRole("option").first()).toContainText("PGC 14992", { timeout: 30_000 });
   await box.press("Enter");
-  await expect(card(page)).toHaveText("PGC 14993");
-  await expect(page).toHaveURL(/#pgc-14993$/);
+  await expect(card(page)).toHaveText("PGC 14992");
+  await expect(page).toHaveURL(/#pgc-14992$/);
   await box.fill("PGC 99999999");
   await expect(page.getByText("Nothing here has that name.")).toBeVisible();
   expect(errors).toEqual([]);

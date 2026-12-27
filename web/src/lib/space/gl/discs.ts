@@ -1,6 +1,6 @@
 // Study tier: SUPPORTING
 //
-// Draws the 56,000 named galaxies near us, and those of the 1.65 million in cubes (galaxies.ts) that are near enough to be more
+// Draws the 61,000 named galaxies near us, and those of the 1.65 million in cubes (galaxies.ts) that are near enough to be more
 // than a point, each as a disc or ball of light standing at its true angle in space and wearing a photograph.
 //
 // Approach and trade-offs:

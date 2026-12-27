@@ -8,7 +8,7 @@ Fetched 2026-12-26. How wide a galaxy is, how it leans, what kind it is, and wha
 
 | Galaxies | How many | With a measured size and tilt | With a kind |
 |---|---|---|---|
-| By name (`galaxies.bin`) | 55,933 | 45,944 (29,106 before) | 34,201 (14,245 before) |
+| By name (`galaxies.bin`) | 60,769 | 50,600 (45,944 of 55,933 before [more-galaxies.md](more-galaxies.md)) | 38,614 (34,201) |
 
 The 1.4 million galaxies without a name get their shapes from the same two lists by the same rules, but in cubes: `python -m starsearch.mapdata.galaxytiles` puts them into its `.look` files ([galaxy-cubes.md](galaxy-cubes.md)). Until 26 December 2026 they were files of their own (`cosmos.bin` and three beside it), which the page no longer reads and which are gone.
 
