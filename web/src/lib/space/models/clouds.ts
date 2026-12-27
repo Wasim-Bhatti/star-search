@@ -113,7 +113,12 @@ export function axisOf(c: Cloud, r: Recipe): Vec3 {
 const [FAINT, FULL] = [14, 40];
 const COLOURS: Readonly<Record<CloudKind, readonly [number, number, number]>> = { hii: [255, 128, 134], remnant: [190, 160, 255], planetary: [110, 230, 205] };
 
+/** A cloud that is on no list of ours, drawn for whoever looks at its star (wrecks.ts). */
+export type Guest = { readonly at: Vec3; readonly radiusLy: number; readonly seed: number; readonly axes: readonly [Vec3, Vec3, Vec3]; readonly recipe: Recipe };
+
 export class Clouds {
+  /** What is drawn besides the list, and how strongly. */
+  guest: { readonly cloud: Guest; readonly share: number } | null = null;
   readonly list: readonly Cloud[];
   readonly famous: number;
   private readonly gl: GL;
@@ -121,7 +126,7 @@ export class Clouds {
   private readonly patient: Patient;
   private readonly small: boolean;
   private chosen: readonly { readonly index: number; readonly share: number }[] = [];
-  private readonly recipes = new Map<number, { readonly recipe: Recipe; readonly axis: Vec3 }>();
+  private readonly made = new Map<number, Guest>();
 
   constructor(gl: GL, noise: WebGLTexture, small: boolean, clouds: CloudList) {
     this.list = clouds.list;
@@ -161,24 +166,26 @@ export class Clouds {
 
   /** `from` says where the eye is seen from a place. */
   draw(v: PointView, into: Target, from: (at: Vec3) => Vec3, pixelAngle: number): void {
-    if (this.chosen.length === 0) return this.patient.rest();
-    const shots = this.chosen.map(({ index, share }) => this.shotOf(index, share, v, from, pixelAngle)).sort((a, b) => length(b.from) * b.radiusLy - length(a.from) * a.radiusLy);
+    const all = this.chosen.map(({ index, share }) => ({ cloud: this.cloudAt(index), share }));
+    if (this.guest !== null) all.push(this.guest);
+    if (all.length === 0) return this.patient.rest();
+    const shots = all.map(({ cloud, share }) => this.shotOf(cloud, share, v, from, pixelAngle)).sort((a, b) => length(b.from) * b.radiusLy - length(a.from) * a.radiusLy);
     this.patient.draw(into, JSON.stringify([shots, into.width, into.height]), this.small ? 0.28 : 0.42, this.small ? 0.6 : 0.85, (sample, w, h) => {
       for (const s of shots) if (fence(this.gl, s.from, 1.3, s, v, w, h)) this.gas.paint(s, sample, w, h);
       this.gl.disable(this.gl.SCISSOR_TEST);
     });
   }
-  private shotOf(index: number, share: number, v: PointView, from: (at: Vec3) => Vec3, pixelAngle: number): GasShot {
-    const c = this.list[index];
-    let made = this.recipes.get(index);
+  private cloudAt(index: number): Guest {
+    let made = this.made.get(index);
     if (made === undefined) {
-      const recipe = recipeOf(c);
-      this.recipes.set(index, (made = { recipe, axis: axisOf(c, recipe) }));
+      const c = this.list[index], recipe = recipeOf(c);
+      this.made.set(index, (made = { at: c.at, radiusLy: cloudRadius(c), seed: chance(c.name, 9), axes: basisFor(axisOf(c, recipe)), recipe }));
     }
-    const [x, y, z] = basisFor(made.axis);
+    return made;
+  }
+  private shotOf({ at, radiusLy, seed, axes: [x, y, z], recipe }: Guest, share: number, v: PointView, from: (at: Vec3) => Vec3, pixelAngle: number): GasShot {
     const own = (a: Vec3): Vec3 => [dot(a, x), dot(a, y), dot(a, z)];
     const look: Look = v.look;
-    const radiusLy = cloudRadius(c);
-    return { recipe: made.recipe, seed: chance(c.name, 9), radiusLy, share, from: scaled(own(from(c.at)), 1 / radiusLy), right: own(look.right), up: own(look.up), ahead: own(look.ahead), focal: v.focal, shift: v.shift, pixelAngle };
+    return { recipe, seed, radiusLy, share, from: scaled(own(from(at)), 1 / radiusLy), right: own(look.right), up: own(look.up), ahead: own(look.ahead), focal: v.focal, shift: v.shift, pixelAngle };
   }
 }

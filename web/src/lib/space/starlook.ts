@@ -22,13 +22,15 @@ const unseen = (kelvin: number): number => {
   const x = Math.log10(Math.max(3300, Math.min(50_000, kelvin))) - 4;
   return -8.499 * x ** 4 + 13.421 * x ** 3 - 8.131 * x ** 2 - 3.901 * x - 0.438;
 };
+/** How many Suns it gives in light that eyes see. */
+export const visibleSuns = (s: StarNumbers): number => sunsOf(4.74 - 2.5 * Math.log10(s.lightSuns) - unseen(s.kelvin));
 /**
  * What a star does to an eye that is `au` times as far from it as the Earth is from the Sun: how strong its glare looks (`light`,
  * for gl/glare.ts), and by how many magnitudes the eye closes, so that faint stars sink into the dark. Both follow the visible light
  * that arrives, the glare by the law of all our stars (USUAL in gl/points.ts). How strong they are in all is ours: a screen is no sun.
  */
 export function dazzle(s: StarNumbers, au: number): { readonly light: number; readonly dim: number } {
-  const visible = sunsOf(4.74 - 2.5 * Math.log10(s.lightSuns) - unseen(s.kelvin)) / au ** 2; // 1 for the Sun seen from the Earth
+  const visible = visibleSuns(s) / au ** 2; // 1 for the Sun seen from the Earth
   // The full Moon gives a 400,000th of the Sun's light, and already hides most stars.
   return { light: Math.min(11, 8 * visible ** 0.42), dim: 3 * between(Math.log10(visible), -6.5, 0) };
 }
@@ -106,4 +108,13 @@ export const KIND_WORDS: Record<StarKind, string> = {
   subgiant: "A star that has begun to swell as it runs out of fuel in its core.",
   giant: "A giant: an old star, swollen after using up the fuel in its core.",
   supergiant: "A supergiant: a heavy star near the end of its life. Many of these explode.",
+};
+
+/**
+ * How much of our galaxy's glow stays for an eye that looks at one thing among the old stars round its middle, `inner` light years
+ * from there. Their light comes from all sides, and some thirty clusters stood in it as in fog. The eye closes as one comes near.
+ */
+export const amidOld = (inner: number, reach: number): number => {
+  const ease = (x: number, a: number, b: number): number => between(Math.log(Math.max(x, 1)), Math.log(a), Math.log(b));
+  return 1 - 0.87 * (1 - ease(inner, 8000, 16_000)) * (1 - ease(reach, 400, 5000));
 };

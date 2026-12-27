@@ -25,6 +25,7 @@
    "cube": null,
    "gone": null,
    "hidden": null,
+   "remains": null,
    "what": "A star that beats, a Cepheid",
    "story": "It swells and shrinks in 31 days, and that beat tells how bright it truly is. With it Edwin Hubble showed about 100 years ago that Andromeda is a galaxy far outside our own.",
    "source": [
@@ -50,6 +51,7 @@
    "cube": null,
    "gone": null,
    "hidden": null,
+   "remains": null,
    "what": "A giant blue star that flares up",
    "story": "When it was noticed in 1928 it was the brightest star in its whole galaxy, and it stayed that bright for about 20 years.",
    "source": [
@@ -75,6 +77,7 @@
    "cube": null,
    "gone": null,
    "hidden": null,
+   "remains": null,
    "what": "A giant blue star that flares up",
    "story": "One of the few very bright stars whose outbursts Edwin Hubble and Allan Sandage followed for decades. It has flared up at least five times since 1970.",
    "source": [
@@ -103,6 +106,7 @@
    ],
    "gone": null,
    "hidden": 2022,
+   "remains": null,
    "what": "A star that vanished from sight",
    "story": "By 2022 its visible light had faded to less than a ten thousandth, and nobody saw an explosion. It may have fallen in on itself and become a black hole. Or two stars merged, and dust hides what is left.",
    "source": [
@@ -129,8 +133,9 @@
    "cube": null,
    "gone": null,
    "hidden": null,
+   "remains": 250.0,
    "what": "A dead star that flares up each year",
-   "story": "A white dwarf that draws gas from a neighbour until the gas explodes, about once a year. The blasts have swept up a shell of gas over 400 light years long.",
+   "story": "A white dwarf that draws gas from a neighbour until the gas explodes, about once a year. The blasts have swept up a shell of gas over 400 light years long. Its length, width and thickness are measured. Its depth and its threads are drawn by us.",
    "source": [
     "https://arxiv.org/abs/1712.04872"
    ]
@@ -157,6 +162,7 @@
    ],
    "gone": null,
    "hidden": null,
+   "remains": null,
    "what": "A giant blue star that flares up",
    "story": "It has flared up again and again since the 1940s, for years at a time. A new outburst began in 2011.",
    "source": [
@@ -185,6 +191,7 @@
    ],
    "gone": null,
    "hidden": null,
+   "remains": null,
    "what": "A giant star about to change",
    "story": "It was born with about 60 times the mass of the Sun and has lost more than half of that. Its big outbursts seem to be over, and it is turning into another kind of star.",
    "source": [
@@ -213,6 +220,7 @@
    ],
    "gone": null,
    "hidden": null,
+   "remains": null,
    "what": "A giant star with a black hole",
    "story": "The star has about 38 times the mass of the Sun. A black hole of about 11 goes round it in three and a half days, and passes behind it each time.",
    "source": [
@@ -241,6 +249,7 @@
    ],
    "gone": null,
    "hidden": null,
+   "remains": null,
    "what": "A giant blue star that flares up",
    "story": "A whole kind of giant star is named after it. In outbursts that nobody fully understands they can throw off as much gas as several Suns.",
    "source": [
@@ -266,6 +275,7 @@
    "cube": null,
    "gone": null,
    "hidden": null,
+   "remains": null,
    "what": "The heaviest star known",
    "story": "It has about 200 times the mass of the Sun. It stands in the middle of the Tarantula Nebula in such a crowd that Gaia cannot tell it from its nearest neighbour.",
    "source": [
@@ -291,10 +301,13 @@
    "cube": null,
    "gone": 1987,
    "hidden": null,
+   "remains": 2.2,
    "what": "The star that exploded in 1987",
-   "story": "This blue giant became Supernova 1987A, the nearest in almost 400 years. It could be seen without a telescope. The star is gone, and a glowing ring marks the place.",
+   "story": "This blue giant became Supernova 1987A, the nearest in almost 400 years. It could be seen without a telescope. Three rings of gas that the star had shed long before glow round the place. Their sizes and tilts are measured, the knots in them are drawn by us.",
    "source": [
-    "https://www.sciencenews.org/article/30-year-anniversary-supernova-1987a"
+    "https://www.sciencenews.org/article/30-year-anniversary-supernova-1987a",
+    "https://arxiv.org/abs/1008.3387",
+    "https://arxiv.org/abs/2403.14361"
    ]
   },
   {
@@ -319,6 +332,7 @@
    ],
    "gone": null,
    "hidden": null,
+   "remains": null,
    "what": "A red giant near its end",
    "story": "The first star outside our galaxy of which there is a close-up picture, taken in 2024. It is some 2,000 times as wide as the Sun and wrapped in an egg of dust.",
    "source": [
@@ -348,6 +362,7 @@
    ],
    "gone": null,
    "hidden": null,
+   "remains": null,
    "what": "A star that spins very fast",
    "story": "Its surface moves at about two million kilometres an hour, 300 times as fast as the Sun's. It is close to the point where it would tear itself apart.",
    "source": [
@@ -376,6 +391,7 @@
    ],
    "gone": null,
    "hidden": null,
+   "remains": null,
    "what": "Two stars that touch",
    "story": "Two hot giants so close that they share about a third of their gas. They go round each other in little more than a day.",
    "source": [
@@ -405,6 +421,7 @@
    ],
    "gone": null,
    "hidden": null,
+   "remains": null,
    "what": "Two of the heaviest stars known",
    "story": "Each has some 130 times the mass of the Sun, and they go round each other in 155 days. It may be the heaviest pair of stars that anybody has found.",
    "source": [
@@ -433,6 +450,7 @@
    ],
    "gone": null,
    "hidden": null,
+   "remains": null,
    "what": "A giant star in outburst",
    "story": "It began to flare up in 2005 and grew about six times as bright by 2012. When it was last studied, in 2017, nothing said that the outburst would end soon.",
    "source": [
@@ -461,6 +479,7 @@
    ],
    "gone": null,
    "hidden": null,
+   "remains": null,
    "what": "A giant star with a black hole",
    "story": "A black hole of 11 times the mass of the Sun goes round this star in four days. The gas that falls towards it shines in X-rays.",
    "source": [
@@ -489,6 +508,7 @@
    ],
    "gone": null,
    "hidden": null,
+   "remains": null,
    "what": "Giant stars that eclipse each other",
    "story": "Two giant stars circle each other in 19 days, and there may be a third. In 1994 one of them had a great outburst.",
    "source": [
@@ -518,6 +538,7 @@
    ],
    "gone": null,
    "hidden": null,
+   "remains": null,
    "what": "A red giant that puzzled astronomers",
    "story": "For some years it was the best candidate for a star with a dead star hidden inside. A closer look in 2018 found an old red giant, which is rather more usual.",
    "source": [
@@ -546,6 +567,7 @@
    ],
    "gone": null,
    "hidden": null,
+   "remains": null,
    "what": "One of Henrietta Leavitt's stars",
    "story": "It takes 127 days to swell and shrink. With this and 24 others Henrietta Leavitt found in 1912 that slower stars are brighter, and so gave astronomers a way to measure space.",
    "source": [

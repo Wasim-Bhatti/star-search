@@ -22,7 +22,7 @@ export type Named = {
   /** The year in which it stopped shining, or in which its light was lost and nobody is sure what is left. */
   readonly gone: number | null; readonly hidden: number | null;
   /** Whether there is no light to draw: gone, hidden, or too faint for Gaia. */
-  readonly dark: boolean; readonly cube: Omit<FarStar, "in"> | null;
+  readonly dark: boolean; /** How far the glowing gas that its blasts left reaches, in light years; null where there is none to show. */ readonly remains: number | null; readonly cube: Omit<FarStar, "in"> | null;
 };
 export function parseNamed(json: unknown): readonly Named[] {
   const bad = (what: string): never => {
@@ -42,7 +42,7 @@ export function parseNamed(json: unknown): readonly Named[] {
       in: s.galaxy as FarGalaxy, name: text(s.name, 60) || bad(`star ${i}: name`), also: text(s.also, 60), what: text(s.what, 120), story: text(s.story, 900), sources: s.source as string[],
       gaia: maybe(s.gaia, (v) => (/^\d{1,20}$/.test(text(v, 20)) ? (v as string) : bad(`star ${i}: gaia`))), g: maybe(s.g, (v) => real(v, 0, 30)), flags: real(s.flags, 0, 255),
       at: s.at.map((x) => real(x, -131_072, 131_072)) as unknown as Vec3, ly: real(s.ly, 1e4, 1e8), mag, kelvin: maybe(s.kelvin, (v) => real(v, 1000, 300_000)), spectrum: s.kelvin_from_spectrum === true,
-      gone, hidden, dark: mag === null || gone !== null || hidden !== null, cube,
+      remains: maybe(s.remains, (v) => real(v, 0.01, 1000)), gone, hidden, dark: mag === null || gone !== null || hidden !== null, cube,
     };
   });
 }

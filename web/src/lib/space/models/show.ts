@@ -212,7 +212,10 @@ export class Show {
     const sheet = far > 1.3 ? { at: scaled(from(first.model.at), -1), up: first.model.recipe.form === "round" ? unit(from(first.model.at)) : first.model.axis } : null;
     // Beside the black hole in its heart a galaxy is an even glow all round, and a few pixels say all there is to say.
     const deep = Math.min(...shots.map((s) => length(s.from))) < 0.004;
-    solid.slow.draw(into, v, shots.map((s, i) => `${heroes[i].model.index} ${s.own?.pixels ?? 0}`).join(), small ? 0.75 : 1, deep ? 0.18 : small ? 0.4 : 0.5, sheet === null ? near : first.radiusLy * far * far, strength, (nudge, shake, w, h) => {
+    // Nothing to work out where every galaxy is a flat photograph.
+    const flat = (s: GalaxyShot): number => s.own?.flat ?? 0;
+    if (shots.every((s) => flat(s) === 1)) solid.slow.rest();
+    else solid.slow.draw(into, v, shots.map((s, i) => `${heroes[i].model.index} ${s.own?.pixels ?? 0}`).join(), small ? 0.75 : 1, deep ? 0.18 : small ? 0.4 : 0.5, sheet === null ? near : first.radiusLy * far * far, strength, (nudge, shake, w, h) => {
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.BLEND);
@@ -222,12 +225,18 @@ export class Show {
         const [light, flat] = [s.share / strength, s.own?.flat ?? null];
         if (flat === null) solid.galaxies.paint({ ...s, share: light }, this.blank, nudge, shake);
         if (flat !== null && flat < 1) solid.galaxies.paint({ ...s, own: null, share: light * (1 - flat) }, this.blank, nudge, shake);
-        if (flat !== null && flat > 0) solid.galaxies.paint({ ...s, share: light * flat }, this.blank, nudge, shake);
       }
       gl.disable(gl.SCISSOR_TEST);
       gl.disable(gl.BLEND);
     }, sheet);
-    for (const s of shots) solid.galaxies.drawStars(s);
+    // A flat photograph costs next to nothing, so it is laid down at once and with every pixel: the slow way would blur its dust.
+    for (const s of shots) if (flat(s) > 0) {
+      fence(gl, s.from, 1.5, s, v, into.width, into.height);
+      solid.galaxies.paint({ ...s, share: s.share * flat(s) }, this.blank, [0, 0], 0);
+      gl.disable(gl.SCISSOR_TEST);
+    }
+    // Its own photograph has its true stars in it. The invented ones would lie over the dust that crosses a galaxy seen from its edge.
+    for (const s of shots) solid.galaxies.drawStars({ ...s, starShare: s.starShare * (1 - flat(s)) });
     for (const { shot } of all) solid.galaxies.drawHeart(shot);
   }
 

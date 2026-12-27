@@ -240,6 +240,7 @@ nothing else changed.
 | 168 | `web/src/lib/space/models/placed.ts` and `placed.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [galaxy-places.md](../data/sources/galaxy-places.md) | | A direction is measured and a depth is not: how a thin disc gives the missing number, and when it cannot |
 | 169 | `src/starsearch/mapdata/supernovae.py` and `tests/test_supernovae.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | Matching by name and then checking by place, because either alone goes wrong |
 | 170 | `web/src/components/space/realplaces.ts` and `realplaces.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | Saying in one breath what was measured and what we made up, where both stand in one picture |
+| 171 | `web/src/lib/space/models/wrecks.ts` and `wrecks.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | How three rings in space are found from a flat picture and the time their light took |
 
 Planned modules get a row when the package that writes them starts.
 

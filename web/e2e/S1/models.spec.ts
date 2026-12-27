@@ -206,6 +206,34 @@ test("a star with planets opens with its planets in the picture, and each answer
   }
 });
 
+test("a star keeps its bright core where it changes from a point into a sun", async ({ page }) => {
+  // Until 2026-12-27 the core was 17 pixels wide as a point and 4 as a sun, so every star shrank at once on the way in.
+  test.setTimeout(120_000);
+  await open(page, "#star-586693", "Sirius");
+  await page.locator(".space__names").evaluate((e) => { (e as HTMLElement).style.visibility = "hidden"; });
+  const core = async (): Promise<number> => {
+    const png = (await page.screenshot({ clip: { x: 400, y: 100, width: 380, height: 400 } })).toString("base64");
+    return page.evaluate(async (b64) => {
+      const bitmap = await createImageBitmap(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: "image/png" }));
+      const c = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d")!;
+      c.drawImage(bitmap, 0, 0);
+      const { data } = c.getImageData(0, 0, bitmap.width, bitmap.height);
+      let white = 0;
+      for (let i = 0; i < data.length; i += 4) if (Math.min(data[i], data[i + 1], data[i + 2]) > 225) white++;
+      return white;
+    }, png);
+  };
+  await page.mouse.move(590, 300);
+  const sizes: number[] = [];
+  for (let i = 0; i < 44; i++) {
+    await page.mouse.wheel(0, 240);
+    await page.waitForTimeout(180);
+    sizes.push(await core());
+  }
+  // Close by one sees the star's own disc, with its colour. From there on out its middle is white all the way.
+  expect(Math.min(...sizes.slice(3)), sizes.join(" ")).toBeGreaterThan(150);
+});
+
 test("the sky behind a star with planets sinks into the dark by degrees on the way in", async ({ page }) => {
   // Until 2026-12-27 it lost 40% of its light in one step, where the star's disc grew wider than a few pixels.
   await open(page, "#host-359", "Kepler-90");
@@ -237,6 +265,24 @@ test("a pair in another galaxy opens as two stars, and a star with a black hole 
   await page.goto("about:blank");
   await open(page, "#lmc-4657637156283982336", "LMC X-1");
   await expect(page.getByText("A black hole that pulls gas from a star.")).toBeVisible({ timeout: 20_000 });
+});
+
+test("where a star exploded its rings stand, and the card says which part of them is drawn", async ({ page }) => {
+  await open(page, "#lmc-sanduleak69202", "Sanduleak -69 202");
+  await expect(page.getByText("Their sizes and tilts are measured, the knots in them are drawn by us.")).toBeVisible({ timeout: 20_000 });
+  // Until 2026-12-27 the place was empty. The rings are red, and the stars and the haze behind them are not.
+  await expect.poll(async () => {
+    const shot = await page.locator("canvas").first().screenshot();
+    return page.evaluate(async (bytes) => {
+      const image = await createImageBitmap(new Blob([new Uint8Array(bytes)]));
+      const ink = new OffscreenCanvas(image.width, image.height).getContext("2d")!;
+      ink.drawImage(image, 0, 0);
+      const { data } = ink.getImageData(Math.round(image.width * 0.42), 0, Math.round(image.width * 0.4), image.height);
+      let red = 0;
+      for (let i = 0; i < data.length; i += 4) if (data[i] > 90 && data[i] > 1.5 * data[i + 2]) red++;
+      return red;
+    }, [...shot]);
+  }, { timeout: 40_000 }).toBeGreaterThan(400);
 });
 
 test("on the way to our own black hole one stops among the stars that go round it, and the clock runs there", async ({ page }) => {

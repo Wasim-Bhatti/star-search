@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { length } from "./frame";
 import { LY_PER_AU } from "./planets";
-import { dazzle } from "./starlook";
+import { amidOld, dazzle } from "./starlook";
 import { widthOf } from "./worlds";
 import { hostNumbers, openingOrbit, orbitOf, parseHosts, systemOfHost, warmthOf } from "./systems";
 
@@ -112,5 +112,14 @@ describe("the list the site ships", async () => {
       }
     }
     expect(whole / hosts.length).toBeGreaterThan(0.95);
+  });
+});
+
+describe("how the eye closes among the old stars round our galaxy's middle", () => {
+  it("clears the fog round a cluster there, leaves all else, and never does it in a jump", () => {
+    expect(amidOld(2900, 200)).toBeLessThan(0.15); // NGC 6522
+    expect(amidOld(26_000, 200)).toBe(1); // round the Sun
+    expect(amidOld(2900, 20_000)).toBe(1); // the whole middle in view
+    for (let reach = 20_000; reach > 100; reach *= 0.97) expect(Math.abs(amidOld(2900, reach * 0.97) - amidOld(2900, reach))).toBeLessThan(0.02);
   });
 });
