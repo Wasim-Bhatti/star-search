@@ -36,6 +36,11 @@ Approach and trade-offs:
     shape is given only where the angle is known well and the newest paper does not contradict it.
     What we see is the shape on the sky: a cluster may be flatter than it looks, never rounder.
 
+    How many blue stars stand among the orange giants of a globular cluster is an old count: blue
+    minus red over all, for the stars that burn helium in their heart. W. E. Harris collected it
+    until 2003 and then took the column out of his list, so it comes from that edition and the
+    metals from the last one, of 2010.
+
 Command line::
 
     python -m starsearch.mapdata.measured --out web/public/data/space/measured.json \\
@@ -86,6 +91,9 @@ CREDITS = [
     "Shapes of globular clusters: Cruz Reyes & Anderson 2024, A&A 689, A232 (VizieR "
     "J/A+A/689/A232); Freour and others 2026, arXiv 2603.08432, CC BY 4.0; White & Shawl 1987, "
     "ApJ 317, 246, as listed by W. E. Harris.",
+    "Blue and red stars, and metals, of globular clusters: Harris 1996, AJ 112, 1487, editions "
+    "of 2003 (VizieR VII/202) and 2010 (physics.mcmaster.ca/~harris/mwgc.dat); NGC 6388 and NGC "
+    "6441: Torelli and others 2019, A&A 629, A53.",
 ]
 #: Who says how old an open cluster is, in the order of `age_by` in the file.
 AGE_PAPERS = [
@@ -103,6 +111,12 @@ GLOBULARS_URL = "https://people.smp.uq.edu.au/HolgerBaumgardt/globular/combined_
 ALSO_CALLED = {"BH 229": "HP 1", "BH 184": "Lynga 7", "Pal 7": "IC 1276", "E 1": "AM 1",
                "ESO 45211": "ESO 452-SC11", "ESO 28006": "ESO 280-SC06",
                "VVVCL 001": "VVV-CL001"}  # fmt: skip
+HARRIS_URL = "https://physics.mcmaster.ca/~harris/mwgc.dat"
+#: Blue minus red over all stars that burn helium in their heart, where Harris has no number.
+#: Omega Centauri is our own sum: 8 in 100 are red (Tailo and others 2016, MNRAS 457, 4525) and
+#: we take 6 for those that beat as RR Lyrae stars.
+#: The other two are Torelli's 1.30 and 1.26, which count from 1 to 3.
+ALSO_BLUE = {"NGC 5139": 0.8, "NGC 6388": -0.7, "NGC 6441": -0.74}
 #: How much shorter the short way across is, and its error, by Freour and others 2026, table 6.
 #: Only those that Cruz Reyes & Anderson measured well too.
 FREOUR = {
@@ -303,6 +317,28 @@ def globular_listed(text: str) -> dict[str, dict]:
     return out
 
 
+def harris_name(theirs: str) -> str:
+    """A cluster of Harris's list as Baumgardt's database spells it."""
+    also = {"1636-283": "ESO 452-SC11", "ESO-SC06": "ESO 280-SC06", "ESO280-SC06": "ESO 280-SC06",
+            "2MS-GC01": "2MASS-GC01", "2MS-GC02": "2MASS-GC02"}  # fmt: skip
+    return also.get(theirs, theirs.replace("Terzan", "Ter").replace("Djorg", "Djor"))
+
+
+def with_metals(text: str) -> dict[str, float]:
+    """[Fe/H] from the second part of Harris's list: {cluster: power of ten beside the Sun}."""
+    part = text.split("Part II:")[1].split("Part III:")[0]
+    head = next(x for x in part.splitlines() if x.lstrip().startswith("ID"))
+    if head.split()[1] != "[Fe/H]":
+        raise ValueError("the columns of Harris's list have changed")
+    rows = re.finditer(r"^ (\S.{10}) +(-?\d\.\d\d) +\d+ ", part, re.MULTILINE)
+    return {harris_name(m[1].strip()): float(m[2]) for m in rows}
+
+
+def blue_or_red(rows) -> dict[str, float]:
+    """-1 where all the stars that burn helium are red, 1 where all are blue."""
+    return {harris_name(r["ID"]): _num(r["HBR"]) for r in rows if r["HBR"]} | ALSO_BLUE
+
+
 def shaped(sizes, angles) -> dict[str, dict]:
     """How flat a globular cluster looks, and how it lies: {name: {flat, turn}}.
 
@@ -389,9 +425,23 @@ def main(argv: list[str] | None = None) -> int:
     globulars = {k: column(in_list, balls, k) for k in ("half", "core", "suns")}
     globulars |= {k: column(names_old, shapes, k) for k in ("flat", "turn")}
     globulars["age"] = [0] * len(names_old)
+    # A zero is a measurement here, so what nobody knows is null.
+    blue = blue_or_red(table("globular_blue", "VII/202/catalog", "ID,HBR"))
+    list_2010 = keep("harris_2010", lambda: fetch(HARRIS_URL, timeout=120, retries=2)[1], "")
+    metals = with_metals(list_2010.decode("latin-1"))
+    globulars |= {
+        "blue": [blue.get(n) for n in in_list],
+        "metals": [metals.get(n) for n in in_list],
+    }
+    print("in Harris only:", sorted((set(blue) | set(metals)) - set(in_list)))
     print("near", len(near), "galaxies", len(holes), "shapes", sum(map(bool, globulars["flat"])))
     for name, c in (("clusters", clusters), ("globulars", globulars)):
-        print(name, {k: sum(1 for x in v if x) for k, v in c.items()}, "of", len(c["half"]))
+        print(
+            name,
+            {k: sum(1 for x in v if x not in (0, None)) for k, v in c.items()},
+            "of",
+            len(c["half"]),
+        )
     out = {
         "format": "star-search-measured", "version": 1, "credits": CREDITS,
         "near": near, "galaxies": holes, "age_papers": AGE_PAPERS,

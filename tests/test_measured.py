@@ -175,3 +175,40 @@ def test_the_shipped_clusters_are_packed_and_flat_as_people_know_them():
     assert 8 < 10 ** age["NGC 6791"] / 1e9 < 8.6
     # Basu and others 2011, from how its stars quake: between 2 and 2.4.
     assert 1.9 < 10 ** age["NGC 6819"] / 1e9 < 2.7
+
+
+HARRIS = """  Part II:  Metallicity and Photometry
+
+(2) Metallicity [Fe/H]
+
+   ID       [Fe/H] wt  E(B-V) V_HB (m-M)V V_t   M_V,t   U-B   B-V   V-R   V-I  spt   ellip
+
+ NGC 104     -0.72 10   0.04 14.06 13.37  3.95  -9.42   0.37  0.88  0.53  1.14  G4    0.09
+ Ko 2               0   0.08 18.60 17.95 17.60  -0.35
+ Terzan 3    -0.74  2   0.73 15.92 14.99 12.00  -4.61         1.32
+ 1636-283    -1.50  1   0.46 16.60 16.02 12.00  -4.02         1.10
+  Part III:
+"""
+
+
+def test_metals_are_read_by_column_and_a_cluster_without_stays_without():
+    found = measured.with_metals(HARRIS)
+    assert found == {"NGC 104": -0.72, "Ter 3": -0.74, "ESO 452-SC11": -1.5}
+    with pytest.raises(ValueError, match="columns"):
+        measured.with_metals(HARRIS.replace("[Fe/H] wt", "wt [Fe/H]"))
+
+
+def test_blue_stars_come_from_harris_and_the_three_he_lacks_from_elsewhere():
+    found = measured.blue_or_red([{"ID": "NGC 288", "HBR": "0.98"}, {"ID": "Ko 2", "HBR": ""}])
+    assert found["NGC 288"] == 0.98 and "Ko 2" not in found
+    assert set(measured.ALSO_BLUE) < set(found)
+
+
+def test_every_globular_cluster_of_messier_has_metals_and_all_but_one_a_count():
+    data = Path(__file__).parents[1] / "web" / "public" / "data"
+    balls = json.loads((data / "space" / "measured.json").read_text(encoding="utf-8"))["globulars"]
+    names = json.loads((data / "deep" / "names.json").read_text(encoding="utf-8"))["globulars"]
+    for name, blue, metals in zip(names, balls["blue"], balls["metals"], strict=True):
+        if name.startswith("Messier") or name in ("NGC 104", "NGC 5139"):
+            assert metals is not None, name
+            assert (blue is None) == (name == "Messier 19"), name
