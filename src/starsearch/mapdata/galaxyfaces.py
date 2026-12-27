@@ -23,7 +23,7 @@ Approach and trade-offs:
     edge in deep Spitzer pictures (S4G, 2,352 galaxies), and before that how the gas turns, seen
     by ALMA (PHANGS, 67 galaxies). 46 of ours had been wrong by more than 30 degrees.
 
-    Three near discs are known better than any photograph can tell: ``KNOWN_DISCS`` has their
+    Four near discs are known better than any photograph can tell: ``KNOWN_DISCS`` has their
     tilt and their nearer side. All others may be mirror images of the truth, front to back.
 
     This step changes files that ``galaxyshapes.py`` wrote. Flags say what came from here, and a
@@ -74,6 +74,10 @@ KNOWN_DISCS = {
     "Andromeda": (10.685, 41.269, 80.0, 307.0),
     "Triangulum": (23.462, 30.660, 56.7, 301.0),
     "Large Magellanic Cloud": (80.894, -69.756, 28.5, 48.0),
+    # From how its hydrogen turns: Lucero and others 2015, MNRAS 450, 3935 (76 +- 4 degrees; the
+    # Spitzer outline would have it exactly from its edge). Nearer side: its middle blows gas out
+    # both ways, the southern cloud comes towards us and the disc hides the northern one.
+    "NGC 253": (11.888, -25.288, 76.0, 322.0),
 }
 #: Place (ra, dec) of a ball of stars that wears a band of dust, so that HyperLEDA calls it a disc.
 #: The nearest giant elliptical: Beasley and others 2008, arXiv 0803.1066.
@@ -90,6 +94,7 @@ CREDITS = [
     "others 2020, ApJ 897, 122. Both through VizieR.",
     "Tilts of Andromeda, Triangulum and the Large Magellanic Cloud: Gaia Data Release 4 (Gaia "
     "Collaboration, Jimenez-Arranz and others 2026, arXiv 2612.04025).",
+    "Tilt of NGC 253: from how its hydrogen turns (Lucero and others 2015, MNRAS 450, 3935).",
     "Arms, bars, bulges and mergers: judged from those pictures by the program Zoobot, trained on "
     "the answers of Galaxy Zoo's volunteers (Walmsley and others 2023, MNRAS 526, 4768).",
 ]

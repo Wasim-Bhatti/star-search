@@ -63,17 +63,20 @@ A shape is 5 bytes: axis x, y, z, radius, kind. A face is 11 bytes: flags, then 
 ## How sure
 
 - The width is where the galaxy fades to 25 magnitudes to a square second of arc. Its faint outskirts reach farther.
-- A photograph cannot tell the near side of a disc from the far one. We pick one, always by the same rule, so about half of all discs are mirror images of the truth. In three we know it (flag 32, next part).
+- A photograph cannot tell the near side of a disc from the far one. We pick one, always by the same rule, so about half of all discs are mirror images of the truth. In four we know it (flag 32, next part).
 
-## Three discs whose near side is known
+## Four discs whose near side is known
 
 | Galaxy | Tilt | Nearer side | How we know |
 |---|---|---|---|
 | Andromeda | 80.0 | north-west | It turns from north to east (1,875 stars of Gaia DR4, 260 ± 15 km/s) and its north-east moves away from the middle (3,264 nebulae, 214 km/s) |
 | Triangulum | 56.7 | north-west | It turns from north to west (4,330 stars, 88 ± 7 km/s) and its south moves away (140 nebulae, 83 km/s) |
 | Large Magellanic Cloud | 28.5 | north-east | The paper's own plane. This side has long been known as the nearer one |
+| NGC 253 | 76.0 | north-west | Its middle blows gas out both ways. The southern stream comes towards us, and the disc hides the northern one ([ApJ 987, 92](https://arxiv.org/abs/2505.04707)). So we look at the disc a little from the south, and its north-west is nearer |
 
-Tilts and long sides are those of [Gaia Collaboration, Jiménez-Arranz and others 2026](https://arxiv.org/abs/2612.04025). We read them off the places that Gaia DR4 gives for stars in the disc (`x_prime`, `y_prime` in `gaiadr4.m31_m33_members` and `lmc_smc_members`). Speeds of nebulae: [Merrett 2006](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/MNRAS/369/120) and [Ciardullo 2004](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJ/614/167).
+Tilt of NGC 253: 76 ± 4 degrees, from how its hydrogen turns ([Lucero and others 2015](https://doi.org/10.1093/mnras/stv856)). They have its long side at 235 degrees, [an earlier paper](https://arxiv.org/abs/1009.1177) at 230; we use 232. By the outline alone, in infrared light, it lay exactly on its edge, and its photograph with it.
+
+Tilts and long sides of the other three are those of [Gaia Collaboration, Jiménez-Arranz and others 2026](https://arxiv.org/abs/2612.04025). We read them off the places that Gaia DR4 gives for stars in the disc (`x_prime`, `y_prime` in `gaiadr4.m31_m33_members` and `lmc_smc_members`). Speeds of nebulae: [Merrett 2006](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/MNRAS/369/120) and [Ciardullo 2004](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJ/614/167).
 
 **A trap:** the plane behind Gaia's `x_prime` and `y_prime` has the south-east of Triangulum nearer. Both measurements above contradict that, so we use its tilt and not its near side. Whoever places Gaia's stars in our Triangulum must cross their lines of sight with our disc and not copy those two columns.
 

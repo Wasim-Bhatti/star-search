@@ -90,7 +90,8 @@ def test_famous_galaxies_look_as_in_the_textbooks(name, l, b, want):  # noqa: E7
 
 
 @pytest.mark.parametrize(
-    ("name", "turns", "recedes"), [("Andromeda", 1, 37), ("Triangulum", -1, 211)]
+    ("name", "turns", "recedes"),
+    [("Andromeda", 1, 37), ("Triangulum", -1, 211), ("NGC 253", -1, 232)],
 )
 def test_the_nearer_side_agrees_with_how_a_galaxy_turns(name, turns, recedes):
     """Seen turning from north to east (1) or to west (-1), one end of the long side must move
