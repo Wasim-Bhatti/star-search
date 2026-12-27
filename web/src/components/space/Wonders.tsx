@@ -31,7 +31,7 @@ export function Wonders({ name, stories, counted, told, nth, all }: Props) {
   );
 }
 
-function Cite({ story, quote }: { story: Story; quote: string }) {
+export function Cite({ story, quote }: { story: Pick<Story, "page" | "read">; quote: string }) {
   return (
     <details>
       <summary>Source: Wikipedia</summary>

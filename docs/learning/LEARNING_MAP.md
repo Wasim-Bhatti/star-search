@@ -239,6 +239,7 @@ nothing else changed.
 | 167 | `src/starsearch/mapdata/spoken.py` and `tests/test_spoken.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | A number for matching and a name for people, and where one is turned into the other |
 | 168 | `web/src/lib/space/models/placed.ts` and `placed.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [galaxy-places.md](../data/sources/galaxy-places.md) | | A direction is measured and a depth is not: how a thin disc gives the missing number, and when it cannot |
 | 169 | `src/starsearch/mapdata/supernovae.py` and `tests/test_supernovae.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | Matching by name and then checking by place, because either alone goes wrong |
+| 170 | `web/src/components/space/realplaces.ts` and `realplaces.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | Saying in one breath what was measured and what we made up, where both stand in one picture |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -316,6 +317,8 @@ above.
 ## Tier changes
 
 Newest first. Date, file, old tier, new tier, who decided, why.
+- **2026-12-27** `realplaces.ts` and its test, new: SUPPORTING (they decide what the card says is real). Proposed by Claude;
+  Wasim to confirm or raise.
 
 - **2026-12-27** `supernovae.py` and `placed.ts` with their tests, new: SUPPORTING (the first decides which galaxy a
   star blew up in, the second where in it a place stands). Proposed by Claude; Wasim to confirm or raise.

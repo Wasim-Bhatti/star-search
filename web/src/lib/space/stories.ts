@@ -39,7 +39,7 @@ export function parseStories(json: unknown): Stories {
 export const loadStories = async (source: Source): Promise<Stories> => parseStories(await source.json(FILE, 4_000_000));
 
 /** The article's address. The host is ours to choose and never comes from the file. */
-export const pageOf = (s: Story): string => `https://en.wikipedia.org/wiki/${encodeURIComponent(s.page.replaceAll(" ", "_"))}`;
+export const pageOf = (s: Pick<Story, "page">): string => `https://en.wikipedia.org/wiki/${encodeURIComponent(s.page.replaceAll(" ", "_"))}`;
 
 /** One way to rank things: the numbers of all of them, and the words for having more or less than the rest. */
 export type Scale = { readonly values: ArrayLike<number>; readonly more: string; readonly less: string };

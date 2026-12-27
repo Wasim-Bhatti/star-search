@@ -9,6 +9,8 @@ import { spotsIn } from "../../lib/space/models/spots";
 import { FAR_HOMES } from "./facts";
 
 export type Place = { readonly name: string; readonly what: string; readonly target: Target };
+/** What to call an imagined star that stands at a real place (realplaces.ts), by its target. */
+export const SIGNS = new Map<string, Pick<Place, "name" | "what">>();
 const HOMES = Object.keys(FAR_HOMES) as FarGalaxy[];
 
 /** The galaxy that you look at or are in, if we have single stars of it. */

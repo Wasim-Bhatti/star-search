@@ -169,6 +169,12 @@ test("inside another galaxy a star can be picked, and one flies from star to sta
 test("a galaxy offers places inside it, and each leads on to the next and back out", async ({ page }) => {
   await open(page, "#galaxies-9951", "Whirlpool Galaxy");
   const places = page.getByRole("region", { name: "Places to visit in the Whirlpool Galaxy" });
+  // Real places come first, and say what is real there and what is not.
+  await places.getByRole("button", { name: /SN 1994I/ }).click({ timeout: 20_000 });
+  await expect(page.locator(".space__card h2")).toHaveText("SN 1994I", { timeout: 20_000 });
+  await expect(page.getByText("This place is real. The star in front of you is imagined")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(".space__card")).not.toContainText("Width"); // the star's, and it would read as the place's
+  await places.getByRole("button", { name: /^All \d+ places/ }).click();
   await places.getByRole("button", { name: /in one of its arms/ }).click({ timeout: 20_000 });
   await expect(page.locator(".space__card")).toContainText("nobody has listed", { timeout: 20_000 });
   await expect(page).toHaveURL(/#invented-9951-/);

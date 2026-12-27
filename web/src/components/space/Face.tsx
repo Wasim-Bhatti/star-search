@@ -31,7 +31,7 @@ import { Crowd } from "./Crowd";
 import type { Journey } from "./journeys";
 import { useLife } from "./life";
 import { cardFor, countedFor, insideOf, isCluster, resolve, where, type DeepNames, type Names, type Ready } from "./look";
-import { OwnTable, type Opened } from "./OwnTable";
+import type { Opened } from "./OwnTable";
 import { isNew, markFar, markFound, markStop, useProgress } from "./progress";
 import { Rail } from "./Rail";
 import { readings } from "./readings";
@@ -40,6 +40,7 @@ import { dateOf, Timeline } from "./Timeline";
 import { voiceOf, type Voice } from "./voice";
 import { Voyage } from "./Voyage";
 
+const OwnTable = lazy(() => import("./OwnTable").then((o) => ({ default: o.OwnTable }))); // few people ever open a table of their own
 const StarPanel = lazy(() => import("../panel").then((p) => ({ default: p.StarPanel })));
 const popover = { popover: "auto" } as Record<string, string>;
 const opens = (id: string) => ({ popoverTarget: id }) as Record<string, string>;
@@ -311,7 +312,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
             <a href="/how-accurate">How accurate is it?</a>
           </div>
         </nav>
-        <div id="own-table" className="space__own" {...popover}><OwnTable universe={universe} dropped={dropped} onOpened={setOwn} /></div>
+        <div id="own-table" className="space__own" {...popover}><Suspense fallback={null}><OwnTable universe={universe} dropped={dropped} onOpened={setOwn} /></Suspense></div>
       </div>
 
       {trip !== null ? (

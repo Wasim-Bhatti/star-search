@@ -10,7 +10,7 @@
 //   by what is special here; the rest are behind "More" with the story, the sky, the
 //   neighbours and the sources.
 import { WebKey } from "./Crowd";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useReducer, useState } from "react";
 import { formatLy } from "../../lib/render";
 import { length } from "../../lib/space/frame";
 import { sameTarget, type Report, type Target } from "../../lib/space/engine";
@@ -21,7 +21,7 @@ import type { Card as Words, insideCard } from "./facts";
 import type { Alive } from "./life";
 import type { Ready } from "./look";
 import type { Opened } from "./OwnTable";
-import { homeOf } from "./placelist";
+import { homeOf, SIGNS } from "./placelist";
 import { useProgress } from "./progress";
 import { Readings } from "./Readings";
 import type { Reading } from "./readings";
@@ -43,6 +43,8 @@ export function Card({ ready, report, shown, card, layers, alive, list, stories,
   const [cloudy, setCloudy] = useState(u.cloudy);
   const [ultra, setUltra] = useState(u.ultra);
   const { found } = useProgress();
+  const [, again] = useReducer((n: number) => n + 1, 0);
+  const sign = SIGNS.get(JSON.stringify(shown)); // The star is imagined, and the place that it stands at is real: the size and heat of the star would read as those of the place.
   const near = report.heart === "near" && picked === null;
   const among = report.heart === "among" && picked === null;
   const starRow = shown.kind === "star" || shown.kind === "planet" ? shown.row : -1;
@@ -80,18 +82,18 @@ export function Card({ ready, report, shown, card, layers, alive, list, stories,
           {report.choices.map((t) => <button key={JSON.stringify(t)} type="button" aria-pressed={sameTarget(t, picked)} onClick={() => u.pick(t, report.choices)}>{u.nameOf(t) || "A galaxy"}{t.kind === "galaxy" ? `, ${formatLy(Number(length(u.placeOf(t)).toPrecision(2)))} light years` : ""}</button>)}
         </div>
       ) : null}
-      <h2>{layers?.title ?? card.title}</h2>
-      <p className="space__what">{layers?.what ?? card.what}</p>
+      <h2>{layers?.title ?? sign?.name ?? card.title}</h2>
+      <p className="space__what">{layers?.what ?? sign?.what ?? card.what}</p>
       {travelling ? null : (
         <div className="space__rest">
           {layers !== null ? (
             <ol className="space__layers">{layers.layers.map((l) => <li key={l.name}><strong>{l.name}</strong> {l.what}{science ? <span>{l.span}</span> : null}</li>)}</ol>
           ) : ownRow !== null ? (
             <dl className="space__cells">{ownRow.table.columns.slice(0, 40).map((c, i) => <div key={i}><dt>{c.name}{c.unit !== "" ? ` (${c.unit})` : ""}</dt><dd>{c.text?.[ownRow.row] ?? c.numbers?.[ownRow.row]?.toString() ?? ""}</dd></div>)}</dl>
-          ) : report.standing && picked === null ? null : <Readings list={list} />}
+          ) : report.standing && picked === null ? null : <Readings list={sign === undefined ? list : list.filter((r) => r.draw.kind === "line" && !r.draw.heat)} />}
           {settled ? <PlanetButtons ready={ready} current={target} go={go} /> : null}
           {layers === null && !report.standing ? <Wonders key={card.title} name={card.title} stories={stories} counted={counted} told={told} nth={nth} all={wonders.size} /> : null}
-          {placed ? <Suspense fallback={null}><Places universe={u} landmarks={ready.space.index.landmarks} title={card.title} at={target} go={go} /></Suspense> : null}
+          {placed ? <Suspense fallback={null}><Places universe={u} landmarks={ready.space.index.landmarks} title={card.title} at={target} go={go} onSigns={again} /></Suspense> : null}
           {settled && alive !== null ? <Suspense fallback={null}><LightStrip universe={u} alive={alive} /></Suspense> : null}
           {report.standing && picked === null ? <p className="space__honest">Each star is where you would see it from here, and as bright. The band of light behind them is made stronger than your eyes could see it.</p> : null}
           {settled && target.kind === "scene" && target.id === "web" ? <WebKey universe={u} /> : null}
@@ -104,6 +106,7 @@ export function Card({ ready, report, shown, card, layers, alive, list, stories,
           {more ? (
             <div className="space__deep">
               {extra.length > 0 ? <div className="space__acts">{extra}</div> : null}
+              {sign === undefined ? null : <p className="space__worldshead">The imagined star in front of you</p>}
               {layers === null && card.lines.length > 0 ? <ul>{card.lines.filter((l) => l !== told).map((l) => <li key={l}>{l}</li>)}</ul> : null}
               {children}
               {honest !== "" && !report.standing ? <p className="space__honest">{honest}</p> : null}
