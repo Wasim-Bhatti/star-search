@@ -88,6 +88,8 @@ const NAMED: readonly (readonly [RegExp, readonly RefId[]])[] = [
   [/^Che et al. 2011/, ["spunRegulus"]],
   [/^Domiciano de Souza et al. 2014/, ["spunAchernar"]],
   [/^Domiciano de Souza et al. 2018/, ["sargas"]],
+  [/^Touhami et al/, ["beDiscs"]], // discs of gas round hot stars, as models/gasdisc.ts names its sources
+  [/^Meilland et al/, ["dschubba"]],
   [/^Rocha et al/, ["feeders"]], // the black holes that feed, as feeding.json names its sources
   [/^Miller-Jones/, ["cygnus"]],
   [/Nagarajan/, ["holesPlaced"]],

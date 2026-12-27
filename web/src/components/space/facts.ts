@@ -21,6 +21,7 @@ import type { Interior } from "../../lib/space/interiors";
 import { NO_FACE, type Face } from "../../lib/space/models/faces";
 import { holeRadiusLy } from "../../lib/space/models/recipe";
 import type { Feeds, Sleeper } from "../../lib/space/models/measured";
+import type { GasDisc } from "../../lib/space/models/gasdisc";
 import { bulge, type Spun } from "../../lib/space/models/spun";
 import { LY_PER_AU } from "../../lib/space/planets";
 import { impression, KM_PER_LY, type Body, widthOf } from "../../lib/space/worlds";
@@ -69,6 +70,19 @@ export function spunCard(card: Card, s: Spun): Card {
     lines: [`It spins so fast that it bulges: it is ${bulge(s)}% wider at its waist than from pole to pole. Its poles are about ${pole} °C hot. Its waist is cooler, about ${waist} °C, and darker.`, ...card.lines.filter((l) => !l.startsWith("Its surface"))],
     honest: `Its shape, the heat of its poles and its waist, and the way it leans were measured with telescopes that work as one (${s.by.replace(" et al.", " and others")}). How the heat falls between them is worked out, and we draw the dark waist about twice as strong as it is. The rays around it are drawn.`,
   };
+}
+
+/** The card of a hot star whose disc of gas somebody has measured. */
+export function discCard(card: Card, d: GasDisc): Card {
+  return {
+    ...card,
+    lines: [`It throws off gas, which circles it as a flat disc. The disc glows red, and it was about ${d.wide < 5 ? about(d.wide) : Math.round(d.wide)} times as wide as the star when astronomers measured it. Such discs can grow, shrink and vanish within years.`, ...card.lines],
+    honest: `The width of the disc, its tilt and the way it lies on the sky were measured with telescopes that work as one (${d.by.replace(" et al.", " and others")}). Its lanes, its thick side and the pattern on the star are drawn, and we show its gas brighter than it is. ${card.honest.split(". ")[0]}.`,
+  };
+}
+/** The card of a hot, bright star: light itself blows its gas away. */
+export function windyCard(card: Card): Card {
+  return { ...card, honest: `${card.honest} The gas that streams away from it is real, but far too thin to see. We show it brighter than it is, and its two arms are drawn by a rule.` };
 }
 
 export function starCard(name: string, n: StarNumbers, ly: number, planets: number, rough: boolean, year: number): Card {

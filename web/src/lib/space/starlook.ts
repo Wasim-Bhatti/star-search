@@ -91,6 +91,10 @@ export function starLook(s: StarNumbers, seed: number): StarLook {
     seed,
     corona: kind === "pulsar" || kind === "white dwarf" ? 0.35 : kind === "supergiant" ? 1.5 : kind === "blue star" ? 1.35 : 1,
     ragged: boil * (spots > 0 ? 1 : 0.4),
+    // Real rule: above some 11,000 K a thin layer boils a little under the skin of a bright star, and its patches come through.
+    hot: between(s.kelvin, 9000, 13_000) * (0.45 + 0.55 * between(Math.log10(s.lightSuns), 2.5, 5)) * (s.radiusSuns > 0.5 ? 1 : 0),
+    // Real rule: light itself drives gas off a hot star, and the more so the brighter it is. Drawn far brighter than it is.
+    wind: between(s.kelvin, 8500, 15_000) * between(Math.log10(s.lightSuns), 3.6, 5.6),
     // Bent on purpose: a blue star gives 100 times the light of a red one for its size, and drawn
     // truly one of them would always be a blank white or black disc.
     light: 0.42 + 0.75 * between(Math.log10(s.kelvin), 3.5, 4.3),

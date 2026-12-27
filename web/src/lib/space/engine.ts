@@ -75,6 +75,7 @@ import { Sharpness } from "./sharpness";
 import { nearestIn, type Tree } from "./tree";
 import { Helper } from "./helper";
 import { SHAPE_BYTES } from "./models/gaps";
+import { discPole, DISCS, type GasDisc } from "./models/gasdisc";
 import { poleOf, SPUN, spunLook, type Spun } from "./models/spun";
 import type { Space, SpaceLayer } from "./universe";
 import { EARTH_RADIUS_LY, axesNow, axesOf, BODIES, bodyNamed, bodyPlace, chance, ECLIPTIC_POLE, fromSky, impression, KM_PER_LY, SUN_RADIUS_LY, widestKm, type Body, widthOf } from "./worlds";
@@ -865,6 +866,11 @@ export class Universe {
     const name = t.kind === "star" ? (this.text?.proper[t.row] ?? "") : "";
     return Object.hasOwn(SPUN, name) ? SPUN[name] : null;
   }
+  /** The measured disc of gas round a hot star, or null. */
+  discOf(t: Target): GasDisc | null {
+    const name = t.kind === "star" ? (this.text?.name[t.row] ?? "") : "";
+    return Object.hasOwn(DISCS, name) ? DISCS[name] : null;
+  }
 
   // ---- what things are and where -----------------------------------------------------------
 
@@ -1226,6 +1232,9 @@ export class Universe {
     // Upright and a little from above, so that one sees the bulge of its waist and one bright pole.
     const spun = this.spunOf(t);
     if (spun !== null) return { focus, dist: Math.max(this.radiusOf(t) * 5, this.fitting(this.radiusOf(t))), yaw: this.pilot?.pose.yaw ?? 2.6, pitch: 0.48, basis: basisFor(poleOf(spun, unit(focus), NORTH)) };
+    // Slantwise from above, so that the disc is a ring with room round it and not a line.
+    const disc = this.discOf(t);
+    if (disc !== null) return { focus, dist: Math.max(this.radiusOf(t) * 5, this.fitting(this.radiusOf(t) * Math.min(disc.wide, 9))), yaw: this.pilot?.pose.yaw ?? 2.6, pitch: 0.42, basis: basisFor(discPole(disc, unit(focus), NORTH)) };
     const story = this.storyOf(t);
     // From our side and with north up, as in every photograph of it.
     if (story !== null && story.remains !== null) return { focus, dist: this.fitting(story.remains), ...anglesFor(scaled(focus, -1), basisFor(NORTH)), basis: basisFor(NORTH) };
@@ -2360,10 +2369,11 @@ export class Universe {
       const now = mine ? (this.lifeOf(t)?.look(this.lookFor(plain, seed), plain, this.beat) ?? null) : null;
       const numbers = now?.star ?? plain;
       const usual = now?.look ?? this.lookFor(plain, seed);
-      const look = spun === null ? usual : { ...usual, spun: spunLook(spun) };
+      const disc = mine ? this.discOf(t) : null;
+      const look = spun !== null ? { ...usual, spun: spunLook(spun) } : disc !== null ? { ...usual, disc: Math.min(disc.wide * 1.35, 14) } : usual;
       const turned = (): Ball["axes"] => {
         if (sun) return axesOf({ spin: SUN_SPIN }, this.even);
-        const axes = basisFor(spun !== null ? poleOf(spun, unit(at), NORTH) : [chance(`t${seed}`, 1) - 0.5, chance(`t${seed}`, 2) - 0.5, 1]);
+        const axes = basisFor(spun !== null ? poleOf(spun, unit(at), NORTH) : disc !== null ? discPole(disc, unit(at), NORTH) : [chance(`t${seed}`, 1) - 0.5, chance(`t${seed}`, 2) - 0.5, 1]);
         // A star that shows its turning keeps to its own light: the side that faced the Earth in its dimmest moment comes round with the beat.
         const a = typeof now?.turn === "number" ? Math.atan2(-dot(at, axes[1]), -dot(at, axes[0])) + now.turn * 2 * Math.PI : time * 0.012;
         const mix = (p: Vec3, q: Vec3): Vec3 => plus(scaled(p, Math.cos(a)), scaled(q, Math.sin(a)));
@@ -2373,7 +2383,9 @@ export class Universe {
         const axes = turned();
         this.bodies.drawStar(s, { ...b, axes }, sun ? { ...look, light: 0.98, ragged: look.ragged * 0.5, dark: 0.66, colour: [1, 0.93, 0.80] } : look, sun && big > 8 ? this.wear("sun_field") : null, sun && this.ultra, mine ? this.cut(axes, at, look.spun?.flat ?? 1) : null);
       });
-      shine(minus(at, eye), at, numbers, look.colour);
+      // A star with a disc is shown from farther away than others, where its glare would still leave a white dot on its face.
+      const face = (numbers.radiusSuns * SUN_RADIUS_LY) / length(minus(at, eye)) / pixelAngle / s.height;
+      shine(minus(at, eye), at, numbers, look.colour, disc === null ? 1 : 1 - logStep(face, 0.02, 0.05));
     };
     // The glare round a star. Where its disc is wide the eye is set for it, and sees none.
     const shine = (from: Vec3, at: Vec3, numbers: StarNumbers, colour: Vec3, bare = 1, order = length(from), widest = numbers.radiusSuns, near?: boolean) => {

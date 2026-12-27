@@ -19,7 +19,7 @@ import { bodyNamed, bodyPlace, EARTH_RADIUS_LY, KM_PER_LY, orbitLy } from "../..
 import { orbitOf, warmthOf } from "../../lib/space/systems";
 import { LY_PER_AU } from "../../lib/space/planets";
 import { cloudCard, siteCard } from "./cloudcard";
-import { bodyCard, FAR_HOMES, famousQuasarCard, farStarCard, fieldCard, galaxyCard, insideCard, inventedStarCard, planetCard, farGalaxyCard, SCENE_WORDS, spunCard, starCard, SUN_CARD, type Card, clusterCard, holeCard, sleeperCard } from "./facts";
+import { bodyCard, FAR_HOMES, famousQuasarCard, farStarCard, fieldCard, galaxyCard, insideCard, inventedStarCard, planetCard, farGalaxyCard, SCENE_WORDS, spunCard, discCard, windyCard, starCard, SUN_CARD, type Card, clusterCard, holeCard, sleeperCard } from "./facts";
 import type { Stop } from "./journeys";
 
 export type Ready = { readonly universe: Universe; readonly stars: Catalogue; readonly space: Space; readonly planets: Planets | null; readonly source: Source };
@@ -160,7 +160,9 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
   }
   const card = starCard(star, n, r.stars.derived.distLy[t.row], u.planetsOf(t.row).length, r.stars.derived.distClass[t.row] === DIST_ROUGH, year);
   const spun = u.spunOf(t);
-  return spun === null ? card : spunCard(card, spun);
+  if (spun !== null) return spunCard(card, spun);
+  const disc = u.discOf(t);
+  return disc !== null ? discCard(card, disc) : n.kelvin > 11_000 && n.lightSuns > 1e4 ? windyCard(card) : card;
 }
 
 export function insideOf(r: Ready, t: Target, title: string): ReturnType<typeof insideCard> | null {
