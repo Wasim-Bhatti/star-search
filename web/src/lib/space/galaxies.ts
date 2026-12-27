@@ -95,11 +95,11 @@ export class Galaxies {
     return Math.max(...exposures.map((e) => limitFor(e, LEAST, UNIT)));
   }
   /** Draws them as points under each exposure in turn. True when some are late. Without a dress all have the tint. */
-  draw(kind: Kind, v: PointView, shots: readonly { readonly exposure: Exposure; readonly dressed?: Dressed }[], tint: Vec3, ms: number): boolean {
+  draw(kind: Kind, v: PointView, shots: readonly { readonly exposure: Exposure; readonly dressed?: Dressed }[], tint: Vec3, ms: number, rising: boolean): boolean {
     const side = this.sides[kind];
     if (shots.length === 0) return false;
     const reach = Math.min(...shots.map((s) => s.exposure.reach));
-    const late = side.follow(v.look.eye, Galaxies.limit(shots.map((s) => s.exposure)), 0.05 * reach, ms);
+    const late = side.follow(v.look.eye, Galaxies.limit(shots.map((s) => s.exposure)), 0.05 * reach, ms, rising);
     for (const { exposure, dressed } of shots) side.crowd.draw(v, exposure, dressed ?? { program: this.plain, values: { uTint: tint } }, null);
     return late;
   }

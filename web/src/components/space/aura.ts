@@ -74,10 +74,11 @@ export function auraOf(t: Target, u: Universe, near: boolean): Rgb {
       const system = u.systemOf(t);
       if (system === null) return FAINT;
       const p = system.planets[t.index];
-      const { style } = impression(p.name, widthOf(p), warmthOf(system, t.index));
+      const { style } = impression(p.name, widthOf(p), warmthOf(system, t.index), p.warmSeen ? 0 : system.numbers.kelvin);
       // The land would be grey on both. What one sees first is the sea, and the cracks that glow.
       if (style.look === "sea") return WORLDS.Earth;
       if (style.look === "lava") return MOLTEN;
+      if (style.heat[0] > 0) return legible(starRgb(1.28 * style.heat[0])); // as hot as its hottest place
       return legible(style.colourB.map((c) => Math.round(255 * Math.min(1, c) ** (1 / 2.2))) as unknown as Rgb);
     }
     case "site": {

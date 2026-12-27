@@ -103,9 +103,9 @@ export function starCard(name: string, n: StarNumbers, ly: number, planets: numb
   };
 }
 
-export function planetCard(p: Planet, warmth: number, orbitAu: number, starName: string, called: readonly string[] = []): Card {
+export function planetCard(p: Planet, warmth: number, orbitAu: number, starName: string, called: readonly string[] = [], starKelvin = 0): Card {
   const size = widthOf(p);
-  const { words } = impression(p.name, size, warmth);
+  const { words } = impression(p.name, size, warmth, p.warmSeen ? 0 : starKelvin);
   const year = p.periodD === null ? null : p.periodD < 2 ? `${about(p.periodD * 24)} hours` : p.periodD < 700 ? `${about(p.periodD)} days` : `${about(p.periodD / 365.25)} of our years`;
   return {
     title: p.name,

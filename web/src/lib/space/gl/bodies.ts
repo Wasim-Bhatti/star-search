@@ -37,8 +37,10 @@ export type WorldStyle = {
   readonly steep: number;
   /** How bright it is drawn, 1 for a photograph's own brightness. */
   readonly gain: number;
+  /** For a world so hot that it shines: how hot it and its star are, in kelvin; [0, 0] for all others. */
+  readonly heat: readonly [world: number, star: number];
 };
-export const PLAIN_STYLE: WorldStyle = { look: "ground", colourA: [0.2, 0.2, 0.2], colourB: [0.3, 0.3, 0.3], air: null, bands: 4, seed: 5, rings: false, flat: 1, limb: 0.6, steep: 0, gain: 1 };
+export const PLAIN_STYLE: WorldStyle = { look: "ground", colourA: [0.2, 0.2, 0.2], colourB: [0.3, 0.3, 0.3], air: null, bands: 4, seed: 5, rings: false, flat: 1, limb: 0.6, steep: 0, gain: 1, heat: [0, 0] };
 export type Ball = { /** From the eye to the middle, in light years. */ from: Vec3; /** The widest radius. */ radiusLy: number; /** The ball's own x, y and z (pole) in space. */ axes: readonly [Vec3, Vec3, Vec3] };
 export type Layer = { /** Outer radius, 1 at the surface. */ readonly to: number; readonly colour: Vec3; readonly glow: number; readonly flow: number };
 /** A ball cut open: 0 shut, 1 wide. */
@@ -147,7 +149,7 @@ export class Bodies {
       uLook: LOOKS.indexOf(w.look), uSun: own(sun), uSunColour: sunColour, uColourA: w.colourA, uColourB: w.colourB,
       uAirDepth: w.air?.depth ?? [0, 0, 0], uAirColour: w.air?.colour ?? [0, 0, 0], uAirHeight: w.air?.height ?? 1, uAirLobe: w.air?.lobe ?? 0,
       uBands: w.bands, uSeed: w.seed, uTime: s.time, uAmbient: 0.0015 + 0.10 * (cut?.open ?? 0), uLight: w.gain, uRings: w.rings && p.rings ? 1 : 0,
-      uLimb: w.limb, uSteep: p.relief ? w.steep : 0, uCloudy: cloudy,
+      uLimb: w.limb, uHeat: w.heat, uSteep: p.relief ? w.steep : 0, uCloudy: cloudy,
     });
     this.done();
   }

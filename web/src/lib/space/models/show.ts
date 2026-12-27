@@ -95,9 +95,9 @@ export function followed(all: readonly { readonly radiusLy: number; readonly far
 /**
  * Whether a galaxy reaches into the picture: `along` is the cosine of the angle between its middle and where we look, `edge` the angle of the picture's
  * corner, and `big` its radius over its distance. Its light goes out to 1.45 radii, and to an eye in there it is on all sides,
- * also when its middle lies behind.
+ * also when its middle lies behind. A photograph can hold tails that go out farther: `own` is half its width over the distance.
  */
-export const reachesIn = (along: number, edge: number, big: number): boolean => big > 0.69 || along > Math.cos(Math.min(Math.PI, edge + 1.5 * big));
+export const reachesIn = (along: number, edge: number, big: number, own = 0): boolean => big > 0.69 || own > 1 || along > Math.cos(Math.min(Math.PI, edge + Math.max(1.5 * big, own)));
 
 /** The models of the next picture: those that are wanted come and the others go, each at an even pace, and all are as wide as this picture asks. */
 export function nextHeroes(heroes: readonly Hero[], wanted: readonly GalaxyModel[], farOf: (m: GalaxyModel) => number, perRadian: number, away: number, gone: number): readonly Hero[] {
@@ -260,7 +260,7 @@ export class Show {
   /**
    * How much of its photograph is laid down as it is. Close by one is among the stars, and a picture would stand between them. And
    * from its edge a sheet is a line, but a disc is thick. `far` is in radii. Of a crash our model knows nothing but its name, so the
- * photograph stays until the eye is all but in it.
+   * photograph stays until the eye is all but in it.
    */
   private laid(m: GalaxyModel, eye: Vec3, far: number): number {
     const shown = this.ownOf(m.index);

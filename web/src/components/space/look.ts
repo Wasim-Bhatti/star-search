@@ -134,7 +134,7 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
   if (t.kind === "host" || t.kind === "world") {
     const system = u.systemOf(t);
     if (system === null) return { title: "A star with planets", what: "Looking up where it is…", lines: [], honest: "" };
-    if (t.kind === "world") return planetCard(system.planets[t.index], warmthOf(system, t.index), orbitOf(system, t.index).orbit / LY_PER_AU, system.id, namesLine(system.planets[t.index].name, u.planetNames));
+    if (t.kind === "world") return planetCard(system.planets[t.index], warmthOf(system, t.index), orbitOf(system, t.index).orbit / LY_PER_AU, system.id, namesLine(system.planets[t.index].name, u.planetNames), system.numbers.kelvin);
     const official = u.planetNames.hosts.get(system.id);
     const { lyOff, unseen } = u.hosts[t.index];
     const bare = starCard(system.id, system.numbers, length(system.at), system.planets.length, lyOff !== null, year);
@@ -156,7 +156,7 @@ export function cardFor(t: Target, r: Ready, names: Names | null, deepNames: Dee
   const n = u.starNumbers(t.row);
   if (t.kind === "planet") {
     const p = u.planetsOf(t.row)[t.index];
-    return planetCard(p, u.warmth(t.row, t.index), orbitLy(p.periodD ?? 30, massGuess(n)) / LY_PER_AU, star, namesLine(p.name, u.planetNames));
+    return planetCard(p, u.warmth(t.row, t.index), orbitLy(p.periodD ?? 30, massGuess(n)) / LY_PER_AU, star, namesLine(p.name, u.planetNames), n.kelvin);
   }
   const card = starCard(star, n, r.stars.derived.distLy[t.row], u.planetsOf(t.row).length, r.stars.derived.distClass[t.row] === DIST_ROUGH, year);
   const spun = u.spunOf(t);

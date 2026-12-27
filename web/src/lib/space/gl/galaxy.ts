@@ -144,7 +144,8 @@ void main() {
       float wide = max(uPixelAngle * t, within ? dt * 0.05 : 0.0);
       vec3 shown = vec3(0.0);
       // Its own photograph spread through the disc, with only what is finer than its pixels added.
-      if (uOwn >= 0.0) shown = finer(photo(p, wide), p, wide) * exp(-z / (uThick * 0.6)) / (1.2 * uThick) * uTilt;
+      // The higher above the middle of the disc, the softer: or every bright spot would stand there as an upright column.
+      if (uOwn >= 0.0) shown = finer(photo(p, max(wide, z)), p, wide) * exp(-z / (uThick * 0.6)) / (1.2 * uThick) * uTilt;
       bool clear = z > uThick * 1.3; // too high for dust
       if (uOwn >= 0.0 && clear) {
         light += through * shown * dt;
@@ -314,7 +315,7 @@ export class Galaxies {
       uFrom: g.from, uRight: g.right, uUp: g.up, uAhead: g.ahead, uFocal: g.focal, uShift: g.shift, uForm: r.form === "round" ? 0 : r.form === "disc" ? 1 : 2,
       uArms: r.arms, uWind: r.pitch > 0 ? 1 / Math.tan((r.pitch * Math.PI) / 180) : 0, uBar: r.bar, uBroken: r.broken, uBent: g.own === null ? r.bent : 0, /* a photograph is out of shape by itself */ uSeed: g.seed, uBulge: r.bulge, uBulgeWide: r.bulgeWide, uCore: r.core,
       uFlat: r.flat, uThick: r.form === "ragged" && g.own === null ? 0.05 : 0.016, // a photograph has no depth: spread through a thick disc its stars become spokes
-       uGas: r.gas, uDust: r.dust, uTint: r.tint,
+      uGas: r.gas, uDust: r.dust, uTint: r.tint,
     };
   }
 

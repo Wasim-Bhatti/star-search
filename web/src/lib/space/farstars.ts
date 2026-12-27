@@ -169,7 +169,7 @@ export class FarStars {
    * Draws them. `away` is how far off what we look at is, `own` how our own stars are lit from so far, `skip` a star that is a
    * ball already, `gone` the seconds since the last picture. True when the next picture has more to do.
    */
-  draw(v: PointView, away: number, pixelAngle: number, own: (R: number) => number, skip: FarStar | null, gone: number, ms: number): boolean {
+  draw(v: PointView, away: number, pixelAngle: number, own: (R: number) => number, skip: FarStar | null, gone: number, ms: number, rising: boolean): boolean {
     let late = false;
     for (const s of this.sets.values()) {
       const { radius } = GALAXIES[s.galaxy];
@@ -196,7 +196,7 @@ export class FarStars {
       s.now = was === null ? want : { power: was.power + (want.power - was.power) * ease, dim: was.dim + (want.dim - was.dim) * ease };
       late ||= Math.abs(want.power - s.now.power) > 0.01 || Math.abs(want.dim - s.now.dim) > 0.04;
       const exposure: Exposure = { ...bare, gain: bare.gain * 10 ** (-0.4 * s.now.dim), power: s.now.power };
-      late = s.stars.follow(eye, limitFor(exposure, LEAST_SEEN ** (USUAL / s.now.power), 4.83), 0.05 * R, ms) || late;
+      late = s.stars.follow(eye, limitFor(exposure, LEAST_SEEN ** (USUAL / s.now.power), 4.83), 0.05 * R, ms, rising) || late;
       const dressed: Dressed = { program: this.program, values: { uEye: [0, 0, 0] } };
       s.stars.crowd.draw(near, exposure, dressed, skip?.in === s.galaxy ? skip : null);
       s.shown = { eye, exposure };

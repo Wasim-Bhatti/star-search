@@ -73,6 +73,25 @@ export function bodyOf(c: Cloud, p: Photo, north: Vec3): Pick<Guest, "at" | "rad
 
 /** Pixels along one side of every photograph, and fields along one side of the map of depths. */
 export const [PIXELS, DEPTHS] = [1024, 64] as const;
+/** An outline that holds less than this share of what a band round it would hold is broken. Of our photographs the broken ones hold 0.54 to 0.68 of it, all others 0.93 and more. */
+const BROKEN = 0.8;
+const count = (fields: Uint8Array, what: number): number => fields.reduce((sum, v) => sum + (v === what ? 1 : 0), 0);
+/** 1 for each field inside a tight band round all those with more light than `least` (the convex hull, by Andrew's way of walking it from left to right and back). */
+function inBand(light: ArrayLike<number>, least: number, n: number): Uint8Array {
+  const spots: [number, number][] = [];
+  for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) if (light[y * n + x] > least) spots.push([x, y]);
+  const side = ([ax, ay]: [number, number], [bx, by]: [number, number], x: number, y: number): number => (bx - ax) * (y - ay) - (by - ay) * (x - ax);
+  const walk = (way: [number, number][]): [number, number][] => {
+    const band: [number, number][] = [];
+    for (const p of way) {
+      while (band.length > 1 && side(band[band.length - 2], band[band.length - 1], ...p) <= 0) band.pop();
+      band.push(p);
+    }
+    return band.slice(0, -1);
+  };
+  const band = [...walk(spots), ...walk(spots.reverse())];
+  return Uint8Array.from({ length: n * n }, (_, i) => (band.length > 2 && band.every((p, k) => side(p, band[(k + 1) % band.length], i % n, Math.floor(i / n)) >= 0) ? 1 : 0));
+}
 /**
  * How deep a cloud is behind each field of its picture, in half widths of the picture: `light` is how bright each field
  * is, 0 to 255, line by line. Successive over-relaxation: each field moves past the mean of its four neighbours, which
@@ -91,6 +110,10 @@ export function blownUp(light: ArrayLike<number>, n = DEPTHS): Float32Array {
     if (i >= n) reach(i - n);
     if (i < n * (n - 1)) reach(i + n);
   }
+  // A shell of which only some threads shine (the Veil, Cassiopeia A) has holes in its outline, and all of it would count as outside.
+  // Its body is then what a band round all the bright threads would hold.
+  const held = inBand(light, 0.2 * most, n);
+  if (count(outside, 0) < BROKEN * count(held, 1)) for (let i = 0; i < n * n; i++) outside[i] = 1 - held[i];
   const u = new Float32Array(n * n), push = 4 * (2 / n) ** 2, over = 2 / (1 + Math.PI / n);
   for (let round = 0; round < 2.5 * n; round++) for (let i = n; i < n * (n - 1); i++) if (outside[i] === 0) u[i] += over * ((u[i - 1] + u[i + 1] + u[i - n] + u[i + n] + push) / 4 - u[i]);
   return u.map((v) => Math.sqrt(Math.max(0, v)));

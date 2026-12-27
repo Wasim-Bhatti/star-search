@@ -272,6 +272,15 @@ export class Worlds3 {
     this.wake = wake;
     this.eye.matrixAutoUpdate = false;
     this.eye.matrixWorldAutoUpdate = false;
+    this.show(false);
+  }
+  /**
+   * Takes the canvas off the page while no world is on it. Until 2026-12-27 it lay over every star and galaxy as well, clear
+   * and as large as the window, and the browser had to blend it into each picture.
+   */
+  private show(some: boolean): void {
+    this.empty = !some;
+    this.renderer.domElement.style.visibility = some ? "" : "hidden"; // why not display: showing it again would lay out the page
   }
 
   /** Null where WebGPU is missing or refuses. */
@@ -303,8 +312,8 @@ export class Worlds3 {
   /** Draws these worlds, given farthest first. */
   draw(shots: readonly WorldShot[], frame: Frame): void {
     if (shots.length === 0 && this.empty) return;
-    this.empty = shots.length === 0;
     this.renderer.clear();
+    this.show(shots.length > 0);
     for (const shot of shots) {
       const w = this.worlds.get(shot.looks.name)!;
       w.prepare(shot, frame, this.eye);

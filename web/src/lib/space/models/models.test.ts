@@ -189,6 +189,7 @@ describe("passing one galaxy on the way to another", () => {
     expect(reachesIn(-1, 0.7, 1 / 0.85)).toBe(true); // in Andromeda, with its middle behind the eye. Its model went, and its flat picture was a fog
     expect(reachesIn(-1, 0.7, 0.5)).toBe(false);
     expect(reachesIn(Math.cos(0.9), 0.7, 0.2)).toBe(true); // its middle is just outside the picture
+    expect([0, 0.5].map((own) => reachesIn(Math.cos(1.1), 0.7, 0.1, own))).toEqual([false, true]); // the Antennae, of which only a tail is in the picture
   });
   it("follows the widest in view and not the one that is looked at, and nothing from inside", () => {
     const companion = { radiusLy: 4000, far: 12, share: 1 };

@@ -27,6 +27,11 @@ describe("the depth behind an outline", () => {
     const [full, ring] = [blownUp(picture((x, y) => Math.hypot(x, y) < 0.8)), blownUp(picture((x, y) => Math.hypot(x, y) < 0.8 && Math.hypot(x, y) > 0.5))];
     expect(depthAt(ring, 0, 0)).toBeCloseTo(depthAt(full, 0, 0), 5);
   });
+  it("is a ball behind a shell of which only two arcs shine", () => {
+    const deep = blownUp(picture((x, y) => Math.hypot(x, y) < 0.8 && Math.hypot(x, y) > 0.68 && Math.abs(x) > 0.3));
+    expect(depthAt(deep, 0, 0)).toBeGreaterThan(0.6);
+    expect(depthAt(deep, 0, 0)).toBeGreaterThan(1.5 * depthAt(deep, 0.7, 0));
+  });
   it("is two bulbs behind an hourglass, thin at the waist", () => {
     const deep = blownUp(picture((x, y) => Math.hypot(x, Math.abs(y) - 0.42) < 0.42 || (Math.abs(x) < 0.12 && Math.abs(y) < 0.3)));
     expect(depthAt(deep, 0, 0)).toBeLessThan(0.8 * depthAt(deep, 0, 0.42));

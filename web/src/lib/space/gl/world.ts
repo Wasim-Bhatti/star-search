@@ -29,6 +29,7 @@ export type WorldLook = (typeof LOOKS)[number];
 export const WORLD = `${BALL}
 ${NOISE}
 ${INSIDE}
+uniform vec2 uHeat;
 uniform sampler2D uMap, uRelief, uClouds, uNight, uRingMap, uIndex; uniform highp sampler2DArray uTiles, uExtra;
 uniform int uLook, uPlanes; uniform vec2 uGrid;
 uniform vec3 uSun, uSunColour, uColourA, uColourB, uAirDepth, uAirColour;
@@ -92,6 +93,19 @@ vec4 ringAt(float r, float wide) {
   bool front = uSun.z * -uCentre.z > 0.0;
   vec3 c = linear(textureGrad(uRingMap, vec2(u, front ? 0.125 : 0.375), g, vec2(0.0)).rgb);
   return vec4(c, linear(textureGrad(uRingMap, vec2(u, 0.625), g, vec2(0.0)).rgb).r) * inRange;
+}
+/** Planck's law for red, green and blue light: how bright a surface of this heat is, on no particular scale. */
+vec3 planck(float kelvin) { return 1.0 / (exp(vec3(23600.0, 26200.0, 30900.0) / kelvin) - 1.0); }
+/** The light of a world's own heat, counted in the starlight that falls on it. The day is the height of its star. */
+vec3 ownLight(float day, float uneven) {
+  // Hottest under its star, as if no wind carried heat away; the night is half as hot, as measured on KELT-9 b.
+  float kelvin = uHeat.x * 1.28 * max(pow(max(day, 0.0), 0.25), 0.5) * (1.0 + 0.09 * uneven);
+  float share = uHeat.x / uHeat.y; // its fourth power, times 4, is how wide the star stands in its sky, squared
+  float light = planck(kelvin).g / planck(uHeat.y).g / (4.0 * share * share * share * share);
+  vec3 tint = planck(kelvin) / planck(5772.0);
+  tint /= tint.r;
+  // The film curve takes colour out of what is bright, so it goes in twice. The root of the light lets the eye get used to the dark side.
+  return 1.25 * tint * tint * pow(light, 0.7);
 }
 void main() {
   bool hit = meet();
@@ -158,6 +172,7 @@ void main() {
       float storm = smoothstep(0.80, 0.86, noise4(at * vec3(3.0, 3.0, 6.0) + uSeed * 2.0).z);
       base = mix(uColourA, uColourB, smoothstep(0.25, 0.75, band + swirl * 0.35)) * (0.86 + 0.28 * fbmFine(vec3(at.xy * 5.0, at.z * uBands * 3.0) + uSeed, 6, fine * 14.0));
       base = mix(base, uColourB * 1.2, storm * 0.5);
+      if (uHeat.x > 0.0) extra += ownLight(day, swirl) * (0.55 + 0.45 * mu) / uSunColour; // darker towards the edge, as on a star
     } else if (uLook == 5) {
       float cracks = pow(ridges(at * 5.0 + uSeed, 5), 6.0);
       base = mix(uColourA, uColourB, smoothstep(-0.2, 0.35, fbmFine(at * 2.0 + uSeed, 8, fine * 2.0))) * (1.0 - 0.6 * cracks);
