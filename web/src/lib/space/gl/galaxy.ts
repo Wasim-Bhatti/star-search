@@ -88,6 +88,7 @@ void main() {
   vec3 d = normalize(uAhead + q.x * uRight + q.y * uUp);
   // Nothing outside this ball is bright enough to see.
   float mid = -dot(uFrom, d), gap = dot(uFrom, uFrom) - mid * mid, R = 1.45;
+  if (uOwn > 0.5) R = max(R, uOwnWide); // a photograph can hold tails thrown out far beyond the disc
   if (gap > R * R) { o = vec4(0.0); return; }
   float half_ = sqrt(R * R - gap), t0 = max(mid - half_, 0.0), t1 = mid + half_;
   if (t1 <= 0.0) { o = vec4(0.0); return; }
@@ -312,7 +313,8 @@ export class Galaxies {
     return {
       uFrom: g.from, uRight: g.right, uUp: g.up, uAhead: g.ahead, uFocal: g.focal, uShift: g.shift, uForm: r.form === "round" ? 0 : r.form === "disc" ? 1 : 2,
       uArms: r.arms, uWind: r.pitch > 0 ? 1 / Math.tan((r.pitch * Math.PI) / 180) : 0, uBar: r.bar, uBroken: r.broken, uBent: g.own === null ? r.bent : 0, /* a photograph is out of shape by itself */ uSeed: g.seed, uBulge: r.bulge, uBulgeWide: r.bulgeWide, uCore: r.core,
-      uFlat: r.flat, uThick: r.form === "ragged" ? 0.05 : 0.016, uGas: r.gas, uDust: r.dust, uTint: r.tint,
+      uFlat: r.flat, uThick: r.form === "ragged" && g.own === null ? 0.05 : 0.016, // a photograph has no depth: spread through a thick disc its stars become spokes
+       uGas: r.gas, uDust: r.dust, uTint: r.tint,
     };
   }
 

@@ -18,6 +18,11 @@ Approach and trade-offs:
     of the galaxy. Where a lane of dust lay there it left dark round spots, as in NGC 891.) This is
     our repair and no measurement, and the page has to say so.
 
+    A dozen galaxies look narrower than that but are among the wonders of the map, so they get a
+    photograph too. Three of them are pairs that crash into each other, with tails thrown out far
+    beyond the width that catalogues give. Such a picture is cut out along the light that hangs
+    together with its middle, however faint, and it is never laid on a disc, because there is none.
+
     The photograph also says how the galaxy lies. Where nobody published its tilt
     (``galaxyfaces.py``), the outer edge is measured here and written to ``shapes.bin``, since
     the 3D view lays the photograph on the disc and the two must agree. Run this step last,
@@ -94,16 +99,47 @@ BETTER = {
     "Messier 110": "plates", "Messier 32": "plates", "NGC 7331": "plates", "NGC 5102": "plates",
     "NGC 300": "plates", "NGC 2403": "plates", "NGC 6822": "plates", "NGC 6503": "plates",
     "NGC 5247": "plates",
+    "NGC 3842": "sloan",
 }  # fmt: skip
 #: These have wide photographs of their own (``galaxyphotos.py``), or dust hides them.
 LEFT_OUT = {
     "Messier 31", "Messier 33", "Large Magellanic Cloud", "Small Magellanic Cloud",
     "Maffei 2", "UGCA 86",
-    # The width in our list is not theirs: neither looks wider than 2 minutes of arc.
-    "NGC 474", "NGC 3102",
+    # The width in our list is not its own: it does not look wider than 2 minutes of arc.
+    "NGC 3102",
     # So near that the pictures show little but its single stars.
-    "IC 1613", "LGS 3",
+    "LGS 3",
 }  # fmt: skip
+#: Exact places (ra, dec) by NED. Our map rounds places to 10 seconds of arc, which nobody sees
+#: beside a wide galaxy, but a small picture would show its middle beside the middle. All of these
+#: but NGC 474 are narrower than ``WIDE``, and have a photograph since they are among the wonders.
+PLACES = {
+    "NGC 474": (20.02786, 3.41550), "NGC 1132": (43.21595, -1.27476),
+    "NGC 1275": (49.95067, 41.51170), "NGC 2770": (137.39022, 33.12338),
+    "NGC 3842": (176.00896, 19.94982), "NGC 4261": (184.84673, 5.82492),
+    "NGC 4622": (190.65683, -40.74418), "NGC 4874": (194.89883, 27.95926),
+    "NGC 4889": (195.03388, 27.97692),
+}  # fmt: skip
+#: A galaxy in the same picture that has its own place on our map: ra, dec, reach (degrees).
+BESIDE = {"NGC 474": (19.93685, 3.40983, 0.03)}
+#: Galaxies in a crash: the middle of the picture (ra, dec), half its width (degrees), and the
+#: power by which faint light is lifted. Chosen by eye, so that the tails are in it and are seen.
+CRASHED = {
+    "NGC 4038": (180.475, -18.885, 0.2, 0.5),  # the Antennae
+    "NGC 6240": (253.2445, 2.401, 0.045, 0.65),
+    "NGC 2623": (129.6003, 25.7545, 0.03, 0.65),
+}
+#: The other galaxy of such a pair, where our map has it. The lists of distances put it 1.4 million
+#: light years before the first, and on the way there one flew right through it. The photograph
+#: shows both, so this one is drawn no more, and whoever asks for it comes to the pair.
+FALLS_INTO = {"NGC 4039": "NGC 4038"}
+#: A width too small to be seen (112 light years). None at all would be filled by a guess.
+UNSEEN = 1
+#: The Spitzer catalogue gives the tilt of the bar here (0.29), not of the galaxy, which HyperLEDA
+#: has at 0.89. So the photograph decides.
+MISLED = {"IC 1613"}
+#: Light counts to a galaxy in a crash where it stands so many times over the noise of the sky.
+OVER_NOISE = 4
 #: ``neighbours.py`` marks small companions so, which a camera sees as scattered stars alone.
 SCATTERED = 11
 STARS = "RA_ICRS,DE_ICRS,Gmag,RPlx,pmRA,pmDE,e_pmRA,e_pmDE"
@@ -119,6 +155,7 @@ class Galaxy(NamedTuple):
     pa: float  #: degrees from north towards east
     kind: int  #: tens: 1 round, 2 lens-shaped, 3 spiral, 4 barred, 5 no clear shape
     held: bool  #: its tilt was published, so the photograph does not decide it
+    lift: float = 0  #: only for one of ``CRASHED``, whose ``flat`` is 0, for no disc at all
 
     @property
     def half(self) -> float:
@@ -147,16 +184,22 @@ def chosen(rows: np.ndarray, shapes: np.ndarray, faces: np.ndarray, names: dict)
     away = space.direction(lon, lat)
     out = []
     for k in np.argsort(-wide, kind="stable"):
-        if wide[k] < WIDE:
-            break
         name = names.get(int(k), "")
+        if name in CRASHED:
+            ra, dec, half, lift = CRASHED[name]
+            out.append(Galaxy(int(k), name, ra, dec, half * 120 / ROOM, 0, 0, 5, True, lift))
+            continue
+        if wide[k] < WIDE and name not in PLACES:
+            continue
         if not name or name in LEFT_OUT or shapes[k, 4] == SCATTERED:
             continue
         x, y, z = away[k] @ space.ICRS_TO_GALACTIC
         ra, dec = np.degrees(np.arctan2(y, x)) % 360, np.degrees(np.arcsin(z))
-        held = bool(faces["flags"][k] & SIDE_KNOWN) or (
-            faces["flags"][k] & TILT_PHOTO in (TILT_SPITZER, TILT_TURNING)
+        held = name not in MISLED and (
+            bool(faces["flags"][k] & SIDE_KNOWN)
+            or faces["flags"][k] & TILT_PHOTO in (TILT_SPITZER, TILT_TURNING)
         )
+        ra, dec = PLACES.get(name, (ra, dec))
         flat, pa = lies(shapes[k, :3].astype(float), away[k])
         out.append(Galaxy(int(k), name, ra, dec, wide[k], flat, pa, shapes[k, 4] // 10, held))
     return out
@@ -251,6 +294,11 @@ def in_front(g: Galaxy, stars: list[dict[str, str]], survey: str) -> np.ndarray:
     """Where stars of our own Milky Way cover the galaxy."""
     mask = np.zeros((N, N), np.uint8)
     pixel = 2 * g.half * 3600 / N
+    if g.name in BESIDE:
+        ra, dec, reach = BESIDE[g.name]
+        x = N / 2 - (ra - g.ra) * np.cos(np.radians(g.dec)) * 3600 / pixel
+        y = N / 2 + (dec - g.dec) * 3600 / pixel
+        cv2.circle(mask, (round(x), round(y)), round(reach * 3600 / pixel), 1, -1)
     for s in stars:
         ra, dec, mag, near, *move = (float(s[k] or "nan") for k in STARS.split(","))
         moves = np.hypot(move[0] / move[2], move[1] / move[3])
@@ -413,8 +461,43 @@ def recoloured(light: np.ndarray, far: np.ndarray, kind: int) -> np.ndarray:
     return np.clip(image, 0, 1) ** np.clip(np.log(0.35) / np.log(max(usual, 0.05)), 0.55, 1)
 
 
+def hanging_together(light: np.ndarray, rim: np.ndarray) -> np.ndarray:
+    """The light that hangs together with what is in the middle, down to the noise of the sky,
+    which is measured in ``rim``."""
+    soft = cv2.GaussianBlur(light, (0, 0), 5)
+    noise = 1.48 * np.median(np.abs(soft[rim] - np.median(soft[rim])))
+    parts, _ = ndimage.label(soft > OVER_NOISE * noise)
+    middle = parts[N * 7 // 16 : N * 9 // 16, N * 7 // 16 : N * 9 // 16]
+    mine = np.bincount(middle[middle > 0], minlength=1).argmax()
+    if mine == 0:
+        raise ValueError("there is no galaxy in the middle of this picture")
+    return ndimage.binary_fill_holes(parts == mine)
+
+
+def crashed(g: Galaxy, survey: str, light: np.ndarray, stars: list[dict[str, str]]) -> np.ndarray:
+    """The picture of galaxies in a crash, 0 to 1, with south at the top like the others."""
+    y, x = np.mgrid[:N, :N] - (N - 1) / 2
+    away = np.hypot(x, y) / (N / 2)
+    mask = in_front(g, stars, survey) | ndimage.binary_dilation((light == 0).all(axis=0))
+    rim = (away > 0.9) & (away < 1.3) & ~mask
+    clean = repaired(off_sky(light, rim, False), mask)
+    mine = hanging_together(clean.sum(axis=0), rim)
+    image = np.clip(coloured(unburnt(clean), np.where(mine, 0.5, 2.0)) - 0.03, 0, None)
+    # Red dust in the middle: cut off at white, all of it would be one flat orange spot.
+    image /= max(np.percentile(image[mine].max(axis=1), 99.9), 1e-6)
+    image = (np.clip(image, 0, 1) ** g.lift) * 0.92
+    soft = cv2.GaussianBlur(
+        ndimage.binary_dilation(mine, iterations=6).astype(np.float32), (0, 0), 6
+    )
+    return (
+        image * (np.clip(1.3 * soft - 0.15, 0, 1) * np.clip((0.98 - away) / 0.1, 0, 1))[..., None]
+    )
+
+
 def developed(g: Galaxy, survey: str, light: np.ndarray, stars: list[dict[str, str]]):
     """(picture with north up, short over long side, direction of the long side)."""
+    if g.lift:
+        return (crashed(g, survey, light, stars) * 255).round().astype(np.uint8)[::-1], 0.0, 0.0
     y, x = np.mgrid[:N, :N] - (N - 1) / 2
     away = np.hypot(x, y) / (N / 2)
     mask = in_front(g, stars, survey) | ndimage.binary_dilation((light == 0).all(axis=0))
@@ -467,14 +550,14 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--data", type=Path, default=Path("web/public/data"))
     p.add_argument("--cache", type=Path, required=True)
-    p.add_argument("--only", help="names, with commas between them; writes the pictures alone")
+    p.add_argument("--only", help="names, with commas between them; the other photographs stay")
     a = p.parse_args(argv)
     folder = a.data / "space"
     rows = np.fromfile(folder / "galaxies.bin", "<u2").reshape(-1, 3)
     shapes = np.fromfile(folder / "shapes.bin", np.int8).reshape(-1, 5)
     faces = np.fromfile(folder / "faces.bin", FACE)
-    listed = json.loads((a.data / "deep/names.json").read_text("utf-8"))["galaxies"]
-    names = {row: number("galaxies", name) for row, name in enumerate(listed)}
+    named = json.loads((a.data / "deep/names.json").read_text("utf-8"))["galaxies"]
+    names = {row: number("galaxies", name) for row, name in enumerate(named)}
     todo = chosen(rows, shapes, faces, names)
     if a.only:
         todo = [g for g in todo if g.name in a.only.split(",")]
@@ -494,24 +577,31 @@ def main(argv: list[str] | None = None) -> int:
 
     with ThreadPoolExecutor(3) as pool:
         made = list(pool.map(make, todo))
-    if a.only:
-        return 0
+    rows_of = {name: row for row, name in names.items()}
+    second = {rows_of[b]: rows_of[a] for a, b in FALLS_INTO.items()}
     entries = []
     for g, survey, _, flat, pa in made:
         if not g.held:
             shapes[g.row, :3] = np.round(space.disc_normal(g.ra, g.dec, pa, -np.log10(flat)) * 127)
             faces["flags"][g.row] = faces["flags"][g.row] & ~np.uint8(TILT_HERE) | TILT_PHOTO
         entries.append([g.row, round(g.half, 5), survey, round(max(flat, 0.0), 3), round(pa, 1)])
+        if g.row in second:
+            entries[-1].append(second[g.row])
+            shapes[second[g.row], 3] = UNSEEN
     shapes.tofile(folder / "shapes.bin")
     faces.tofile(folder / "faces.bin")
     small = [m[2] for m in made]
+    if a.only:
+        listed(into, SURVEYS, list(zip(entries, small, strict=True)))
+        return 0
     small += [np.zeros_like(small[0])] * (-len(small) % 16)
     sheet = np.vstack([np.hstack(small[k : k + 16]) for k in range(0, len(small), 16)])
     save(into / "photos.webp", sheet, 90)
     legend = {
         "format": "star-search-photos", "version": 1, "surveys": SURVEYS,
         "columns": ["row", "half width in degrees", "survey", "short over long side",
-                    "long side, degrees from north towards east"],
+                    "long side, degrees from north towards east",
+                    "row of a second galaxy that it shows, if any"],
         "photos": entries,
     }  # fmt: skip
     write_list(into / "photos.json", legend)

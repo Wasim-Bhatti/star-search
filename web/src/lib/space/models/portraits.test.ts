@@ -20,6 +20,15 @@ describe("the list of photographs", () => {
     expect(all.get(7)!.half).toBeCloseTo((0.25 * Math.PI) / 180, 12);
     expect(all.get(3)).toMatchObject({ cell: 1, flat: true });
   });
+  it("knows a crash by its missing disc", () => {
+    const all = parsePortraits(file([[7, 0.2, "legacy", 0, 0, 5], [3, 0.1, "legacy", 0.2, 100]]), 10);
+    expect(all.get(7)).toMatchObject({ flat: true, crash: true, second: 5 });
+    expect(all.get(3)!.crash).toBeUndefined();
+    const p = new Portraits({} as GL, () => undefined);
+    p.set(all);
+    expect([5, 7, 3].map((row) => p.shownIn(row))).toEqual([7, 7, 3]); // who asks for the second of a pair comes to both
+    for (const second of [10, -1, 1.5, "5"]) expect(() => parsePortraits(file([[7, 0.2, "legacy", 0, 0, second]]), 10)).toThrow();
+  });
   it("is refused when anything in it is not as agreed", () => {
     for (const bad of [null, {}, file([[10, 0.25, "legacy", 0.9, 10]]), file([[7.5, 0.25, "legacy", 0.9, 10]]), file([[7, -1, "legacy", 0.9, 10]]), file([[7, 0.25, "other", 0.9, 10]]), file(["7"]), file([], { version: 2 }), file([], { surveys: { legacy: { ...survey, link: "javascript:alert(1)" } } })])
       expect(() => parsePortraits(bad, 10), JSON.stringify(bad)).toThrow();

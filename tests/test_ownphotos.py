@@ -17,6 +17,7 @@ import pytest
 cv2 = pytest.importorskip("cv2")
 
 from starsearch.mapdata import galaxyfaces, nearphotos, ownphotos, space  # noqa: E402
+from starsearch.mapdata.spoken import number  # noqa: E402
 
 DATA = Path(__file__).parent.parent / "web/public/data"
 N = ownphotos.N
@@ -91,6 +92,29 @@ def test_a_picture_ends_in_black_and_stays_under_white(survey):
     assert image[np.hypot(x, y) > 0.98 * N / 2].max() == 0
 
 
+def test_a_crash_keeps_its_tail_and_loses_the_rest_of_the_sky():
+    y, x = np.mgrid[:N, :N] - N / 2
+    # A tail a hundredth as bright as the middle, and a galaxy far behind that touches neither.
+    tail = 0.01 * ((np.abs(y) < 14) & (x > 0) & (x < 380))
+    behind = 0.5 * np.exp(-np.hypot(x + 300, y - 250) / 6)
+    light = np.exp(-np.hypot(x, y) / 25) + tail + behind
+    noise = np.random.default_rng(1).normal(0, 0.004, (2, N, N))
+    light = (np.stack([light, 1.5 * light]) + 0.2 + noise).astype(np.float32)
+    crash = DISC._replace(flat=0, pa=0, lift=0.6, held=True)
+    image, flat, pa = ownphotos.developed(crash, "legacy", light, [])
+    image = image[::-1].max(axis=2)
+    assert (flat, pa) == (0, 0)
+    assert image[N // 2, N // 2 + 100 : N // 2 + 370].mean() > 25
+    assert image[N // 2 + 250, N // 2 - 300] == 0 and image[N // 2 - 250, N // 2 + 200] == 0
+
+
+def test_a_galaxy_with_a_place_of_its_own_is_taken_out_of_anothers_picture():
+    ra, dec = ownphotos.PLACES["NGC 474"]
+    mask = ownphotos.in_front(DISC._replace(name="NGC 474", ra=ra, dec=dec), [], "legacy")
+    y, x = np.argwhere(mask).mean(axis=0)
+    assert x > N / 2 and y == pytest.approx(N / 2, abs=30)  # west of it, at the same height
+
+
 # --- what ships --------------------------------------------------------------------------------
 
 PHOTOS = json.loads((DATA / "space/photos/photos.json").read_text("utf-8"))
@@ -100,9 +124,32 @@ ROWS = [p[0] for p in PHOTOS["photos"]]
 def test_every_photograph_is_there_and_says_whose_it_is():
     files = {int(p.stem) for p in (DATA / "space/photos").glob("[0-9]*.webp")}
     assert files == set(ROWS) and len(ROWS) == len(set(ROWS)) > 230
-    for _, half, survey, flat, pa in PHOTOS["photos"]:
-        assert 0.06 < half < 5 and 0.05 < flat <= 1 and 0 <= pa <= 180
+    for _, half, survey, flat, pa, *_ in PHOTOS["photos"]:
+        assert 0.02 < half < 5 and (flat == 0 or 0.05 < flat <= 1) and 0 <= pa <= 180
         assert {"name", "credit", "licence", "link"} == set(PHOTOS["surveys"][survey])
+
+
+def test_small_pictures_are_centred_within_what_our_map_rounds():
+    rows = np.fromfile(DATA / "space/galaxies.bin", "<u2").reshape(-1, 3)
+    names = json.loads((DATA / "deep/names.json").read_text("utf-8"))["galaxies"]
+    at = {number("galaxies", name): row for row, name in enumerate(names)}
+    away = space.direction(*space.decode(rows)[:2]) @ space.ICRS_TO_GALACTIC
+    for name, (ra, dec) in ownphotos.PLACES.items():
+        a, d = np.radians([ra, dec])
+        place = [np.cos(d) * np.cos(a), np.cos(d) * np.sin(a), np.sin(d)]
+        assert np.degrees(np.linalg.norm(away[at[name]] - place)) * 3600 < 12, name
+    assert {at[name] for name in [*ownphotos.PLACES, *ownphotos.CRASHED]} <= set(ROWS)
+
+
+def test_only_galaxies_in_a_crash_have_no_disc():
+    names = json.loads((DATA / "deep/names.json").read_text("utf-8"))["galaxies"]
+    without = {number("galaxies", names[p[0]]) for p in PHOTOS["photos"] if p[3] == 0}
+    assert without == set(ownphotos.CRASHED)
+    shapes = np.fromfile(DATA / "space/shapes.bin", np.int8).reshape(-1, 5)
+    pairs = {number("galaxies", names[p[5]]): p for p in PHOTOS["photos"] if len(p) > 5}
+    assert {b: number("galaxies", names[p[0]]) for b, p in pairs.items()} == ownphotos.FALLS_INTO
+    # One flew right through the second of the pair on the way to the first.
+    assert {int(shapes[p[5], 3]) for p in pairs.values()} == {ownphotos.UNSEEN}
 
 
 def test_a_photograph_lies_as_its_disc_does():
@@ -110,7 +157,9 @@ def test_a_photograph_lies_as_its_disc_does():
     shapes = np.fromfile(DATA / "space/shapes.bin", np.int8).reshape(-1, 5)
     faces = np.fromfile(DATA / "space/faces.bin", galaxyfaces.FACE)
     away = space.direction(*space.decode(rows)[:2])
-    for row, _, survey, flat, pa in PHOTOS["photos"]:
+    for row, _, survey, flat, pa, *_ in PHOTOS["photos"]:
+        if flat == 0:
+            continue  # galaxies in a crash: no disc
         ours = ownphotos.lies(shapes[row, :3].astype(float), away[row])
         assert ours[0] == pytest.approx(max(flat, space.DISC_THICKNESS), abs=0.03), row
         if flat < 0.9:
