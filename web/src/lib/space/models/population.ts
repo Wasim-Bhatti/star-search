@@ -30,6 +30,7 @@
 //
 // Cost: time and space grow in step with the number of stars; nothing is thrown away or sorted.
 
+import { heliumStar } from "./helium";
 import { kingRadius } from "./king";
 
 export type Family = { /** Projected half-light radius, light years. */ readonly halfLy: number; readonly years: number; readonly count: number; readonly seed: number; /** The lightest star drawn, in Suns. */ readonly lightest: number } & Packing;
@@ -37,6 +38,7 @@ export type Family = { /** Projected half-light radius, light years. */ readonly
 export type Packing = {
   /** Width of the core, light years. With it the stars follow King's law (king.ts), without it Plummer's. */ readonly coreLy?: number;
   /** The short way through a flattened cluster, and how much shorter it is than the long one. */ readonly pressed?: { readonly along: readonly [number, number, number]; readonly by: number };
+  /** Of its stars that burn helium, blue minus red over all, -1 to 1. Without it none are drawn (helium.ts). */ readonly blueness?: number;
 };
 export type Star = { readonly at: readonly [number, number, number]; readonly suns: number; readonly light: number; readonly kelvin: number };
 
@@ -45,6 +47,8 @@ const BEND = 0.5;
 const [LOW, HIGH] = [1.3, 2.3]; // Kroupa's slopes, under and over half a Sun
 /** The giant stage lasts about a tenth as long as the hydrogen stage. */
 const GIANT_SHARE = 0.1;
+/** How much brighter a giant gets in that time, as a power of ten. */
+const CLIMB = 2.8;
 
 /** Even random numbers from 0 to 1, the same series for the same seed (mulberry32). */
 export function series(seed: number): () => number {
@@ -84,7 +88,7 @@ export function lifeOf(suns: number, years: number): { light: number; kelvin: nu
   if (spent > GIANT_SHARE) return null;
   // A giant swells slowly at first and fast at the end, brighter and cooler all the way.
   const climb = (spent / GIANT_SHARE) ** 3;
-  return { light: light * 10 ** (2.8 * climb), kelvin: kelvin + (3800 - kelvin) * climb ** 0.3 };
+  return { light: light * 10 ** (CLIMB * climb), kelvin: kelvin + (3800 - kelvin) * climb ** 0.3 };
 }
 
 export function family(f: Family): Star[] {
@@ -96,7 +100,8 @@ export function family(f: Family): Star[] {
   // why a cap on the tries: with an absurd age every star would be burnt out, and this would not end.
   for (let tries = 0; out.length < f.count && tries < f.count * 20; tries++) {
     const suns = newbornMass(next(), f.lightest);
-    const life = lifeOf(suns, f.years);
+    const past = (f.years / hydrogenYears(suns) - 1) / GIANT_SHARE - 1; // since it stopped being a giant
+    const life = lifeOf(suns, f.years) ?? (f.blueness === undefined ? null : heliumStar(past, suns ** 3.5 * 10 ** CLIMB, CLIMB, f.blueness, next));
     if (life === null) continue;
     const r = radius(next());
     const z = 2 * next() - 1; // even in height is even over a ball (Archimedes)

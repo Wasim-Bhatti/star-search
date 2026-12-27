@@ -814,6 +814,20 @@ It has a single length. Its core is always about two thirds of its half-light wi
 The colours were measured along whole lines of sight. Where on its line each bit of light sits was not, and that is all the side view shows.
 </details>
 
+### Counting stars is measuring time
+
+**In one line.** Of stars born together, a stage of life that lasts twice as long shows twice as many stars.
+
+**Picture it.** Photograph a school at noon. If lunch takes 40 minutes and play takes 20, about twice as many children are eating as playing. Nobody had to follow a single child.
+
+**Here.** `web/src/lib/space/models/helium.ts`. In old clusters there are about 1.5 stars that burn helium in their heart for each brighter giant. So that stage lasts 1.5 times as long as the time a giant spends above that brightness, and that is how long we make it.
+
+**Check yourself.** A cluster has 300 such stars and 200 giants brighter than they are. Suppose a giant spends 65 million years up there. How long does the helium last?
+
+<details><summary>Answer</summary>
+300 / 200 = 1.5 times as long, so about 98 million years. Models of such stars say about 100 million.
+</details>
+
 ### Still to add, as we reach them
 
 - API Gateway: the front door with an address

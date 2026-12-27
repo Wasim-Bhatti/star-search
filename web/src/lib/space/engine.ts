@@ -58,6 +58,7 @@ import type { WorldLooks, Worlds3, WorldShot } from "./three/worlds";
 import { amidOld, allLight, dazzle, kindOf, massGuess, starLook, sunsOf, visibleSuns, type StarNumbers } from "./starlook";
 import { loadHosts, openingOrbit, orbitOf, systemOfHost, warmthOf, type Host, type System } from "./systems";
 import { NO_PLANET_NAMES, type PlanetNames } from "./planetnames";
+import { bluenessOf } from "./models/helium";
 import { starSort, type Cube, type Invented } from "./models/invented";
 import { holeRadiusLy, WEIGHED } from "./models/recipe";
 import type { Heart, HEART_CARD } from "./models/heart";
@@ -1125,7 +1126,7 @@ export class Universe {
     const most = 10 ** ((4.74 - 6.5) / 2.5) * (length(at) / 32.616) ** 2;
     const own = this.clusterNumbers(layer, index);
     // How deep a flat cluster is along our line of sight nobody has measured: we make it as deep as it is long.
-    const packing = { ...(own.core > 0 && own.half > 0 ? { coreLy: own.core } : {}), ...(own.flat > 0 ? { pressed: { along: wayOf(unit(at), [0, 0, 1], own.turn + 90, 90), by: own.flat } } : {}) };
+    const packing = { ...(own.core > 0 && own.half > 0 ? { coreLy: own.core } : {}), ...(own.flat > 0 ? { pressed: { along: wayOf(unit(at), [0, 0, 1], own.turn + 90, 90), by: own.flat } } : {}), blueness: bluenessOf(own.blue, own.metals) };
     if (layer === "globulars") return { id, at, most, ...packing, halfLy: own.half || 10, years: 1.2e10, count: own.suns > 0 ? Math.min(40_000, starsIn(own.suns, 1.2e10, 0.55)) : 40_000 };
     const years = own.age > 0 ? 10 ** own.age : 2e8;
     return { id, at, most, halfLy: own.half || 7, years, count: own.suns > 0 ? Math.max(20, Math.min(12_000, starsIn(own.suns, years, 0.3))) : 400 };

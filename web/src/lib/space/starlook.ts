@@ -23,7 +23,7 @@ const unseen = (kelvin: number): number => {
   return -8.499 * x ** 4 + 13.421 * x ** 3 - 8.131 * x ** 2 - 3.901 * x - 0.438;
 };
 /** How many Suns it gives in light that eyes see. */
-export const visibleSuns = (s: StarNumbers): number => sunsOf(4.74 - 2.5 * Math.log10(s.lightSuns) - unseen(s.kelvin));
+export const visibleSuns = (s: Pick<StarNumbers, "lightSuns" | "kelvin">): number => sunsOf(4.74 - 2.5 * Math.log10(s.lightSuns) - unseen(s.kelvin));
 /**
  * What a star does to an eye that is `au` times as far from it as the Earth is from the Sun: how strong its glare looks (`light`,
  * for gl/glare.ts), and by how many magnitudes the eye closes, so that faint stars sink into the dark. Both follow the visible light

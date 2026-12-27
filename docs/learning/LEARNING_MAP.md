@@ -251,6 +251,7 @@ nothing else changed.
 | 179 | `src/starsearch/mapdata/nebulaphotos.py` and `tests/test_nebulaphotos.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [nebula-photos.md](../data/sources/nebula-photos.md) | | How a star is told from a knot of gas, and why light of one colour shows a cloud without its stars |
 | 180 | `web/src/lib/space/models/gasdisc.ts` and `gasdisc.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | How the look of a flat disc on the sky gives its tilt in space, and what a width on the sky says beside the star's own |
 | 181 | `src/starsearch/mapdata/nearphotos.py` and `tests/test_nearphotos.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [own-photos.md](../data/sources/own-photos.md) | | How two poor pictures make one good one: detail from one, brightness from the other |
+| 182 | `web/src/lib/space/models/helium.ts` and `helium.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [star-clusters.md](../data/sources/star-clusters.md) | | How two counts, a ratio of colours and a ratio to the giants, become the blue stars of an old cluster |
 
 Planned modules get a row when the package that writes them starts.
 

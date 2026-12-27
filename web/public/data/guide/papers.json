@@ -192,5 +192,8 @@
  "dschubba": {"authors":"Meilland, A., et al.","year":2011,"title":"The binary Be star δ Scorpii at high spectral and spatial resolution","where":"Astronomy & Astrophysics 532, A80","doi":"10.1051/0004-6361/201116798"},
  "spunVega": {"authors":"Monnier, J. D., et al.","year":2012,"title":"Resolving Vega and the inclination controversy with CHARA/MIRC","where":"The Astrophysical Journal Letters 761, L3","doi":"10.1088/2041-8205/761/1/L3"},
  "spunAchernar": {"authors":"Domiciano de Souza, A., et al.","year":2014,"title":"The environment of the fast rotating star Achernar. III. Photospheric parameters revealed by the VLTI","where":"Astronomy & Astrophysics 569, A10","doi":"10.1051/0004-6361/201424144"},
- "kingLaw": {"authors":"King, I.","year":1962,"title":"The structure of star clusters. I. an empirical density law","where":"The Astronomical Journal 67, 471","doi":"10.1086/108756"}
+ "kingLaw": {"authors":"King, I.","year":1962,"title":"The structure of star clusters. I. an empirical density law","where":"The Astronomical Journal 67, 471","doi":"10.1086/108756"},
+ "clusterBlue": {"authors":"Harris, W. E.","year":1996,"title":"A Catalog of Parameters for Globular Clusters in the Milky Way","where":"The Astronomical Journal 112, 1487","doi":"10.1086/118116","url":"https://physics.mcmaster.ca/~harris/mwgc.dat"},
+ "heliumCount": {"authors":"Salaris, M., Riello, M., Cassisi, S., & Piotto, G.","year":2004,"title":"The Initial Helium Abundance of the Galactic Globular Cluster System","where":"Astronomy & Astrophysics 420, 911","doi":"10.1051/0004-6361:20035607"},
+ "heliumHeat": {"authors":"For, B.-Q., & Sneden, C.","year":2010,"title":"The Chemical Compositions of Non-Variable Red and Blue Field Horizontal Branch Stars","where":"The Astronomical Journal 140, 1694","doi":"10.1088/0004-6256/140/6/1694"}
 }}
