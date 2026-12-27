@@ -250,6 +250,7 @@ nothing else changed.
 | 178 | `web/src/lib/space/models/king.ts` and `king.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | How a cluster's two measured widths fix where all its stars stand |
 | 179 | `src/starsearch/mapdata/nebulaphotos.py` and `tests/test_nebulaphotos.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [nebula-photos.md](../data/sources/nebula-photos.md) | | How a star is told from a knot of gas, and why light of one colour shows a cloud without its stars |
 | 180 | `web/src/lib/space/models/gasdisc.ts` and `gasdisc.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | How the look of a flat disc on the sky gives its tilt in space, and what a width on the sky says beside the star's own |
+| 181 | `src/starsearch/mapdata/nearphotos.py` and `tests/test_nearphotos.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [own-photos.md](../data/sources/own-photos.md) | | How two poor pictures make one good one: detail from one, brightness from the other |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -327,6 +328,8 @@ above.
 ## Tier changes
 
 Newest first. Date, file, old tier, new tier, who decided, why.
+- **2026-12-27** `nearphotos.py` and its test, new: SUPPORTING (they decide what our four widest neighbours look like).
+  Proposed by Claude; Wasim to confirm or raise.
 - **2026-12-27** `gasdisc.ts` and its test, new: SUPPORTING (they decide the disc of gas round nine stars from published
   numbers). Proposed by the experience work; Wasim to confirm or raise.
 - **2026-12-27** `planetlimits.py` with its test and `clash.test.ts`, new: SUPPORTING (they decide what a planet weighs, and

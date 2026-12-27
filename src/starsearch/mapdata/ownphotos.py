@@ -20,7 +20,8 @@ Approach and trade-offs:
 
     The photograph also says how the galaxy lies. Where nobody published its tilt
     (``galaxyfaces.py``), the outer edge is measured here and written to ``shapes.bin``, since
-    the 3D view lays the photograph on the disc and the two must agree. Run this step last.
+    the 3D view lays the photograph on the disc and the two must agree. Run this step last,
+    and after it only ``nearphotos.py``, which adds the four that look widest.
 """
 
 from __future__ import annotations
@@ -303,12 +304,15 @@ def repaired(light: np.ndarray, mask: np.ndarray) -> np.ndarray:
     return out
 
 
-def ellipse(flat: float, pa: float) -> np.ndarray:
-    """How far each pixel lies from the middle along this ellipse, in half widths of the galaxy."""
-    y, x = np.mgrid[:N, :N] - (N - 1) / 2
+def ellipse(
+    flat: float, pa: float, n: int = N, wide: float = N / 2 / ROOM, least: float = 0.3
+) -> np.ndarray:
+    """How far each pixel lies from the middle along this ellipse, in half widths of the galaxy
+    (``wide`` pixels) of a picture with the side ``n``."""
+    y, x = np.mgrid[:n, :n] - (n - 1) / 2
     turn = np.radians(pa)
     along, across = -x * np.sin(turn) + y * np.cos(turn), x * np.cos(turn) + y * np.sin(turn)
-    return np.hypot(along, across / max(flat, 0.3)) / (N / 2 / ROOM)
+    return np.hypot(along, across / max(flat, least)) / wide
 
 
 def off_sky(light: np.ndarray, use: np.ndarray, tilted: bool) -> np.ndarray:
@@ -375,8 +379,9 @@ def unburnt(light: np.ndarray) -> np.ndarray:
     return out
 
 
-def coloured(light: np.ndarray, far: np.ndarray) -> np.ndarray:
-    """Green and red light to blue, green and red on the screen, 0 to 1."""
+def coloured(light: np.ndarray, far: np.ndarray, white: float = 99.9) -> np.ndarray:
+    """Green and red light to blue, green and red on the screen, 0 to 1. ``white`` is the share of
+    the picture (percent) that is darker than full white."""
     green, red = (np.clip(cv2.GaussianBlur(x, (0, 0), 2), 1e-7, None) for x in light)
     ratio = np.clip(red / green, 0.7, 3.2)
     # Where there is hardly any light, a sky taken off slightly wrong decides the colour. There
@@ -387,7 +392,7 @@ def coloured(light: np.ndarray, far: np.ndarray) -> np.ndarray:
     own = np.median(ratio[inner]) if inner.sum() > 50 else 1.5
     ratio = np.exp(np.log(own) * (1 - sure) + np.log(ratio) * sure)
     seen = np.clip(light[0] * ratio + light[1], 0, None) / 2
-    usual, most = np.percentile(seen[far < 1], (93, 99.9))
+    usual, most = np.percentile(seen[far < 1], (93, white))
     # Faint arms and bright middles together: straight at first, then ever flatter.
     bright = np.arcsinh(12 * seen / usual) / np.arcsinh(12 * most / usual)
     warm = (ratio / 1.5) ** 0.75
@@ -430,6 +435,32 @@ def developed(g: Galaxy, survey: str, light: np.ndarray, stars: list[dict[str, s
     fade = np.clip((1.45 - far) / 0.45, 0, 1) * np.clip((0.98 - away) / 0.12, 0, 1)
     image *= (fade * fade * (3 - 2 * fade))[..., None]
     return (image * 255).round().astype(np.uint8)[::-1], flat, pa
+
+
+def listed(folder: Path, surveys: dict, made: list[tuple[list, np.ndarray]]) -> None:
+    """Puts photographs that other steps made (their line of the list, and the picture) on the
+    list and the small sheet, each in its old place if it was there before."""
+    path = folder / "photos.json"
+    legend = json.loads(path.read_text("utf-8"))
+    legend["surveys"] |= surveys
+    entries = legend["photos"]
+    sheet = cv2.imread(str(folder / "photos.webp"))
+    for entry, image in made:
+        rows = [e[0] for e in entries]
+        cell = rows.index(entry[0]) if entry[0] in rows else len(entries)
+        entries[cell : cell + 1] = [entry]
+        y, x = (SMALL * k for k in divmod(cell, 16))
+        if y >= len(sheet):
+            sheet = np.vstack([sheet, np.zeros_like(sheet[:SMALL])])
+        small = cv2.resize(image, (SMALL, SMALL), interpolation=cv2.INTER_AREA)
+        sheet[y : y + SMALL, x : x + SMALL] = small
+    save(folder / "photos.webp", sheet, 92)
+    write_list(path, legend)
+
+
+def write_list(path: Path, legend: dict) -> None:
+    text = json.dumps(legend, separators=(",", ":")).replace("],[", "],\n[")
+    path.write_text(text + "\n", encoding="utf-8")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -483,8 +514,7 @@ def main(argv: list[str] | None = None) -> int:
                     "long side, degrees from north towards east"],
         "photos": entries,
     }  # fmt: skip
-    text = json.dumps(legend, separators=(",", ":")).replace("],[", "],\n[")
-    (into / "photos.json").write_text(text + "\n", encoding="utf-8")
+    write_list(into / "photos.json", legend)
     count = {s: sum(e[2] == s for e in entries) for s in SURVEYS}
     print(f"{len(made)} photographs, {count}, {sum(not g.held for g, *_ in made)} tilts measured")
     return 0

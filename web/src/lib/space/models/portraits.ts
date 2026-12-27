@@ -60,7 +60,8 @@ export function parsePortraits(json: unknown, rows: number): ReadonlyMap<number,
 export const everyPortrait = (famous: readonly number[], listed: ReadonlyMap<number, Portrait>, ball: (row: number) => boolean): ReadonlyMap<number, Portrait> =>
   new Map([
     ...famous.flatMap((row, cell) => (row < 0 ? [] : [[row, { sheet: 0, cell, half: FAMOUS[cell][1] * RAD, flat: FAMOUS[cell][2] ?? false, survey: null }] as const])),
-    ...[...listed].map(([row, p]) => [row, ball(row) ? { ...p, flat: true } : p] as const),
+    // Andromeda lies 15 degrees from its edge, just under the line. Its photograph is so sharp that it holds on the disc all the same.
+    ...[...listed].map(([row, p]) => [row, ball(row) ? { ...p, flat: true } : row === famous[0] ? { ...p, flat: false } : p] as const),
   ]);
 
 export const loadPortraits = async (source: Source, rows: number): Promise<ReadonlyMap<number, Portrait>> => parsePortraits(await source.json("photos/photos.json", 2e5), rows);
@@ -142,7 +143,7 @@ export class Portraits {
     }
     this.big.set(row, null);
     loadPicture(this.gl, `/data/space/photos/${row}.webp`).then((texture) => {
-      this.big.set(row, { texture, pixels: (this.all.get(row)?.half ?? 0) > WIDE ? 1024 : 512 });
+      this.big.set(row, { texture, pixels: sharp(this.all.get(row)?.half ?? 0) });
       for (const [old, b] of this.big) {
         if (this.big.size <= KEPT) break;
         if (b === null) continue;
@@ -154,7 +155,7 @@ export class Portraits {
     return null;
   }
 }
-/** Half the width from which on the big photograph has 1,024 pixels and not 512. */
-const WIDE = (5 / 60) * RAD;
+/** How many pixels wide the big photograph is, by half its width on the sky: 512, from 5 minutes of arc on 1,024, and 2,048 for the four that fill half a degree (`nearphotos.py`). */
+export const sharp = (half: number): number => (half > 0.5 * RAD ? 2048 : half > (5 / 60) * RAD ? 1024 : 512);
 /** So many big photographs stay on the card: at most three galaxies are drawn as models at once. */
 const KEPT = 8;
