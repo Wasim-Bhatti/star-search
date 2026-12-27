@@ -36,6 +36,8 @@ class Named:
     visual: float | None = None
     gone: int | None = None
     hidden: int | None = None
+    #: How far the glowing gas that its blasts left reaches from it, in light years.
+    remains: float | None = None
 
 
 NAMED = [
@@ -68,8 +70,9 @@ NAMED = [
     Named(
         "M31N 2008-12a", "m31", "00 45 28.89 +41 54 10.2", "A dead star that flares up each year",
         "A white dwarf that draws gas from a neighbour until the gas explodes, about once a "
-        "year. The blasts have swept up a shell of gas over 400 light years long.",
-        "https://arxiv.org/abs/1712.04872", None,
+        "year. The blasts have swept up a shell of gas over 400 light years long. Its length, "
+        "width and thickness are measured. Its depth and its threads are drawn by us.",
+        "https://arxiv.org/abs/1712.04872", None, remains=250.0,
     ),
     Named(
         "Variable C", "m33", "01 33 35.14 +30 36 00.4", "A giant blue star that flares up",
@@ -105,9 +108,11 @@ NAMED = [
     Named(
         "Sanduleak -69 202", "lmc", "05 35 27.99 -69 16 11.1", "The star that exploded in 1987",
         "This blue giant became Supernova 1987A, the nearest in almost 400 years. It could be "
-        "seen without a telescope. The star is gone, and a glowing ring marks the place.",
-        "https://www.sciencenews.org/article/30-year-anniversary-supernova-1987a", None,
-        "Supernova 1987A", gone=1987,
+        "seen without a telescope. Three rings of gas that the star had shed long before glow "
+        "round the place. Their sizes and tilts are measured, the knots in them are drawn by us.",
+        ("https://www.sciencenews.org/article/30-year-anniversary-supernova-1987a",
+         "https://arxiv.org/abs/1008.3387", "https://arxiv.org/abs/2403.14361"),
+        None, "Supernova 1987A", gone=1987, remains=2.2,
     ),
     Named(
         "WOH G64", "lmc", "04 55 10.525 -68 20 30.0", "A red giant near its end",

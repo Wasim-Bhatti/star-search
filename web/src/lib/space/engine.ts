@@ -63,6 +63,7 @@ import { holeRadiusLy, WEIGHED } from "./models/recipe";
 import type { Heart, HEART_CARD } from "./models/heart";
 import { everyPortrait, FAMOUS, loadPortraits, Portraits, type Portrait } from "./models/portraits";
 import type { QuasarArt } from "./models/quasars";
+import type { Rings, shellOf } from "./models/wrecks";
 import { pathAt, starBeside, starsIn, type Sleeper } from "./models/measured";
 import { faceOf, NO_FACE, type Face } from "./models/faces";
 import type { RefId } from "../guide/cite";
@@ -302,6 +303,17 @@ export class Universe {
     if (this.askedMeal) return;
     this.askedMeal = true;
     import("./feeding").then((m) => ((this.meal = m.drawMeal), this.wake()), (e: unknown) => console.warn(e)); // without it the star is a ball beside its hole
+  }
+  /** What is left of two stars of other galaxies that blew up (models/wrecks.ts), fetched by those who look at one of them. */
+  private wrecks: { readonly rings: Rings; readonly shellOf: typeof shellOf } | null = null;
+  private askedWrecks = false;
+  private bringWrecks(): void {
+    if (this.askedWrecks) return;
+    this.askedWrecks = true;
+    import("./models/wrecks").then((m) => {
+      this.wrecks = { rings: new m.Rings(this.gl), shellOf: m.shellOf };
+      this.wake();
+    }, (e: unknown) => console.warn(e)); // without it the place is empty, and the card tells the story
   }
   /** Jets, beams and the pictures of quasars seen more than once (models/quasars.ts), fetched by those who look at one of them. */
   private art: QuasarArt | null = null;
@@ -1124,7 +1136,10 @@ export class Universe {
     const wide = worlds === null ? null : openingOrbit(worlds);
     // Slantwise from above, so that nobody takes a star with planets for a bare one.
     if (wide !== null) return { focus, dist: Math.max(this.radiusOf(t) * 5, this.fitting(wide.orbit * 0.85)), yaw: this.pilot?.pose.yaw ?? 2.6, pitch: 0.6, basis: basisFor(wide.up) };
-    if (this.storyOf(t)?.dark) return { focus, dist: 60, yaw: this.pilot?.pose.yaw ?? 2.6, pitch: 0.2, basis }; // nothing is there to see, so the place is shown among its neighbours
+    const story = this.storyOf(t);
+    // From our side and with north up, as in every photograph of it.
+    if (story !== null && story.remains !== null) return { focus, dist: this.fitting(story.remains), ...anglesFor(scaled(focus, -1), basisFor(NORTH)), basis: basisFor(NORTH) };
+    if (story?.dark) return { focus, dist: 60, yaw: this.pilot?.pose.yaw ?? 2.6, pitch: 0.2, basis }; // nothing is there to see, so the place is shown among its neighbours
     if (t.kind === "star" || t.kind === "sun" || t.kind === "far" || t.kind === "invented" || t.kind === "host") return { focus, dist: this.radiusOf(t) * 5, yaw: this.pilot?.pose.yaw ?? 2.6, pitch: 0.2, basis };
     if (t.kind === "own") return { focus, dist: Math.max(length(focus) * 0.12, 1e-7), yaw: this.pilot?.pose.yaw ?? 2.6, pitch: 0.3, basis };
     // Things beyond the stars are shown from our side, so they look as they do from here.
@@ -1218,6 +1233,7 @@ export class Universe {
         this.show.fetch();
         this.wear("galaxies");
         this.portraits.fetch();
+        if (t.kind === "deep" && t.layer === "galaxies") this.portraits.of(t.index); // asks for the sharp one, so that it is there on arrival
       }
     }
     this.labelled = this.built = 0;
@@ -2016,7 +2032,16 @@ export class Universe {
       const eye = from(this.farthestModel.at);
       if (share < 1) this.points.drawFamily("farthest", { ...v, look: { ...look, eye } }, { reach: length(eye), gain: 9 * (1 - share), most: 8 });
     }
-    if (this.clouds !== null && eyeFar < 2e5) {
+    const left = this.storyOf(this.target)?.remains ?? null;
+    let shell: Clouds["guest"] = null;
+    if (left !== null) {
+      this.bringWrecks();
+      const at = this.placeOf(this.target), eye = from(at), share = logStep(left / length(eye) / pixelAngle, 4, 16);
+      if (this.wrecks !== null && share > 0 && this.storyOf(this.target)!.gone !== null) this.wrecks.rings.draw(v, at, scaled(eye, -1), NORTH, this.days, share);
+      else if (this.wrecks !== null && share > 0) shell = { cloud: this.wrecks.shellOf(at, NORTH), share: 0.45 * share }; // it is faint, and must not hide the stars in it
+    }
+    if (this.clouds !== null) this.clouds.guest = shell;
+    if (this.clouds !== null && (eyeFar < 2e5 || shell !== null)) {
       this.points.drawFamily("clouds", v, { reach: R, gain: 0.10 * logStep(R, 250, 2500) * (1 - logStep(R, 40_000, 150_000)), most: 7 });
       this.clouds.draw(v, finisher.light, from, pixelAngle);
     }

@@ -292,6 +292,7 @@ def with_a_story(
             "g": g_mag and round(g_mag, 2), "true": true and round(true, 2),
             "kelvin": kelvin and round(kelvin), "kelvin_from_spectrum": star.kelvin is not None,
             "flags": flags, "cube": cube_row, "gone": star.gone, "hidden": star.hidden,
+            "remains": star.remains,
             "what": star.what, "story": star.story,
             "source": [star.source] if isinstance(star.source, str) else list(star.source),
         })  # fmt: skip

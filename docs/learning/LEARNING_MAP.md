@@ -237,6 +237,7 @@ nothing else changed.
 | 165 | `web/src/lib/space/models/portraits.ts` and `portraits.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | What a photograph knows of a thing in space, and from which side it stops being true |
 | 166 | `src/starsearch/mapdata/ownphotos.py` and `tests/test_ownphotos.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [own-photos.md](../data/sources/own-photos.md) | | From raw light to a picture: sky, burnt middles, stars that stand in front, and one curve for all |
 | 167 | `src/starsearch/mapdata/spoken.py` and `tests/test_spoken.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | A number for matching and a name for people, and where one is turned into the other |
+| 168 | `web/src/lib/space/models/wrecks.ts` and `wrecks.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | How three rings in space are found from a flat picture and the time their light took |
 
 Planned modules get a row when the package that writes them starts.
 
