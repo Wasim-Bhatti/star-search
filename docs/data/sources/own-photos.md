@@ -29,7 +29,7 @@ Stars in front: Gaia DR3 through VizieR (`I/355/gaiadr3`), one question a galaxy
 ## What is done to a picture
 
 1. **Raw light, not a ready-made picture.** The surveys' own colour pictures burn out the middle of a near galaxy and leave coloured bars where one filter is missing. From the raw measurements the dust in the middle can be seen.
-2. **Stars of our own galaxy are painted out.** A star that Gaia sees moving, or with a distance, stands in front. Its place is filled with what lies opposite, across the galaxy's middle, fitted to the brightness round it. That filling is ours and no measurement, so a card should say "stars of our own galaxy painted out".
+2. **Stars of our own galaxy are painted out.** A star that Gaia sees moving, or with a distance, stands in front. Its place is filled evenly from the light at its edge. (Until 27 December 2026 we took the texture of the opposite side of the galaxy. Where a lane of dust lay there, that left dark round spots, most of all in NGC 891.) That filling is ours and no measurement, so a card should say "stars of our own galaxy painted out".
 3. **The sky is taken off**, measured outside the galaxy.
 4. **Colour.** From how much brighter it is in red than in green. For the plates, which were never measured in that way, the balance is set to what galaxies of its kind have: those 36 colours are likely and not measured.
 5. **Tilt.** Where nobody has published one, it is measured on the picture (69 galaxies) and written into `shapes.bin`, with the flag `tilt_from_photo`. So a picture always lies on the disc it belongs to.
