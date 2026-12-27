@@ -45,8 +45,6 @@ const StarPanel = lazy(() => import("../panel").then((p) => ({ default: p.StarPa
 const popover = { popover: "auto" } as Record<string, string>;
 const opens = (id: string) => ({ popoverTarget: id }) as Record<string, string>;
 const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-/** Is anything that the clock moves in view? */
-const inSolarSystem = (r: Report): boolean => r.stage === "off" && !r.flying && r.fromSunLy < 0.02 && (r.standing || r.reachLy < 0.02);
 /** The figures on the sky mean something among the near stars, and from the ground of any world or star. */
 const hasFigures = (r: Report): boolean => r.standing || r.target.kind === "star" || (r.target.kind === "scene" && (r.target.id === "neighbours" || r.target.id === "sky"));
 
@@ -179,6 +177,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
   }, [missed]);
   useEffect(() => setLost(false), [picked, target]);
   const near = report?.heart === "near" && picked === null;
+  const among = report?.heart === "among" && picked === null ? universe!.heartCard : null;
   const [pairs, setPairs] = useState(false);
   useEffect(() => {
     if (ready === null || guide === null) return;
@@ -198,11 +197,11 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
   const loaded = (report?.loaded ?? 0) + 100 * named + 1e6 * (universe?.hosts.length ?? 0); // what is told is told again when more has come
   const card = useMemo(() => {
     if (ready === null || shown === null) return null;
-    const one = cardFor(shown, ready, names, deepNames, near);
+    const one = among ?? cardFor(shown, ready, names, deepNames, near);
     return shown.kind === "star" && !near && pairs && guide !== null && ready.universe.sleeper(shown) === null ? pairCard(one, ready.stars, shown.row) : one;
-  }, [ready, shown, names, deepNames, near, loaded, pairs, guide]);
+  }, [ready, shown, names, deepNames, near, among, loaded, pairs, guide]);
   const counted = useMemo(() => (ready === null || shown === null || near ? null : countedFor(shown, ready)), [ready, shown, near, loaded]);
-  const list = useMemo(() => (ready === null || shown === null ? [] : readings(shown, ready.universe, ready.stars, ready.universe.days, near)), [ready, shown, near, loaded]);
+  const list = useMemo(() => (ready === null || shown === null ? [] : readings(shown, ready.universe, ready.stars, ready.universe.days, near || among !== null)), [ready, shown, near, among, loaded]);
   const colour = useMemo(() => (universe === null || shown === null ? null : auraOf(shown, universe, near)), [universe, shown, near, loaded]);
   const aura = colour === null ? null : css(colour);
   // The sound, off until somebody wants it. One player lives from "on" to "off".
@@ -263,7 +262,7 @@ export default function Face({ ready, report, names, deep, deepNames, stories, g
     universe.setClear(Object.values(sides).some((x) => x > 0) ? sides : null);
   });
   useEffect(() => { universe?.setQuiet(trip !== null); }, [universe, trip !== null]);
-  const solar = report !== null && inSolarSystem(report);
+  const solar = report?.timed === true;
   const timing = solar && (clock || report?.clock.live === false);
   const tabs = (plain: boolean) => (guide !== null && world !== null && report !== null && shown !== null && layers === null && !near && !report.standing
     ? <guide.CardTabs plain={plain} world={world} target={shown} title={title ?? ""} go={hop} report={report} /> : null);

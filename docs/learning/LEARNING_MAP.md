@@ -229,6 +229,8 @@ nothing else changed.
 | 157 | `web/src/lib/space/planetnames.ts` and `planetnames.test.ts` | SUPPORTING | 2026-12-26 | Its "Approach and trade-offs" header; [planet-names.md](../data/sources/planet-names.md) | | One thing with many names: which of them is its title, which only finds it |
 | 158 | `web/src/lib/space/models/spots.ts` and `spots.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | Finding a place that fits a wish by trying places in a fixed order |
 | 159 | `web/src/lib/space/models/farthest.ts` and `farthest.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | From four measured numbers to a model, and saying which part is a guess |
+| 160 | `src/starsearch/mapdata/heart.py` and `tests/test_heart.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [heart.md](../data/sources/heart.md) | | How a fitted orbit is checked against sightings it must explain, so that no angle can be read the wrong way round |
+| 161 | `web/src/lib/space/models/heart.ts` and `heart.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | Weighing something nobody can see, by the stars that go round it |
 
 Planned modules get a row when the package that writes them starts.
 

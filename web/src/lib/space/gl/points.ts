@@ -244,6 +244,13 @@ export class PointLayers {
     gl.bindVertexArray(null);
     this.families.set(id, { vao, buffers, count: power.length });
   }
+  /** New places for the same stars. */
+  moveFamily(id: string, at: Float32Array): void {
+    const f = this.families.get(id);
+    if (f === undefined) return;
+    this.gl.bindBuffer(this.gl.ARRAY_BUFFER, f.buffers[0]);
+    this.gl.bufferSubData(this.gl.ARRAY_BUFFER, 0, at);
+  }
   /** `v.look.eye` is the eye as seen from the cluster's middle; `skip` one that is drawn as a ball instead. */
   drawFamily(id: string, v: PointView, e: Exposure, skip = -1): void {
     const f = this.families.get(id);

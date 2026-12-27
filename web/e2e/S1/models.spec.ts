@@ -189,3 +189,18 @@ test("a star with planets opens with its planets in the picture, and each answer
     await page.goto("about:blank");
   }
 });
+
+test("on the way to our own black hole one stops among the stars that go round it, and the clock runs there", async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.emulateMedia({ reducedMotion: "no-preference" }); // without motion the clock stands still
+  await open(page, "#mark-0", "Centre of the Milky Way");
+  await page.getByRole("button", { name: "Go to its black hole" }).click();
+  await expect(page.getByRole("heading", { name: "The stars round the black hole" })).toBeVisible({ timeout: 60_000 });
+  // It starts in January 2010, when S2 begins its fall, and runs a year a second.
+  await expect(page.getByRole("group", { name: "Time" }).locator("input[type=date]")).toHaveValue(/^20[1-4]\d-/);
+  await page.getByRole("button", { name: "Go to its black hole" }).click();
+  await expect(page.getByRole("heading", { name: "The black hole in the Milky Way" })).toBeVisible({ timeout: 60_000 });
+  await page.getByRole("button", { name: "Back out" }).click();
+  await expect(page.getByRole("heading", { name: "Centre of the Milky Way", exact: true })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole("group", { name: "Time" })).toHaveCount(0);
+});

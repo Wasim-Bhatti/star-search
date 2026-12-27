@@ -73,6 +73,7 @@ Since 2026-12-26. The picture is the page; what lies over it keeps to the edges.
 | The heart of a quasar | how bright it is beside a galaxy of that size | the size of the galaxy round it, in most cases; the glare, and how far the galaxy is dimmed so that both can be seen |
 | Star clusters from near | place; width, age and weight where listed (not the age of globular clusters) | which stars, and where each one stands |
 | Black holes of galaxies | that one is there; its mass for about 120 (and none in Triangulum) | the mass of the others, judged from the galaxy (none is guessed in a dwarf); the gas round it |
+| 39 stars round the Milky Way's black hole | their orbits, their kind and their infrared brightness (Gillessen and others 2017) | their colour, which follows from the kind only. The dust that hides them from our eyes is left out |
 | 26 sleeping black holes near us | place, mass, and the orbit of the star beside each | the star's size and colour, worked out from its light. For most, the orbit could be the mirror image, front to back |
 | 20 black holes that feed on a star, Cygnus X-1 first | place, mass, tilt and length of the orbit; the star's weight, heat and width | the disc and the falling gas, always as in a feast; which way the orbit is turned on the sky, and where the star is on it today |
 | The deep field (8,456 pieces) | each galaxy's shape and colours (Hubble's own picture), and its distance: from lines in its light for 152, judged from its colours for the rest | everything is stretched 1,900 times sideways, or the field would be a thread too thin to see |
@@ -104,6 +105,8 @@ Rules: a measured number is never overwritten by a guess. The card says which is
 "Go to its black hole" on a galaxy's card takes you to its middle. A galaxy known to have none offers none.
 
 A black hole that feeds on a star shows both: the star pulled into a drop, a stream or a wind, and the disc. The disc is one picture from its rim, millions of kilometres out, down to the hole: `gl/pair.ts` draws the outer part and `gl/hole.ts` the part where light bends, and the colours go by what is in view.
+
+On the way to the Milky Way's black hole one stops among the stars that go round it. There the clock starts in 2010, when the star S2 begins to fall, and runs a year a second, unless the visitor has set it or asks for little motion. It goes back to now when one leaves.
 
 Beside a sleeping black hole the star moves as the clock runs, on the orbit Gaia measured. The view opens above the plane of the orbit, or half of them would look like a line.
 

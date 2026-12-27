@@ -49,6 +49,7 @@ checks. What the sky map needs from the data is in [MAP_DATA.md](MAP_DATA.md).
 | [nebulae.md](sources/nebulae.md) | Clouds of glowing gas, remnants of supernovas, dying stars (ten lists) | File ready since 2026-12-25; the model that draws them is being built |
 | [neighbours.md](sources/neighbours.md) | The small galaxies near us, and names for 7,600 others | In use since 2026-12-25 |
 | [feeding.md](sources/feeding.md) | Black holes that pull gas from a star, such as Cygnus X-1 | On the map since 2026-12-25 |
+| [heart.md](sources/heart.md) | The stars that go round the Milky Way's own black hole | In use since 2026-12-27 |
 | [dust.md](sources/dust.md) | A measured 3D map of the dust between the stars | In use since 2026-12-26 |
 | [dust-near.md](sources/dust-near.md) | The dust within 4,000 light years in finer steps (Edenhofer and others 2024) | Built 2026-12-26, drawn since then |
 | [density.md](sources/density.md) | How crowded with galaxies each place is, and where nobody has looked: our own count of four surveys | In use since 2026-12-26 |

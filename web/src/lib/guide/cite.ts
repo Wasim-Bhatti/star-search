@@ -88,6 +88,7 @@ const NAMED: readonly (readonly [RegExp, readonly RefId[]])[] = [
   [/^Drlica-Wagner/, ["satellites", "localGroup"]], // the small galaxies near us come from both lists
   [/^GRAVITY/, ["heart"]],
   [/^Naidu/, ["farthest"]],
+  [/^Gillessen/, ["heartStars"]],
 ];
 export const refsFor = (label: string): readonly RefId[] => NAMED.find(([rule]) => rule.test(label))?.[1] ?? [];
 
