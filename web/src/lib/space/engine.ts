@@ -59,6 +59,7 @@ import { loadHosts, openingOrbit, orbitOf, systemOfHost, warmthOf, type Host, ty
 import { NO_PLANET_NAMES, type PlanetNames } from "./planetnames";
 import { starSort, type Cube, type Invented } from "./models/invented";
 import { holeRadiusLy, WEIGHED } from "./models/recipe";
+import type { Heart, HEART_CARD } from "./models/heart";
 import { pathAt, starBeside, starsIn, type Sleeper } from "./models/measured";
 import { faceOf, NO_FACE, type Face } from "./models/faces";
 import { FARTHEST, FARTHEST_ID, FARTHEST_WORDS, farthestShape, young } from "./models/farthest";
@@ -138,11 +139,12 @@ export type Report = {
   /** The deep field: off, closing in on it, or flying through it. */
   readonly stage: "off" | "aim" | "in";
   /** The black hole in the middle of what we look at: none we know of, there to dive to, or in front of us. */
-  readonly heart: "none" | "there" | "near";
+  readonly heart: "none" | "there" | "among" | "near";
   /** How many lists of far things have come: a card made before its list was here has to be made again. */
   readonly loaded: number;
   readonly around: Around;
   /** The day shown, in days since 2000; how many days pass a second; and whether it is simply now. */
+  /** Whether anything that the clock moves is in view. */ readonly timed: boolean;
   readonly clock: { readonly days: number; readonly rate: number; readonly live: boolean };
 };
 /** How many CSS pixels are covered at each side of the picture. */
@@ -282,6 +284,21 @@ export class Universe {
     if (this.askedMeal) return;
     this.askedMeal = true;
     import("./feeding").then((m) => ((this.meal = m.drawMeal), this.wake()), (e: unknown) => console.warn(e)); // without it the star is a ball beside its hole
+  }
+  /** The stars that go round our own galaxy's black hole (models/heart.ts), fetched by those who look at its middle. */
+  private circling: Heart | null = null;
+  /** The card of the place among them. */
+  heartCard: typeof HEART_CARD | null = null;
+  private askedHeart = false;
+  private bringHeart(): void {
+    if (this.askedHeart || this.source === null) return;
+    this.askedHeart = true;
+    const { source } = this;
+    import("./models/heart").then(async (m) => {
+      this.circling = await m.loadHeart(source, this.points, this.lines);
+      this.heartCard = m.HEART_CARD;
+      this.wake();
+    }).catch((e: unknown) => console.warn("the stars round the black hole are not here", e)); // without them one flies to the hole at once
   }
   /** Our galaxy as a body, and its stars by the million (galactic.ts). */
   galactic: Galactic | null = null;
@@ -1085,6 +1102,7 @@ export class Universe {
 
   go(asked: Target): void {
     const t = this.asKnown(asked);
+    if (this.lent) this.setNow(); // the clock that ran among the stars of the heart
     if (t.kind === "field") return this.towards(t);
     if (t.kind === "scene" && t.id === "deep") return void this.openField();
     this.stage = "off";
@@ -1297,13 +1315,25 @@ export class Universe {
   private heart(): Report["heart"] {
     const hole = this.stage === "off" ? this.hole(this.target) : null;
     // why not the pilot's reach: that is a few thousand kilometres beside the Earth too, and a trip that sets off from there would count as being at the hole.
-    return hole === null ? "none" : length(this.pilot.from(hole.at)) < holeRadiusLy(hole.suns) * 400 ? "near" : "there";
+    if (hole === null) return "none";
+    const far = length(this.pilot.from(hole.at));
+    return far < holeRadiusLy(hole.suns) * 400 ? "near" : this.circling !== null && this.isOurHeart(this.target) && far < 4 * this.circling.stop ? "among" : "there";
   }
-  /** Dives to the black hole in the middle of what we look at. */
+  private isOurHeart = (t: Target): boolean => t.kind === "mark" && t.index === 0;
+  /** Dives to the black hole in the middle of what we look at. In our own galaxy one stops on the way, among the stars that go round it. */
   toHeart(): void {
     const hole = this.hole(this.target);
     if (hole === null || this.stage !== "off") return;
     const wide = holeRadiusLy(hole.suns);
+    if (this.circling !== null && this.isOurHeart(this.target) && this.heart() === "there") {
+      // Seen from the Sun's side, a little from above. The clock starts when S2 begins to fall, and runs a year a second once we are there.
+      this.pilot.fly({ pose: { focus: hole.at, dist: this.circling.stop, ...anglesFor(scaled(hole.at, -1), GALAXY_UP), basis: GALAXY_UP }, radius: 0, floor: wide * 2.2 }, performance.now());
+      if (this.live && !this.calm) {
+        this.setTime(this.circling.falling, 365.25);
+        this.lent = true;
+      }
+      return this.wake();
+    }
     this.pilot.fly({ pose: { focus: hole.at, dist: wide * 34, yaw: 0.6, pitch: 0.16, basis: basisFor(hole.axis) }, radius: 0, floor: wide * 2.2 }, performance.now());
     this.wake();
   }
@@ -1553,8 +1583,11 @@ export class Universe {
 
   // ---- time --------------------------------------------------------------------------------
 
+  /** Whether the clock runs because we set it going, and not the visitor. */
+  private lent = false;
   /** Sets the day and how many days pass each second. */
   setTime(days: number, rate: number): void {
+    this.lent = false;
     this.days = this.toldDays = Math.max(FIRST_DAY, Math.min(LAST_DAY, days));
     this.rate = rate;
     this.live = false;
@@ -1891,6 +1924,11 @@ export class Universe {
     if (this.clouds !== null && eyeFar < 2e5) {
       this.points.drawFamily("clouds", v, { reach: R, gain: 0.10 * logStep(R, 250, 2500) * (1 - logStep(R, 40_000, 150_000)), most: 7 });
       this.clouds.draw(v, finisher.light, from, pixelAngle);
+    }
+    if (this.isOurHeart(this.target) && !pilot.standing) {
+      this.bringHeart();
+      const at = from(this.placeOf(this.target));
+      this.circling?.draw({ ...v, look: { ...look, eye: at } }, length(at), this.days, 1 - this.quiet.share);
     }
     const s = this.sleeper(this.target);
     if (s !== null && !pilot.standing) this.show.drawBeside(s.name, s.star.kelvin, v, minus(from(s.at), starBeside(s, this.days)), Math.max(reach, s.au * LY_PER_AU));
@@ -2347,6 +2385,7 @@ export class Universe {
       });
     const s = this.sleeper(t);
     if (s !== null && reach < s.au * LY_PER_AU * 60 && reach > s.au * LY_PER_AU * 0.3) out.push({ text: "Its star", at: plus(s.at, starBeside(s, this.days)), strong: false, offset: 0, dot: true });
+    if (this.circling !== null && this.isOurHeart(t)) for (const s of this.circling.named(reach, this.days)) out.push({ text: s.name, at: plus(this.placeOf(t), s.from), strong: false, offset: 0, dot: s.first });
     const R = Math.max(reach, 12);
     if (R < 6000 && this.text !== null) {
       if (length(look.eye) > 0.2 && t.kind !== "sun") out.push({ text: "Sun", at: [0, 0, 0], strong: false, offset: 0, dot: this.pilot.standing || R > 40, home: true });
@@ -2510,11 +2549,12 @@ export class Universe {
   private report(eyeFar: number): void {
     const { pilot } = this;
     const round = (x: number): number => Number(x.toPrecision(2));
+    const heart = this.heart();
     const r: Report = {
       target: this.target, standing: pilot.standing && this.stage === "off", reachLy: round(pilot.reach()), fromSunLy: round(eyeFar),
       flying: pilot.travelling, speed: pilot.travelling ? Number(pilot.speed.toPrecision(1)) : 0,
       picked: this.picked, choices: this.choices, missed: this.missed,
-      lock: { target: this.locked, on: !pilot.loose || this.locked.kind === "scene" }, inside: this.open.want === 1, stage: this.stage, heart: this.heart(), loaded: this.layers.size + (this.clouds === null ? 0 : 1) + (this.voids.length > 0 ? 1 : 0) + (this.hosts.length > 0 ? 1 : 0) + this.answers,
+      lock: { target: this.locked, on: !pilot.loose || this.locked.kind === "scene" }, inside: this.open.want === 1, stage: this.stage, heart, timed: this.stage === "off" && !pilot.travelling && (heart === "among" || (eyeFar < 0.02 && (pilot.standing || pilot.reach() < 0.02))), loaded: this.layers.size + (this.clouds === null ? 0 : 1) + (this.voids.length > 0 ? 1 : 0) + (this.hosts.length > 0 ? 1 : 0) + this.answers,
       around: this.feel(pilot.look().eye),
       clock: { days: Number(this.toldDays.toFixed(3)), rate: this.rate, live: this.live },
     };

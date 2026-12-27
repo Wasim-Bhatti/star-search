@@ -20,12 +20,16 @@ import { eccentricAnomaly, LY_PER_AU } from "../planets";
 import { hydrogenYears, lifeOf, newbornMass } from "./population";
 import type { StarNumbers } from "../starlook";
 
-export type Sleeper = {
+/** An ellipse round a heavy thing, and where on it a star was. */
+export type Orbit = {
+  readonly days: number; readonly squash: number; readonly au: number; /** Days since 2000 of a closest approach. */ readonly nearest: number;
+  /** Towards closest approach, and a quarter turn on. */ readonly axes: readonly [Vec3, Vec3];
+};
+export type Sleeper = Orbit & {
   readonly name: string; readonly at: Vec3; readonly ly: number; /** The distance may be off by this share. */ readonly off: number;
   readonly suns: number; readonly between: readonly [number, number];
   readonly star: StarNumbers; /** The star's weight in Suns. */ readonly weight: number;
-  readonly days: number; readonly squash: number; readonly au: number; /** Days since 2000 of a closest approach. */ readonly nearest: number;
-  /** Towards closest approach, and a quarter turn on. */ readonly axes: readonly [Vec3, Vec3]; /** Whether the mirror image is ruled out. */ readonly sure: boolean;
+  /** Whether the mirror image is ruled out. */ readonly sure: boolean;
   /** What is known of its meals; null for one that sleeps. */ readonly feeds: Feeds | null;
 };
 export type Feeds = {
@@ -111,14 +115,14 @@ export function parseMeasured(json: unknown): Measured {
 }
 
 /** A point of the star's path, in light years from the hole. `e` is Kepler's angle, 0 at closest approach. */
-export function pathAt(s: Sleeper, e: number): Vec3 {
+export function pathAt(s: Orbit, e: number): Vec3 {
   const size = s.au * LY_PER_AU;
   const [along, across] = [size * (Math.cos(e) - s.squash), size * Math.sqrt(1 - s.squash ** 2) * Math.sin(e)];
   const [p, q] = s.axes;
   return [along * p[0] + across * q[0], along * p[1] + across * q[1], along * p[2] + across * q[2]];
 }
 /** Where the star is on a day, seen from the hole. */
-export const starBeside = (s: Sleeper, days: number): Vec3 => pathAt(s, eccentricAnomaly((2 * Math.PI * (days - s.nearest)) / s.days, s.squash));
+export const starBeside = (s: Orbit, days: number): Vec3 => pathAt(s, eccentricAnomaly((2 * Math.PI * (days - s.nearest)) / s.days, s.squash));
 
 /** How many shining stars of `lightest` Suns and more a cluster of this weight and age has. */
 export function starsIn(suns: number, years: number, lightest: number): number {

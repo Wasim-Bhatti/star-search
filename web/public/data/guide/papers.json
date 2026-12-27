@@ -140,5 +140,6 @@
  "cloverleaf": {"authors":"European Southern Observatory","year":1988,"title":"Discovery of a Cloverleaf Quasar in the Sky: A Lot of Hard Work - and a Little Bit of Luck","where":"ESO press release 8806, 28 July 1988","url":"https://www.eso.org/public/news/eso8806"},
  "quasarFrontiers": {"authors":"Berry, G.","year":1965,"title":"Extending the Frontiers of Space","where":"Engineering and Science 28, 11","url":"https://calteches.library.caltech.edu/249/1/berry.pdf"},
  "radioAstronomy": {"authors":"Shaffer, R. D. & Gulkis, S.","year":1982,"title":"Radio astronomy","where":"NASA Technical Reports Server, 19820022362","url":"https://ntrs.nasa.gov/citations/19820022362"},
+ "heartStars": {"authors":"Gillessen, S., et al.","year":2017,"title":"An Update on Monitoring Stellar Orbits in the Galactic Center","where":"ApJ 837, 30","doi":"10.3847/1538-4357/aa5c41"},
  "mrk231Pair": {"authors":"NASA","year":2015,"title":"Hubble Finds That the Nearest Quasar Is Powered by a Double Black Hole","where":"NASA Science, 27 August 2015","url":"https://science.nasa.gov/missions/hubble/hubble-finds-that-the-nearest-quasar-is-powered-by-a-double-black-hole/"}
 }}

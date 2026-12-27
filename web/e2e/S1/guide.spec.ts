@@ -171,7 +171,7 @@ test("a second chapter of the Atlas opens, with a few riddles and then all of th
   await expect(chapter.locator("li")).toHaveCount(8);
 });
 
-test("the riddle of a black hole leads to the hole itself, and a quasar counts as a find", async ({ page }) => {
+test("the riddle of a black hole leads to its stars and then to the hole, and a quasar counts as a find", async ({ page }) => {
   // Until 2026-12-27 the trip ended in the fog of the galaxy's middle, with a line that said which button to press next.
   test.setTimeout(150_000);
   await page.goto("/#body-Earth");
@@ -180,6 +180,8 @@ test("the riddle of a black hole leads to the hole itself, and a quasar counts a
   await page.locator(".chapter", { hasText: "What gives no light" }).locator("summary").click({ timeout: 40_000 });
   await page.getByRole("button", { name: /Its first picture was shown to the world/ }).click();
   const title = page.locator(".space__card h2");
+  await expect(title).toHaveText("The stars round the black hole", { timeout: 40_000 });
+  await page.getByRole("button", { name: "Go to its black hole" }).click();
   await expect(title).toHaveText("The black hole in the Milky Way", { timeout: 40_000 });
   await atlas.click();
   await page.locator(".chapter", { hasText: "Far galaxies that shine" }).locator("summary").click();

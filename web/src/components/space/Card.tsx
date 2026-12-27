@@ -44,21 +44,22 @@ export function Card({ ready, report, shown, card, layers, alive, list, stories,
   const [ultra, setUltra] = useState(u.ultra);
   const { found } = useProgress();
   const near = report.heart === "near" && picked === null;
+  const among = report.heart === "among" && picked === null;
   const starRow = shown.kind === "star" || shown.kind === "planet" ? shown.row : -1;
   const ownRow = shown.kind === "own" && own?.placed ? { row: own.placed.row[shown.index], table: own.table } : null;
   const standable = picked === null && !report.inside && (target.kind === "sun" || target.kind === "star" || target.kind === "planet" || target.kind === "body" || target.kind === "far" || target.kind === "host" || target.kind === "world");
   const opens = picked === null && !report.standing && u.interior(target) !== null;
   const settled = picked === null && layers === null;
   const travelling = report.flying && picked === null;
-  const placed = settled && !near && !report.standing && (homeOf(target, card.title) !== null || u.galaxyRound(target) !== null);
+  const placed = settled && !near && !among && !report.standing && (homeOf(target, card.title) !== null || u.galaxyRound(target) !== null);
   // A quasar and a star of another galaxy bring their story with them, as the first of their lines. It is too good to wait behind "More".
   const told = wonders.has(card.title) && !stories.has(card.title) ? (card.lines[0] ?? null) : null;
   const nth = ours(found, wonders).indexOf(card.title);
 
   const acts = [
     picked !== null ? <PillButton key="go" className="pill--go" onClick={() => go(picked)}>Fly there <Icon name="go" /></PillButton> : null,
-    near ? <PillButton key="out" onClick={() => go(target)}>Back out</PillButton> : null,
-    report.heart === "there" && settled ? <PillButton key="heart" onClick={() => u.toHeart()}><Icon name="inside" /> Go to its black hole</PillButton> : null,
+    near || among ? <PillButton key="out" onClick={() => go(target)}>Back out</PillButton> : null,
+    (report.heart === "there" || among) && settled ? <PillButton key="heart" onClick={() => u.toHeart()}><Icon name="inside" /> Go to its black hole</PillButton> : null,
     opens ? <PillButton key="inside" aria-pressed={report.inside} onClick={() => u.lookInside(!report.inside)}><Icon name="inside" /> {report.inside ? "Close it" : "Look inside"}</PillButton> : null,
     standable ? <PillButton key="stand" aria-pressed={report.standing} onClick={() => u.stand(!report.standing)}><Icon name="eye" /> {report.standing ? "Step back" : "See the sky from here"}</PillButton> : null,
   ].filter((a) => a !== null);
