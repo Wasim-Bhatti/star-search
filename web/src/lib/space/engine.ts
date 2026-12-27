@@ -289,16 +289,19 @@ export class Universe {
   private circling: Heart | null = null;
   /** The card of the place among them. */
   heartCard: typeof HEART_CARD | null = null;
-  private askedHeart = false;
+  /** The one fetch of them. It ends without an error when they cannot be had. */
+  private askedHeart: Promise<void> | null = null;
+  /** Whether that fetch has ended, with the stars or without. */
+  private heartHere = false;
   private bringHeart(): void {
-    if (this.askedHeart || this.source === null) return;
-    this.askedHeart = true;
+    if (this.askedHeart !== null || this.source === null) return;
     const { source } = this;
-    import("./models/heart").then(async (m) => {
+    this.askedHeart = import("./models/heart").then(async (m) => {
       this.circling = await m.loadHeart(source, this.points, this.lines);
       this.heartCard = m.HEART_CARD;
       this.wake();
-    }).catch((e: unknown) => console.warn("the stars round the black hole are not here", e)); // without them one flies to the hole at once
+    }).catch((e: unknown) => console.warn("the stars round the black hole are not here", e)) // without them one flies to the hole at once
+      .then(() => { this.heartHere = true; });
   }
   /** Our galaxy as a body, and its stars by the million (galactic.ts). */
   galactic: Galactic | null = null;
@@ -1324,6 +1327,11 @@ export class Universe {
   toHeart(): void {
     const hole = this.hole(this.target);
     if (hole === null || this.stage !== "off") return;
+    if (this.isOurHeart(this.target)) {
+      this.bringHeart();
+      // why wait: who sets off before the stars are here would fly past them, straight to the hole.
+      if (this.askedHeart !== null && !this.heartHere) return void this.askedHeart.then(() => { if (this.isOurHeart(this.target)) this.toHeart(); });
+    }
     const wide = holeRadiusLy(hole.suns);
     if (this.circling !== null && this.isOurHeart(this.target) && this.heart() === "there") {
       // Seen from the Sun's side, a little from above. The clock starts when S2 begins to fall, and runs a year a second once we are there.

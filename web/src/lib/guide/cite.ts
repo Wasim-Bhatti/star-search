@@ -27,7 +27,7 @@ export type RefId = keyof typeof papers.papers;
 /** Every paper by its short name. They are data and not code, so they come in a file of their own: `loadRefs` fills this once, before the guide shows. */
 export const REFS = {} as { readonly [id in RefId]: Ref };
 export async function loadRefs(source: Source): Promise<void> {
-  const json = await source.json("papers.json", 1e5);
+  const json = await source.json("papers.json", 4e5);
   const list = (json as { format?: unknown; papers?: unknown } | null)?.format === "star-search-papers" ? (json as { papers: unknown }).papers : null;
   if (typeof list !== "object" || list === null) throw new DataError("papers.json", "format", "not a list of papers");
   Object.assign(REFS, list);
