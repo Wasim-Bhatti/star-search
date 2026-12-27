@@ -81,6 +81,24 @@ const [MOST, FADE] = [3, 0.3];
 /** One that has a model keeps it until another looks this many times wider, or two of one size would take turns. */
 export const STAYS = 1.2;
 
+/**
+ * What the memory of earlier pictures (gl/steady.ts) should follow, of all galaxies that are worked out slowly, and how near the nearest thing is that shifts
+ * against it, in light years. From outside, the widest in view is a sheet that one can go round, and only its thickness shifts. The others shift, and so does all
+ * when one is inside the widest: then nothing is followed (-1). `far` is in radii. It used to be the one we look at: then Andromeda, passed on the way to its companion, left its light all over the picture.
+ */
+export function followed(all: readonly { readonly radiusLy: number; readonly far: number; readonly share: number }[]): { readonly of: number; readonly near: number } {
+  const seen = all.flatMap(({ share, far }, i) => (share > 0 ? [{ i, far }] : [])).sort((a, b) => a.far - b.far);
+  const of = seen.length > 0 && seen[0].far > 1.3 ? seen[0].i : -1;
+  return { of, near: Math.min(...seen.map(({ i, far }) => all[i].radiusLy * (i === of ? far * far : Math.max(0.02, far - 0.9)))) };
+}
+
+/**
+ * Whether a galaxy reaches into the picture: `along` is the cosine of the angle between its middle and where we look, `edge` the angle of the picture's
+ * corner, and `big` its radius over its distance. Its light goes out to 1.45 radii, and to an eye in there it is on all sides,
+ * also when its middle lies behind.
+ */
+export const reachesIn = (along: number, edge: number, big: number): boolean => big > 0.69 || along > Math.cos(Math.min(Math.PI, edge + 1.5 * big));
+
 /** The models of the next picture: those that are wanted come and the others go, each at an even pace, and all are as wide as this picture asks. */
 export function nextHeroes(heroes: readonly Hero[], wanted: readonly GalaxyModel[], farOf: (m: GalaxyModel) => number, perRadian: number, away: number, gone: number): readonly Hero[] {
   const step = gone > 0 ? gone / FADE : 1;
@@ -206,16 +224,14 @@ export class Show {
     // How far the eye may move before what it saw has shifted: a share of the way to the galaxy, or inside one of the way to its nearest gas.
     // How bright it all is follows the eye from picture to picture. What is remembered must not have that in it, or a turn would lay old light beside new.
     const strength = Math.max(...shots.map((s) => s.share));
-    const near = Math.min(...heroes.map((h, i) => h.radiusLy * Math.max(0.02, length(shots[i].from) - 0.9)));
-    // From outside, the first of them (the one we look at) is a sheet that one can go round (gl/steady.ts), and only its thickness shifts.
-    const [first, far] = [heroes[0], length(shots[0].from)];
-    const sheet = far > 1.3 ? { at: scaled(from(first.model.at), -1), up: first.model.recipe.form === "round" ? unit(from(first.model.at)) : first.model.axis } : null;
+    const flat = (s: GalaxyShot): number => s.own?.flat ?? 0;
+    const { of, near } = followed(heroes.map((h, i) => ({ radiusLy: h.radiusLy, far: length(shots[i].from), share: h.share * (1 - flat(shots[i])) })));
+    const sheet = of < 0 ? null : { at: scaled(from(heroes[of].model.at), -1), up: heroes[of].model.recipe.form === "round" ? unit(from(heroes[of].model.at)) : heroes[of].model.axis };
     // Beside the black hole in its heart a galaxy is an even glow all round, and a few pixels say all there is to say.
     const deep = Math.min(...shots.map((s) => length(s.from))) < 0.004;
     // Nothing to work out where every galaxy is a flat photograph.
-    const flat = (s: GalaxyShot): number => s.own?.flat ?? 0;
     if (shots.every((s) => flat(s) === 1)) solid.slow.rest();
-    else solid.slow.draw(into, v, shots.map((s, i) => `${heroes[i].model.index} ${s.own?.pixels ?? 0}`).join(), small ? 0.75 : 1, deep ? 0.18 : small ? 0.4 : 0.5, sheet === null ? near : first.radiusLy * far * far, strength, (nudge, shake, w, h) => {
+    else solid.slow.draw(into, v, shots.map((s, i) => `${heroes[i].model.index} ${s.own?.pixels ?? 0}`).join(), small ? 0.75 : 1, deep ? 0.18 : small ? 0.4 : 0.5, near, strength, (nudge, shake, w, h) => {
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.BLEND);

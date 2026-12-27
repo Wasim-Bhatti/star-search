@@ -68,7 +68,7 @@ import { pathAt, starBeside, starsIn, type Sleeper } from "./models/measured";
 import { faceOf, NO_FACE, type Face } from "./models/faces";
 import type { RefId } from "../guide/cite";
 import { FARTHEST, FARTHEST_ID, FARTHEST_WORDS, farthestShape, young } from "./models/farthest";
-import { Show, STAYS, type Cluster, type GalaxyModel, type Hole } from "./models/show";
+import { reachesIn, Show, STAYS, type Cluster, type GalaxyModel, type Hole } from "./models/show";
 import { Sharpness } from "./sharpness";
 import { nearestIn, type Tree } from "./tree";
 import { Helper } from "./helper";
@@ -2595,13 +2595,12 @@ export class Universe {
       const best: { i: number; big: number }[] = [];
       const has = new Set(this.show.heroes.map((h) => h.model.index));
       const { ahead } = pilot.look();
-      const edge = Math.cos(Math.atan(Math.hypot(this.width / this.height, 1) / f)); // the cone round the picture, corners too
+      const edge = Math.atan(Math.hypot(this.width / this.height, 1) / f); // the cone round the picture, corners too
       this.discs.wide(eye, 26 / perRadian, reach, (i, big) => {
         if (i === mine?.index) return;
         const way = minus(this.seatOf(i), eye);
         const far = length(way);
-        // One beside the picture needs none, unless it is so wide that it reaches in.
-        if (dot(way, ahead) / far > Math.cos(Math.min(Math.PI, Math.acos(edge) + 1.5 * big))) best.push({ i, big: has.has(i) ? big * STAYS : big });
+        if (reachesIn(dot(way, ahead) / far, edge, big)) best.push({ i, big: has.has(i) ? big * STAYS : big });
       });
       best.sort((a, b) => b.big - a.big).slice(0, 3 - models.length).forEach((b) => models.push(this.modelOf(b.i)!));
     }
