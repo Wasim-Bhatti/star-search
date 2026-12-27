@@ -6,7 +6,8 @@ Made 2026-12-27. Two files: `web/public/data/space/galaxy-places.json`, written 
 |---|---|---|
 | Places with a story | 98 in 32 galaxies: 32 in the Large Magellanic Cloud, 12 in the Small one, 6 in Messier 101, 5 each in Andromeda and Triangulum | English Wikipedia, one article each; the sentence that a story rests on stands beside it in the file |
 | Where they are | Position on the sky of 87 of them | [NASA/IPAC Extragalactic Database](https://ned.ipac.caltech.edu/), its name lookup, 2026-12-27 |
-| | The other eleven, which NED does not know by that name | The box of data in the article |
+| | Ten of the other eleven, which NED does not know by that name | The box of data in an article on the place; for N49 the article on the pulsar in it, SGR 0526-66 |
+| | The eleventh, M51-ULS-1b | The paper that found it, [arXiv 2009.08987](https://arxiv.org/abs/2009.08987); the Chandra Source Catalogue agrees within 0.2 seconds of arc |
 | Stars that blew up | 1,525 in 1,215 galaxies, 1885 to 2015 | Asiago Supernova Catalogue (Barbon and others 1999, A&AS 139, 531), table `asiagosn` at [NASA's HEASARC](https://heasarc.gsfc.nasa.gov/w3browse/all/asiagosn.html) |
 | Licence | The stories and quotations: CC BY-SA 4.0, as Wikipedia's text. NED and the Asiago list ask to be cited; neither page states a licence that we found | |
 
