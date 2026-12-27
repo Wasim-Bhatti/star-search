@@ -67,6 +67,7 @@ import type { QuasarArt } from "./models/quasars";
 import type { Rings, shellOf } from "./models/wrecks";
 import type { Site } from "./models/sites";
 import type { Photo } from "./models/worn";
+import type { Beside } from "./models/doubles";
 import { pathAt, starBeside, starsIn, type Sleeper } from "./models/measured";
 import { faceOf, NO_FACE, type Face } from "./models/faces";
 import type { RefId } from "../guide/cite";
@@ -193,6 +194,11 @@ const step = (x: number, a: number, b: number): number => {
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
 /** The most of the picture that stars may light. */
 const FULL_SKY = 0.06;
+/** Two stars from above their orbit, the far end of the round to the right: the card is on the left. */
+const facing = (round: Beside): Pick<Pose, "yaw" | "pitch" | "basis"> => {
+  const basis = basisFor(round.up);
+  return { ...anglesFor(cross(unit(round.at(0.5)), round.up), basis), pitch: 0.75, basis };
+};
 /**
  * Whether a star at `at` is near enough to be drawn as a sun, with its disc and glare, in place of a point among the others: ours is from
  * 230 times as far as the Earth is. why the second part: the card knows the place of a point to seven digits, counted from home,
@@ -586,9 +592,10 @@ export class Universe {
   private alive: { readonly of: Living; readonly life: Life; hold: number | null; from: number } | null = null;
   /** Lets a star live. If we are looking at it, the eye goes to where a pair is best seen. True when it is held still, for eyes that want calm. */
   animate(of: Living, life: Life | null): boolean {
-    this.alive = life === null ? null : { of, life, hold: this.calm ? 0.22 : null, from: performance.now() - 0.2 * REPEAT_MS };
+    const today = life?.beside?.waits === false ? life.beside.today : null; // two stars start where they are now
+    this.alive = life === null ? null : { of, life, hold: this.calm ? (today ?? 0.22) : null, from: performance.now() - (today ?? 0.2) * REPEAT_MS };
     const t = this.target;
-    if (life?.radiusLy && sameTarget(t, of) && !this.pilot.standing && !this.pilot.loose) {
+    if ((life?.radiusLy || life?.beside) && sameTarget(t, of) && !this.pilot.standing && !this.pilot.loose) {
       if (this.open.want === 1) this.lookInside(false, false);
       this.pilot.fly(this.goalFor(t), performance.now());
     }
@@ -607,6 +614,11 @@ export class Universe {
     this.alive.from = performance.now() - this.beat * REPEAT_MS;
     this.alive.hold = at;
     this.wake();
+  }
+  /** The other star of a pair with a measured orbit, when we are near enough to see two: where it is now, from the star we are at. */
+  private besideOf(t: Target): (Beside & { readonly from: Vec3 }) | null {
+    const beside = this.lifeOf(t)?.beside;
+    return beside === undefined || !this.sunLike() ? null : { ...beside, from: beside.at(beside.waits ? beside.today : this.beat) };
   }
   private lifeOf(t: Target): Life | null {
     return this.alive !== null && sameTarget(t, this.alive.of) ? this.alive.life : null;
@@ -1230,6 +1242,9 @@ export class Universe {
     const wide = worlds === null ? null : openingOrbit(worlds);
     // Slantwise from above, so that nobody takes a star with planets for a bare one.
     if (wide !== null) return { focus, dist: Math.max(this.radiusOf(t) * 5, this.fitting(wide.orbit * 0.85)), yaw: this.pilot?.pose.yaw ?? 2.6, pitch: 0.6, basis: basisFor(wide.up) };
+    // Two stars: slantwise from above their orbit, so that one sees the whole round.
+    const round = this.lifeOf(t)?.beside;
+    if (round) return { focus, dist: Math.max(this.radiusOf(t) * 5, this.fitting(round.reach)), ...facing(round) };
     // Upright and a little from above, so that one sees the bulge of its waist and one bright pole.
     const spun = this.spunOf(t);
     if (spun !== null) return { focus, dist: Math.max(this.radiusOf(t) * 5, this.fitting(this.radiusOf(t))), yaw: this.pilot?.pose.yaw ?? 2.6, pitch: 0.48, basis: basisFor(poleOf(spun, unit(focus), NORTH)) };
@@ -2003,7 +2018,8 @@ export class Universe {
 
   private closeUp(): boolean {
     const { pilot } = this;
-    return !pilot.standing && !pilot.loose && this.radiusOf(this.target) / pilot.pose.dist > 0.004;
+    const circling = this.alive?.hold === null && this.lifeOf(this.target)?.beside?.waits === false; // two stars on their round
+    return !pilot.standing && !pilot.loose && (circling || this.radiusOf(this.target) / pilot.pose.dist > 0.004);
   }
 
   resize(width: number, height: number): void {
@@ -2252,7 +2268,7 @@ export class Universe {
       const near = logStep(pilot.fov, 0.4, 6);
       const sky = this.pictures.get("sky") ?? this.pictures.get("sky_small") ?? null;
       if (sky !== null && near > 0) this.backdrop.drawSky(v, sky, 0.2 * near * near);
-      this.points.drawStars(v, { reach: 12, gain: 2.2, most: 11 }, -1);
+      this.points.drawStars(v, { reach: 12, gain: 2.2, most: 11 }, [-1, -1]);
     }
     const sheet = this.wear("deepfield");
     if (this.field !== null && sheet !== null) this.field.draw.draw(v, sheet, aim ? 1 : STRETCH, aim ? 1 - logStep(pilot.fov, 0.25, 2.5) : 1);
@@ -2276,10 +2292,10 @@ export class Universe {
     return t.kind === "far" ? (t.in === undefined ? t : null) : t.kind === "host" ? (this.hosts[t.index]?.tile ?? null) : t.kind === "world" ? (this.hosts[t.host]?.tile ?? null) : null;
   }
   /** The star we stand on or see as a ball is not also drawn as a point. */
-  private hiddenRow(): number {
+  private hiddenRow(): readonly [number, number] {
     const t = this.target;
-    if (t.kind !== "star" && t.kind !== "planet") return -1;
-    return this.pilot.standing || this.sunLike() ? t.row : -1;
+    if (t.kind !== "star" && t.kind !== "planet") return [-1, -1];
+    return [this.pilot.standing || this.sunLike() ? t.row : -1, this.besideOf(t)?.row ?? -1];
   }
   /** Whether the star we look at, or whose planet we look at, is near enough to be drawn as a sun, with its disc and glare, and no longer as one point among the others. */
   private sunLike(): boolean {
@@ -2318,6 +2334,13 @@ export class Universe {
         const share = loud * logStep(Math.max(reach, 1e-12), where.orbit * 0.08, where.orbit * 0.6) * (1 - logStep(Math.max(reach, 1e-12), where.orbit * 60, where.orbit * 900));
         this.lines.draw(id, { ...v, look: { ...v.look, eye: minus(v.look.eye, s) } }, [0.2 * share, 0.18 * share, 0.15 * share]);
       });
+    }
+    const other = this.besideOf(t);
+    if (other !== null) {
+      const id = `round ${JSON.stringify(t)}`;
+      if (!this.lines.has(id)) this.lines.set(id, [...other.ring], [0, 0, 0], other.reach, true);
+      const share = loud * logStep(Math.max(reach, 1e-12), other.reach * 0.05, other.reach * 0.4) * (1 - logStep(Math.max(reach, 1e-12), other.reach * 60, other.reach * 900));
+      this.lines.draw(id, { ...v, look: { ...v.look, eye: minus(v.look.eye, this.placeOf(t)) } }, [0.16 * share, 0.15 * share, 0.13 * share]);
     }
     const s = this.sleeper(t);
     if (s !== null && s.feeds === null) {
@@ -2372,7 +2395,7 @@ export class Universe {
       const big = radiusLy / far / pixelAngle; // radius in device pixels
       if (big * glowReach > 0.8 && (room || far > radiusLy * 1.0001 || this.open.share === 1)) jobs.push({ far, draw: () => draw({ from, radiusLy }, big) });
     };
-    const star = (at: Vec3, plain: StarNumbers, seed: number, mine: boolean) => {
+    const star = (at: Vec3, plain: StarNumbers, seed: number, mine: boolean, near?: boolean) => {
       const spun = mine ? this.spunOf(t) : null;
       const sun = plain === SUN_LOOK;
       const now = mine ? (this.lifeOf(t)?.look(this.lookFor(plain, seed), plain, this.beat) ?? null) : null;
@@ -2394,7 +2417,7 @@ export class Universe {
       });
       // A star with a disc is shown from farther away than others, where its glare would still leave a white dot on its face.
       const face = (numbers.radiusSuns * SUN_RADIUS_LY) / length(minus(at, eye)) / pixelAngle / s.height;
-      shine(minus(at, eye), at, numbers, look.colour, disc === null ? 1 : 1 - logStep(face, 0.02, 0.05));
+      shine(minus(at, eye), at, numbers, look.colour, disc === null ? 1 : 1 - logStep(face, 0.02, 0.05), undefined, undefined, near);
     };
     // The glare round a star. Where its disc is wide the eye is set for it, and sees none.
     const shine = (from: Vec3, at: Vec3, numbers: StarNumbers, colour: Vec3, bare = 1, order = length(from), widest = numbers.radiusSuns, near?: boolean) => {
@@ -2430,6 +2453,9 @@ export class Universe {
       const pair = this.lifeOf(t);
       if (pair?.draw) two(at, pair);
       else star(at, numbers, chance(system.id.replace("star", "s"), 3) * 30, t.kind === "star");
+      const other = this.besideOf(t);
+      // As a point until its disc is as wide, like the star we came to: else it would come in weaker than it was on the map.
+      if (other !== null) star(plus(at, other.from), other.star, chance(`${system.id}b`, 3) * 30, false, true);
       const tint = this.lookFor(numbers, 0).colour;
       const soft: Vec3 = [0.75 + 0.25 * tint[0], 0.75 + 0.25 * tint[1], 0.75 + 0.25 * tint[2]]; // the eye gets used to the colour of its light
       system.planets.forEach((p, i) => {
@@ -2572,7 +2598,7 @@ export class Universe {
   }
   private write(look: Look, f: number, now: number, gone: number, anew = true): void {
     const { pilot, ink } = this;
-    if (anew && now - this.labelled > (this.rate === 0 ? 260 : 0)) { // names go along with worlds that move
+    if (anew && now - this.labelled > (this.rate === 0 && !this.lifeOf(this.target)?.beside ? 260 : 0)) { // names go along with worlds that move
       this.labelled = now;
       this.labels = this.choose(look, f).filter((l) => l.strong || this.quiet.want === 0);
     }
@@ -2665,6 +2691,8 @@ export class Universe {
         const { style } = impression(p, warmthOf(system, i), system.numbers.kelvin);
         out.push({ text: p.name.replace(star, "").trim() || p.name, at, strong: false, offset: 0, dot: true, fill: tiny ? `rgb(${style.colourB.map((c) => Math.round(255 * (c / Math.max(...style.colourB)) ** (1 / 1.6))).join(" ")})` : undefined });
       });
+    const other = this.besideOf(t);
+    if (other !== null && reach < other.reach * 40) out.push({ text: other.row < 0 ? "Its partner" : this.nameOf({ kind: "star", row: other.row }), at: plus(this.placeOf(t), other.from), strong: false, offset: 0, dot: false });
     const s = this.sleeper(t);
     if (s !== null && reach < s.au * LY_PER_AU * 60 && reach > s.au * LY_PER_AU * 0.3) out.push({ text: "Its star", at: plus(s.at, starBeside(s, this.days)), strong: false, offset: 0, dot: true });
     if (this.circling !== null && this.isOurHeart(t)) for (const s of this.circling.named(reach, this.days)) out.push({ text: s.name, at: plus(this.placeOf(t), s.from), strong: false, offset: 0, dot: s.first });
@@ -2680,7 +2708,7 @@ export class Universe {
       const best: { row: number; light: number }[] = [];
       const most = this.pilot.standing ? 24 : 14;
       for (const i of this.called) {
-        if ((t.kind === "star" || t.kind === "planet") && t.row === i) continue;
+        if (((t.kind === "star" || t.kind === "planet") && t.row === i) || other?.row === i) continue;
         const [x, y, z] = [this.at[3 * i] - look.eye[0], this.at[3 * i + 1] - look.eye[1], this.at[3 * i + 2] - look.eye[2]];
         const light = this.power[i] / (x * x + y * y + z * z);
         if (best.length === most && light <= best[most - 1].light) continue;
@@ -2893,6 +2921,8 @@ export class Universe {
       const w = orbitOf(system, i);
       if (this.pilot.reach() < w.orbit * 200) finder.offer(plus(system.at, w.from), w.radiusLy, 6, () => this.planetTarget(t, i));
     });
+    const other = this.besideOf(t);
+    if (other !== null && other.row >= 0) finder.offer(plus(this.placeOf(t), other.from), other.star.radiusSuns * SUN_RADIUS_LY, 8, () => ({ kind: "star", row: other.row }));
     const point = (id: string, exposure: Exposure | undefined, more: { readonly bonus?: number; readonly most?: number; readonly left?: (i: number, at: Vec3) => number }, make: (i: number) => Target): void => {
       const points = trees.get(id);
       if (points !== undefined && exposure !== undefined) finder.points({ ...points, exposure, ...more }, make);

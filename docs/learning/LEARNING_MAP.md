@@ -252,6 +252,7 @@ nothing else changed.
 | 180 | `web/src/lib/space/models/gasdisc.ts` and `gasdisc.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header | | How the look of a flat disc on the sky gives its tilt in space, and what a width on the sky says beside the star's own |
 | 181 | `src/starsearch/mapdata/nearphotos.py` and `tests/test_nearphotos.py` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [own-photos.md](../data/sources/own-photos.md) | | How two poor pictures make one good one: detail from one, brightness from the other |
 | 182 | `web/src/lib/space/models/otherworlds.ts`, `otherworlds.test.ts` and `web/src/lib/space/gl/otherworlds.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [planet-faces.md](../data/sources/planet-faces.md) | | How heat alone says which clouds a planet can have, why some have an endless day, and how to test a drawing nobody can compare with a photograph |
+| 183 | `src/starsearch/mapdata/doubles.py`, `tests/test_doubles.py`, `web/src/lib/space/models/doubles.ts` and `doubles.test.ts` | SUPPORTING | 2026-12-27 | Its "Approach and trade-offs" header; [double-stars.md](../data/sources/double-stars.md) | | How seven numbers describe an orbit in space, and how Kepler's third law weighs two stars and so finds a wrong distance |
 
 Planned modules get a row when the package that writes them starts.
 
@@ -339,6 +340,8 @@ Newest first. Date, file, old tier, new tier, who decided, why.
   that no fact contradicts its card). Proposed by Claude; Wasim to confirm or raise.
 - **2026-12-27** `spun.ts` and its test, new: SUPPORTING (they decide the shape of eight stars from published
   measurements). Proposed by Claude; Wasim can change it.
+- **2026-12-27** `doubles.py`, `doubles.ts` and their tests, new: SUPPORTING (they decide where a second star stands and what
+  it is like). Proposed by the data thread; Wasim to confirm.
 - **2026-12-27** `starheat.py` and its test, new: SUPPORTING (they decide how hot, wide and bright a star is). Proposed by
   Claude; Wasim to confirm or raise.
 - **2026-12-27** `realplaces.ts` and its test, new: SUPPORTING (they decide what the card says is real). Proposed by Claude;

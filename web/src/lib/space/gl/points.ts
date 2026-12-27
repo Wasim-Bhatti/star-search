@@ -49,8 +49,8 @@ const RING_WIDE = 17;
 const STAR = `
 in vec3 aAt; in vec4 aColour; in float aPower; in float aShow;
 ${LAW}
-uniform int uSkip;
-void main() { show(aAt, aColour.rgb, gl_VertexID == uSkip ? 0.0 : aPower * aShow); }`;
+uniform int uSkip[2];
+void main() { show(aAt, aColour.rgb, gl_VertexID == uSkip[0] || gl_VertexID == uSkip[1] ? 0.0 : aPower * aShow); }`;
 /** A star as the line it swept since the last picture: two ends, one now and one then. */
 const STREAK = `
 in vec3 aAt; in vec4 aColour; in float aPower;
@@ -202,7 +202,7 @@ export class PointLayers {
     return this.layers.has(id);
   }
 
-  drawStars(v: PointView, e: Exposure, skip: number): void {
+  drawStars(v: PointView, e: Exposure, skip: readonly [number, number]): void {
     if (this.stars === null || e.gain <= 0) return;
     this.star.use({ ...common(v, e), uSkip: skip });
     this.gl.bindVertexArray(this.stars.vao);
@@ -262,7 +262,7 @@ export class PointLayers {
   drawFamily(id: string, v: PointView, e: Exposure, skip = -1): void {
     const f = this.families.get(id);
     if (f === undefined) return;
-    this.star.use({ ...common(v, e), uSkip: skip });
+    this.star.use({ ...common(v, e), uSkip: [skip, -1] });
     this.gl.bindVertexArray(f.vao);
     this.gl.drawArrays(this.gl.POINTS, 0, f.count);
   }
@@ -286,7 +286,7 @@ export class PointLayers {
   drawOwn(v: PointView, reach: number): void {
     if (this.own === null || this.own.count === 0) return;
     // A crowd of points is dimmed, or their sum would be a white blot.
-    this.star.use({ ...common(v, { reach, gain: 2.2 / (1 + this.own.count / 4000) ** 0.8, most: 8 }), uSkip: -1 });
+    this.star.use({ ...common(v, { reach, gain: 2.2 / (1 + this.own.count / 4000) ** 0.8, most: 8 }), uSkip: [-1, -1] });
     this.gl.bindVertexArray(this.own.vao);
     this.gl.drawArrays(this.gl.POINTS, 0, this.own.count);
   }

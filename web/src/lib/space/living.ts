@@ -24,16 +24,17 @@ import type { Vec3 } from "./frame";
 import type { Bodies, Shot, StarLook } from "./gl/bodies";
 import { Pairs, type PairShape } from "./gl/pair";
 import { fitPair, foldOf, lobe, pairPlace, sharedArea, STARTS, type Pair, type PairKind } from "./models/pair";
+import { bringBeside, type Beside } from "./models/doubles";
 import { series } from "./models/population";
 import { LY_PER_AU } from "./planets";
 import { massGuess, type StarNumbers } from "./starlook";
 import { chance, SUN_RADIUS_LY } from "./worlds";
 
 const AU_IN_SUNS = LY_PER_AU / SUN_RADIUS_LY;
-export type Manner = "pair" | "patches" | "breath" | "waves";
+export type Manner = "pair" | "patches" | "breath" | "waves" | "round";
 
 /** Why a star changes, from its type in the Variable Star Index; null where we have no picture for it. */
-export function mannerOf(type: string): Manner | null {
+export function mannerOf(type: string): Exclude<Manner, "round"> | null {
   const first = type.replace(/:/g, "").split(/[+|]/)[0];
   if (/^(E|EA|EB|EW|ELL)(\/|$)/.test(first)) return "pair";
   if (/^(ACV|SXARI|BY|RS|ROT|TTS\/ROT|FKCOM)$/.test(first)) return "patches";
@@ -177,6 +178,8 @@ export type Life = {
   readonly draw: ((s: Shot, bodies: Bodies, from: Vec3, phase: number) => void) | null;
   /** The two stars of a pair, each with the way to it from the eye and how much of it the other leaves open; null for a single star. `middle` leads from the eye to the middle of the pair. */
   readonly both: ((middle: Vec3, phase: number) => readonly { readonly from: Vec3; readonly star: StarNumbers; readonly open: number }[]) | null;
+  /** Another star that goes round this one on a measured orbit. It moves with the beat, unless `waits`: then the beat is the star's own. */
+  readonly beside?: Beside & { readonly waits: boolean };
   readonly look: (look: StarLook, star: StarNumbers, phase: number) => { readonly look: StarLook; readonly star: StarNumbers; /** Turns since the dimmest moment, for a star that shows its rotation. */ readonly turn: number | null };
 };
 
@@ -258,8 +261,23 @@ export function repeatOf(fold: Uint8Array, amplitude: number, ours: number, thei
 /** Changes smaller than this are too near the noise of one light curve to say how they go. */
 export const LEAST = { pair: 0.004, patches: 0.0015, breath: 0.004, waves: 0.0015 } as const;
 
+/** A star that is quiet itself, with another that goes round it. */
+export const lifeOfRound = (beside: Beside): Life => ({
+  manner: "round", beside: { ...beside, waits: false }, days: beside.days, light: beside.apart.map((v) => v / Math.max(...beside.apart)), measured: true,
+  radiusLy: null, basis: null, type: "", couple: null, draw: null, both: null, look: (look, star) => ({ look, star, turn: null }),
+});
+
 /** The life of one star of our map, or null when it has none that we can show. */
-export async function bringLife(stars: Catalogue, source: Source, row: number, star: StarNumbers, place: Vec3): Promise<Life | null> {
+export async function bringLife(stars: Catalogue, source: Source, row: number, numbers: (row: number) => StarNumbers, place: Vec3): Promise<Life | null> {
+  const [own, beside] = await Promise.all([
+    ownLife(stars, source, row, numbers(row), place),
+    bringBeside(stars, source, row, numbers).catch((e: unknown) => (console.warn("no list of double stars", e), null)), // the star itself still lives
+  ]);
+  if (beside === null || own?.draw) return own; // two stars that nearly touch fill the picture, and a third far out would only confuse
+  // Patches and waves hardly show beside a second star. A star that beats, like Polaris, keeps its beat.
+  return own?.manner !== "breath" ? lifeOfRound(beside) : { ...own, beside: { ...beside, waits: true } };
+}
+async function ownLife(stars: Catalogue, source: Source, row: number, star: StarNumbers, place: Vec3): Promise<Life | null> {
   await stars.loadColumns(["hip", "tic_id", "vsx_type", "vsx_period_d"]);
   const [hip, type, tic] = [stars.column("hip")[row], stars.label("vsx_type", row), stars.column("tic_id")[row]];
   const known = Object.hasOwn(KNOWN_PAIRS, hip) ? KNOWN_PAIRS[hip] : null;

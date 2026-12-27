@@ -314,6 +314,8 @@
    "unit": "",
    "description": "where the temperature came from",
    "categories": [
+    "Bond et al. 2015",
+    "Bond et al. 2017",
     "Domiciano de Souza et al. 2018",
     "Gaia DR3 GSP-Phot",
     "Hummel et al. 2013",
@@ -368,6 +370,8 @@
    "dtype": "u1",
    "unit": "",
    "categories": [
+    "Bond et al. 2015",
+    "Bond et al. 2017",
     "Derived (absolute magnitude, Mamajek bolometric correction, Stefan-Boltzmann)",
     "Derived (brightness without dust, Mamajek bolometric correction, Stefan-Boltzmann)",
     "Domiciano de Souza et al. 2018",

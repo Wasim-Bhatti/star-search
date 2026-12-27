@@ -17,7 +17,7 @@ const short = (x: number, digits = 2): string => Number(x.toPrecision(digits)).t
 export function spanWords(days: number): string {
   if (days * 24 < 1.5) return `${short(days * 1440)} minutes`;
   if (days < 2) return `${short(days * 24)} hours`;
-  return `${short(days, 3)} days`;
+  return days < 1000 ? `${short(days, 3)} days` : `${short(days / 365.25, 3)} years`;
 }
 export function shareWords(share: number): string {
   return share >= 0.0095 ? `${short(share * 100)}%` : `${short(share * 1000)} parts in a thousand`;
@@ -30,7 +30,18 @@ const toEye = (eye: Eye | undefined): string =>
   eye === undefined ? "" : ` To the eye it goes from magnitude ${eye.range[0]} to ${eye.range[1]}, a loss of ${shareWords(1 - 100 ** ((eye.range[0] - eye.range[1]) / 5))} (${eye.by}).`;
 
 export type LightWords = { readonly title: string; readonly line: string; readonly honest: string };
+/** Two stars far enough apart that each is a star of its own. */
+function roundWords(two: NonNullable<Life["beside"]>): LightWords {
+  const [near, far] = [Math.min(...two.apart), Math.max(...two.apart)];
+  const every = spanWords(two.days);
+  return {
+    title: `Two stars, once round every ${every}`,
+    line: far / near < 1.1 ? `They stay about ${short(far)} times as far apart as the Earth is from the Sun.` : `At their closest they are ${short(near)} times as far apart as the Earth is from the Sun, and ${short(far)} times at their farthest.`,
+    honest: `The curve shows how far apart they are. Astronomers followed ${two.grade <= 2 ? "" : "part of "}this round with telescopes (Sixth Catalog of Orbits of Visual Binary Stars, orbit ${two.by}). Seen from here the mirror image would look the same, so near and far may be the wrong way round. ${two.row < 0 ? "The heat and width of the partner follow from its brightness. " : ""}Both circle a point between them; we stay with this one. ${two.waits ? "The picture shows where they are today." : `Here one round takes 14 seconds, and starts where they are today; the real one takes ${every}.`}`,
+  };
+}
 export function lightWords(life: Life): LightWords {
+  if (life.manner === "round") return roundWords(life.beside!);
   const deep = 1 - Math.min(...life.light);
   const every = spanWords(life.days);
   const least = life.measured ? "at least " : "";

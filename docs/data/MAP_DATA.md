@@ -163,6 +163,7 @@ Why, and how each number was found: [`../quality/accuracy.md`](../quality/accura
 
 - **17,837 stars.** 72 were missing: 56 near ones from the 10 parsec census and CNS5 (`data/censuses.py`; ids from 2,000,000 and 2,100,000), and 16 that can be seen by eye but were never in Hipparcos (`primary.unlisted`; ids from 2,200,000).
 - **Distance classes use the realistic error**, not the published one (`mapdata/distance.py`). New column `plx_err_used_mas`; `plx_err_mas` is still what the catalogue printed. `plx_over_err`, `dist_lo_pc` and `dist_hi_pc` now use the realistic one. 16,445 sure, 1,247 rough, 145 unknown.
+- **24 second stars of pairs stand where their measured orbit puts them** at the start of 2027, beside the first star (`mapdata/doubles.py`, [sources/double-stars.md](sources/double-stars.md)). The orbits are in `doubles.json`.
 - **`dist_note`**: `companion` (did not move like a single star) or `disagree` (Gaia and Hipparcos contradict each other); 255 = neither.
 - **`radius_factor`, `lum_factor`**: the truth is within this many times either way for about two stars in three.
 - **Widths** in order: measured directly (JMDC), Gaia FLAME, from colours (JSDC), the TIC, our own sum (`mapdata/widths.py`).

@@ -58,6 +58,8 @@ const NAMED: readonly (readonly [RegExp, readonly RefId[]])[] = [
   [/^de Almeida/, ["pCygni"]],
   [/^von Braun/, ["gliese876"]],
   [/^Levenhagen/, ["achernar"]],
+  [/^Bond et al. 2017/, ["siriusB"]], // white dwarfs, as doubles.py names their papers
+  [/^Bond et al. 2015/, ["procyonB"]],
   [/^NASA/, ["exoplanets"]],
   [/^Berger and others 2020/, ["keplerSizes"]], // planets of far stars, as systems.json names its sources
   [/^Bonomo/, ["giants"]],

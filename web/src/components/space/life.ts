@@ -27,7 +27,7 @@ export function useLife(ready: Ready | null, star: Living | null): Alive | null 
     const { universe, stars, source } = ready;
     let live = true;
     import("../../lib/space/living")
-      .then(({ bringLife, farLife }) => (of.kind === "far" ? farLife(gaia, universe.placeOf(of)) : bringLife(stars, source, of.row, universe.starNumbers(of.row), universe.starPlace(of.row))))
+      .then(({ bringLife, farLife }) => (of.kind === "far" ? farLife(gaia, universe.placeOf(of)) : bringLife(stars, source, of.row, (row) => universe.starNumbers(row), universe.starPlace(of.row))))
       .then((life) => {
         if (live && life !== null) setNow({ of, life, held: universe.animate(of, life) });
       }, (e: unknown) => console.warn("no light curve for this star", e)); // the star stays as it was

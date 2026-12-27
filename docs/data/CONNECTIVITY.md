@@ -38,6 +38,7 @@ All anonymous and read-only, one at a time, by `python -m starsearch.mapdata.mea
 | Zenodo, files | record `10658339`, `mean_and_std_healpix.fits` ([sources/dust-near.md](sources/dust-near.md)) | 200 on 2026-12-26: 3.3 GB in 12 minutes |
 | NASA HEASARC, TAP | `milliquas`: quasars and blazars brighter than 17.5 | 200: 7,196 rows. It takes `FORMAT=text/plain` or VOTable, and answers "unsupported" with status 200 to csv |
 | Astro Data Lab (NOIRLab), TAP | `gaia_dr3.gaia_source`, 90 places in one question | 200 in 15 to 40 s each, by POST: with GET the address is too long and it answers 400. A quarter of an hour in all when busy |
+| US Naval Observatory, `crf.usno.navy.mil` | `data_products/WDS/orb6/orb6orbits.txt` ([sources/double-stars.md](sources/double-stars.md)) | 200 on 2026-12-27: 1.1 MB, about 4,000 orbits |
 | VizieR, Harvard mirror | `B/pastel/pastel`, whole ([sources/star-heat.md](sources/star-heat.md)) | 200 on 2026-12-27: 81,362 rows. Places come only when asked for as `_RA` and `_DE` |
 | Legacy Surveys viewer, `fits-cutout` | 248 galaxies, 1,024 pixels, bands g, r and z ([sources/own-photos.md](sources/own-photos.md)) | 200 on 2026-12-27, 10 to 60 s each. Some places hold only empty pixels in DR10 and answer with DR9 |
 | CDS `hips2fits` | SDSS DR9 g and r, and DSS2 in colour, the same way | 200, 2 to 10 s each. Its Pan-STARRS bands come on scales of their own, so no colour can be made from them |

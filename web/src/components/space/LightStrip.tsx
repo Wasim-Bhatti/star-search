@@ -40,7 +40,7 @@ export default function LightStrip({ universe, alive: { life, held, hold } }: { 
   }, [life, universe]);
   const words = lightWords(life);
   return (
-    <section className="light" aria-label="Its light">
+    <section className="light" aria-label={life.manner === "round" ? "Its orbit" : "Its light"}>
       <RoundButton label={held ? "Let it run" : "Hold it still"} onClick={() => hold(held ? null : universe.beat)} className="border-0 bg-transparent"><Icon name={held ? "play" : "pause"} /></RoundButton>
       <div className="light__body">
         <p className="light__title">{words.title}</p>
@@ -49,7 +49,7 @@ export default function LightStrip({ universe, alive: { life, held, hold } }: { 
             <polyline points={curve(life.light)} />
             <line ref={line} y1="0" y2={TALL} />
           </svg>
-          <input ref={input} type="range" min="0" max="200" defaultValue="0" aria-label="Moment of its light" onChange={(e) => hold(Math.min(0.999, Number(e.currentTarget.value) / 200))} />
+          <input ref={input} type="range" min="0" max="200" defaultValue="0" aria-label={life.manner === "round" ? "Moment of the round" : "Moment of its light"} onChange={(e) => hold(Math.min(0.999, Number(e.currentTarget.value) / 200))} />
         </div>
         <details>
           <summary>{words.line} <span>What is measured here?</span></summary>

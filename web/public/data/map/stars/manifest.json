@@ -115,6 +115,11 @@
       "name": "PASTEL (B/pastel/pastel)",
       "url": "https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=B/pastel",
       "rows": 81362
+    },
+    {
+      "name": "Sixth Catalog of Orbits of Visual Binary Stars",
+      "url": "https://crf.usno.navy.mil/data_products/WDS/orb6/orb6orbits.txt",
+      "rows": 2707
     }
   ],
   "counts": {
@@ -139,7 +144,9 @@
       "disagree": 9
     },
     "radius_source": {
-      "": 916,
+      "": 914,
+      "Bond et al. 2015": 1,
+      "Bond et al. 2017": 1,
       "Derived (absolute magnitude, Mamajek bolometric correction, Stefan-Boltzmann)": 1419,
       "Derived (brightness without dust, Mamajek bolometric correction, Stefan-Boltzmann)": 733,
       "Domiciano de Souza et al. 2018": 1,
@@ -157,6 +164,8 @@
       "von Braun et al. 2014": 1
     },
     "teff_source": {
+      "Bond et al. 2015": 1,
+      "Bond et al. 2017": 1,
       "Domiciano de Souza et al. 2018": 1,
       "Gaia DR3 GSP-Phot": 4626,
       "Hummel et al. 2013": 1,
@@ -174,7 +183,7 @@
       "estimate from Gaia BP-RP colour (Mamajek dwarf sequence 2022.04.16)": 942,
       "estimate from spectral type (Mamajek dwarf sequence 2022.04.16; Pecaut & Mamajek 2013)": 1,
       "estimate from spectral type, by published stars of that type (PASTEL)": 552,
-      "unknown": 847,
+      "unknown": 845,
       "von Braun et al. 2014": 1
     },
     "vsx_labelled": 3690,

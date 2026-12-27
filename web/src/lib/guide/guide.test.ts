@@ -284,7 +284,7 @@ it("keeps the logbook, and trusts nothing it reads", () => {
 describe("nearby", () => {
   it("lists the neighbours of a star, and gives no number for a pair", async () => {
     const sirius = (await around(star("Sirius"), w, 9855))!;
-    expect(sirius.list[0]).toMatchObject({ name: "GJ 244 B", beside: true }); // Sirius B: in truth 20 times as far as the Earth is from the Sun
+    expect(sirius.list[0]).toMatchObject({ name: "Sirius B", beside: true }); // in truth 20 times as far as the Earth is from the Sun
     expect(sirius.list.map((n) => n.name)).toContain("Procyon");
     expect(sirius.list.find((n) => n.name === "Procyon")!.beside).toBe(false);
     const sun = (await around({ kind: "sun" }, w, 9855))!;
