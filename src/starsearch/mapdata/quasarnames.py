@@ -7,13 +7,12 @@ each with its place and redshift, by which ``famousquasars`` finds it in the cub
 redshifts are those of Milliquas v8 (Flesch 2023), looked up on 26 December 2026; the redshifts
 were compared with Véron-Cetty and Véron 2010 (VizieR VII/258) where that list has the object.
 
-Not here, because our cubes do not hold them: PDS 456, PHL 1811, SMSS J2157-3602, SDSS
-J0100+2802, AO 0235+164, and the Einstein Cross, of which we have only the galaxy in front.
-Markarian 205 and 3C 249.1 are left out because our map puts them at a wrong distance, and S5
-0716+71 because its distance is disputed.
+Not here, because our cubes do not hold them: SMSS J2157-3602, SDSS J0100+2802, AO 0235+164, and
+the Einstein Cross, of which we have only the galaxy in front. S5 0716+71 is left out because its
+distance is disputed.
 
-All stories and weights were read in their sources on 26 December 2026. A weight is there only
-where a study gives one, and ``doubt`` says so where another study disagrees.
+All stories and weights were read in their sources on 26 and 27 December 2026. A weight is there
+only where a study gives one, and ``doubt`` says so where another study disagrees.
 """
 
 from __future__ import annotations
@@ -279,5 +278,33 @@ FAMOUS = [
             ARXIV + "1604.03456",
         ),
         ("Mrk 231", "UGC 8058"),
+    ),
+    Famous(
+        "PDS 456", (262.08246, -14.26552), 0.184, "quasar", "The quasar with a storm",
+        "It blows gas away at 20 to 30% of the speed of light. A new X-ray telescope, XRISM, saw "
+        "that this wind is no even stream: it may be torn into as many as a million clumps.",
+        (ARXIV + "2505.09171",), (),
+        Hole(1.7e8, "measured", ARXIV + "2401.07676",
+             doubt="Rules of thumb had made it ten times heavier.",
+             doubt_source=ARXIV + "2401.07676"),
+    ),
+    Famous(
+        "PHL 1811", (328.75630, -9.37343), 0.192, "quasar", "The quasar that hid its X-rays",
+        "It is bright, but for over twenty years it gave hardly any X-rays, and nobody knew why. "
+        "In 2024 they suddenly flared up. It seems that clouds of its own wind had been in the "
+        "way.",
+        (ARXIV + "2606.09981",),
+    ),
+    Famous(
+        "Markarian 205", (185.43363, 75.31062), 0.07, "quasar", "Half of an odd couple",
+        "In photographs it stands close beside the spiral galaxy NGC 4319, like a neighbour. "
+        "In truth it only shines past that galaxy, from more than 14 times as far away.",
+        ("https://esahubble.org/images/opo0223a/",), ("Mrk 205",),
+    ),
+    Famous(
+        "3C 249.1", (166.05776, 76.98283), 0.313, "quasar", "The quasar that blew its gas away",
+        "Clouds of glowing gas lie far round it, together about as heavy as a thousand million "
+        "Suns. Most likely the quasar itself drove them out, over some 10 million years.",
+        (ARXIV + "astro-ph/0606502",), ("PG 1100+772",),
     ),
 ]  # fmt: skip
