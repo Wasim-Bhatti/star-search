@@ -163,7 +163,12 @@ async function film({ name, target, heart }) {
     await page.evaluate(([t, dist]) => window.universe.jump(t, { dist }), [target, pose.dist * 12 ** (1 - i / STEPS)]);
     await step(40);
     await step(40);
-    shots.way.push(await shot());
+    // To Andromeda and the Magellanic Clouds the way starts beyond our own galaxy and leads past it. While that lies before the camera it fills the picture, and is no fault.
+    const through = await page.evaluate((middle) => {
+      const u = window.universe, { eye, ahead } = u.pilot.look(), from = (p) => [middle - p[0], -p[1], -p[2]], to = from(eye);
+      return Math.hypot(...from(u.placeOf(u.target))) > 130_000 && Math.hypot(...to) < 500_000 && to[0] * ahead[0] + to[1] * ahead[1] + to[2] * ahead[2] > 0;
+    }, 26_996);
+    if (!through) shots.way.push(await shot());
   }
   for (let i = 0; i < 8; i++) {
     await page.evaluate(([t, dist, yaw]) => window.universe.jump(t, { dist, yaw }), [target, pose.dist, pose.yaw + i * 0.02]);
