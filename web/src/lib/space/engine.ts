@@ -36,7 +36,7 @@ import { Glare } from "./gl/glare";
 import { Warp } from "./gl/warp";
 import { fieldPlace, lyOf, STAR_FLAG, FIELD_COLUMNS, STRETCH, type Field } from "./field";
 import { listen } from "./input";
-import { INTERIORS, drawnTop, paintLayers, starInterior, type Interior } from "./interiors";
+import type { Interior } from "./interiors";
 import { drawCaptions, drawEdge, drawLabels, drawRing, onPaper, type Fades, type Label, type Paper } from "./labels";
 import { FOV, Pilot, type Goal } from "./pilot";
 import { AMONG_STARS, beyondTheStars, Finder, type Near } from "./pointing";
@@ -829,6 +829,11 @@ export class Universe {
       this.wakeSoon();
     };
     await this.bringGalaxy().catch((e: unknown) => console.warn("the galaxy's own file is not here", e)); // the photograph and the first list stand without it
+    void import("./interiors").then((m) => {
+      this.inner = m;
+      this.told = ""; // the card has a button for it
+      this.wake();
+    }, (e: unknown) => console.warn("what lies in stars and worlds is not here", e));
     // What the first picture needs comes first: out there the galaxies and the web between them, in here the stars alone.
     const web = () => this.bringWeb().catch((e: unknown) => console.warn("the map of voids is not here", e)); // the galaxies stand without it
     if (out) {
@@ -1593,14 +1598,17 @@ export class Universe {
     this.wake();
   }
 
+  /** What lies in stars and worlds. It comes after the first picture, which nobody can open. */
+  private inner: typeof import("./interiors") | null = null;
   /** The layers of the star or world we look at, or null when there is nothing to open. */
   interior(t: Target = this.target): Interior | null {
-    if (t.kind === "sun") return INTERIORS.Sun;
-    if (t.kind === "body") return INTERIORS[t.name] ?? null;
+    if (this.inner === null) return null;
+    if (t.kind === "sun") return this.inner.INTERIORS.Sun;
+    if (t.kind === "body") return this.inner.INTERIORS[t.name] ?? null;
     if (t.kind === "star") {
       if (this.lifeOf(t)?.radiusLy) return null; // two stars: which one would open?
       const n = this.starNumbers(t.row);
-      return starInterior(kindOf(n), massGuess(n));
+      return this.inner.starInterior(kindOf(n), massGuess(n));
     }
     return null;
   }
@@ -1611,7 +1619,7 @@ export class Universe {
     this.open.want = on ? 1 : 0;
     this.open.push = 0;
     const whole = this.goalFor(this.target);
-    const core = whole.radius * drawnTop(layers, 0);
+    const core = whole.radius * this.inner!.drawnTop(layers, 0);
     if (on) {
       const { pilot } = this;
       if (pilot.loose || pilot.travelling) pilot.arrive({ ...whole, pose: { ...whole.pose, yaw: pilot.pose.yaw } });
@@ -2520,13 +2528,13 @@ export class Universe {
     const out = plus(scaled(axes[0], Math.cos(a)), scaled(axes[1], Math.sin(a)));
     let inner = 0;
     this.captions = layers.layers.map((l, i) => {
-      const top = drawnTop(layers, i);
+      const top = this.inner!.drawnTop(layers, i);
       const r = i === 0 ? top * 0.55 : i === layers.layers.length - 1 && top - inner < 0.08 ? (top + inner) / 2 : inner + (top - inner) * 0.5;
       inner = top;
       const up = -0.42 + (0.95 * i) / Math.max(1, layers.layers.length - 1);
       return { name: l.name, more: l.what, at: plus(at, scaled(plus(scaled(out, Math.cos(up)), scaled(axes[2], Math.sin(up) * flat)), r * wide)) };
     });
-    return { open: share, lon, layers: paintLayers(layers), soft: layers.soft };
+    return { open: share, lon, layers: this.inner!.paintLayers(layers), soft: layers.soft };
   }
   private captions: { name: string; more: string; at: Vec3 }[] = [];
 
