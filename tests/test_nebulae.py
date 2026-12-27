@@ -16,6 +16,7 @@ from pathlib import Path
 import pytest
 
 from starsearch.mapdata import nebulae
+from starsearch.mapdata.spoken import spoken
 
 SHIPPED = json.loads(
     (Path(__file__).parent.parent / "web/public/data/space/nebulae.json").read_text("utf-8")
@@ -67,6 +68,7 @@ def test_the_order_is_the_table_of_famous_ones_since_links_count_on_it():
     tables = [n for n, _, _, _ in nebulae.CLOUDS] + [
         n for n, _, _ in nebulae.REMNANTS + nebulae.DYING
     ]
+    tables = [spoken("nebulae", n) for n in tables]
     assert [x["name"] for x in LIST[: SHIPPED["famous"]]] == tables
 
 

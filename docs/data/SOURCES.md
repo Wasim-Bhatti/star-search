@@ -59,10 +59,11 @@ checks. What the sky map needs from the data is in [MAP_DATA.md](MAP_DATA.md).
 | [far-planets.md](sources/far-planets.md) | 5,567 confirmed planets of 4,222 stars beyond our own list, from NASA's archive and five large papers | In use since 2026-12-26 |
 | [voids.md](sources/voids.md) | 809 voids between the galaxies | In use since 2026-12-26 |
 | [galaxy-shapes.md](sources/galaxy-shapes.md) | Measured size and tilt for 142,000 galaxies, and arms, bars and mergers (HyperLEDA, Siena Galaxy Atlas, Zoobot) | In use since 2026-12-26 |
+| [own-photos.md](sources/own-photos.md) | Own photographs of 248 galaxies, from raw light (Legacy Surveys, SDSS, Digitized Sky Survey; Gaia for the stars in front). 36 of them are not for profit | Built 2026-12-27 |
 | [galaxy-cubes.md](sources/galaxy-cubes.md) | 1.48 million galaxies and 173,000 quasars of nine surveys, each once, in cubes (DESI, SDSS, 2MRS, 6dFGS, 2dFGRS, GAMA, HIZOA, Quaia, Milliquas) | In use since 2026-12-26 |
 | [planet-names.md](sources/planet-names.md) | 160 official names of planets and known names for 261 of their stars (NASA Exoplanet Archive, IAU) | Built 2026-12-26; the search is being taught to use it |
 | [quasar-looks.md](sources/quasar-looks.md) | Jets, beams, dust and the several pictures of the famous quasars, from nine papers and the CASTLES survey | In use since 2026-12-27 |
-| [famous-quasars.md](sources/famous-quasars.md) | Names, stories and weights for 29 famous quasars and blazars (Milliquas for their places, a paper for each story) | Built 2026-12-26; the search is being taught to use it |
+| [famous-quasars.md](sources/famous-quasars.md) | Names, stories and weights for 33 famous quasars and blazars (Milliquas for their places, a paper for each story) | Built 2026-12-26; the search is being taught to use it |
 | [next-catalogues.md](sources/next-catalogues.md) | Fifteen open catalogues and four that are locked or worth asking about | Survey of 2026-12-25, in the order to add them. Numbers 2 to 5 are in use |
 
 ## What the matching engine needs

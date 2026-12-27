@@ -680,6 +680,93 @@
      "way": "r611111156776"
     }
    ]
+  },
+  {
+   "name": "PDS 456",
+   "redshift": 0.184,
+   "kind": "quasar",
+   "what": "The quasar with a storm",
+   "story": "It blows gas away at 20 to 30% of the speed of light. A new X-ray telescope, XRISM, saw that this wind is no even stream: it may be torn into as many as a million clumps.",
+   "source": [
+    "https://arxiv.org/abs/2505.09171"
+   ],
+   "also": [],
+   "hole": {
+    "suns": 170000000.0,
+    "how": "measured",
+    "source": "https://arxiv.org/abs/2401.07676",
+    "to": null,
+    "doubt": "Rules of thumb had made it ten times heavier.",
+    "doubt_source": "https://arxiv.org/abs/2401.07676"
+   },
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "4137524313328406144",
+     "way": "q700010076434"
+    }
+   ]
+  },
+  {
+   "name": "PHL 1811",
+   "redshift": 0.192,
+   "kind": "quasar",
+   "what": "The quasar that hid its X-rays",
+   "story": "It is bright, but for over twenty years it gave hardly any X-rays, and nobody knew why. In 2024 they suddenly flared up. It seems that clouds of its own wind had been in the way.",
+   "source": [
+    "https://arxiv.org/abs/2606.09981"
+   ],
+   "also": [],
+   "hole": null,
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "2617926847748964608",
+     "way": "q344443061017"
+    }
+   ]
+  },
+  {
+   "name": "Markarian 205",
+   "redshift": 0.07,
+   "kind": "quasar",
+   "what": "Half of an odd couple",
+   "story": "In photographs it stands close beside the spiral galaxy NGC 4319, like a neighbour. In truth it only shines past that galaxy, from more than 14 times as far away.",
+   "source": [
+    "https://esahubble.org/images/opo0223a/"
+   ],
+   "also": [
+    "Mrk 205"
+   ],
+   "hole": null,
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "1692458874039243904",
+     "way": "q611111700754"
+    }
+   ]
+  },
+  {
+   "name": "3C 249.1",
+   "redshift": 0.313,
+   "kind": "quasar",
+   "what": "The quasar that blew its gas away",
+   "story": "Clouds of glowing gas lie far round it, together about as heavy as a thousand million Suns. Most likely the quasar itself drove them out, over some 10 million years.",
+   "source": [
+    "https://arxiv.org/abs/astro-ph/0606502"
+   ],
+   "also": [
+    "PG 1100+772"
+   ],
+   "hole": null,
+   "listed": [
+    {
+     "list": "quaia",
+     "number": "1128389102385082368",
+     "way": "q611170064245"
+    }
+   ]
   }
  ]
 }

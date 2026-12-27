@@ -33,6 +33,9 @@ All anonymous and read-only, one at a time, by `python -m starsearch.mapdata.mea
 | Zenodo, files | record `10658339`, `mean_and_std_healpix.fits` ([sources/dust-near.md](sources/dust-near.md)) | 200 on 2026-12-26: 3.3 GB in 12 minutes |
 | NASA HEASARC, TAP | `milliquas`: quasars and blazars brighter than 17.5 | 200: 7,196 rows. It takes `FORMAT=text/plain` or VOTable, and answers "unsupported" with status 200 to csv |
 | Astro Data Lab (NOIRLab), TAP | `gaia_dr3.gaia_source`, 90 places in one question | 200 in 15 to 40 s each, by POST: with GET the address is too long and it answers 400. A quarter of an hour in all when busy |
+| Legacy Surveys viewer, `fits-cutout` | 248 galaxies, 1,024 pixels, bands g, r and z ([sources/own-photos.md](sources/own-photos.md)) | 200 on 2026-12-27, 10 to 60 s each. Some places hold only empty pixels in DR10 and answer with DR9 |
+| CDS `hips2fits` | SDSS DR9 g and r, and DSS2 in colour, the same way | 200, 2 to 10 s each. Its Pan-STARRS bands come on scales of their own, so no colour can be made from them |
+| VizieR, Harvard mirror | `I/355/gaiadr3`, the stars in a square round each galaxy | 200, about 4 s each, on a day when the Data Lab answered "CannotGetJdbcConnectionException" |
 | VizieR, Harvard mirror | `VII/259/6dfgs`, `VII/250/2dfgrs`, `J/MNRAS/474/3875/gamadr3`, `J/MNRAS/452/2087/tiling`, `J/ApJ/964/69/quaiag200`, `J/ApJS/245/6/table1`, `J/AJ/151/52/table2` | 200. For ten minutes and again an hour later its database was down ("Can't connect to ReferenceDirectory"), still with status 200 and no rows. `galaxylists.table` refuses that |
 | Mamajek's own page, `www.pas.rochester.edu` | the table of temperatures | Refused by this workspace's network. The published table is at VizieR, J/ApJS/208/9 |
 

@@ -42,6 +42,7 @@ import numpy as np
 
 from starsearch.data.http import fetch
 from starsearch.data.vizier import parse_tsv
+from starsearch.mapdata.spoken import SPOKEN, number, others
 
 SHARDS = 64
 AGENT = "astronomy-data-build/1.0"
@@ -268,12 +269,12 @@ def match(answers: dict[str, list[dict]], ngc: dict[str, dict], ours: dict) -> d
             found[f"nebulae:{name}"] = {
                 **(a or {}), **({} if mag is None else {"mag": mag}), "name": name,
             }  # fmt: skip
-    names: dict[str, dict] = {}
+    titles: dict[str, dict] = {}
     for r in answers["planet"]:
         for spelling in (r["t"], r["code"].split("--")[0]):
-            names.setdefault(plain(spelling), article(r))
+            titles.setdefault(plain(spelling), article(r))
     for name in ours["planets"]:
-        a = names.get(plain(name))
+        a = titles.get(plain(name))
         if a is not None:
             found[f"planet:{name}"] = {**a, "name": name}
     stars = {name for _, _, name in ours["stars"]}
@@ -286,6 +287,13 @@ def match(answers: dict[str, list[dict]], ngc: dict[str, dict], ours: dict) -> d
         if in_a_list and f.get("year", 0) > LISTS_END:
             del f["year"]
         f.update(FINDERS.get(key, {}))
+    # From here on each thing has the name people say, and its number is one of its other names.
+    for layer, names in SPOKEN.items():
+        listed = {n[0] if layer == "nebulae" else n for n in ours[layer]}
+        for old in listed & names.keys():
+            f = found.pop(f"{layer}:{old}", {})
+            also = [*f.get("also", []), *others(layer, old)]
+            found[f"{layer}:{names[old]}"] = {**f, "name": names[old], "also": also}
     return found
 
 
@@ -301,8 +309,8 @@ def ours(web: Path) -> dict:
     shown = [p or n for p, n in zip(text["proper"], text["name"], strict=True)]
     return {
         "stars": list(zip(ids, hips, shown, strict=True)),
-        **{k: names[k] for k in ("galaxies", "clusters", "globulars")},
-        "nebulae": [(c["name"], c["also"], c["kind"]) for c in clouds],
+        **{k: [number(k, n) for n in names[k]] for k in ("galaxies", "clusters", "globulars")},
+        "nebulae": [(number("nebulae", c["name"]), c["also"], c["kind"]) for c in clouds],
         "planets": [p["name"] for ps in planets.values() for p in ps],
         "pages": {**WORLDS, **FEEDERS, **{n: e["page"] for n, e in facts.items()}},
     }

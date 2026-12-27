@@ -145,7 +145,8 @@ async function ownLines(t: Target, w: World): Promise<Cited[]> {
     return g === null || g.who === null ? [] : [...quasarLines(u.quasarOf(t), u.measuredBy(t)), surveyLine(g.ly, g.who), ...lightLine(g), ...thenLine(g.ly), ...(g.quasar ? [] : shapeLines(g.guessed.size ? null : g.radiusLy, g.guessed.kind ? 0 : g.kind, u.faceOf(t)))];
   }
   if (t.kind === "scene" || t.kind === "own" || t.kind === "listed" || t.kind === "invented") return []; // nobody measured an invented star
-  return [...quasarLines(u.quasarOf(t), u.measuredBy(t)), ...deepLines(t, w, await galaxies())];
+  const by = u.portraitOf(t)?.survey;
+  return [...quasarLines(u.quasarOf(t), u.measuredBy(t)), ...deepLines(t, w, await galaxies()), ...(by == null ? [] : [line("Its photograph", by.name, `${by.credit}. ${by.licence}. Stars of our own galaxy painted over by us`)])];
 }
 const STRETCHED = "from how far its light has been stretched. We turned that into a distance with Planck's numbers for the universe";
 /** A star of another galaxy. Its story rests on a paper of its own, and its distance most often on that of its galaxy. */

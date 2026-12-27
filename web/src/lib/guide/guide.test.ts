@@ -36,7 +36,10 @@ const w = await shippedWorld();
 await loadRefs(sourceOf("guide"));
 const star = (name: string): Target & { kind: "star" } => ({ kind: "star", row: w.names!.proper.indexOf(name) });
 const mark = (name: string): Target => ({ kind: "mark", index: w.space.index.landmarks.findIndex((m) => m.name === name) });
-const cloud = (name: string): Target => { let index = 0; while (w.universe.cloud(index)?.name !== name) index++; return { kind: "nebula", index }; };
+const cloud = (name: string): Target => {
+  for (let index = 0, c = w.universe.cloud(0); c !== null; c = w.universe.cloud(++index)) if (c.name === name) return { kind: "nebula", index };
+  throw new Error(`no cloud is called ${name}`);
+};
 const report = (target: Target, more: Partial<Report> = {}): Report => ({
   target, standing: false, reachLy: 1, fromSunLy: 1, flying: false, speed: 0, picked: null, choices: [], missed: 0, lock: { target, on: true }, inside: false, stage: "off", heart: "none", timed: false, loaded: 6, around: { scale: "stars", name: null, ratio: 1, nearestLy: 1, known: true }, clock: { days: 9855, rate: 0, live: true }, ...more,
 });
@@ -68,7 +71,7 @@ describe("articles", () => {
   });
   it.runIf(existsSync("public/data/guide/names.json"))("has the well-known things, each with its version", async () => {
     const guide = sourceOf("guide");
-    for (const t of [star("Sirius"), star("Betelgeuse"), mark("Pleiades"), { kind: "body", name: "Saturn" } as const, { kind: "sun" } as const, cloud("Orion Nebula"), cloud("Abell 21")]) {
+    for (const t of [star("Sirius"), star("Betelgeuse"), mark("Pleiades"), { kind: "body", name: "Saturn" } as const, { kind: "sun" } as const, cloud("Orion Nebula"), cloud("Medusa Nebula")]) {
       const { entry } = await guidePage(guide, keyOf(t, w)!);
       expect(entry?.article?.says.length, JSON.stringify(t)).toBeGreaterThan(40);
       expect(versionOf(entry!.article!)).toMatch(/^https:\/\/en\.wikipedia\.org\/w\/index\.php\?oldid=\d+$/);

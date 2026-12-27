@@ -42,6 +42,7 @@ from starsearch.data import vizier
 from starsearch.mapdata.build import keeper
 from starsearch.mapdata.deep import LY_PER_PC
 from starsearch.mapdata.spectral_type import parse_spectral_type, teff_estimate
+from starsearch.mapdata.spoken import others, spoken
 
 #: The largest error of a distance, as a share of it, that still gets a place on the map.
 MOST_OFF = 0.3
@@ -358,6 +359,15 @@ def dying_stars(rows) -> list[dict]:
     return first + sorted(found.values(), key=lambda x: x["name"])
 
 
+def said(cloud: dict) -> dict:
+    """The cloud under the name people say, with its number among the other names."""
+    name = spoken("nebulae", cloud["name"])
+    if name == cloud["name"]:
+        return cloud
+    also = [n for n in cloud["also"].split(", ") if n and n != name]
+    return cloud | {"name": name, "also": ", ".join([*also, *others("nebulae", cloud["name"])])}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, required=True)
@@ -401,6 +411,7 @@ def main(argv: list[str] | None = None) -> int:
         if x["name"] in seen:
             x["name"] += f" (G{x['l']:.1f}{x['b']:+.1f})"
         seen.add(x["name"])
+    rows = [said(x) for x in rows]
     print("clouds", len(clouds), "remnants", len(left), "dying", len(dying), "famous", len(famous))
     order = list(SOURCES)
     for x in rows:

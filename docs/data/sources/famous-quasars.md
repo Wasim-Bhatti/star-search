@@ -2,7 +2,7 @@
 
 Made 2026-12-26 by `python -m starsearch.mapdata.famousquasars` into `web/public/data/space/famous-quasars.json` (18 KB, 4 seconds, no network). The list itself is written by hand in [`quasarnames.py`](../../../src/starsearch/mapdata/quasarnames.py).
 
-The cubes know a quasar only by its number in a survey. This list gives 29 of them their names, so that a search for "3C 273" can find it.
+The cubes know a quasar only by its number in a survey. This list gives 33 of them their names, so that a search for "3C 273" can find it.
 
 ## How a name is matched
 
@@ -60,6 +60,10 @@ Places and redshifts are those of Milliquas v8 (Flesch 2023, OJAp 6, 49), from N
 | Markarian 421 | blazar | 0.031 |  |
 | Markarian 501 | blazar | 0.033 |  |
 | Markarian 231 | quasar | 0.041 |  |
+| PDS 456 | quasar | 0.184 | 170 million, measured, doubted |
+| PHL 1811 | quasar | 0.192 | |
+| Markarian 205 | quasar | 0.07 | |
+| 3C 249.1 | quasar | 0.313 | |
 
 ## Weights that are often told differently
 
@@ -70,5 +74,5 @@ Places and redshifts are those of Milliquas v8 (Flesch 2023, OJAp 6, 49), from N
 ## Not in it
 
 - Not in our cubes: SMSS J2157-3602, SDSS J0100+2802, AO 0235+164. Of the Einstein Cross we have only the galaxy in front.
-- In our cubes since 2026-12-27 and still without a story: PDS 456, PHL 1811, Markarian 205 and 3C 249.1. The first two were missing before, the others stood at a wrong distance ([galaxy-cubes.md](galaxy-cubes.md)).
+- PDS 456, PHL 1811, Markarian 205 and 3C 249.1 came in on 2026-12-27, once our cubes had them in the right place ([galaxy-cubes.md](galaxy-cubes.md)).
 - S5 0716+71: its distance is disputed.

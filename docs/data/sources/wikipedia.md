@@ -2,14 +2,14 @@
 
 This page is about the facts written by hand. The openings of thousands more articles, quoted by a program, are in [guide.md](guide.md).
 
-Read 2026-12-25; the 53 planets of other stars on 2026-12-26.
+Read 2026-12-25; the 53 planets of other stars on 2026-12-26; 58 star clusters and 62 nebulae more on 2026-12-27.
 
 | Item | Value | Source |
 |---|---|---|
-| What we use | 123 articles of the English Wikipedia, for 126 well-known things (three pairs share an article) | `web/public/data/space/facts.json` names each |
-| How | Read page by page. Of the first 73, 56 as stored copies and three (Gaia BH1, BH2 and BH3) from the site itself; the planets all from the site itself. The day of each copy is in the file and on the card | |
+| What we use | 243 articles of the English Wikipedia, for 246 well-known things (three pairs share an article) | `web/public/data/space/facts.json` names each |
+| How | Read page by page. Of the first 73, 56 as stored copies and three (Gaia BH1, BH2 and BH3) from the site itself; everything since then from the site itself. The day of each copy is in the file and on the card | |
 | Licence | Text: CC BY-SA 4.0 | Stated at the foot of each article |
-| What we publish | 299 facts in our own words. Beside each, the short sentence of the article it rests on, marked as a quotation, with a link and the date | `Wonders.tsx` |
+| What we publish | 559 facts in our own words. Beside each, the short sentence of the article it rests on, marked as a quotation, with a link and the date | `Wonders.tsx` |
 | Our file's terms | CC BY-SA 4.0, unlike the star files, which are non-commercial | said in the file and on "About the data" |
 
 ## How a fact gets in
@@ -28,6 +28,12 @@ Their key in the file is the planet's name as our own lists have it ("51 Peg b")
 - **No size that clashes with the map.** Kepler-186 f is 1.17 Earths wide in the article and 1.43 on our map. The fact only says that it was announced as about the Earth's size.
 
 A test cannot tell whether the words say what the sentence means. Somebody has to read them.
+
+## Clusters and nebulae
+
+- **The key is the title of the card**, "Messier 2" and not "NGC 7089". Where people say a name, the list has it since 2026-12-27 (`spoken.py`), and the number is still found by the search.
+- **Two facts at least**, so that one of them can be the riddle without giving the name away.
+- **Said as surely as the article says it.** Where it has "probably" or "is thought to", our sentence has "it seems" or "perhaps".
 
 ## Limits
 

@@ -51,6 +51,7 @@ from starsearch.data.http import fetch
 from starsearch.mapdata.build import keeper
 from starsearch.mapdata.deep import LY_PER_PC
 from starsearch.mapdata.space import decode
+from starsearch.mapdata.spoken import number
 
 HOLES_SQL = "SELECT * FROM gaiadr4.bh_two_body_orbit"
 #: Gaia counts the days of its fourth release from the middle of 2017; we count from noon on
@@ -255,7 +256,7 @@ def main(argv: list[str] | None = None) -> int:
         names["galaxies"],
     )
     clusters = cluster_numbers(
-        names["clusters"],
+        [number("clusters", n) for n in names["clusters"]],
         open_listed(
             table(
                 "cluster_masses", "J/A+A/686/A42/clusters", "Name,r50pc,logAge50,MassTot,e_MassTot"
@@ -263,7 +264,8 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     globulars = cluster_numbers(
-        names["globulars"], globular_listed(table("globular_masses", "J/MNRAS/478/1520/table2"))
+        [number("globulars", n) for n in names["globulars"]],
+        globular_listed(table("globular_masses", "J/MNRAS/478/1520/table2")),
     )
     print("near", len(near), "galaxies", len(holes))
     for name, c in (("clusters", clusters), ("globulars", globulars)):
