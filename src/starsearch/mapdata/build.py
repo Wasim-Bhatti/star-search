@@ -80,6 +80,8 @@ Sources and the credit each asks for:
   required for refereed papers.
 - Temperatures marked as estimates: from the spectral type, using E. Mamajek's mean
   dwarf sequence (version 2022.04.16), Pecaut & Mamajek 2013, ApJS 208, 9.
+- Temperatures from published papers: PASTEL, Soubiran et al. 2016, A&A 591, A118, read from
+  VizieR B/pastel. Eleven stars have a paper of their own, named beside the value.
 - Hipparcos, new reduction: van Leeuwen 2007, A&A 474, 653, read from VizieR I/311
   (CDS, Strasbourg; mirror at CfA).
 - AAVSO International Variable Star Index (VSX): Watson, Henden and Price 2006,

@@ -11,7 +11,7 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Report, Target } from "../space/engine";
 import { foundWords, guidePage, knownThings, parseKnown, parseShard, shardOf, versionOf } from "./articles";
-import { asText, bibtex, linkOf, listOf, loadRefs, paperAt, REFS, refsFor, written, type RefId } from "./cite";
+import { howKnown, asText, bibtex, linkOf, listOf, loadRefs, paperAt, REFS, refsFor, written, type RefId } from "./cite";
 import { findOne, kindHere, KINDS } from "./kinds";
 import { EMPTY, readLogbook, writeLogbook } from "./logbook";
 import { doneNow, MISSIONS, sunToMoon } from "./missions";
@@ -104,6 +104,18 @@ describe("references", () => {
     for (const m of w.space.index.landmarks) expect(refsFor(m.source), m.source).not.toEqual([]);
     for (const source of (readJson("space/feeding.json") as { sources: string[] }).sources.filter((s) => !/^(?:Avakyan|Fortin|Liu)/.test(s))) expect(refsFor(source), source).not.toEqual([]); // those three give places, which no line shows
     for (const source of (readJson("space/nebulae.json") as { sources: string[] }).sources) expect(refsFor(source), source).not.toEqual([]);
+  });
+  it("say how a star's number is known", () => {
+    expect(howKnown("Published papers, middle value (PASTEL, Soubiran et al. 2016)")).toBe("measured");
+    expect(howKnown("Measured directly (JMDC, Duvert 2016)")).toBe("measured");
+    expect(howKnown("Ohnaka et al. 2019")).toBe("measured");
+    expect(howKnown("Levenhagen & Leister 2006")).toBe("measured");
+    expect(howKnown("From colours (JSDC v2, Bourges et al. 2017)")).toBe("worked out");
+    expect(howKnown("Derived from width and temperature (Stefan-Boltzmann)")).toBe("worked out");
+    expect(howKnown("Gaia DR3 GSP-Phot")).toBe("worked out");
+    expect(howKnown("estimate from spectral type, by published stars of that type (PASTEL)")).toBe("guessed");
+    expect(howKnown("unknown")).toBe("guessed");
+    expect(howKnown(null)).toBe("guessed");
   });
   it("are whole, and read as BibTeX", () => {
     for (const id of Object.keys(REFS) as RefId[]) {

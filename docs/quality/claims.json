@@ -1805,6 +1805,21 @@
    "says": "Walmsley and others (2023), Monthly Notices of the Royal Astronomical Society 526, 4768.",
    "rests_on": "source",
    "evidence": "The credits in faces.json."
+  },
+  {
+   "says": "We had judged them by their colour, but the hottest stars all look equally blue.",
+   "rests_on": "source",
+   "evidence": "Above about 10,000 K a black body's colour hardly changes (Ballesteros 2012 in base_catalogue.py; the B-V column of Mamajek's table moves from -0.2 to -0.33 between 20,000 and 45,000 K)."
+  },
+  {
+   "says": "Naos stood at 15,500 kelvin, and three papers say about 39,000.",
+   "rests_on": "source",
+   "evidence": "teff_k was 15,515 with the source 'derived from B-V' until 27 December 2026. PASTEL has 37,250, 39,000 and 40,000 K (2009A&A...501..297Z, 2004A&A...415..349R, 2012A&A...544A..67B); 39,000 is the middle one."
+  },
+  {
+   "says": "Now 5,800 stars have the heat that astronomers published.",
+   "rests_on": "our count",
+   "evidence": "5,812 rows with the PASTEL source and 11 with a paper of their own, held by tests/test_starheat.py."
   }
  ]
 }
