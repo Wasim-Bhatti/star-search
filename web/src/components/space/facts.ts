@@ -78,7 +78,7 @@ export function discCard(card: Card, d: GasDisc): Card {
   return {
     ...card,
     lines: [`It throws off gas, which circles it as a flat disc. The disc glows red, and it was about ${d.wide < 5 ? about(d.wide) : Math.round(d.wide)} times as wide as the star when astronomers measured it. Such discs can grow, shrink and vanish within years.`, ...card.lines],
-    honest: `The width of the disc, its tilt and the way it lies on the sky were measured with telescopes that work as one (${d.by.replace(" et al.", " and others")}). Its lanes, its thick side and the pattern on the star are drawn, and we show its gas brighter than it is. ${card.honest.split(". ")[0]}.`,
+    honest: `The width of the disc, its tilt and the way it lies on the sky were measured with telescopes that work as one (${d.by.replace(" et al.", " and others")}). How thick it is, its lanes and the pattern on the star are drawn, and we show its gas brighter than it is. ${card.honest.split(". ")[0]}.`,
   };
 }
 /** The card of a hot, bright star: light itself blows its gas away. */

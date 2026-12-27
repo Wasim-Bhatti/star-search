@@ -23,7 +23,7 @@ export const LATER = [
   { name: "The guide", files: /^src\/components\/guide\//, limit: 40_000 },
   { name: "For who asks: places inside a galaxy, a table of one's own, worlds of other stars, double stars, what lies in a star or world", files: /^src\/(?:components\/space\/(?:Places|OwnTable)|lib\/space\/(?:gl\/otherworlds|models\/doubles|interiors))\.|^_table-/, limit: 16_000 },
   { name: "The measuring page, at the address #measure", files: /^src\/lib\/space\/measure\./, limit: 12_000 },
-  { name: "Deeper space", files: /^src\/lib\/space\/(?:galactic|farstars|galaxies|galaxytiles|crowding|feeding|gl\/web|models\/(?:solid|clouds|heart|quasars|wrecks))\./, limit: 40_000 },
+  { name: "Deeper space", files: /^src\/lib\/space\/(?:galactic|farstars|galaxies|galaxytiles|crowding|feeding|gl\/(?:web|worn)|models\/(?:solid|clouds|worn|turned|heart|quasars|wrecks))\./, limit: 46_000 },
   { name: "Three.js, with WebGPU", files: /^src\/lib\/space\/three\//, limit: 260_000 },
 ];
 
